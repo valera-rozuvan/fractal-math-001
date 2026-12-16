@@ -1,0 +1,326 @@
+# Sheet dynamics — multi-session plan
+
+Turning three `#maths` Discord screenshots into a fractal theory, one experiment per session.
+
+## 1. How to use this file
+
+This file is the only thing a session needs besides the files on disk. Each session starts with no memory of earlier ones and may follow a reboot.
+
+**To start a session**, open Claude Code in this folder and say: `Run session <ID> from session-plan.md` (IDs in the status board). With no ID given, take the first row that is not `done`.
+
+**Session start**
+1. Read this file completely, including the handoff log (section 9) and amendments (section 10).
+2. Run the preflight (section 6.3). If `.venv` or the notebook is missing, run session S0 first.
+3. If the target row says `in progress`, resume: read `entries/<ID>.py`, `scratch/<ID>/`, and the latest log lines for it.
+4. Set the row to `in progress`.
+
+**During the session**
+- Iterate in `scratch/<ID>/` inside the project. Never rely on the system temp directory or a running kernel; both vanish on restart.
+- Look at every figure (open the PNG) before writing a verdict about it.
+- After each milestone add a `WIP` line to the handoff log, so a crash costs little.
+
+**Session end (definition of done)**
+1. `entries/<ID>.py` holds the entry in the template of section 7.3.
+2. `tools/nb.py sync <ID>` and `tools/nb.py run <ID>` succeed; `tools/nb.py check` is clean.
+3. `results/<ID>.json` is written; key figures are saved under `results/fig/`.
+4. Anything added to `sheetlib.py` has a test and `pytest` passes.
+5. Notebook copied to `backups/sheet_dynamics.<ID>.ipynb`.
+6. Status board row updated; handoff log gets a dated paragraph: what was found, what the next session must know, any gallery candidates.
+7. If a result changes what a later session should do, edit that session's spec and record the change in section 10.
+8. Stop. Do not start the next session in the same conversation.
+
+**Rules**
+- One session per conversation, in board order. If a prerequisite is not `done`, say so and stop.
+- Each notebook entry must run with only the `setup` cell before it. Sessions share code through `sheetlib.py` and data through `results/`, never through kernel state.
+- `sheetlib.py` is append-only for anything a `done` entry uses. Changed behaviour goes in a new function.
+- Record refuted hypotheses and dead ends in the entry. The reviewer wants to see every approach.
+
+## 2. Status board
+
+| ID | Title | Status | Date | Outcome (one line) |
+|---|---|---|---|---|
+| S0 | Bootstrap: environment, tooling, notebook intro | todo | | |
+| E1 | Baseline: principal-branch cuts, scenes, cut metric | todo | | |
+| E2 | Branch points and monodromy | todo | | |
+| E3 | Lifted iteration and the precision horizon | todo | | |
+| E4 | Neighbour continuation (Rychveldir's proposal) | todo | | |
+| E5 | Perturbation (the "for free" claim) | todo | | |
+| E6 | Unrolled sheets: periodicity, Roberts link, spiral view | todo | | |
+| E7 | Tetration, exponentials, complex exponents | todo | | |
+| E8 | Noise threads: hashes, circle maps, twists | todo | | |
+| E9 | Rendering: colouring, sampling, dither | todo | | |
+| F1 | Final suggested solution | todo | | |
+| F2 | Gallery of 5 renders, clean full run | todo | | |
+
+## 3. Goal and deliverables
+
+- `sheet_dynamics.ipynb`: one notebook. Part 0 source material, Part 1 theory, Part 2 one entry per experiment E1 … E9 in order, Part 3 final suggested solution, Part 4 gallery of 5 renders with their parameter sets. All outputs embedded.
+- `renders/`: the 5 final renders as full-resolution PNG.
+- `sheetlib.py`, `tools/nb.py`, `entries/`, `results/`, `tests/`, `requirements.txt`, `.venv/`.
+
+## 4. Source material
+
+Three screenshots in this folder (Discord, `#maths`):
+
+| File | Thread | Content |
+|---|---|---|
+| `Screenshot 2026-12-16 at 16.51.29.png` | Tetration / exponential fractals, 1 Dec | Calibas shows a tetration and an exponential fractal that look alike. Rychveldir: tetration is repeated exp; sin/cos consist of exps but behave differently. He asks whether **branch consistency** is possible for functions with branch cuts: force each pixel onto the same branch as its neighbours, starting from a reference orbit and propagating outward, tracking branches at all iterations; worries it is infeasible in dense regions and that data is missing when the iteration count jumps; suggests computing a distance estimate first and starting inside. `claude` replies that cuts end at critical points whose preimages are probably dense in the boundary, and that naive perturbation would give continuity for free. Calibas: smoothed escape time for the exponential, orbit traps for the tetration. |
+| `Screenshot 2026-12-16 at 16.52.51.png` | Noise sampling, 24 Nov | Transmuting white noise into red/blue noise (Alan Wolfe's post), rejection sampling in 16 dimensions, the 4D Roberts sequence being hard to beat, floating-point versus fixed-point "integer add" versions. |
+| `Screenshot 2026-12-16 at 16.53.09.png` | Perlin noise, 23 Nov | lycium: Perlin noise is interpolated hash functions, linear or monotonic, and `sin(nonsense)` is not a hash. TEttinger: another noise uses many sine waves and no hashes. |
+
+Interpretation: screenshot 1 poses the fractal problem and is the centrepiece. Screenshots 2 and 3 are folded into the same theory, not treated as separate toys.
+
+## 5. Theory reference
+
+Everything here was derived on paper in the planning session. Treat each claim as a hypothesis until the session listed against it has tested it.
+
+### 5.1 One-sentence version
+
+A branch cut, a hash and a low-discrepancy sequence are three ways of handling the same integer: the sheet index of a point on the universal cover of the punctured plane. `Arg`, `Log` and `fract` discard that integer; `floor` and winding number keep it.
+
+### 5.2 Coordinates
+
+- Parameter `c = e^γ`, state `z = e^w`, with `w = ρ + iΘ`, `ρ = ln|z|`, and `Θ` the unwrapped argument (any real number). Sheet index `k = round(Θ/2π)`.
+- Views: the c-plane (uses `γ = Log c`, one seam on the negative real axis), the unrolled γ-plane (all sheets stacked vertically), the spiral view (section 5.7).
+
+### 5.3 Lifted iteration for `z → z^p + c`
+
+```
+w_1 = γ
+u   = p * w_n                    # the power is exact on the cover; p may be complex
+d   = γ0 - u                     # γ0 = Log c (principal). d = log of X = c*e^(-u)
+w_{n+1} = u + Log(1 + e^d)       # principal Log
+```
+
+This is the "z-anchored" lift: the branch of `z^p + c` that is continuous along `z^p + t·c`, `t ∈ [0,1]`. It is discontinuous only where `X ∈ (−∞, −1]`.
+
+- Overflow-safe: if `Re d > 36` use `w' = u + Re d + i·wrap(Im d)` with `wrap` into `(−π, π]`; if `Re d < −36` use `w' = u + e^d`.
+- Escape when `Re w > 46` (`|z| > 1e20`). Smooth count `μ = n − ln(Re w_n / 46) / ln|p|`.
+- Alternative "c-anchored" lift, to compare in E3: `w' = γ + Log(1 + e^(u−γ))`, cut where `z^p/c ∈ (−∞, −1]`.
+- Generalised Böttcher coordinate: `B(γ) = lim w_n / p^(n−1) = γ + Σ_n p^(−n)·Log(1 + X_n)`. `Re B` is a potential, `Im B` an unwrapped external angle.
+- Distance estimate in the γ-plane: `W'_1 = 1`, `W'_{n+1} = (p·W'_n + X_n)/(1 + X_n)`, `DE ≈ Re(w_n)/|W'_n|`. Multiply by `|c|` for c-plane distance.
+
+### 5.4 Claims
+
+| ID | Claim | Tested in |
+|---|---|---|
+| C1 | `fract(K·sin x) = Arg(exp(2πi·K·sin x))/2π mod 1`: the sin-hash is the branch cut of an entire function, and its "branch-consistent" version is the smooth `K·sin x`. Roberts' `fract(n·α)` is a rigid torus rotation. Perlin noise is `hash(floor x)` blended by `fade(fract x)`: a hash of the sheet index, interpolated within the sheet. | E8 |
+| C2 | For integer `p` the lifted iteration reproduces the classic set exactly and is independent of the sheet of `γ`; `B` is the classical Böttcher coordinate. | S0 test, E3 |
+| C3 | For non-integer `p` the z-anchored lift is the true analytic continuation on the exterior region connected to `Re γ → +∞`. Its cuts are short arcs from zeros of `z_{n+1}` to zeros of `z_n`; none run to infinity. Principal-branch cuts (`z_n ∈ R⁻`) do run to infinity. | E1, E3 |
+| C4 | Zeros of `z_n(γ)` ("centres") are true branch points with non-trivial monodromy, and they accumulate on the boundary. Cuts can be moved but not removed. Continuation along rays from infinity turns them into radial slits behind each centre. | E2, E4 |
+| C5 | `Θ_{n+1} = p·Θ_n + α_n` with `|α_n| < π`. Outside the band `|Θ| ≤ π/(p−1)` the unwrapped angle grows like `p^n` ("winding escape") even when `|z|` stays bounded. Every attracting cycle of the lifted system lies inside the band. | E3 |
+| C6 | Sheet `k` of `γ` enters through the phase `e^(2πi·p·k)`: `z_2 = e^(2πi·p·k)·c^p + c`. For rational `p = a/b` the depth-`n` picture has vertical period `2π·b^(n−1)`; for irrational `p` it never repeats. The angle dynamics is multiplication by `p` on the line, a β-transformation. For `p = φ` (golden ratio) the first-level sheet twists `fract(k·φ)` are Roberts' R1 sequence; for the plastic number the pair `(fract(k·p), fract(k·p²))` is R2 up to an integer unimodular change of coordinates. Golden and plastic are Pisot numbers: sheet `F_m` (Fibonacci) should match sheet 0 down to depth about `m`. | E6 |
+| C7 | Tetration `z → c^z` is `z → e^(γz)`, single-valued in `γ`: the c-plane tetration fractal is the image under `exp` of one strip of the exponential family's parameter plane, and the other strips are its other branches. With `κ = log γ` it is also `z → e^z + κ`. This is why the two pictures in the chat look alike. | E7 |
+| C8 | Winding-escaped orbits receive phases that behave like `fract(p^n·x)`, the same stretch-and-wrap mechanism as `fract(K·sin x)`. The region that is radially bounded but winding-escaped should look like hash noise. Twist profiles unify the options: `arg ← p·Θ + 2π·T(Θ/2π)` with `T ≡ 0` analytic continuation, `T(x) = −p·round(x)` the principal branch, `T` = Perlin value noise a smoothly hashed sheet structure. | E3, E8 |
+| C9 | The Böttcher series is an fBm whose octave-doubling is replaced by the dynamics. To first order the Julia set of `z² + c` is the circle with radius `1 − c·Σ_{n≥1} 2^(−n)·cos(2^n·θ)` (real small `c`), a Weierstrass-type sum of sines with no hash. | E8 |
+
+### 5.5 Known hazard: the precision horizon
+
+Because `Θ_n` grows like `p^n`, float64 loses the phase `p·Θ mod 2π` after roughly `N_safe ≈ 28 / ln|p|` iterations: about 30 for `p = 2.5`, 57 for `p = φ`, 98 for the plastic number. Beyond that the lifted iteration returns noise that can be mistaken for structure. E3 must measure this against `mpmath` and choose a remedy:
+
+1. Rational `p = a/b`: keep `Θ/2π = k + t` with `k` an exact multi-limb integer and `t` a float in `(−½, ½]`. Then `p·k = q + r/b` with `a·k = q·b + r`, so the phase needs only `r`, and `q` carries forward. Limb arrays work in numba; cost is negligible next to `exp`/`log`.
+2. Irrational `p`: multi-limb fixed-point `Θ` times a multi-limb constant `p`, or double-double as a cheaper partial fix.
+3. Always: an "unresolved" mask for pixels that pass the horizon without one of the above.
+
+### 5.6 Pre-check from the planning session
+
+A pure-Python run (float64, 60 iterations, `p = 2.5`, 20000 samples per circle) counted jumps larger than 0.05 in the smooth count:
+
+| Circle | Principal branch | z-anchored lift |
+|---|---|---|
+| `|c| = 1.30` | 790 | 78 |
+| `|c| = 1.45` | 492 | 130 |
+| `|c| = 1.70` | 2 | 0 |
+| `|c| ≥ 2.2` | 0 | 0 |
+
+Sheets `k = −2 … 4` at one fixed `c` gave different escape counts, roughly repeating with period 4. `p = 2` was sheet-independent and matched the classic count to 6 decimals. Caveats: the jump counts near the set are upper bounds (they include legitimate steep variation), and 60 iterations exceeds the float64 horizon for `p = 2.5`, so the inner two rows are not trustworthy until E3 repeats them.
+
+### 5.7 Spiral view
+
+Wraps the unrolled strip `Re γ ∈ [x0, x0+Δx)` into a spiral where each turn climbs one sheet. For image point `ζ`:
+
+```
+L = ln|ζ| + i*Arg(ζ)
+g = γ_a + (1 - i*Δx/2π) * L
+n = floor((Re g - x0) / Δx)
+γ = g - n*(Δx + 2πi)
+```
+
+Continuous across the `Arg` cut. Choose `x0` below `ln c*(p)`, where `c*(p) = (p−1)/p^(p/(p−1))` is the radius inside which every orbit is bounded on every sheet.
+
+## 6. Project layout and tooling (created by S0)
+
+### 6.1 Layout
+
+```
+session-plan.md          this file
+sheet_dynamics.ipynb     the notebook (built from entries/, outputs embedded)
+sheetlib.py              shared kernels and helpers
+tools/nb.py              notebook section tool
+entries/                 P0_intro.py, E1.py … E9.py, F1.py, F2.py   (py:percent format)
+results/                 <ID>.json, gallery_candidates.json, fig/, gallery/*.npz
+renders/                 final PNGs
+tests/                   pytest tests for sheetlib
+scratch/<ID>/            throwaway work, safe to delete once the session is done
+backups/                 notebook copy per finished session
+```
+
+### 6.2 `tools/nb.py`
+
+Always run with `.venv/bin/python` from the project root.
+
+| Command | Behaviour |
+|---|---|
+| `sync <ID>` | Parse `entries/<ID>.py` with `jupytext`, tag every cell with `<ID>`, and replace that section in the notebook (insert in canonical order `P0, E1 … E9, F1, F2` if absent). Other sections and their outputs are untouched. Idempotent. |
+| `run <ID>` | Start a fresh kernel in the project root, execute the cell tagged `setup` and then the cells tagged `<ID>`, write outputs in place. Uses `nbclient.NotebookClient` with `setup_kernel()` and `execute_cell(cell, index)`. |
+| `run-all` | Execute the whole notebook from a clean kernel. |
+| `check` | Valid JSON; every synced section has outputs and no error outputs; prints notebook size. `check --gallery` also requires 5 embedded PNG outputs in F2 and 5 files in `renders/`. |
+
+### 6.3 Preflight (every session)
+
+```
+test -x .venv/bin/python || echo "NO VENV - run S0"
+.venv/bin/python -c "import numpy, numba, scipy, matplotlib, PIL, mpmath, nbclient, nbformat, jupytext, sheetlib; print('imports ok')"
+.venv/bin/python -m pytest -q tests
+.venv/bin/python tools/nb.py check
+```
+
+### 6.4 Technical notes
+
+- The machine: Apple M3 Pro, 12 cores, system Python 3.9.6 only (no numpy, no Jupyter, no `uv`; Homebrew is present). Python 3.9 syntax only.
+- numba kernels use `@njit(parallel=True, cache=True)` so compilation survives restarts. numba has no big integers: use limb arrays.
+- Guard `exp` overflow as in 5.3. The pixel `c = 0` is interior by definition.
+- Experiment figures go in as matplotlib PNGs at moderate size; close figures after display. Keep the notebook under about 40 MB.
+
+## 7. Shared conventions
+
+### 7.1 Benchmark scenes (E1 adjusts, then freezes them here)
+
+| Scene | Map | View | Window (proposed) | Max iterations |
+|---|---|---|---|---|
+| A | `z^2.5 + c` | c-plane | centre 0, width 4 | 200 |
+| B | `z^2.5 + c` | c-plane zoom on a visible principal cut | chosen in E1 | 300 |
+| C | `z^φ + c` | unrolled γ-plane | `Re γ ∈ [−2.5, 1.5]`, `Im γ ∈ [−π, 7π]` | 200 |
+| D | tetration `c^z` | c-plane | centre 0, width 8 | 200 |
+
+Benchmark resolution 600 px wide (and 1200 px for the metric). Exploration figures about 900 px wide.
+
+### 7.2 Cut metric
+
+For 4-neighbour pixel pairs where both escaped, `J = |μ_a − μ_b|`. An edge is a **cut edge** if `J > 0.25` at 600 px and the largest jump on the same segment at 1200 px exceeds `0.7·J` (a true discontinuity persists under refinement, a steep gradient halves). Exclude edges where either pixel's escape count is above the scene's 90th percentile, to stay clear of legitimate boundary detail. Report `cut_edges` and `cut_fraction = cut_edges / exterior_edges`. E1 must show the metric gives under 0.1 % for `p = 2` and `p = 3` before anyone relies on it.
+
+### 7.3 Notebook entry template
+
+```
+## E# — Title
+Question      which chat message or claim this answers
+Prediction    copied from this plan, written before running
+Method        short prose, then code cells (new sheetlib functions shown with show_source)
+Results       figures and a small metric table
+Verdict       confirmed / refuted / partial, one paragraph, with the numbers
+Carried forward   what later sessions and the final solution should take from this
+```
+
+Entry run time at most about 5 minutes. Save key figures to `results/fig/<ID>_*.png`.
+
+### 7.4 Gallery candidates
+
+Any session that finds a striking view appends `{id, session, params, thumb, note}` to `results/gallery_candidates.json`, with a thumbnail in `results/fig/`. F2 picks from this pool.
+
+## 8. Sessions
+
+### S0 — Bootstrap
+
+1. `python3 -m venv .venv`; install `numpy numba scipy matplotlib pillow mpmath pytest jupyterlab nbclient nbformat ipykernel jupytext`; write pinned `requirements.txt`. Fallback if numba has no wheel for 3.9: `brew install uv`, then a Python 3.12 venv.
+2. `sheetlib.py`: `grid_c`, `grid_gamma`, numba `principal_escape(c, p, max_iter)`, pure-Python reference `lift_step_py(w, c, p)`, `palette`, `show`, `show_source`, `save_fig`, `r2(n)` (Roberts sequence), `save_result`, `load_result`, `add_candidate`, empty `SCENES`.
+3. `tests/test_core.py`: lifted reference equals classic for `p = 2, 3` on random points; `e^(w_n) = z_n`; sheet independence for `p = 2`.
+4. `tools/nb.py` as in 6.2.
+5. `entries/P0_intro.py`: title; Part 0 with the three screenshots embedded (downscaled) and the reading from section 4; Part 1 with the theory of section 5 and the claims table marked "to be tested"; the `setup` code cell; the heading "Part 2 — Experiments".
+6. `sync P0`, `run P0`, preflight clean.
+
+### E1 — Baseline: principal-branch cuts, scenes, cut metric
+
+- **Question:** what exactly goes wrong today (Rychveldir's starting point)?
+- **Prediction (C3):** cuts are the curves where some `z_n(c)` is negative real; they run out to infinity; integer `p` has none.
+- **Do:** render the principal-branch iteration `z ← exp(p·Log z) + c`, `z_1 = c`, for `p ∈ {2, 2.5, φ, 3.7, 2+0.3i}`, and principal-branch tetration (`z_0 = 1`, `z ← exp(z·Log c)`). Overlay the predicted loci (zero contour of `Im z_n` where `Re z_n < 0`, `n = 1 … 5`). Implement and validate the cut metric. Freeze scenes A–D in section 7.1 and in `sheetlib.SCENES`.
+- **Hand on:** baseline metric per scene in `results/E1.json`.
+
+### E2 — Branch points and monodromy
+
+- **Question:** is `claude`'s objection right, that the cuts end at points dense in the boundary and cannot be removed?
+- **Prediction (C4):** centres are branch points; a loop around one changes `z_N`; a loop around none does not. Exact check: zeros of `z_2 = c(c^(p−1) + 1)` lie at `c = 0` and `arg c = (2j+1)π/(p−1)`, so ±120° for `p = 2.5`.
+- **Do:** locate centres of `z_n`, `n ≤ 7`, by Newton from grid minima. Write `continue_along_path(gammas, N)`: 1-D continuation that keeps every `w_j` nearest its previous value, with an `mpmath` twin as ground truth. Measure monodromy on loops around a centre, around no centre, around `c = 0`, and around infinity. Plot centres over the escape-time image.
+- **Hand on:** `results/E2_centres.json`; `continue_along_path` in `sheetlib` (ground truth for E3–E5).
+
+### E3 — Lifted iteration and the precision horizon
+
+- **Question:** does keeping the state on the cover fix the cuts, and how deep can float64 be trusted?
+- **Prediction (C2, C3, C5):** cut metric falls sharply versus E1; remaining cuts are arcs between the E2 centres; float64 fails near `28/ln|p|` iterations.
+- **Do:** numba `lifted_escape` with z-anchored and c-anchored variants (5.3). Verify C2. Compare float64 against `mpmath` on a small grid for `p = 2.5` and `φ` and plot the iteration at which the phase error passes 1e-3. Implement exact sheet arithmetic for rational `p` (5.5 option 1); irrational `p` and double-double are stretch goals; add the unresolved mask. Re-run the 5.6 pre-check properly. Cut metric on scenes A–C. Compare against `continue_along_path` along horizontal rays from large `Re γ`. Classify pixels: radial escape, trapped band, winding escape.
+- **Hand on:** default arithmetic backend and safe depth per `p`; metric table; the classification map (input to E8).
+
+### E4 — Neighbour continuation (Rychveldir's proposal)
+
+- **Question:** can propagating branches pixel to pixel remove what E3 leaves, and is his feasibility worry justified?
+- **Prediction (C4):** seams move but do not vanish; from infinity they become radial slits behind centres; the cost explodes near the boundary.
+- **Do, four variants:**
+  1. Inside-out from a deep reference pixel, as he proposed; document the missing-data problem when iteration count rises.
+  2. Row marching from large `Re γ` inward in the γ-plane. For each new pixel and each `n` in order: compute `w_n` from the already-adjusted `w_{n−1}`, then add `2πi·round((Im w_n^prev − Im w_n)/2π)`. Beyond the neighbour's escape index use the z-anchored formula. Sub-step when the pixel spacing exceeds `(π/2)/max_n |W'_n|`, and map the number of sub-steps needed: that map is the quantitative answer to "in dense regions even that might not be feasible".
+  3. Fast marching from the exterior inward, ordered by escape count or DE; record where fronts meet.
+  4. Hybrid of 2 and the E3 formula with a sub-step budget.
+- **Hand on:** metric and cost per variant; which one, if any, belongs in the final solution.
+
+### E5 — Perturbation (the "for free" claim)
+
+- **Question:** does naive perturbation give branch consistency for free?
+- **Prediction:** yes inside the region where `|δ_n| < |Z_n|` for all `n`; there it equals continuation along the straight segment from the reference. It fails at centres, with cuts where `z_n/Z_n ∈ R⁻`.
+- **Do:** reference orbit `Z_n` from E3. z-space recursion `δ' = Z^p·expm1(p·log1p(δ/Z)) + δc`, and the log-space form `ε' = p·ε + Log((1+X)/(1+X_ref))`. Map validity regions for several references, compare with `continue_along_path`, cut metric on scenes A and B, note what rebasing does to the sheet.
+- **Hand on:** verdict on the claim; whether perturbation is a usable backend.
+
+### E6 — Unrolled sheets: periodicity, Roberts link, spiral view
+
+- **Question:** what does the whole Riemann surface look like, and is the Roberts sequence really in it?
+- **Prediction (C6):** as stated in 5.4, including the Fibonacci-sheet test.
+- **Do:** unrolled renders for `p = 5/2, 3/2, 7/3, φ`, plastic. Vertical autocorrelation of depth-capped images to test period `2π·b^(n−1)`. Check `z_2` twist identity. Sheet-to-sheet similarity against circular distance of `fract(k·p)`; discrepancy of the twist sequence versus random; find the unimodular matrix for the plastic case. Fibonacci sheets `F_m` versus sheet 0 for `p = φ`, with a non-Pisot control such as `p = √3`. Implement the spiral view (5.7).
+- **Hand on:** which parts of C6 hold; view functions in `sheetlib`; gallery candidates (frieze, spiral).
+
+### E7 — Tetration, exponentials, complex exponents
+
+- **Question:** why do the tetration and exponential pictures look alike, and what do the other branches look like?
+- **Prediction (C7):** identical escape data under `c = e^γ` on the principal strip; other strips differ. For complex `p`, `|z^p| = e^(Re p·ρ − Im p·Θ)`, so the sheet index changes the modulus and the picture becomes strongly asymmetric.
+- **Do:** tetration in the γ-plane against the c-plane picture; strips `k = −2 … 2`; the `κ = log γ` chart against `e^z + κ`; a side-by-side like the one in the chat. Lifted versus principal for `p = 2 + 0.3i` and one more complex exponent. Stretch: `z → z^z + c` via `w' = w·e^w + Log(1 + c·exp(−w·e^w))`.
+- **Hand on:** verdict on C7; gallery candidates (tetration with all branches, complex exponent).
+
+### E8 — Noise threads: hashes, circle maps, twists
+
+- **Question:** do the noise discussions belong to the same theory?
+- **Prediction (C1, C8, C9):** as stated in 5.4.
+- **Do (required):**
+  1. Verify the sin-hash identity numerically; phase portrait of `exp(2πi·K·sin z)` for a small `K` and for `K = 43758.5453`.
+  2. Circle-map family `x → x + Ω − (K/2π)·sin 2πx`: `K = 0` is Roberts, large `K` is the hash. Render its complexification (complex `Ω` at fixed `K`, escape as `Im x → ±∞`).
+  3. Statistics (autocorrelation, spectrum) of the escape field in E3's winding-escape region: is it white?
+  4. Twist profiles: analytic, principal, Perlin value noise with an integer hash, and the sin-hash; render each on scene A.
+- **Stretch:** spectrum and 2-D structure of `fract(K·sin n)` versus `fract(n·α)` versus an integer hash; first-order Julia formula of C9 against a computed Julia boundary at `c = 0.05`.
+- **Hand on:** verdicts; whether a twist profile or the circle-map family earns a place in the final parameter set; gallery candidates.
+
+### E9 — Rendering: colouring, sampling, dither
+
+- **Question:** how should lifted fractals be drawn well?
+- **Do:** colour fields from the lifted coordinate (potential, unwrapped angle stripes, sheet index, DE shading) with smooth palettes. Supersampling: R2 jitter versus regular grid versus white jitter at equal sample count, RMSE against a 16×16 reference. 8-bit quantisation: no dither versus white versus R2/blue-noise dither on a smooth gradient. Confirm the fixed-point integer-add R2 matches the float version. Build `render(params)` with compute and colour separated and raw fields cached in `results/gallery/*.npz`.
+- **Hand on:** the rendering pipeline; default sampling and dither; gallery candidates.
+
+### F1 — Final suggested solution
+
+Appends "Part 3". Claims scoreboard C1–C9 from `results/*.json`. Comparison table of every approach (cut metric, cost, limits). The chosen algorithm stated precisely, its parameters (`p`, map family, view, continuation mode, twist profile, sheet offset, arithmetic backend, colouring), the final `render(params)`, and a section on limits and open questions. No new experiments; if evidence is missing, say so.
+
+### F2 — Gallery of 5 renders, clean full run
+
+Appends "Part 4". Choose 5 parameter sets from the candidate pool plus fresh exploration, covering at least: an uncut fractional exponent in the c-plane, an unrolled or spiral view, tetration or exponential, a complex exponent or twist profile, and one from the noise family if E8 produced a worthy one. Compute at 3840×2400 with R2-jittered supersampling, save PNG to `renders/`, embed at 1920×1200 with the parameter table beside each. Inspect every render before accepting it. Then `tools/nb.py run-all` from a clean kernel, `check --gallery`, final backup.
+
+## 9. Handoff log (append only, newest last)
+
+- 2026-12-16, planning session: plan written. No code, environment or notebook exists yet. One read-only pre-check was run (section 5.6).
+
+## 10. Plan amendments
+
+None yet.
