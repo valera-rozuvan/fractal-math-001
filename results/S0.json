@@ -1,0 +1,78 @@
+{
+ "session": "S0",
+ "date": "2026-12-17",
+ "versions": {
+  "python": "3.9.6",
+  "numpy": "2.0.2",
+  "numba": "0.60.0",
+  "matplotlib": "3.9.4"
+ },
+ "c2_first_evidence": [
+  {
+   "p": 2,
+   "depth": 23,
+   "points": 2000,
+   "same_escape_index": 2000,
+   "escaped": 1739,
+   "max_dmu": 5.897149435440951e-11,
+   "false_escapes": 0,
+   "first_false_escape": 0,
+   "other_mismatch": 0
+  },
+  {
+   "p": 3,
+   "depth": 14,
+   "points": 2000,
+   "same_escape_index": 2000,
+   "escaped": 1682,
+   "max_dmu": 2.4922286456785514e-12,
+   "false_escapes": 0,
+   "first_false_escape": 0,
+   "other_mismatch": 0
+  },
+  {
+   "p": 2,
+   "depth": 60,
+   "points": 2000,
+   "same_escape_index": 1995,
+   "escaped": 1774,
+   "max_dmu": 0.0034688876771866717,
+   "false_escapes": 5,
+   "first_false_escape": 59,
+   "other_mismatch": 0
+  },
+  {
+   "p": 3,
+   "depth": 60,
+   "points": 2000,
+   "same_escape_index": 1855,
+   "escaped": 1713,
+   "max_dmu": 0.10631574915423414,
+   "false_escapes": 143,
+   "first_false_escape": 38,
+   "other_mismatch": 2
+  }
+ ],
+ "sheet_independence_p2": {
+  "points": 200,
+  "sheets": [
+   -2,
+   4
+  ],
+  "depth": 23,
+  "same_escape_index": true,
+  "max_dmu": 3.956195371301874e-10
+ },
+ "tooling_check": {
+  "shape": [
+   480,
+   600
+  ],
+  "interior_area_by_depth": {
+   "200": 1.5263288888888888,
+   "1000": 1.5097173333333334,
+   "4000": 1.507015111111111
+  },
+  "reference_area": 1.5066
+ }
+}
