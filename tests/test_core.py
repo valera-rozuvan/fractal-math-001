@@ -767,3 +767,316 @@ def test_continuation_matches_mpmath_twin(p):
     with mp.workdps(30):
         wm2, info2 = sl.continue_along_path_mp([mp.mpc(g) for g in path[:5]], mp.mpf(p), 6, w0=wm[0], dps=30)
     assert all(info2["ok"]) and abs(complex(wm2[4][5]) - w[4, 5]) < 1e-9 * (1 + abs(w[4, 5]))
+
+
+# ------------------------------------------------- session E3: limb arithmetic
+
+def _to_limbs(value, size):
+    mag = np.zeros(size, dtype=np.int64)
+    n = 0
+    value = abs(int(value))
+    while value:
+        mag[n] = value & sl.LIMB_MASK
+        value >>= sl.LIMB_BITS
+        n += 1
+    return mag, n
+
+
+def _from_limbs(mag, n):
+    return sum(int(mag[i]) << (sl.LIMB_BITS * i) for i in range(n))
+
+
+def test_limb_helpers_match_python_integers():
+    import random
+
+    rnd = random.Random(5)
+    for _ in range(300):
+        k = rnd.getrandbits(rnd.choice([0, 1, 29, 30, 31, 59, 60, 61, 200, 400]))
+        a = rnd.randrange(0, 2 ** 31)
+        b = rnd.randrange(1, 2 ** 31)
+        mag, n = _to_limbs(k, 20)
+        n2 = sl._limbs_mul_small(mag, n, a)
+        assert _from_limbs(mag, n2) == k * a and (n2 == 0 or mag[n2 - 1] != 0)
+        n3, rem = sl._limbs_divmod_small(mag, n2, b)
+        assert _from_limbs(mag, n3) == (k * a) // b and rem == (k * a) % b
+        assert sl._limbs_to_float(mag, n3) == float((k * a) // b)
+    # signed additions, including sign changes, zero and carries over a limb boundary
+    for k in (0, 1, -1, 5, -5, 2 ** 30 - 1, -(2 ** 30 - 1), 2 ** 30, -(2 ** 30), 2 ** 60 - 1, -(2 ** 60), 2 ** 90 + 7):
+        for m in (0, 1, -1, 6, -6, 2 ** 30 - 1, -(2 ** 30 - 1)):
+            mag, n = _to_limbs(k, 6)
+            n2, sign = sl._limbs_add_small(mag, n, 1 if k >= 0 else -1, m)
+            assert sign * _from_limbs(mag, n2) == k + m, (k, m)
+    # overflow is reported, not wrapped
+    mag, n = _to_limbs(2 ** 60 - 1, 2)
+    assert sl._limbs_mul_small(mag, n, 5) == -1
+    mag, n = _to_limbs(2 ** 60 - 1, 2)
+    assert sl._limbs_add_small(mag, n, 1, 1)[0] == -1
+
+
+def test_limbs_mul_fixed_matches_python_integers():
+    import random
+    from fractions import Fraction
+
+    rnd = random.Random(8)
+    n_frac = 9
+    for p in (Fraction(5, 2), Fraction(7, 3), "phi", "plastic", 1.75):
+        big_p = sl._exact_real(p, sl.LIMB_BITS * n_frac)
+        pc, n_pc = _to_limbs(big_p, n_frac + 1)
+        assert n_pc <= n_frac + 1
+        for _ in range(60):
+            k = rnd.getrandbits(rnd.choice([1, 30, 61, 150]))
+            mag, n = _to_limbs(k, 8)
+            work = np.zeros(8 + n_frac + 3, dtype=np.int64)
+            n2, frac = sl._limbs_mul_fixed(mag, n, pc, n_frac, work)
+            prod = k * big_p
+            assert _from_limbs(mag, n2) == prod >> (sl.LIMB_BITS * n_frac)
+            exact = Fraction(prod & ((1 << (sl.LIMB_BITS * n_frac)) - 1), 1 << (sl.LIMB_BITS * n_frac))
+            assert abs(frac - float(exact)) < 1e-15
+    mag, n = _to_limbs(2 ** 60 - 1, 2)                              # times 1.75 needs a third limb
+    assert sl._limbs_mul_fixed(mag, n, pc, n_frac, np.zeros(20, dtype=np.int64))[0] == -1
+
+
+def test_exact_real():
+    from fractions import Fraction
+
+    import mpmath as mp
+
+    assert sl._exact_real(Fraction(7, 3), 10) == (7 * 1024) // 3
+    assert sl._exact_real(2.5, 4) == 40 and sl._exact_real(3, 2) == 12
+    bits = 400
+    one = 1 << bits
+    phi = sl._exact_real("phi", bits)
+    assert abs(phi * phi - phi * one - one * one) < 4 * one               # x^2 = x + 1 to 2^-398
+    pl = sl._exact_real("plastic", bits)
+    assert abs(pl ** 3 - pl * one * one - one ** 3) < 8 * one * one       # x^3 = x + 1
+    assert abs(phi / one - sl.PHI) < 1e-15 and abs(pl / one - sl.PLASTIC) < 1e-15
+    with mp.workprec(300):
+        assert sl._exact_real(lambda: mp.sqrt(2), 100) == int(mp.floor(mp.ldexp(mp.sqrt(2), 100)))
+    with pytest.raises(ValueError):
+        sl._exact_real("silver", 10)
+
+
+# ------------------------------------------------- session E3: the lifted kernels
+
+def _sheet_sample(n, seed, lo=-1.5, hi=0.3, sheets=(-1.0, 3.0)):
+    rng = np.random.default_rng(seed)
+    return (rng.uniform(lo, hi, n) + 1j * math.pi * rng.uniform(sheets[0], sheets[1], n))[None, :]
+
+
+@pytest.mark.parametrize("p", [2.5, sl.PHI, 2 + 0.3j, 3])
+def test_lifted_escape_float_matches_the_scalar_reference(p):
+    g = _sheet_sample(200, 21, lo=-1.0, hi=1.0)
+    depth = 18
+    res = sl.lifted_escape(g, p, depth)
+    escaped = 0
+    for i in range(g.shape[1]):
+        ws, n, mu = sl.lift_orbit_py(g[0, i], p, depth)
+        assert res["n"][0, i] == n
+        if n:
+            escaped += 1
+            assert abs(res["mu"][0, i] - mu) < 1e-9
+            assert abs(res["b"][0, i] - ws[-1] / complex(p) ** (n - 1)) < 1e-9 * abs(ws[-1])
+        else:
+            assert math.isnan(res["mu"][0, i])
+            assert abs(res["rho"][0, i] - ws[-1].real) < 1e-6
+    assert escaped > 40 and (res["nu"] == 0).all()
+
+
+def test_lifted_escape_shapes_and_arguments():
+    from fractions import Fraction
+
+    g1 = np.array([0.5 + 0.3j, -np.inf, 1.0 + 2.0j])                     # 1-D, with c = 0
+    for backend in ("float", "exact", "fixed"):
+        res = sl.lifted_escape(g1, 2.5, 30, backend=backend)
+        assert res["mu"].shape == (3,) and res["n"].dtype == np.int32
+        assert res["n"][1] == 0 and math.isnan(res["mu"][1]) and res["nu"][1] == 0   # interior by definition
+        assert res["n"][0] > 0 and res["n"][2] > 0
+    slim = sl.lifted_escape(g1.reshape(1, 3), 2.5, 30, full=False, n_codes=5)
+    assert slim["b"] is None and slim["rho"] is None and slim["t"] is None
+    assert slim["codes"].shape == (5, 1, 3) and slim["codes"].dtype == np.int8
+    assert "codes" not in sl.lifted_escape(g1, 2.5, 30)
+    with pytest.raises(ValueError):
+        sl.lifted_escape(g1, 2.5, 30, anchor="x")
+    with pytest.raises(ValueError):
+        sl.lifted_escape(g1, 2.5, 30, backend="quad")
+    with pytest.raises(ValueError):
+        sl.lifted_escape(g1, 2.5, 30, anchor="c", backend="exact")
+    with pytest.raises(ValueError):
+        sl.lifted_escape(g1, 7 / 3, 30, backend="exact")                 # 7/3 is not a small binary fraction
+    with pytest.raises(ValueError):
+        sl.lifted_escape(g1, 2.5, 30, backend="exact", exact_p=Fraction(7, 3))
+    with pytest.raises(ValueError):
+        sl.lifted_escape(g1, 2.5, 30, backend="fixed", exact_p="phi")
+    with pytest.raises(ValueError):
+        sl.lifted_escape(g1, -2.5, 30, backend="exact")
+    assert sl.lifted_escape(g1, 7 / 3, 30, backend="exact", exact_p=Fraction(7, 3))["n"][0] > 0
+
+
+def _mp_final(gamma, p, depth, dps=80):
+    import mpmath as mp
+
+    ws = sl.lift_orbit_mp(gamma, p, depth, dps=dps)
+    with mp.workdps(dps):
+        n = len(ws) if ws[-1].real > sl.ESCAPE_RHO else 0
+        t = ws[-1].imag / (2 * mp.pi)
+        t = t - mp.ceil(t - mp.mpf(1) / 2)
+        return n, float(ws[-1].real), float(t)
+
+
+@pytest.mark.parametrize("case", ["5/2 exact", "5/2 fixed", "7/3 exact", "7/3 fixed", "phi fixed", "2+0.3i exact"])
+def test_exact_backends_match_mpmath_beyond_the_float64_horizon(case):
+    from fractions import Fraction
+
+    import mpmath as mp
+
+    name, backend = case.split()
+    depth = 70
+    with mp.workdps(80):
+        p, pm, exact_p = {"5/2": (2.5, mp.mpf(5) / 2, None), "7/3": (7 / 3, mp.mpf(7) / 3, Fraction(7, 3)),
+                          "phi": (sl.PHI, "phi", "phi"), "2+0.3i": (2 + 0.3j, mp.mpc(2, mp.mpf(3) / 10), None)}[name]
+    if name == "phi":
+        depth = 110
+    g = _sheet_sample(40, 33)
+    res = sl.lifted_escape(g, p, depth, backend=backend, exact_p=exact_p)
+    assert (res["nu"] == 0).all()
+    bounded = 0
+    for i in range(g.shape[1]):
+        n, rho, t = _mp_final(g[0, i], pm, depth)
+        assert res["n"][0, i] == n
+        if n == 0:
+            bounded += 1
+            dt = abs(t - res["t"][0, i])
+            assert abs(rho - res["rho"][0, i]) < 1e-7 and min(dt, 1.0 - dt) < 1e-7
+    assert bounded >= 8                                # orbits that really ran to the full depth
+
+
+def test_float_backend_loses_the_phase_and_says_so():
+    # winding-escaped, radially bounded points: |c| small, 120 deg < |arg c| < 180 deg
+    th = np.radians(np.linspace(125.0, 175.0, 40))
+    g = (math.log(0.2) + 1j * th)[None, :]
+    ex = sl.lifted_escape(g, 2.5, 120, backend="exact")
+    fl = sl.lifted_escape(g, 2.5, 120)
+    # outside the band from the first level on (|Im gamma| > 120 deg), and never escaping radially
+    assert (ex["n"] == 0).all() and (ex["nw"] == 1).all() and (ex["nu"] == 0).all()
+    assert (fl["nu"] > 0).all()
+    # the flag comes about 28 / ln p levels after the orbit left the band, before the measured horizon (33)
+    assert np.all(np.abs(fl["nu"] - (1 + 28.0 / math.log(2.5))) <= 3)
+    # before the flag the float kernel is right, after it it is not
+    short = sl.lifted_escape(g, 2.5, 25)
+    ex_short = sl.lifted_escape(g, 2.5, 25, backend="exact")
+    assert (short["nu"] == 0).all() and np.allclose(short["rho"], ex_short["rho"], atol=1e-6)
+    assert np.abs(fl["rho"] - ex["rho"]).max() > 1e-3 or (fl["n"] > 0).any()
+    # inside the band there is no horizon at all
+    g_in = (math.log(0.2) + 1j * np.radians(np.linspace(-110.0, 110.0, 30)))[None, :]
+    deep = sl.lifted_escape(g_in, 2.5, 2000)
+    assert (deep["nu"] == 0).all() and (deep["nw"] == 0).all() and (deep["n"] == 0).all()
+
+
+@pytest.mark.parametrize("p", [2, 3])
+def test_lift_is_classic_for_integer_p(p):
+    """Claim C2 with the compiled kernels, far beyond the float64 horizon."""
+    c, _ = sl.grid_c(0j, 4.0, 120)
+    g = np.log(c)
+    n0 = sl.principal_escape(c, p, 200)[1]
+    for backend in ("exact", "fixed"):
+        ex = sl.lifted_escape(g, p, 200, backend=backend)
+        assert (ex["n"] == n0).all() and (ex["nu"] == 0).all()
+        for k in (-2, 1, 4):                                       # the sheet of gamma does not matter
+            assert (sl.lifted_escape(g + 2j * math.pi * k, p, 200, backend=backend)["n"] == n0).all()
+    fl = sl.lifted_escape(g, p, 200)
+    wrong = fl["n"] != n0
+    assert wrong.any()                                             # float64 does go wrong at this depth ...
+    assert (fl["nu"][wrong] > 0).all()                             # ... and every wrong pixel is flagged
+    safe = sl.lift_safe_depth(p)
+    assert (sl.lifted_escape(g, p, safe)["n"] == sl.principal_escape(c, p, safe)[1]).all()
+
+
+def test_c_anchored_lift_is_a_function_of_lambda():
+    rng = np.random.default_rng(2)
+    g = (rng.uniform(-1.5, 1.0, 400) + 1j * rng.uniform(-math.pi, 5 * math.pi, 400))[None, :]
+    for p in (2.5, sl.PHI):
+        a = sl.lifted_escape(g, p, 60, anchor="c")
+        b = sl.lifted_escape(g + 2j * math.pi / (p - 1), p, 60, anchor="c")
+        assert (a["n"] == b["n"]).all() and (a["nw"] == 0).all() and (a["nu"] == 0).all()
+        esc = a["n"] > 0
+        assert esc.sum() > 100 and np.allclose(a["mu"][esc], b["mu"][esc], atol=1e-6)
+        # the same escape index from zeta -> lambda zeta^p + 1 with the principal power, zeta = z / c
+        lam = np.exp((p - 1) * g[0])
+        for i in range(0, g.shape[1], 7):
+            zeta, n_direct = 1.0 + 0j, 0
+            for n in range(1, 61):
+                if g[0, i].real + math.log(abs(zeta)) > sl.ESCAPE_RHO:
+                    n_direct = n
+                    break
+                zeta = lam[i] * cmath.exp(p * cmath.log(zeta)) + 1.0
+            assert n_direct == a["n"][0, i]
+
+
+def test_lift_side_codes_mark_the_jumps_of_the_pointwise_rule():
+    p, levels = 2.5, 8
+    theta = -math.pi + 2 * math.pi * (np.arange(20000) + 0.5) / 20000
+    path = math.log(1.2) + 1j * theta
+    codes = sl.lift_side_codes(path[None, :], p, levels)
+    assert codes.shape == (levels, 1, 20000) and (codes[0] == 0).all()
+    lvl = sl.first_crossing_level(codes)[0][0]
+    w, _ = sl.lift_orbit_np(path, p, levels)
+    with np.errstate(all="ignore"):
+        jump = np.abs(np.diff((w[1:] - p * w[:-1]).imag, axis=1)) > math.pi
+    k = np.nonzero(jump.any(axis=0))[0]
+    assert k.size == 28                                            # the count of entry E2 on |c| = 1.2
+    assert np.array_equal(np.nonzero(lvl > 0)[0], k)
+    assert np.array_equal(lvl[k], jump[:, k].argmax(axis=0) + 2)
+    # the exact backend gives the same codes inside the float64 horizon
+    assert np.array_equal(codes, sl.lift_side_codes(path[None, :], p, levels, backend="exact"))
+    # no seam at any level outside |c| = 2^(1 / (p - 1))
+    far = math.log(2.0 ** (1.0 / (p - 1)) * 1.001) + 1j * theta[::10]
+    assert (sl.lift_side_codes(far[None, :], p, 60, backend="exact") == 0).all()
+
+
+def test_lift_classify_band_and_safe_depth():
+    res = {"n": np.array([0, 5, 0, 7, 0]), "nw": np.array([0, 2, 3, 0, 4]), "nu": np.array([0, 0, 0, 9, 6])}
+    assert sl.lift_classify(res).tolist() == [0, 1, 2, 3, 3]
+    assert abs(sl.band_half_width(2.5) - 2 * math.pi / 3) < 1e-15
+    assert abs(sl.band_half_width(sl.PHI) - math.pi * sl.PHI) < 1e-12
+    assert sl.band_half_width(1.0) == float("inf") and sl.band_half_width(0.5 + 2j) == float("inf")
+    # below the first false escapes seen in session S0 (n = 59 for p = 2, n = 38 for p = 3)
+    assert sl.lift_safe_depth(2) == 37 and sl.lift_safe_depth(3) == 24
+    assert sl.lift_safe_depth(2.5) == 28 and sl.lift_safe_depth(sl.PHI) == 53
+    assert sl.lift_safe_depth(2, theta1=40 * math.pi) < sl.lift_safe_depth(2)
+    assert sl.lift_safe_depth(0.9) == 10 ** 9
+    # the trapped band at small |c|: |arg c| < 120 deg for p = 2.5, exactly
+    th = np.radians(np.array([-179.0, -121.0, -119.0, 0.0, 119.0, 121.0, 179.0]))
+    cls = sl.lift_classify(sl.lifted_escape((math.log(0.1) + 1j * th)[None, :], 2.5, 300, backend="exact"))[0]
+    assert cls.tolist() == [2, 2, 0, 0, 0, 2, 2]
+
+
+def test_lift_orbit_mp():
+    import mpmath as mp
+
+    g = 0.3 + 2.0j
+    ws = sl.lift_orbit_mp(g, 2.5, 12, dps=40)
+    ref, n, _ = sl.lift_orbit_py(g, 2.5, 12)
+    assert len(ws) == len(ref) == n                                # both stop at the escaping term
+    for a, b in zip(ws, ref):
+        assert abs(complex(a) - b) < 1e-9 * (1 + abs(b))
+    assert len(sl.lift_orbit_mp(g, 2.5, 12, dps=40, stop_at_escape=False)) == 12
+    inside = sl.lift_orbit_mp(-2.0 + 0.5j, "phi", 30, dps=40)
+    assert len(inside) == 30 and isinstance(inside[-1], mp.mpc)
+    assert abs(complex(inside[-1]) - sl.lift_orbit_py(-2.0 + 0.5j, sl.PHI, 30)[0][-1]) < 1e-9
+
+
+def test_phase_rgb_and_show_as_jpeg(tmp_path, monkeypatch):
+    import matplotlib.pyplot as plt
+
+    rgb = sl.phase_rgb(np.array([[0.0, 1.0], [np.nan, -3.0]]), np.array([[0.0, 2 * math.pi + 1.0], [1.0, np.inf]]))
+    assert rgb.shape == (2, 2, 3) and rgb.min() >= 0.0 and rgb.max() <= 1.0
+    assert np.allclose(rgb[1, 0], 0.5) and np.allclose(rgb[1, 1], 0.5)          # non-finite input is grey
+    same = sl.phase_rgb(np.zeros(3), np.array([1.0, 1.0 + 2 * math.pi, 1.0 - 4 * math.pi]))
+    assert np.allclose(same, same[0])                                           # the hue is the angle mod 2 pi
+    assert not np.allclose(sl.phase_rgb(np.zeros(1), np.array([2.0])), same[0])
+    monkeypatch.setattr(sl, "FIG", tmp_path / "fig")
+    fig, ax = plt.subplots()
+    ax.imshow(rgb)
+    path = sl.show_as_jpeg(fig, "portrait")
+    assert path == tmp_path / "fig" / "portrait.png" and path.stat().st_size > 500
+    assert plt.get_fignums() == []

@@ -37,7 +37,7 @@ open scratch/sheet_dynamics.html
 | `sheetlib.py` | Shared kernels and helpers used by every entry |
 | `tools/nb.py` | Tool that builds, runs and checks the notebook |
 | `tests/` | pytest tests for `sheetlib.py` and `tools/nb.py` |
-| `results/` | `<ID>.json` per session, `E2_centres.json`, `gallery_candidates.json`, figures in `fig/` |
+| `results/` | `<ID>.json` per session, `E2_centres.json`, `E3_classes.npz`, `gallery_candidates.json`, figures in `fig/` |
 | `backups/` | A copy of the notebook after each finished session |
 | `renders/` | Final gallery renders (empty until session F2) |
 | `scratch/` | Throwaway exploration scripts, ignored by git |

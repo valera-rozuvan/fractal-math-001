@@ -37,5 +37,91 @@
   },
   "thumb": "results/fig/E2_cand_phase_unrolled.png",
   "note": "Phase portrait of z_6 for p = phi over four sheets: every centre is a point where all hues meet, the seams of the lift run from each centre to Re gamma = -infinity, and no two sheets are alike."
+ },
+ {
+  "id": "E3_seam_tree",
+  "session": "E3",
+  "params": {
+   "map": "power",
+   "p": 2.5,
+   "view": "gamma (unrolled)",
+   "re": [
+    -0.75,
+    0.55
+   ],
+   "im": [
+    1.35,
+    3.05
+   ],
+   "max_iter": 200,
+   "branch": "z-anchored lift",
+   "backend": "exact",
+   "colouring": "smooth escape count"
+  },
+  "thumb": "results/fig/E3_cand_seam_tree.png",
+  "note": "The seam tree above the level-2 centre: the escape count of the lift is torn into fans that meet at the centres. The honest picture of what the lift leaves near the set."
+ },
+ {
+  "id": "E3_lambda_plane",
+  "session": "E3",
+  "params": {
+   "map": "power",
+   "p": 2.5,
+   "view": "lambda = c^(p-1)",
+   "center": [
+    -0.4,
+    0.0
+   ],
+   "width": 5.0,
+   "max_iter": 200,
+   "branch": "c-anchored lift (zeta -> lambda zeta^p + 1, principal power)",
+   "backend": "float",
+   "colouring": "smooth escape count"
+  },
+  "thumb": "results/fig/E3_cand_lambda_plane.png",
+  "note": "The whole c-anchored picture of z^2.5 + c in its own parameter: one sheet, no period, a level-2 seam hidden by mirror symmetry."
+ },
+ {
+  "id": "E3_winding_frontier",
+  "session": "E3",
+  "params": {
+   "map": "power",
+   "p": 2.5,
+   "view": "c",
+   "center": [
+    -0.42,
+    0.0
+   ],
+   "width": 0.36,
+   "max_iter": 2000,
+   "branch": "z-anchored lift",
+   "backend": "exact (needed: float64 gives a different picture here)",
+   "colouring": "smooth escape count, winding region flat"
+  },
+  "thumb": "results/fig/E3_cand_winding_frontier.png",
+  "note": "Where the winding region meets the escaping one: tiles of constant sheet itinerary that break up into dust."
+ },
+ {
+  "id": "E3_unrolled_lift",
+  "session": "E3",
+  "params": {
+   "map": "power",
+   "p": "phi",
+   "view": "gamma (unrolled, shown on its side)",
+   "re": [
+    -2.5,
+    1.5
+   ],
+   "im": [
+    "-pi",
+    "7pi"
+   ],
+   "max_iter": 200,
+   "branch": "z-anchored lift",
+   "backend": "fixed",
+   "colouring": "smooth escape count"
+  },
+  "thumb": "results/fig/E3_cand_unrolled_lift.png",
+  "note": "Scene C under the lift: four sheets of z^phi + c, none like another; beside it the c-anchored picture repeats with period 2 pi / (p - 1)."
  }
 ]

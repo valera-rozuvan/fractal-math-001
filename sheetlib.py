@@ -1255,3 +1255,580 @@ def continue_along_path_mp(gammas, p, n_levels, w0=None, tol=0.25, dps=40, max_h
             substeps.append(count)
             ok.append(good)
     return w_out, {"ok": ok, "substeps": substeps, "itin": np.array(itin_out, dtype=np.int64), "dw": dw_out}
+
+
+# --------------------------------------------------------------------------
+# lifted iteration, compiled (session E3)
+# --------------------------------------------------------------------------
+# State on the cover: w_n = rho_n + i Theta_n, Theta_n the unwrapped angle.
+# Two rules (plan section 5.3):
+#   z-anchored  w' = p w + Log(1 + X),      X = c exp(-p w)    cut where X in (-inf, -1]
+#   c-anchored  w' = gamma + Log(1 + Y),    Y = exp(p w) / c   cut where Y in (-inf, -1]
+# Three backends for the z-anchored rule:
+#   "float"  w in complex128. Theta_n grows like p^n, so the phase of X is lost
+#            once |p Theta_n| passes THETA_SAFE; such pixels are flagged in `nu`.
+#   "exact"  Re p = a / b rational. Theta / 2 pi = k + t with k an exact
+#            multi-limb integer and t a float in (-1/2, 1/2]. a k = Q b + R, so
+#            the phase needs only R / b and Q carries forward.
+#   "fixed"  any real Re p, given to as many bits as the depth needs: p k is a
+#            multi-limb product, split into integer and fractional part.
+
+THETA_SAFE = math.exp(28.0)    # |p Theta| above which the float64 phase is not trusted (set in E3)
+LIMB_BITS = 30
+LIMB_BASE = 1 << LIMB_BITS
+LIMB_MASK = LIMB_BASE - 1
+
+
+@njit(cache=True)
+def _limbs_mul_small(mag, n, a):
+    """mag[0:n] *= a, limbs of 30 bits, 0 <= a < 2^31. Returns the new length, -1 if mag is too short."""
+    carry = 0
+    for i in range(n):
+        v = mag[i] * a + carry
+        mag[i] = v & LIMB_MASK
+        carry = v >> LIMB_BITS
+    while carry > 0:
+        if n == mag.shape[0]:
+            return -1
+        mag[n] = carry & LIMB_MASK
+        carry = carry >> LIMB_BITS
+        n += 1
+    while n > 0 and mag[n - 1] == 0:
+        n -= 1
+    return n
+
+
+@njit(cache=True)
+def _limbs_divmod_small(mag, n, b):
+    """mag[0:n] //= b in place, 1 <= b < 2^31. Returns (new length, remainder)."""
+    rem = 0
+    for i in range(n - 1, -1, -1):
+        v = (rem << LIMB_BITS) | mag[i]
+        q = v // b
+        mag[i] = q
+        rem = v - q * b
+    while n > 0 and mag[n - 1] == 0:
+        n -= 1
+    return n, rem
+
+
+@njit(cache=True)
+def _limbs_add_small(mag, n, sign, m):
+    """(sign * mag[0:n]) += m for a signed integer m with |m| < 2^30.
+
+    sign is +1 or -1; zero is n = 0. Returns (new length, new sign); the
+    length is -1 if mag is too short.
+    """
+    if m == 0:
+        return n, sign
+    am = abs(m)
+    if n == 0:
+        mag[0] = am
+        return 1, (1 if m > 0 else -1)
+    if (m > 0) == (sign > 0):
+        carry = am
+        i = 0
+        while carry > 0:
+            if i == n:
+                if n == mag.shape[0]:
+                    return -1, sign
+                mag[n] = 0
+                n += 1
+            v = mag[i] + carry
+            mag[i] = v & LIMB_MASK
+            carry = v >> LIMB_BITS
+            i += 1
+        return n, sign
+    if n == 1 and mag[0] < am:
+        mag[0] = am - mag[0]
+        return 1, -sign
+    borrow = am
+    i = 0
+    while borrow > 0:
+        v = mag[i] - borrow
+        if v < 0:
+            mag[i] = v + LIMB_BASE
+            borrow = 1
+        else:
+            mag[i] = v
+            borrow = 0
+        i += 1
+    while n > 0 and mag[n - 1] == 0:
+        n -= 1
+    return n, sign
+
+
+@njit(cache=True)
+def _limbs_to_float(mag, n):
+    """mag[0:n] as a float (inf beyond about 1e308)."""
+    v = 0.0
+    for i in range(n - 1, -1, -1):
+        v = v * LIMB_BASE + mag[i]
+    return v
+
+
+@njit(cache=True)
+def _limbs_mul_fixed(mag, n, pc, n_frac, work):
+    """mag[0:n] <- floor(mag * P / 2^(30 n_frac)), P the limbs pc. Returns (new length, fractional part).
+
+    The fractional part of mag * P / 2^(30 n_frac) is returned as a float in
+    [0, 1], from its leading 90 bits. work needs n + len(pc) + 1 limbs. The
+    length is -1 if mag is too short for the result.
+    """
+    if n == 0:
+        return 0, 0.0
+    n_pc = pc.shape[0]
+    total = n + n_pc
+    for q in range(total):
+        work[q] = 0
+    for i in range(n):
+        mi = mag[i]
+        carry = 0
+        for j in range(n_pc):
+            v = work[i + j] + mi * pc[j] + carry
+            work[i + j] = v & LIMB_MASK
+            carry = v >> LIMB_BITS
+        work[i + n_pc] = carry
+    frac = 0.0
+    for q in range(max(0, n_frac - 3), n_frac):
+        frac = (work[q] + frac) / LIMB_BASE
+    new_n = total - n_frac
+    while new_n > 0 and work[n_frac + new_n - 1] == 0:
+        new_n -= 1
+    if new_n > mag.shape[0]:
+        return -1, frac
+    for q in range(new_n):
+        mag[q] = work[n_frac + q]
+    return new_n, frac
+
+
+@njit(parallel=True, cache=True)
+def lifted_escape_kernel(gamma, p, anchor, max_iter, band, theta_safe, full,
+                         mu, n_out, nw_out, nu_out, b_out, rho_out, t_out, codes):
+    """Float64 lift. anchor 0: z-anchored, 1: c-anchored. Fills the output arrays (see lifted_escape)."""
+    ny, nx = gamma.shape
+    lnp = np.log(np.abs(p))
+    n_codes = codes.shape[0]
+    half_pi = 0.5 * np.pi
+    for j in prange(ny):
+        for i in range(nx):
+            g = gamma[j, i]
+            mu[j, i] = np.nan
+            n_out[j, i] = 0
+            nw_out[j, i] = 0
+            nu_out[j, i] = 0
+            if full:
+                b_out[j, i] = complex(np.nan, np.nan)
+                rho_out[j, i] = np.nan
+                t_out[j, i] = np.nan
+            if not (np.isfinite(g.real) and np.isfinite(g.imag)):
+                continue                      # c = 0: interior by definition
+            g0 = complex(g.real, g.imag - TWO_PI * np.ceil((g.imag - np.pi) / TWO_PI))
+            w = g
+            nw = 0
+            nu = 0
+            scale = 1.0 + 0.0j                # p^(n-1)
+            for n in range(1, max_iter + 1):
+                if not (np.isfinite(w.real) and np.isfinite(w.imag)):
+                    break
+                if w.real > ESCAPE_RHO:
+                    mu[j, i] = n - np.log(min(w.real, 1e300) / ESCAPE_RHO) / lnp
+                    n_out[j, i] = n
+                    break
+                if nw == 0 and anchor == 0 and np.abs(w.imag) > band:
+                    nw = n
+                if n == max_iter:
+                    break
+                u = p * w
+                if anchor == 0:
+                    d = g0 - u                # log of X on some sheet
+                    if d.real < -36.0:
+                        ell = np.exp(d)       # |X| < 3e-16: its phase does not matter
+                    else:
+                        if nu == 0 and np.abs(u.imag) > theta_safe:
+                            nu = n            # the phase of X is needed and is not trusted
+                        if d.real > 36.0:
+                            ell = complex(d.real, d.imag - TWO_PI * np.ceil((d.imag - np.pi) / TWO_PI))
+                        else:
+                            ell = np.log(1.0 + np.exp(d))
+                    w = u + ell
+                else:
+                    d = u - g                 # log of Y on some sheet
+                    if d.real < -36.0:
+                        ell = np.exp(d)
+                    else:
+                        if nu == 0 and np.abs(d.imag) > theta_safe:
+                            nu = n
+                        if d.real > 36.0:
+                            ell = complex(d.real, d.imag - TWO_PI * np.ceil((d.imag - np.pi) / TWO_PI))
+                        else:
+                            ell = np.log(1.0 + np.exp(d))
+                    w = g + ell
+                if n < n_codes and np.abs(ell.imag) > half_pi:
+                    codes[n, j, i] = 1 if ell.imag >= 0.0 else -1
+                scale = scale * p
+            nw_out[j, i] = nw
+            nu_out[j, i] = nu
+            if full:
+                b_out[j, i] = w / scale
+                rho_out[j, i] = w.real
+                x = w.imag / TWO_PI
+                t_out[j, i] = x - np.ceil(x - 0.5)
+
+
+@njit(parallel=True, cache=True)
+def lifted_escape_exact_kernel(gamma, mode, a, b, pc, n_frac, p_re, p_im, max_iter, n_limbs, band, full,
+                               mu, n_out, nw_out, nu_out, b_out, rho_out, t_out, codes):
+    """z-anchored lift with an exact sheet index. mode 0: Re p = a / b; mode 1: fixed-point limbs pc.
+
+    Theta_n / 2 pi = k + t, k = sign * mag (limbs), t in (-1/2, 1/2]. Fills the
+    output arrays (see lifted_escape).
+    """
+    ny, nx = gamma.shape
+    lnp = np.log(np.hypot(p_re, p_im))
+    p_c = complex(p_re, p_im)
+    n_codes = codes.shape[0]
+    half_pi = 0.5 * np.pi
+    for j in prange(ny):
+        mag = np.zeros(n_limbs, dtype=np.int64)
+        work = np.zeros(n_limbs + pc.shape[0] + 2, dtype=np.int64)
+        for i in range(nx):
+            g = gamma[j, i]
+            mu[j, i] = np.nan
+            n_out[j, i] = 0
+            nw_out[j, i] = 0
+            nu_out[j, i] = 0
+            if full:
+                b_out[j, i] = complex(np.nan, np.nan)
+                rho_out[j, i] = np.nan
+                t_out[j, i] = np.nan
+            if not (np.isfinite(g.real) and np.isfinite(g.imag)):
+                continue                      # c = 0: interior by definition
+            x = g.imag / TWO_PI
+            k0 = np.ceil(x - 0.5)
+            t = x - k0                        # Im gamma = 2 pi (k0 + t)
+            t0 = t                            # Log c = Re gamma + 2 pi i t0
+            rho = g.real
+            n_k = 0
+            sign = 1
+            if k0 != 0.0:
+                mag[0] = np.int64(np.abs(k0))
+                n_k = 1
+                if k0 < 0.0:
+                    sign = -1
+            nw = 0
+            nu = 0
+            scale = 1.0 + 0.0j                # p^(n-1)
+            for n in range(1, max_iter + 1):
+                if not np.isfinite(rho):
+                    break
+                if rho > ESCAPE_RHO:
+                    mu[j, i] = n - np.log(min(rho, 1e300) / ESCAPE_RHO) / lnp
+                    n_out[j, i] = n
+                    break
+                if nw == 0:
+                    if n_k > 1:
+                        nw = n
+                    elif n_k == 1:
+                        if TWO_PI * np.abs(sign * mag[0] + t) > band:
+                            nw = n
+                    elif TWO_PI * np.abs(t) > band:
+                        nw = n
+                if n == max_iter:
+                    break
+                # u = p w: rho_u + 2 pi i (sign Q + f)
+                rho_u = p_re * rho
+                if p_im != 0.0:
+                    rho_u -= p_im * TWO_PI * (sign * _limbs_to_float(mag, n_k) + t)
+                if mode == 0:
+                    n_k = _limbs_mul_small(mag, n_k, a)
+                    if n_k < 0:
+                        nu = n
+                        break
+                    n_k, rem = _limbs_divmod_small(mag, n_k, b)
+                    frac = rem / b
+                else:
+                    n_k, frac = _limbs_mul_fixed(mag, n_k, pc, n_frac, work)
+                    if n_k < 0:
+                        nu = n
+                        break
+                f = sign * frac + p_re * t + p_im * rho / TWO_PI
+                # d = Log c - u; its imaginary part is needed mod 2 pi only
+                d_re = g.real - rho_u
+                fr = t0 - f
+                d_im = TWO_PI * (fr - np.ceil(fr - 0.5))
+                if d_re > 36.0:               # |X| huge: Log(1 + X) = Log X to rounding
+                    rho = g.real
+                    l_im = d_im
+                elif d_re < -36.0:            # |X| tiny: Log(1 + X) = X to rounding
+                    e = np.exp(d_re)
+                    rho = rho_u + e * np.cos(d_im)
+                    l_im = e * np.sin(d_im)
+                else:
+                    ell = np.log(1.0 + np.exp(complex(d_re, d_im)))
+                    rho = rho_u + ell.real
+                    l_im = ell.imag
+                if n < n_codes and np.abs(l_im) > half_pi:
+                    codes[n, j, i] = 1 if l_im >= 0.0 else -1
+                s = f + l_im / TWO_PI
+                m = np.ceil(s - 0.5)
+                t = s - m
+                n_k, sign = _limbs_add_small(mag, n_k, sign, np.int64(m))
+                if n_k < 0:
+                    nu = n
+                    break
+                scale = scale * p_c
+            nw_out[j, i] = nw
+            nu_out[j, i] = nu
+            if full:
+                kf = 0.0
+                if n_k > 0:
+                    kf = sign * _limbs_to_float(mag, n_k)
+                b_out[j, i] = complex(rho, TWO_PI * (kf + t)) / scale
+                rho_out[j, i] = rho
+                t_out[j, i] = t
+
+
+EXACT_EXPONENTS = ("phi", "plastic")
+
+
+def _exact_real(p, frac_bits):
+    """floor(p * 2^frac_bits) as a Python integer, p given exactly.
+
+    p: an int, a Fraction, a float (taken as the binary number it is), one of
+    the names in EXACT_EXPONENTS, or a function of no arguments that returns an
+    mpmath real at the working precision.
+    """
+    from fractions import Fraction
+
+    if isinstance(p, str) or callable(p):
+        import mpmath as mp
+
+        with mp.workprec(int(frac_bits) + 96):
+            if callable(p):
+                v = p()
+            elif p == "phi":
+                v = +mp.phi
+            elif p == "plastic":
+                r = mp.sqrt(69)
+                v = (mp.cbrt(9 + r) + mp.cbrt(9 - r)) / mp.cbrt(18)
+            else:
+                raise ValueError("unknown exponent name %r" % (p,))
+            return int(mp.floor(mp.ldexp(v, int(frac_bits))))
+    fr = Fraction(p)
+    return (fr.numerator << int(frac_bits)) // fr.denominator
+
+
+def band_half_width(p):
+    """pi / (Re p - 1): outside |Theta| <= this the unwrapped angle can only grow (inf for Re p <= 1)."""
+    pr = complex(p).real
+    return math.pi / (pr - 1.0) if pr > 1.0 else float("inf")
+
+
+def lift_safe_depth(p, theta1=math.pi, theta_safe=THETA_SAFE):
+    """Levels the float64 lift can be run for ANY start angle |Im gamma| <= theta1.
+
+    |Theta_n| <= |p|^(n-1) (theta1 + pi / (|p| - 1)); the phase is trusted while
+    |p Theta_n| <= theta_safe. A pixel whose orbit stays in the band, or
+    escapes early, is good far beyond this depth: see `nu` of lifted_escape.
+    """
+    a = abs(complex(p))
+    if a <= 1.0:
+        return 10 ** 9
+    return max(1, int(math.log(theta_safe / (a * (theta1 + math.pi / (a - 1.0)))) / math.log(a)) + 1)
+
+
+def lifted_escape(gamma, p, max_iter, anchor="z", backend="float", exact_p=None, theta_safe=None,
+                  full=True, n_codes=0):
+    """Escape data of the lifted iteration w_1 = gamma (plan section 5.3), compiled.
+
+    gamma: complex array of log c on any sheet (for a c-plane grid pass
+    np.log(c)); a non-finite gamma (c = 0) is interior. p: exponent.
+    anchor: "z" (cut where c / z^p in (-inf, -1]) or "c" (cut where
+    z^p / c in (-inf, -1]; float backend only, its angle stays within pi of
+    Im gamma).
+    backend:
+      "float"  complex128 state. Pixels at which a phase was needed after
+               |p Theta| passed theta_safe (default THETA_SAFE) are flagged.
+      "exact"  Re p rational, exact sheet index. exact_p gives the real part
+               as a Fraction; default is the float Re p itself, which must
+               then have a small denominator (2.5 does, 7 / 3 does not).
+      "fixed"  any Re p. exact_p: a Fraction, a float, "phi", "plastic", or a
+               function returning an mpmath real; default the float Re p,
+               taken as the binary number it is.
+    full=False skips b, rho and t (saves memory on large grids).
+    n_codes: if > 0 also return `codes` as lift_side_codes does, for levels
+    2 .. n_codes.
+
+    Returns a dict of arrays shaped like gamma:
+      mu, n   smooth count and escape index of the RADIAL escape (rho_n > 46),
+              with the conventions of principal_escape
+      nw      first level n with |Theta_n| > pi / (Re p - 1), 0 if none: from
+              there on the angle only grows ("winding escape"); z rule only
+      nu      0 if the pixel is resolved, else the level at which it stopped
+              being (float: phase lost; exact / fixed: out of limbs)
+      b       w_n / p^(n-1) at the last level reached (the escape level, or
+              max_iter): the approximation of B = lim w_n / p^(n-1)
+      rho, t  ln|z_n| and Theta_n / 2 pi mod 1 in (-1/2, 1/2] at that level
+    """
+    gamma = np.asarray(gamma, dtype=np.complex128)
+    shape = gamma.shape
+    g2 = np.ascontiguousarray(gamma.reshape(-1, shape[-1]) if gamma.ndim >= 2 else gamma.reshape(1, -1))
+    p = complex(p)
+    if anchor not in ("z", "c"):
+        raise ValueError("unknown anchor %r" % (anchor,))
+    if backend not in ("float", "exact", "fixed"):
+        raise ValueError("unknown backend %r" % (backend,))
+    if anchor == "c" and backend != "float":
+        raise ValueError("the c-anchored lift keeps its angle bounded: use backend='float'")
+    big = g2.shape if full else (1, 1)
+    out = {
+        "mu": np.empty(g2.shape, dtype=np.float64), "n": np.empty(g2.shape, dtype=np.int32),
+        "nw": np.empty(g2.shape, dtype=np.int32), "nu": np.empty(g2.shape, dtype=np.int32),
+        "b": np.empty(big, dtype=np.complex128), "rho": np.empty(big, dtype=np.float64),
+        "t": np.empty(big, dtype=np.float64),
+    }
+    codes = np.zeros((max(1, int(n_codes)),) + g2.shape, dtype=np.int8)
+    band = band_half_width(p)
+    if backend == "float":
+        ts = float(THETA_SAFE if theta_safe is None else theta_safe)
+        lifted_escape_kernel(g2, p, 0 if anchor == "z" else 1, int(max_iter), band, ts, bool(full),
+                             out["mu"], out["n"], out["nw"], out["nu"], out["b"], out["rho"], out["t"], codes)
+    else:
+        from fractions import Fraction
+
+        if p.real <= 0.0:
+            raise ValueError("the exact backends need Re p > 0")
+        finite = g2.imag[np.isfinite(g2.imag)]
+        if finite.size and np.abs(finite).max() > 1e8:
+            raise ValueError("Im gamma is too large for the sheet index of the start value")
+        n_limbs = int((int(max_iter) * max(0.0, math.log2(p.real)) + 64.0) / LIMB_BITS) + 4
+        if backend == "exact":
+            fr = Fraction(p.real if exact_p is None else exact_p)
+            if fr.denominator >= 2 ** 31 or fr.numerator >= 2 ** 31:
+                raise ValueError("Re p is not a small fraction: pass exact_p=Fraction(a, b)")
+            if abs(float(fr) - p.real) > 1e-12 * abs(p.real):
+                raise ValueError("exact_p does not match p")
+            a, b, p_re = int(fr.numerator), int(fr.denominator), float(fr)
+            pc, n_frac, mode = np.zeros(1, dtype=np.int64), 0, 0
+        else:
+            n_frac = n_limbs + 3
+            big_p = _exact_real(p.real if exact_p is None else exact_p, LIMB_BITS * n_frac)
+            if abs(big_p / float(2 ** (LIMB_BITS * n_frac)) - p.real) > 1e-12 * abs(p.real):
+                raise ValueError("exact_p does not match p")
+            limbs = []
+            while big_p:
+                limbs.append(big_p & LIMB_MASK)
+                big_p >>= LIMB_BITS
+            pc = np.array(limbs + [0] * max(0, n_frac + 1 - len(limbs)), dtype=np.int64)
+            a, b, p_re, mode = 1, 1, p.real, 1
+        lifted_escape_exact_kernel(g2, mode, a, b, pc, int(n_frac), p_re, p.imag, int(max_iter), n_limbs, band,
+                                   bool(full), out["mu"], out["n"], out["nw"], out["nu"], out["b"], out["rho"],
+                                   out["t"], codes)
+    for key in ("mu", "n", "nw", "nu"):
+        out[key] = out[key].reshape(shape)
+    for key in ("b", "rho", "t"):
+        out[key] = out[key].reshape(shape) if full else None
+    if int(n_codes) > 0:
+        out["codes"] = codes.reshape((codes.shape[0],) + shape)
+    return out
+
+
+def lift_side_codes(gamma, p, n_levels, backend="float", exact_p=None):
+    """On which side of its cut the lift's logarithm lies, for w_2 .. w_L.
+
+    The z-anchored rule takes w_{n+1} = p w_n + Log(1 + X_n) with the principal
+    Log, so w_{n+1} is cut where 1 + X_n = z_{n+1} / z_n^p is negative real.
+    Returns int8 of shape (L,) + gamma.shape; entry m - 1 belongs to w_m:
+    +1 where Re(1 + X_{m-1}) < 0 and Im >= 0, -1 where Re < 0 and Im < 0, 0
+    elsewhere (always 0 for w_1 and from the escape level on). Feed it to
+    first_crossing_level: the result is the level of the first w that jumps
+    between two neighbouring pixels (0 if none). With the float backend the
+    codes are only meaningful inside the float64 horizon.
+    """
+    res = lifted_escape(gamma, p, int(n_levels), backend=backend, exact_p=exact_p, full=False,
+                        n_codes=int(n_levels))
+    return res["codes"]
+
+
+def lift_classify(res):
+    """Class map from the output of lifted_escape (z-anchored).
+
+    0 trapped: no radial escape and the angle never left the band
+    1 radial escape
+    2 winding escape: no radial escape, but the angle left the band
+    3 unresolved (nu > 0): nothing is known about the pixel
+    """
+    cls = np.where(res["n"] > 0, 1, np.where(res["nw"] > 0, 2, 0)).astype(np.uint8)
+    cls[res["nu"] > 0] = 3
+    return cls
+
+
+def lift_orbit_mp(gamma, p, n_levels, dps=60, stop_at_escape=True):
+    """mpmath reference of the pointwise z-anchored lift: [w_1, ..., w_m] as mpmath numbers.
+
+    gamma: complex (taken as the binary number it is) or an mpmath number.
+    p: a number, or anything _exact_real accepts by name ("phi", "plastic").
+    Stops after the first w with Re w > ESCAPE_RHO unless stop_at_escape is
+    False. dps must cover the size of Theta_n: about log10(|p|^n) + 20.
+    """
+    import mpmath as mp
+
+    with mp.workdps(int(dps)):
+        if isinstance(p, str):
+            pm = mp.mpf(_exact_real(p, 4 * int(dps) + 64)) / mp.mpf(2) ** (4 * int(dps) + 64)
+        elif isinstance(p, (mp.mpf, mp.mpc)):
+            pm = p
+        else:
+            pm = mp.mpmathify(p)
+        g = gamma if isinstance(gamma, (mp.mpf, mp.mpc)) else mp.mpmathify(complex(gamma))
+        g = mp.mpc(g)
+        ws = [g]
+        for _ in range(int(n_levels) - 1):
+            if stop_at_escape and ws[-1].real > ESCAPE_RHO:
+                break
+            u = pm * ws[-1]
+            ws.append(u + mp.log(1 + mp.exp(g - u)))
+        return ws
+
+
+# --------------------------------------------------------------------------
+# phase portraits (moved here from entry E2 in session E3)
+# --------------------------------------------------------------------------
+
+def phase_rgb(logabs, arg):
+    """Phase portrait colours: hue is the argument, brightness steps at every doubling of the modulus.
+
+    logabs = ln|z| and arg = any argument of z (unwrapped is fine), arrays of
+    one shape. Non-finite input is grey. Returns float RGB, shape + (3,).
+    """
+    from matplotlib.colors import hsv_to_rgb
+
+    hue = (np.asarray(arg, dtype=np.float64) / TWO_PI) % 1.0
+    la = np.asarray(logabs, dtype=np.float64) / math.log(2.0)
+    val = 0.62 + 0.38 * (la - np.floor(la))
+    bad = ~np.isfinite(hue) | ~np.isfinite(val)
+    rgb = hsv_to_rgb(np.stack([np.where(bad, 0.0, hue), np.full(hue.shape, 0.9), np.where(bad, 0.0, val)], axis=-1))
+    rgb[bad] = 0.5
+    return rgb
+
+
+def show_as_jpeg(fig, name, quality=90):
+    """Save a figure as PNG under results/fig and show it in the notebook as JPEG, then close it.
+
+    Figures full of fine colour stripes take about four times the space as PNG.
+    """
+    import io
+
+    import matplotlib.pyplot as plt
+
+    path = save_fig(fig, name)
+    buf = io.BytesIO()
+    fig.savefig(buf, format="jpeg", dpi=100, bbox_inches="tight", pil_kwargs={"quality": quality})
+    try:
+        from IPython.display import Image as _Image
+        _display(_Image(data=buf.getvalue(), format="jpeg"))
+    except ImportError:
+        pass
+    plt.close(fig)
+    return path
