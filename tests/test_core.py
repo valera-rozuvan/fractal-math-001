@@ -1080,3 +1080,351 @@ def test_phase_rgb_and_show_as_jpeg(tmp_path, monkeypatch):
     path = sl.show_as_jpeg(fig, "portrait")
     assert path == tmp_path / "fig" / "portrait.png" and path.stat().st_size > 500
     assert plt.get_fignums() == []
+
+
+# ------------------------------------------------- session E4: neighbour continuation
+
+E4_WINDOW = ((-0.75, 0.55), (1.35, 3.05))            # the seam-tree window of plan section 7.1
+E4_CENTRE = 2j * math.pi / 3                          # zero of z_2 for p = 2.5
+
+
+def _valid_tree(shape, order, parent):
+    ny, nx = shape
+    order = np.asarray(order)
+    parent = np.asarray(parent)
+    assert np.array_equal(np.sort(order), np.arange(ny * nx))
+    pos = np.empty(ny * nx, dtype=np.int64)
+    pos[order] = np.arange(ny * nx)
+    child = np.nonzero(parent >= 0)[0]
+    assert (pos[parent[child]] < pos[child]).all()
+    step = np.abs(child // nx - parent[child] // nx) + np.abs(child % nx - parent[child] % nx)
+    assert (step == 1).all()
+
+
+def test_tree_builders():
+    shape = (7, 9)
+    for towards, seeds in (("left", 7), ("right", 7), ("up", 9), ("down", 9)):
+        order, parent = sl.tree_sweep(shape, towards)
+        _valid_tree(shape, order, parent)
+        assert (parent < 0).sum() == seeds
+    order, parent = sl.tree_sweep(shape, "left")
+    assert parent[0] == 1 and parent[8] == -1 and order[0] == 8
+    with pytest.raises(ValueError):
+        sl.tree_sweep(shape, "sideways")
+    order, parent = sl.tree_bfs(shape, [31])
+    _valid_tree(shape, order, parent)
+    assert order[0] == 31 and (parent < 0).sum() == 1
+    # the flood takes the pixels in the order of the key: with key = column it goes column by column
+    key = np.tile(np.arange(9.0), (7, 1))
+    order, parent = sl.tree_priority(key, np.arange(7) * 9)
+    _valid_tree(shape, order, parent)
+    assert (np.diff(order % 9) >= 0).all() and (parent < 0).sum() == 7
+    assert (parent[parent >= 0] % 9 == np.nonzero(parent >= 0)[0] % 9 - 1).all()      # parent: the neighbour with the smallest key
+    key[3, 4] = np.nan                                 # NaN counts as the largest key
+    order, parent = sl.tree_priority(key, [0])
+    _valid_tree(shape, order, parent)
+    assert order[-1] == 3 * 9 + 4
+    for bad in ([], [-1], [63]):
+        with pytest.raises(ValueError):
+            sl.tree_bfs(shape, bad)
+        with pytest.raises(ValueError):
+            sl.tree_priority(key, bad)
+
+
+def test_tree_inherit_and_tree_edges():
+    shape = (4, 5)
+    order, parent = sl.tree_sweep(shape, "left")
+    flag = np.zeros(shape, dtype=bool)
+    flag[1, 3] = True
+    out = sl.tree_inherit(order, parent, flag)
+    expect = np.zeros(shape, dtype=bool)
+    expect[1, :4] = True                               # the pixel and everything to its left in the row
+    assert np.array_equal(out, expect)
+    tree_h, tree_v = sl.tree_edges(shape, parent)
+    assert tree_h.all() and not tree_v.any() and tree_h.shape == (4, 4) and tree_v.shape == (3, 5)
+    order, parent = sl.tree_bfs(shape, [7])
+    tree_h, tree_v = sl.tree_edges(shape, parent)
+    assert tree_h.sum() + tree_v.sum() == 19           # a spanning tree of 20 pixels
+
+
+def test_branch_escape_with_a_zero_itinerary_is_the_exact_lift():
+    g, _ = sl.grid_gamma(E4_WINDOW[0], E4_WINDOW[1], 60)
+    zero = np.zeros(g.shape + (11,), dtype=np.int8)
+    cases = ((g, 2.5, "exact", None, 200), (g + 2j * math.pi, sl.PHI, "fixed", "phi", 120), (g, 2 + 0.3j, "exact", None, 80))
+    for grid, p, backend, exact_p, depth in cases:
+        a = sl.lifted_escape(grid, p, depth, backend=backend, exact_p=exact_p)
+        b = sl.branch_escape(grid, p, zero, depth, backend=backend, exact_p=exact_p)
+        for key in ("mu", "n", "nw", "nu", "rho", "t", "b"):
+            assert np.array_equal(a[key], b[key], equal_nan=True), key
+    slim = sl.branch_escape(g, 2.5, zero, 50, full=False)
+    assert slim["b"] is None and slim["mu"].shape == g.shape
+    with pytest.raises(ValueError):
+        sl.branch_escape(g, 2.5, zero[:5], 50)
+    with pytest.raises(ValueError):
+        sl.branch_escape(g, 2.5, zero, 50, backend="float")
+    with pytest.raises(ValueError):
+        sl.branch_escape(g, 7 / 3, zero, 50)             # 7 / 3 as a float is not a small fraction
+
+
+def test_branch_escape_follows_the_itinerary():
+    # one sheet added to L_1 at one pixel: w_2 moves by 2 pi i, so z_3 = z_2^p + c changes sign in z_2^p (p = 5/2)
+    g = np.array([[0.1 + 2.0j, 0.1 + 2.0j]])
+    itin = np.zeros((1, 2, 4), dtype=np.int8)
+    itin[0, 1, 0] = 1
+    res = sl.branch_escape(g, 2.5, itin, 3)
+    w = sl.lift_init(g[0, 0], 2.5, 3)
+    z2 = cmath.exp(w[1])
+    assert abs(res["rho"][0, 0] - math.log(abs(cmath.exp(2.5 * w[1]) + cmath.exp(g[0, 0])))) < 1e-12
+    assert abs(res["rho"][0, 1] - math.log(abs(-cmath.exp(2.5 * w[1]) + cmath.exp(g[0, 0])))) < 1e-12
+    ws, dws, ell, n_ok = sl.branch_state(g[0, 1], 2.5, itin[0, 1])
+    assert n_ok == 4 and abs(ws[1] - (w[1] + 2j * math.pi)) < 1e-12 and abs(cmath.exp(ws[1]) - z2) < 1e-12
+    assert abs(ws[2].real - res["rho"][0, 1]) < 1e-12 and abs(ell[0] - (ws[1] - 2.5 * ws[0])) < 1e-12
+
+
+def test_row_march_is_continue_along_path():
+    g, _ = sl.grid_gamma(E4_WINDOW[0], E4_WINDOW[1], 48)
+    order, parent = sl.tree_sweep(g.shape, "left")
+    m = sl.march_branch(g, 2.5, 10, order, parent, budget=10 ** 6)
+    assert m["itin"].shape == g.shape + (9,) and m["itin"].dtype == np.int8
+    assert (m["status"][:, -1] == sl.MARCH_SEED).all() and (m["status"][:, :-1] == sl.MARCH_OK).all()
+    assert (m["n_trust"] == 9).all() and np.array_equal(m["gamma"], g)
+    assert (m["itin"] != 0).any()                      # the rows cross seams of the lift
+    for j in range(g.shape[0]):
+        w, info = sl.continue_along_path(g[j, ::-1], 2.5, 10)
+        assert info["ok"].all()
+        assert np.array_equal(info["itin"][::-1], m["itin"][j])
+        assert np.array_equal(info["substeps"][::-1], m["substeps"][j])
+    assert m["evals"][:, :-1].min() >= 2 and (m["evals"][:, -1] == 1).all()
+
+
+def test_row_march_matches_the_mpmath_twin():
+    g, _ = sl.grid_gamma((-0.2, 0.4), (2.3, 2.6), 30)
+    order, parent = sl.tree_sweep(g.shape, "left")
+    m = sl.march_branch(g, 2.5, 8, order, parent, budget=10 ** 6)
+    rows = [j for j in range(g.shape[0]) if (m["itin"][j] != 0).any()][:2]
+    assert rows                                        # a row that leaves the pointwise lift
+    for j in rows:
+        wm, info = sl.continue_along_path_mp(g[j, ::-1], 2.5, 8, dps=30)
+        assert all(info["ok"])
+        assert np.array_equal(info["itin"][::-1], m["itin"][j])
+
+
+def test_march_arguments_and_rules():
+    g, _ = sl.grid_gamma(E4_WINDOW[0], E4_WINDOW[1], 40)
+    order, parent = sl.tree_sweep(g.shape, "left")
+    full = sl.march_branch(g, 2.5, 16, order, parent, budget=10 ** 6)
+    assert (full["status"] != sl.MARCH_UNRESOLVED).all()
+    hyb = sl.march_branch(g, 2.5, 16, order, parent, rule="hybrid", budget=1)
+    reset = hyb["status"] == sl.MARCH_RESET
+    assert reset.any() and (hyb["status"] != sl.MARCH_UNRESOLVED).all()
+    assert not hyb["itin"][reset].any()                # a reset pixel carries the pointwise lift
+    one = sl.march_branch(g, 2.5, 16, order, parent, budget=0)
+    assert (one["substeps"][:, :-1] == 1).all() and (one["status"] == sl.MARCH_UNRESOLVED).any()
+    ok = (one["status"] == sl.MARCH_OK) & ~sl.tree_inherit(order, parent, one["status"] == sl.MARCH_UNRESOLVED)
+    assert np.array_equal(one["itin"][ok], full["itin"][ok])      # a resolved single step is the continuation
+    for rule in ("naive", "naive_w"):
+        nv = sl.march_branch(g, 2.5, 16, order, parent, rule=rule)
+        assert (nv["status"][:, :-1] == sl.MARCH_OK).all() and (nv["evals"][:, :-1] == 2).all()
+    # with the bailout of the naive rule at |z| = 2 the parent's data end sooner: more sheets fall back to the lift
+    far = g.real > 0.5                                 # out there the continuation is the lift anyway
+    nv2 = sl.march_branch(g, 2.5, 16, order, parent, rule="naive", known_rho=math.log(2.0))
+    assert not nv2["itin"][far].any() and not full["itin"][far].any()
+    with pytest.raises(ValueError):
+        sl.march_branch(g, 2.5, 16, order, parent, rule="other")
+    with pytest.raises(ValueError):
+        sl.march_branch(g, 2.5, 1, order, parent)
+    with pytest.raises(ValueError):
+        sl.march_branch(g[0], 2.5, 16, order, parent)
+    with pytest.raises(ValueError):
+        sl.march_branch(g, 2.5, 16, order, parent[:-1])
+
+
+def test_march_cuts_the_itinerary_at_the_float64_horizon():
+    # a winding orbit (Im gamma above the band, small |c|): the angle grows like p^n and the phase is lost
+    g = np.array([[-1.2 + 2.6j, -1.2 + 2.6j + 1e-3]])
+    order, parent = sl.tree_sweep(g.shape, "right")
+    m = sl.march_branch(g, 2.5, 60, order, parent)
+    assert 20 <= m["n_trust"].min() <= 30 and m["n_trust"].max() < 59
+    assert not m["itin"][0, 1, m["n_trust"][0, 1]:].any()
+    tight = sl.march_branch(g, 2.5, 60, order, parent, theta_safe=math.exp(10.0))
+    assert tight["n_trust"].max() < m["n_trust"].min()
+    w, dw, ell, n_ok = sl.branch_state(g[0, 0], 2.5, np.zeros(59, dtype=np.int8))
+    assert n_ok == m["n_trust"][0, 0]
+
+
+def test_a_sweep_leaves_one_slit_behind_the_level_two_centre():
+    # levels 1 and 2 only: the one centre in the window is the zero of z_2 at 2 pi i / 3, on a pixel corner
+    g, _ = sl.grid_gamma((-0.1, 0.1), (E4_CENTRE.imag - 0.1, E4_CENTRE.imag + 0.1), 40)
+    left_of_centre = g[0].real < 0
+    below = int((g[:, 0].imag < E4_CENTRE.imag).sum()) - 1          # the row just below the centre
+    for towards in ("left", "up"):
+        order, parent = sl.tree_sweep(g.shape, towards)
+        m = sl.march_branch(g, 2.5, 2, order, parent, budget=10 ** 6)
+        se = sl.branch_seam_levels(m["gamma"], 2.5, m["itin"], m["n_trust"], budget=10 ** 6)
+        assert se["lvl_h"].shape == (40, 39) and se["lvl_v"].shape == (39, 40)
+        assert (se["lvl_h"] >= 0).all() and (se["lvl_v"] >= 0).all()
+        if towards == "left":                           # rays from the right: the slit runs left from the centre
+            assert not se["lvl_h"].any()
+            jj, ii = np.nonzero(se["lvl_v"])
+            assert set(jj.tolist()) == {below} and (se["lvl_v"][jj, ii] == 2).all()
+            assert np.array_equal(np.sort(ii), np.nonzero(left_of_centre)[0])
+            assert not m["itin"].any()                  # along a row the lift has no seam: the branch is the lift
+        else:                                           # from below: the slit runs up from the centre
+            assert not se["lvl_v"].any()
+            jj, ii = np.nonzero(se["lvl_h"])
+            assert (g[jj, 0].imag > E4_CENTRE.imag).all() and len(set(ii.tolist())) == 1 and (se["lvl_h"][jj, ii] == 2).all()
+            assert m["itin"].any()                      # the columns left of the centre cross the seam of the lift
+    # with a third level z_3 jumps across the slit for p = 5/2, and for an integer exponent nothing does
+    order, parent = sl.tree_sweep(g.shape, "up")
+    m = sl.march_branch(g, 2.5, 3, order, parent, budget=10 ** 6)
+    se = sl.branch_seam_levels(m["gamma"], 2.5, m["itin"], m["n_trust"], budget=10 ** 6)
+    slit = se["lvl_h"] == 2
+    assert slit.sum() >= 15 and (se["zl_h"][slit] == 3).all()
+    g2, _ = sl.grid_gamma((-0.1, 0.1), (math.pi - 0.1, math.pi + 0.1), 40)      # p = 2: the zero of z_2 is c = -1
+    m = sl.march_branch(g2, 2, 6, order, parent, budget=10 ** 6)
+    se = sl.branch_seam_levels(m["gamma"], 2, m["itin"], m["n_trust"], budget=10 ** 6)
+    assert (se["lvl_h"] == 2).sum() >= 15 and not se["zl_h"].any() and not se["zl_v"].any()
+    with pytest.raises(ValueError):
+        sl.branch_seam_levels(g2, 2, m["itin"][:, :5])
+
+
+def test_seam_levels_report_unresolved_edges_and_sheets_of_gamma():
+    g, _ = sl.grid_gamma(E4_WINDOW[0], E4_WINDOW[1], 40)
+    zero = np.zeros(g.shape + (15,), dtype=np.int8)
+    quick = sl.branch_seam_levels(g, 2.5, zero)        # budget 0: one step per edge
+    slow = sl.branch_seam_levels(g, 2.5, zero, budget=10 ** 6)
+    assert (quick["lvl_h"] < 0).any() and (slow["lvl_h"] >= 0).all() and (slow["lvl_v"] >= 0).all()
+    known = quick["lvl_h"] >= 0
+    assert np.array_equal(quick["lvl_h"][known], slow["lvl_h"][known])
+    assert (slow["lvl_h"] > 0).any() and (slow["lvl_v"] > 0).any()     # the seams of the pointwise lift
+    # two rows on different sheets of gamma: a seam of level 1; z differs from level 2 on unless p is an integer
+    far = np.array([[1.0 + 0.5j, 1.1 + 0.5j], [1.0 + 0.5j + 2j * math.pi, 1.1 + 0.5j + 2j * math.pi]])
+    for p, z_level in ((2.5, 2), (2, 0)):
+        se = sl.branch_seam_levels(far, p, np.zeros((2, 2, 5), dtype=np.int8), budget=64)
+        assert (se["lvl_v"] == 1).all() and (se["zl_v"] == z_level).all() and not se["lvl_h"].any()
+
+
+@pytest.mark.parametrize("p", [2, 3])
+def test_any_tree_gives_the_classic_picture_for_integer_p(p):
+    c, _ = sl.grid_c(0j, 4.0, 60)
+    gl = np.log(c)
+    mu0, n0 = sl.principal_escape(c, p, 100)
+    border = np.zeros(c.shape, dtype=bool)
+    border[0, :] = border[-1, :] = border[:, 0] = border[:, -1] = True
+    seeds = np.nonzero(border.ravel())[0]
+    trees = [sl.tree_bfs(c.shape, [0]), sl.tree_sweep(c.shape, "left"), sl.tree_priority(np.where(n0 > 0, mu0, 1e6), seeds)]
+    runs = [sl.march_branch(gl, p, 20, o, pa) for o, pa in trees]
+    runs.append(sl.march_flood(gl, p, 20, seeds, key="count"))
+    runs.append(sl.march_flood(gl, p, 20, [0], key="-de"))
+    sheets = set()
+    for m in runs:
+        res = sl.branch_escape(m["gamma"], p, m["itin"], 100)
+        assert np.array_equal(res["n"], n0)
+        assert np.nanmax(np.abs(res["mu"] - mu0)) < 1e-2
+        se = sl.branch_seam_levels(m["gamma"], p, m["itin"], m["n_trust"], budget=64)
+        assert not se["zl_h"].any() and not se["zl_v"].any()         # seams of w, never of z
+        sheets |= set(np.rint((m["gamma"].imag - gl.imag) / (2 * math.pi)).astype(int).ravel().tolist())
+    assert len(sheets) > 1                             # some tree carried gamma around the origin
+
+
+def test_march_flood():
+    g, _ = sl.grid_gamma(E4_WINDOW[0], E4_WINDOW[1], 40)
+    ny, nx = g.shape
+    right = np.arange(ny) * nx + nx - 1
+    m = sl.march_flood(g, 2.5, 16, right, key="count", budget=10 ** 6)
+    _valid_tree(g.shape, m["order"], m["parent"])
+    assert set(m["order"][:ny].tolist()) == set(right.tolist())      # the seeds are flooded first
+    assert (m["status"].ravel()[right] == sl.MARCH_SEED).all()
+    assert (np.delete(m["status"].ravel(), right) == sl.MARCH_OK).all()
+    assert np.isfinite(m["key"]).all()
+    # every tree edge of the flood is a resolved continuation: no seam on a tree edge
+    se = sl.branch_seam_levels(m["gamma"], 2.5, m["itin"], m["n_trust"], budget=10 ** 6)
+    tree_h, tree_v = sl.tree_edges(g.shape, m["parent"])
+    assert not (se["lvl_h"][tree_h] != 0).any() and not (se["lvl_v"][tree_v] != 0).any()
+    # the same tree through march_branch gives the same branch
+    again = sl.march_branch(g, 2.5, 16, m["order"], m["parent"], budget=10 ** 6)
+    assert np.array_equal(again["itin"], m["itin"])
+    # the key of a pixel is the escape count of its own branch within the levels of the flood
+    res = sl.branch_escape(m["gamma"], 2.5, m["itin"], 16)
+    esc = res["n"] > 0
+    assert np.allclose(m["key"][esc], res["mu"][esc], atol=1e-6) and (m["key"][~esc] == 1e9).all()
+    inside = sl.march_flood(g, 2.5, 16, [0], key="-count")
+    _valid_tree(g.shape, inside["order"], inside["parent"])
+    assert inside["order"][0] == 0
+    hole = g.copy()
+    hole[5, 5] = complex(-np.inf, 0.0)                 # c = 0 is never reached
+    part = sl.march_flood(hole, 2.5, 16, right, key="-de")
+    assert part["order"].size == g.size - 1 and part["status"][5, 5] == sl.MARCH_CENTRE
+    with pytest.raises(ValueError):
+        sl.march_flood(g, 2.5, 16, right, key="other")
+    with pytest.raises(ValueError):
+        sl.march_flood(g, 2.5, 16, [])
+
+
+def test_refine_branch_keeps_the_branch():
+    lo, _ = sl.grid_gamma(E4_WINDOW[0], E4_WINDOW[1], 30, 40)
+    hi, _ = sl.grid_gamma(E4_WINDOW[0], E4_WINDOW[1], 60, 80)
+    order, parent = sl.tree_sweep(lo.shape, "left")
+    m = sl.march_branch(lo, 2.5, 12, order, parent, budget=10 ** 6)
+    rf = sl.refine_branch(m["gamma"], m["itin"], hi, 2.5, n_trust_lo=m["n_trust"], budget=10 ** 6)
+    assert rf["itin"].shape == hi.shape + (11,) and (rf["status"] == sl.MARCH_OK).all()
+    # continuing a fine pixel back to its coarse pixel gives the coarse branch
+    for j, i in ((7, 9), (40, 3), (63, 30), (20, 55)):
+        w0, _, _, _ = sl.branch_state(rf["gamma"][j, i], 2.5, rf["itin"][j, i])
+        w, info = sl.continue_along_path(np.array([hi[j, i], lo[j // 2, i // 2]]), 2.5, 12, w0=w0)
+        wc, _, _, _ = sl.branch_state(lo[j // 2, i // 2], 2.5, m["itin"][j // 2, i // 2])
+        assert info["ok"].all() and np.allclose(w[-1], wc, rtol=1e-9, atol=1e-9)
+    # where the coarse branch is the lift and no seam is near, the refined one is the lift too
+    far = hi.real > 0.5
+    assert not rf["itin"][far].any()
+    mu_lo = sl.branch_escape(m["gamma"], 2.5, m["itin"], 100)["mu"]
+    mu_hi = sl.branch_escape(rf["gamma"], 2.5, rf["itin"], 100)["mu"]
+    assert sl.cut_metric(mu_lo, mu_hi)["exterior_edges"] > 0
+    with pytest.raises(ValueError):
+        sl.refine_branch(m["gamma"], m["itin"], hi[:, :-1], 2.5)
+
+
+def test_lift_difficulty():
+    g, _ = sl.grid_gamma(E4_WINDOW[0], E4_WINDOW[1], 40)
+    d = sl.lift_difficulty(g, 2.5, 10)
+    w0, _ = sl.lift_orbit_np(g, 2.5, 10)
+    h = 1e-6
+    w1, _ = sl.lift_orbit_np(g + h, 2.5, 10)
+    with np.errstate(all="ignore"):
+        fd = np.abs(((w1[1:] - 2.5 * w1[:-1]) - (w0[1:] - 2.5 * w0[:-1])) / h)
+    fd = np.where(np.isfinite(fd), fd, 0.0).max(axis=0)
+    calm = d["d"] < 20
+    assert calm.sum() > 1000 and np.allclose(d["d"][calm], fd[calm], rtol=1e-3, atol=1e-6)
+    assert (d["level"][d["d"] > 0] >= 2).all() and d["level"].max() <= 10
+    n = sl.lifted_escape(g, 2.5, 10)["n"]
+    assert np.array_equal(np.isfinite(d["de"]), n > 0) and (d["de"][n > 0] > 0).all()
+    # next to a centre the logarithm moves like 1 / distance
+    near = sl.lift_difficulty(np.array([[E4_CENTRE + 1e-3, E4_CENTRE + 1e-5]]), 2.5, 3)["d"][0]
+    assert 500 < near[0] < 5000 and 50 < near[1] / near[0] < 200
+    hole = sl.lift_difficulty(np.array([[complex(-np.inf, 0.0)]]), 2.5, 5)
+    assert np.isnan(hole["d"][0, 0]) and np.isnan(hole["de"][0, 0])
+    with pytest.raises(ValueError):
+        sl.lift_difficulty(g, 2.5, 10, itin=np.zeros(g.shape + (3,), dtype=np.int8))
+
+
+def test_seams_in_use():
+    seams = {"lvl_h": np.array([[3, 3, -1, 0]]), "zl_h": np.array([[4, 4, 0, 0]]),
+             "lvl_v": np.zeros((0, 5), dtype=np.int32), "zl_v": np.zeros((0, 5), dtype=np.int32)}
+    n = np.array([[3, 2, 5, 0, 7]])                    # escape index; 0 = never
+    out = sl.seams_in_use(seams, n)
+    # edge 0: level 3 is not below 3 or 2: dropped. edge 1: below 5: kept. edge 2: unresolved stays
+    assert out["lvl_h"].tolist() == [[0, 3, -1, 0]] and out["zl_h"].tolist() == [[0, 4, 0, 0]]
+    assert out["lvl_v"].shape == (0, 5)
+    seams["lvl_h"][0, 3] = 40                          # next to a pixel that never escapes every level is in use
+    assert sl.seams_in_use(seams, n)["lvl_h"][0, 3] == 40
+    with pytest.raises(ValueError):
+        sl.seams_in_use(seams, n[:, :4])
+    # on a marched branch: the seams in use are a subset, and the slit behind a centre is partly out of use
+    g, _ = sl.grid_gamma(E4_WINDOW[0], E4_WINDOW[1], 60)
+    order, parent = sl.tree_sweep(g.shape, "left")
+    m = sl.march_branch(g, 2.5, 20, order, parent, budget=10 ** 6)
+    res = sl.branch_escape(m["gamma"], 2.5, m["itin"], 200)
+    se = sl.branch_seam_levels(m["gamma"], 2.5, m["itin"], m["n_trust"], budget=10 ** 6)
+    used = sl.seams_in_use(se, res["n"])
+    assert 0 < (used["lvl_v"] > 0).sum() < (se["lvl_v"] > 0).sum()
+    assert ((used["lvl_v"] > 0) <= (se["lvl_v"] > 0)).all()

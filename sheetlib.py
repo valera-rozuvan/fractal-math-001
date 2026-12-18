@@ -20,6 +20,7 @@ Rules
 * Every public function has a test in tests/.
 """
 import cmath
+import heapq
 import inspect
 import json
 import math
@@ -1832,3 +1833,1090 @@ def show_as_jpeg(fig, name, quality=90):
         pass
     plt.close(fig)
     return path
+
+
+# --------------------------------------------------------------------------
+# neighbour continuation on a grid (session E4)
+# --------------------------------------------------------------------------
+# A branch of the orbit on a grid is stored as an ITINERARY, one row of small
+# integers per pixel: itin[j, i, n] is the sheet of L = w_(n+2) - p w_(n+1)
+# relative to the pointwise z-anchored rule,
+#     w_(n+2) = p w_(n+1) + Log(1 + X) + 2 pi i itin[j, i, n].
+# All zeros is the lift of session E3. A change of itin[..., n] between two
+# neighbouring pixels of one branch is a seam of level n + 2 (w_(n+2) jumps).
+#
+# Every way of propagating a branch from pixel to pixel is a spanning tree
+# over the pixels (an order of visit and a parent for each pixel) plus a rule
+# for the step from parent to child:
+#   "substep"  adaptive continuation along the straight segment (the step of
+#              continue_along_path), at most `budget` accepted steps per edge
+#   "hybrid"   as "substep"; an edge that cannot be resolved within the budget
+#              resets the child to the pointwise lift (itin = 0)
+#   "naive"    one evaluation: every L on the sheet nearest the parent's L, up
+#              to the parent's escape index; the z-anchored rule after it
+#   "naive_w"  the same with w itself kept nearest the parent's w (the literal
+#              proposal; it fails where the angle grows)
+# The decisions are taken in float64. A level whose phase is needed after
+# |p Theta| has passed `theta_safe` is not trusted: the itinerary is cut there
+# (n_trust) and the pointwise rule is used from that level on.
+
+MARCH_THETA_SAFE = math.exp(24.0)     # phase error below 3e-6 rad at the last trusted level
+MARCH_OK, MARCH_UNRESOLVED, MARCH_CENTRE, MARCH_RESET, MARCH_SEED, MARCH_OVERFLOW = 0, 1, 2, 3, 4, 5
+MARCH_RULES = {"substep": 0, "naive": 1, "hybrid": 2, "naive_w": 3}
+
+
+@njit(cache=True)
+def _branch_state(g, p, mode, n_known, l_prev, w_prev, itin_in, theta_safe, w, dw, ell, s, itin):
+    """Branch state at gamma = g. The twin of _lift_state with three ways of choosing the sheets.
+
+    mode 0: L_n on the sheet nearest l_prev[n] for n < n_known, the z-anchored rule after that.
+    mode 1: the sheets itin_in[n] (rebuilds a stored branch; the arithmetic is that of mode 0).
+    mode 2: w_(n+1) on the sheet nearest w_prev[n + 1] for n < n_known, the z-anchored rule after.
+    Fills w, dw (length N), ell, s = |dL / dgamma| and itin (length N - 1).
+    Returns (fine, n_ok): fine is False when a value is not finite; n_ok is the number of
+    leading entries of ell whose phase is trusted in float64 (N - 1 if all are).
+    """
+    n_lev = w.shape[0]
+    w[0] = g
+    dw[0] = 1.0
+    fine = True
+    n_ok = n_lev - 1
+    for n in range(n_lev - 1):
+        u = p * w[n]
+        d = g - u
+        if d.real > 36.0:
+            e = np.exp(-d)
+            v = complex(d.real, d.imag - TWO_PI * np.ceil((d.imag - np.pi) / TWO_PI)) + e
+            q = 1.0 / (1.0 + e)
+        else:
+            x = np.exp(d)
+            if d.real < -36.0:
+                v = x
+            else:
+                v = np.log(1.0 + x)
+            q = x / (1.0 + x)
+        if n_ok == n_lev - 1 and d.real >= -36.0 and np.abs(u.imag) > theta_safe:
+            n_ok = n
+        if mode == 1:
+            k = float(itin_in[n])
+        elif n >= n_known:
+            k = 0.0
+        elif mode == 0:
+            k = np.floor((l_prev[n].imag - v.imag) / TWO_PI + 0.5)
+        else:
+            k = np.floor((w_prev[n + 1].imag - (u.imag + v.imag)) / TWO_PI + 0.5)
+        v = complex(v.real, v.imag + TWO_PI * k)
+        dl = q * (1.0 - p * dw[n])
+        ell[n] = v
+        s[n] = np.abs(dl)
+        itin[n] = k
+        w[n + 1] = u + v
+        dw[n + 1] = p * dw[n] + dl
+        if not (np.isfinite(v.real) and np.isfinite(v.imag) and np.isfinite(s[n])):
+            fine = False
+    return fine, n_ok
+
+
+@njit(cache=True)
+def _edge_step(ga, gb, p, tol, h_min, budget, theta_safe, n_ok, w, dw, ell, s, itin, wt, dwt, ellt, st, itint,
+               dummy_w, dummy_i):
+    """Continue the state (w, dw, ell, s, itin) from ga to gb along the straight segment.
+
+    The step of continue_kernel for one segment: halve until every trusted level n has
+    |dL_n / dgamma| |step| <= tol at both ends and |Delta L_n| <= 2 tol. When that cannot be
+    had (more than `budget` accepted steps, or a step below h_min of the segment), the rest of
+    the segment is taken in one unchecked step. Returns (failed, fine, n_ok, accepted, evaluations).
+    """
+    n_l = ell.shape[0]
+    seg = gb - ga
+    length = np.abs(seg)
+    t = 0.0
+    h = 1.0
+    count = 0
+    n_eval = 0
+    failed = False
+    fine = True
+    while t < 1.0:
+        if failed or t + h > 1.0:
+            h = 1.0 - t
+        tt = t + h
+        gt = gb if tt >= 1.0 else ga + tt * seg
+        fine, n_ok_t = _branch_state(gt, p, 0, n_l, ell, dummy_w, dummy_i, theta_safe, wt, dwt, ellt, st, itint)
+        n_eval += 1
+        accept = fine
+        if accept:
+            dg = length * h
+            for n in range(min(n_ok, n_ok_t)):
+                if s[n] * dg > tol or st[n] * dg > tol or np.abs(ellt[n] - ell[n]) > 2.0 * tol:
+                    accept = False
+                    break
+        if (not failed) and (not accept) and h > h_min and count < budget:
+            h = 0.5 * h
+            continue
+        if not accept:
+            failed = True
+        w[:] = wt
+        dw[:] = dwt
+        ell[:] = ellt
+        s[:] = st
+        itin[:] = itint
+        n_ok = min(n_ok, n_ok_t)
+        t = tt
+        count += 1
+        h = 2.0 * h
+    return failed, fine, n_ok, count, n_eval
+
+
+@njit(cache=True)
+def march_kernel(gamma, p, order, parent, rule, tol, max_halvings, budget, theta_safe, known_rho,
+                 itin, substeps, evals, status, n_trust, geff):
+    """Propagate a branch over a grid along a spanning tree. Fills the output arrays (see march_branch)."""
+    ny, nx = gamma.shape
+    n_l = itin.shape[2]
+    n_lev = n_l + 1
+    w = np.empty(n_lev, dtype=np.complex128)
+    dw = np.empty(n_lev, dtype=np.complex128)
+    ell = np.empty(n_l, dtype=np.complex128)
+    s = np.empty(n_l, dtype=np.float64)
+    kk = np.empty(n_l, dtype=np.float64)
+    wt = np.empty(n_lev, dtype=np.complex128)
+    dwt = np.empty(n_lev, dtype=np.complex128)
+    ellt = np.empty(n_l, dtype=np.complex128)
+    st = np.empty(n_l, dtype=np.float64)
+    kt = np.empty(n_l, dtype=np.float64)
+    dummy_w = np.zeros(n_lev, dtype=np.complex128)
+    dummy_l = np.zeros(n_l, dtype=np.complex128)
+    dummy_i = np.zeros(n_l, dtype=np.int8)
+    h_min = 2.0 ** (-max_halvings)
+    for q in range(order.shape[0]):
+        idx = order[q]
+        j = idx // nx
+        i = idx - j * nx
+        g = gamma[j, i]
+        geff[j, i] = g
+        par = parent[idx]
+        fine = False
+        n_ok = 0
+        if par >= 0:
+            pj = par // nx
+            pi_ = par - pj * nx
+            ga = geff[pj, pi_]
+            fine, n_ok = _branch_state(ga, p, 1, n_l, dummy_l, dummy_w, itin[pj, pi_], theta_safe, w, dw, ell, s, kk)
+            n_ok = min(n_ok, n_trust[pj, pi_])
+            if fine and np.isfinite(g.imag):           # the child on the sheet of gamma nearest the parent's
+                g = complex(g.real, g.imag + TWO_PI * np.floor((ga.imag - g.imag) / TWO_PI + 0.5))
+                geff[j, i] = g
+        if not fine:                                   # a seed, or a parent that sits on a centre
+            fine, n_ok = _branch_state(g, p, 1, n_l, dummy_l, dummy_w, dummy_i, theta_safe, w, dw, ell, s, kk)
+            for n in range(n_l):
+                itin[j, i, n] = 0
+            substeps[j, i] = 0
+            evals[j, i] = 1 if par < 0 else 2
+            status[j, i] = MARCH_SEED if par < 0 else MARCH_CENTRE
+            n_trust[j, i] = n_ok
+            continue
+        n_eval = 1
+        count = 1
+        failed = False
+        if rule == 1 or rule == 3:                     # naive: one evaluation, the parent's data up to its escape
+            n_known = n_l
+            for n in range(n_lev):
+                if w[n].real > known_rho:
+                    n_known = n
+                    break
+            fine, n_ok_t = _branch_state(g, p, 0 if rule == 1 else 2, n_known, ell, w, dummy_i, theta_safe,
+                                         wt, dwt, ellt, st, kt)
+            n_eval += 1
+            n_ok = min(n_ok, n_ok_t)
+            kk[:] = kt
+        else:
+            failed, fine, n_ok, count, more = _edge_step(geff[pj, pi_], g, p, tol, h_min, budget, theta_safe, n_ok,
+                                                         w, dw, ell, s, kk, wt, dwt, ellt, st, kt, dummy_w, dummy_i)
+            n_eval += more
+        code = MARCH_OK
+        if not fine:
+            code = MARCH_CENTRE
+        elif failed:
+            code = MARCH_RESET if rule == 2 else MARCH_UNRESOLVED
+        if code == MARCH_OK or code == MARCH_UNRESOLVED:
+            for n in range(n_ok):
+                if np.abs(kk[n]) > 127.0:
+                    code = MARCH_OVERFLOW
+        if code == MARCH_OK or code == MARCH_UNRESOLVED:
+            for n in range(n_l):
+                itin[j, i, n] = np.int8(kk[n]) if n < n_ok else 0
+        else:                                          # fall back to the pointwise lift at this pixel
+            fine, n_ok = _branch_state(g, p, 1, n_l, dummy_l, dummy_w, dummy_i, theta_safe, wt, dwt, ellt, st, kt)
+            n_eval += 1
+            for n in range(n_l):
+                itin[j, i, n] = 0
+        substeps[j, i] = count
+        evals[j, i] = n_eval
+        status[j, i] = code
+        n_trust[j, i] = n_ok
+
+
+def march_branch(gamma, p, n_levels, order, parent, rule="substep", tol=0.25, budget=64, max_halvings=40,
+                 theta_safe=None, known_rho=ESCAPE_RHO):
+    """Propagate a branch of the orbit over a grid, pixel to pixel, along a spanning tree.
+
+    gamma: (ny, nx) complex grid of log c. A seed stays on the sheet it is given on; every
+    other pixel is moved to the sheet of gamma nearest its parent's, so a grid of the c-plane
+    (pass np.log(c)) is carried around the origin correctly. p: exponent. n_levels = N: the
+    branch carries w_1 .. w_N.
+    order, parent: the tree, from tree_sweep, tree_bfs or tree_priority. order lists the flat
+    pixel indices in the order of visit; parent[idx] is the flat index of the pixel a pixel is
+    continued from (it must come earlier in order), or -1 for a seed. A seed takes the
+    pointwise z-anchored lift.
+    rule: "substep", "hybrid", "naive" or "naive_w" (see the comment above). tol is the
+    step tolerance of continue_along_path. budget: the most accepted steps per edge;
+    budget = 0 is one unchecked evaluation with all of the parent's levels.
+    known_rho (naive rules only): the parent's orbit counts as known up to its first level
+    with ln|z| above this (default: the escape radius; ln 2 mimics a classic bailout).
+
+    Returns a dict:
+      itin      int8 (ny, nx, N - 1), the branch (zeros beyond n_trust)
+      substeps  accepted steps on the edge from the parent (0 for a seed)
+      evals     orbit evaluations spent on the pixel (the pointwise lift costs 1)
+      status    MARCH_OK, MARCH_UNRESOLVED (the edge could not be resolved, the value is the
+                unchecked nearest sheet), MARCH_CENTRE (not finite: the lift is used),
+                MARCH_RESET (hybrid: unresolved, reset to the lift), MARCH_SEED,
+                MARCH_OVERFLOW (a sheet beyond +-127: the lift is used)
+      n_trust   number of leading itinerary entries that are trusted (N - 1 if all)
+      gamma     the grid on the cover: the input, each pixel on the sheet it was reached on.
+                Pass this, not the input, to branch_escape and branch_seam_levels.
+    """
+    gamma = np.ascontiguousarray(np.asarray(gamma, dtype=np.complex128))
+    if gamma.ndim != 2:
+        raise ValueError("gamma must be a 2-D grid")
+    if rule not in MARCH_RULES:
+        raise ValueError("unknown rule %r" % (rule,))
+    n_lev = int(n_levels)
+    if n_lev < 2:
+        raise ValueError("need at least two levels")
+    ny, nx = gamma.shape
+    order = np.ascontiguousarray(np.asarray(order, dtype=np.int64).ravel())
+    parent = np.ascontiguousarray(np.asarray(parent, dtype=np.int64).ravel())
+    if parent.size != ny * nx or order.size > ny * nx:
+        raise ValueError("order and parent do not fit the grid")
+    out = {"itin": np.zeros((ny, nx, n_lev - 1), dtype=np.int8), "substeps": np.zeros((ny, nx), dtype=np.int32),
+           "evals": np.zeros((ny, nx), dtype=np.int32), "status": np.full((ny, nx), MARCH_SEED, dtype=np.uint8),
+           "n_trust": np.zeros((ny, nx), dtype=np.int16), "gamma": gamma.copy()}
+    ts = float(MARCH_THETA_SAFE if theta_safe is None else theta_safe)
+    march_kernel(gamma, complex(p), order, parent, MARCH_RULES[rule], float(tol), int(max_halvings), int(budget), ts,
+                 float(known_rho), out["itin"], out["substeps"], out["evals"], out["status"], out["n_trust"], out["gamma"])
+    return out
+
+
+FLOOD_KEYS = {"count": (0, 1.0), "-count": (0, -1.0), "de": (1, 1.0), "-de": (1, -1.0)}
+
+
+@njit(cache=True)
+def _orbit_key(w, dw, lnp, kind):
+    """Escape count (kind 0) or gamma-plane distance estimate (kind 1) of a float64 state.
+
+    An orbit that does not escape within the levels of the state counts as 1e9 and has the
+    distance 0.
+    """
+    for n in range(w.shape[0]):
+        if w[n].real > ESCAPE_RHO:
+            if kind == 0:
+                return (n + 1) - np.log(min(w[n].real, 1e300) / ESCAPE_RHO) / lnp
+            a = np.abs(dw[n])
+            if a > 0.0 and np.isfinite(a):
+                return w[n].real / a
+            return 0.0
+    return 1e9 if kind == 0 else 0.0
+
+
+@njit(cache=True)
+def flood_kernel(gamma, p, seeds, kind, sign, tol, max_halvings, budget, theta_safe,
+                 itin, substeps, evals, status, n_trust, geff, order, parent, key_out):
+    """Fast marching: flood from the seeds, always taking the reached pixel with the smallest key."""
+    ny, nx = gamma.shape
+    n_l = itin.shape[2]
+    n_lev = n_l + 1
+    lnp = np.log(np.abs(p))
+    w = np.empty(n_lev, dtype=np.complex128)
+    dw = np.empty(n_lev, dtype=np.complex128)
+    ell = np.empty(n_l, dtype=np.complex128)
+    s = np.empty(n_l, dtype=np.float64)
+    kk = np.empty(n_l, dtype=np.float64)
+    w2 = np.empty(n_lev, dtype=np.complex128)
+    dw2 = np.empty(n_lev, dtype=np.complex128)
+    ell2 = np.empty(n_l, dtype=np.complex128)
+    s2 = np.empty(n_l, dtype=np.float64)
+    k2 = np.empty(n_l, dtype=np.float64)
+    wt = np.empty(n_lev, dtype=np.complex128)
+    dwt = np.empty(n_lev, dtype=np.complex128)
+    ellt = np.empty(n_l, dtype=np.complex128)
+    st = np.empty(n_l, dtype=np.float64)
+    kt = np.empty(n_l, dtype=np.float64)
+    dummy_w = np.zeros(n_lev, dtype=np.complex128)
+    dummy_l = np.zeros(n_l, dtype=np.complex128)
+    dummy_i = np.zeros(n_l, dtype=np.int8)
+    h_min = 2.0 ** (-max_halvings)
+    state = np.zeros(ny * nx, dtype=np.uint8)          # 0 not reached, 1 offered, 2 done, 3 seed
+    heap = [(0.0, np.int64(0))]
+    heap.pop()
+    for q in range(seeds.shape[0]):
+        sd = seeds[q]
+        j = sd // nx
+        i = sd - j * nx
+        g = gamma[j, i]
+        if state[sd] != 0 or not (np.isfinite(g.real) and np.isfinite(g.imag)):
+            continue
+        fine, n_ok = _branch_state(g, p, 1, n_l, dummy_l, dummy_w, dummy_i, theta_safe, w, dw, ell, s, kk)
+        state[sd] = 3
+        parent[sd] = -1
+        key_out[j, i] = sign * _orbit_key(w, dw, lnp, kind)
+        status[j, i] = MARCH_SEED if fine else MARCH_CENTRE
+        n_trust[j, i] = n_ok
+        evals[j, i] = 1
+        heapq.heappush(heap, (-np.inf, sd))            # seeds first
+    count = 0
+    while len(heap) > 0:
+        kv, idx = heapq.heappop(heap)
+        if state[idx] == 2:
+            continue
+        state[idx] = 2
+        order[count] = idx
+        count += 1
+        j = idx // nx
+        i = idx - j * nx
+        g0 = geff[j, i]
+        fine0, n_ok0 = _branch_state(g0, p, 1, n_l, dummy_l, dummy_w, itin[j, i], theta_safe, w, dw, ell, s, kk)
+        n_ok0 = min(n_ok0, n_trust[j, i])
+        evals[j, i] += 1
+        for d in range(4):
+            jj = j + (1 if d == 1 else (-1 if d == 3 else 0))
+            ii = i + (1 if d == 0 else (-1 if d == 2 else 0))
+            if jj < 0 or jj >= ny or ii < 0 or ii >= nx:
+                continue
+            nb = jj * nx + ii
+            if state[nb] >= 2:
+                continue
+            gb = gamma[jj, ii]
+            if not (np.isfinite(gb.real) and np.isfinite(gb.imag)):
+                continue
+            code = MARCH_CENTRE
+            cnt = 0
+            n_ok = 0
+            gc = gb
+            if fine0:
+                gc = complex(gb.real, gb.imag + TWO_PI * np.floor((g0.imag - gb.imag) / TWO_PI + 0.5))
+                w2[:] = w
+                dw2[:] = dw
+                ell2[:] = ell
+                s2[:] = s
+                k2[:] = kk
+                failed, fine, n_ok, cnt, more = _edge_step(g0, gc, p, tol, h_min, budget, theta_safe, n_ok0,
+                                                           w2, dw2, ell2, s2, k2, wt, dwt, ellt, st, kt, dummy_w, dummy_i)
+                evals[jj, ii] += more
+                if fine:
+                    code = MARCH_UNRESOLVED if failed else MARCH_OK
+                    for n in range(n_ok):
+                        if np.abs(k2[n]) > 127.0:
+                            code = MARCH_OVERFLOW
+            if code != MARCH_OK and code != MARCH_UNRESOLVED:      # offer the pointwise lift instead
+                fine, n_ok = _branch_state(gc, p, 1, n_l, dummy_l, dummy_w, dummy_i, theta_safe, w2, dw2, ell2, s2, k2)
+                evals[jj, ii] += 1
+            key = sign * _orbit_key(w2, dw2, lnp, kind)
+            better = state[nb] == 0
+            if not better:
+                old_good = status[jj, ii] == MARCH_OK
+                new_good = code == MARCH_OK
+                better = (new_good and not old_good) or (new_good == old_good and key < key_out[jj, ii])
+            if better:
+                state[nb] = 1
+                for n in range(n_l):
+                    itin[jj, ii, n] = np.int8(k2[n]) if (n < n_ok and code <= MARCH_UNRESOLVED) else 0
+                geff[jj, ii] = gc
+                status[jj, ii] = code
+                n_trust[jj, ii] = n_ok
+                substeps[jj, ii] = cnt
+                parent[nb] = idx
+                key_out[jj, ii] = key
+                heapq.heappush(heap, (key, np.int64(nb)))
+    return count
+
+
+def march_flood(gamma, p, n_levels, seeds, key="count", tol=0.25, budget=64, max_halvings=40, theta_safe=None):
+    """Fast marching: propagate a branch from the seed pixels, in the order of a key of the branch itself.
+
+    Each flooded pixel offers its branch, continued along the edge (rule "substep" of
+    march_branch), to its 4-neighbours; a pixel keeps the offer with the smallest key (a
+    resolved offer beats an unresolved one) and the reached pixel with the smallest key is
+    flooded next. The key is computed from the offered branch, in float64, within n_levels:
+      "count"   escape count, lowest first: from the exterior inwards
+      "-count"  highest first: from the inside outwards
+      "-de"     distance estimate rho / |W'|, largest first: from the exterior inwards
+      "de"      smallest first: from the inside outwards
+    seeds: flat pixel indices; they take the pointwise lift and are flooded first.
+    Returns the dict of march_branch plus `order`, `parent` (the tree that was grown) and
+    `key` (ny, nx). A pixel with a non-finite gamma is never reached (status MARCH_CENTRE).
+    """
+    gamma = np.ascontiguousarray(np.asarray(gamma, dtype=np.complex128))
+    if gamma.ndim != 2:
+        raise ValueError("gamma must be a 2-D grid")
+    if key not in FLOOD_KEYS:
+        raise ValueError("unknown key %r" % (key,))
+    n_lev = int(n_levels)
+    if n_lev < 2:
+        raise ValueError("need at least two levels")
+    ny, nx = gamma.shape
+    seeds = np.ascontiguousarray(np.asarray(seeds, dtype=np.int64).ravel())
+    if seeds.size == 0 or seeds.min() < 0 or seeds.max() >= ny * nx:
+        raise ValueError("seeds must be flat pixel indices of the grid")
+    out = {"itin": np.zeros((ny, nx, n_lev - 1), dtype=np.int8), "substeps": np.zeros((ny, nx), dtype=np.int32),
+           "evals": np.zeros((ny, nx), dtype=np.int32), "status": np.full((ny, nx), MARCH_CENTRE, dtype=np.uint8),
+           "n_trust": np.zeros((ny, nx), dtype=np.int16), "gamma": gamma.copy(),
+           "key": np.full((ny, nx), np.nan, dtype=np.float64)}
+    order = np.empty(ny * nx, dtype=np.int64)
+    parent = np.full(ny * nx, -1, dtype=np.int64)
+    kind, sign = FLOOD_KEYS[key]
+    ts = float(MARCH_THETA_SAFE if theta_safe is None else theta_safe)
+    count = flood_kernel(gamma, complex(p), seeds, kind, sign, float(tol), int(max_halvings), int(budget), ts,
+                         out["itin"], out["substeps"], out["evals"], out["status"], out["n_trust"], out["gamma"],
+                         order, parent, out["key"])
+    out["order"] = order[:count].copy()
+    out["parent"] = parent
+    return out
+
+
+@njit(parallel=True, cache=True)
+def refine_kernel(gamma_lo, itin_lo, n_trust_lo, gamma_hi, p, factor, tol, max_halvings, budget, theta_safe,
+                  itin, status, n_trust, geff):
+    ny, nx = gamma_hi.shape
+    n_l = itin.shape[2]
+    n_lev = n_l + 1
+    h_min = 2.0 ** (-max_halvings)
+    for j in prange(ny):
+        w = np.empty(n_lev, dtype=np.complex128)
+        dw = np.empty(n_lev, dtype=np.complex128)
+        ell = np.empty(n_l, dtype=np.complex128)
+        s = np.empty(n_l, dtype=np.float64)
+        kk = np.empty(n_l, dtype=np.float64)
+        wt = np.empty(n_lev, dtype=np.complex128)
+        dwt = np.empty(n_lev, dtype=np.complex128)
+        ellt = np.empty(n_l, dtype=np.complex128)
+        st = np.empty(n_l, dtype=np.float64)
+        kt = np.empty(n_l, dtype=np.float64)
+        dummy_w = np.zeros(n_lev, dtype=np.complex128)
+        dummy_l = np.zeros(n_l, dtype=np.complex128)
+        dummy_i = np.zeros(n_l, dtype=np.int8)
+        pj = j // factor
+        for i in range(nx):
+            pi_ = i // factor
+            g = gamma_hi[j, i]
+            ga = gamma_lo[pj, pi_]
+            fine, n_ok = _branch_state(ga, p, 1, n_l, dummy_l, dummy_w, itin_lo[pj, pi_], theta_safe, w, dw, ell, s, kk)
+            n_ok = min(n_ok, n_trust_lo[pj, pi_])
+            failed = False
+            if fine and np.isfinite(g.imag):
+                g = complex(g.real, g.imag + TWO_PI * np.floor((ga.imag - g.imag) / TWO_PI + 0.5))
+                failed, fine, n_ok, count, more = _edge_step(ga, g, p, tol, h_min, budget, theta_safe, n_ok,
+                                                             w, dw, ell, s, kk, wt, dwt, ellt, st, kt, dummy_w, dummy_i)
+            code = MARCH_OK
+            if not fine:
+                code = MARCH_CENTRE
+            elif failed:
+                code = MARCH_UNRESOLVED
+            else:
+                for n in range(n_ok):
+                    if np.abs(kk[n]) > 127.0:
+                        code = MARCH_OVERFLOW
+            if code == MARCH_OK or code == MARCH_UNRESOLVED:
+                for n in range(n_l):
+                    itin[j, i, n] = np.int8(kk[n]) if n < n_ok else 0
+            else:
+                fine, n_ok = _branch_state(g, p, 1, n_l, dummy_l, dummy_w, dummy_i, theta_safe, wt, dwt, ellt, st, kt)
+                for n in range(n_l):
+                    itin[j, i, n] = 0
+            geff[j, i] = g
+            status[j, i] = code
+            n_trust[j, i] = n_ok
+
+
+def refine_branch(gamma_lo, itin_lo, gamma_hi, p, n_trust_lo=None, tol=0.25, budget=64, max_halvings=40,
+                  theta_safe=None):
+    """The same branch on a finer grid: every fine pixel is continued from the coarse pixel it lies in.
+
+    gamma_lo: the coarse grid on the cover (the `gamma` of march_branch), itin_lo its branch;
+    gamma_hi: a grid of exactly `factor` times the resolution (factor = 2, 3, ...). The seams
+    of the coarse branch stay where they are, between the coarse pixels, so
+    cut_metric(mu_lo, mu_hi) scores one and the same function at both resolutions.
+    Returns a dict with itin, status, n_trust and gamma, as march_branch does.
+    """
+    gamma_lo = np.ascontiguousarray(np.asarray(gamma_lo, dtype=np.complex128))
+    gamma_hi = np.ascontiguousarray(np.asarray(gamma_hi, dtype=np.complex128))
+    itin_lo = np.ascontiguousarray(np.asarray(itin_lo, dtype=np.int8))
+    ny, nx = gamma_lo.shape
+    factor = gamma_hi.shape[0] // max(1, ny)
+    if factor < 1 or gamma_hi.shape != (factor * ny, factor * nx) or itin_lo.shape[:2] != (ny, nx):
+        raise ValueError("gamma_hi must be a whole multiple of the coarse grid")
+    if n_trust_lo is None:
+        n_trust_lo = np.full((ny, nx), itin_lo.shape[2], dtype=np.int16)
+    n_trust_lo = np.ascontiguousarray(np.asarray(n_trust_lo, dtype=np.int16))
+    out = {"itin": np.zeros(gamma_hi.shape + (itin_lo.shape[2],), dtype=np.int8),
+           "status": np.zeros(gamma_hi.shape, dtype=np.uint8), "n_trust": np.zeros(gamma_hi.shape, dtype=np.int16),
+           "gamma": gamma_hi.copy()}
+    ts = float(MARCH_THETA_SAFE if theta_safe is None else theta_safe)
+    refine_kernel(gamma_lo, itin_lo, n_trust_lo, gamma_hi, complex(p), int(factor), float(tol), int(max_halvings),
+                  int(budget), ts, out["itin"], out["status"], out["n_trust"], out["gamma"])
+    return out
+
+
+def tree_sweep(shape, towards="left"):
+    """Tree of a sweep: every pixel is continued from its neighbour on the side the sweep comes from.
+
+    towards "left": seeds are the right column and each row is marched from right to left
+    (in the gamma-plane: along rays from infinity). Also "right", "down", "up".
+    Returns (order, parent) for march_branch.
+    """
+    ny, nx = int(shape[0]), int(shape[1])
+    idx = np.arange(ny * nx, dtype=np.int64).reshape(ny, nx)
+    parent = np.full((ny, nx), -1, dtype=np.int64)
+    if towards == "left":
+        parent[:, :-1] = idx[:, 1:]
+        order = idx[:, ::-1].ravel()
+    elif towards == "right":
+        parent[:, 1:] = idx[:, :-1]
+        order = idx.ravel()
+    elif towards == "down":
+        parent[:-1, :] = idx[1:, :]
+        order = idx[::-1, :].ravel()
+    elif towards == "up":
+        parent[1:, :] = idx[:-1, :]
+        order = idx.ravel()
+    else:
+        raise ValueError("unknown direction %r" % (towards,))
+    return np.ascontiguousarray(order), parent.ravel()
+
+
+@njit(cache=True)
+def _tree_bfs_kernel(ny, nx, seeds, order, parent):
+    seen = np.zeros(ny * nx, dtype=np.uint8)
+    head = 0
+    tail = 0
+    for k in range(seeds.shape[0]):
+        if seen[seeds[k]] == 0:
+            seen[seeds[k]] = 1
+            parent[seeds[k]] = -1
+            order[tail] = seeds[k]
+            tail += 1
+    while head < tail:
+        idx = order[head]
+        head += 1
+        j = idx // nx
+        i = idx - j * nx
+        for d in range(4):
+            jj = j + (1 if d == 1 else (-1 if d == 3 else 0))
+            ii = i + (1 if d == 0 else (-1 if d == 2 else 0))
+            if jj < 0 or jj >= ny or ii < 0 or ii >= nx:
+                continue
+            nb = jj * nx + ii
+            if seen[nb] == 0:
+                seen[nb] = 1
+                parent[nb] = idx
+                order[tail] = nb
+                tail += 1
+    return tail
+
+
+def tree_bfs(shape, seeds):
+    """Breadth-first tree from the seed pixels (flat indices): each pixel is continued from the
+    4-neighbour that reached it first. Returns (order, parent) for march_branch."""
+    ny, nx = int(shape[0]), int(shape[1])
+    seeds = np.ascontiguousarray(np.asarray(seeds, dtype=np.int64).ravel())
+    if seeds.size == 0 or seeds.min() < 0 or seeds.max() >= ny * nx:
+        raise ValueError("seeds must be flat pixel indices of the grid")
+    order = np.empty(ny * nx, dtype=np.int64)
+    parent = np.full(ny * nx, -1, dtype=np.int64)
+    _tree_bfs_kernel(ny, nx, seeds, order, parent)
+    return order, parent
+
+
+@njit(cache=True)
+def _tree_priority_kernel(key, seeds, order, parent):
+    ny, nx = key.shape
+    state = np.zeros(ny * nx, dtype=np.uint8)          # 0 unseen, 1 queued, 2 done
+    heap = [(0.0, np.int64(0))]
+    heap.pop()
+    for k in range(seeds.shape[0]):
+        sd = seeds[k]
+        if state[sd] == 0:
+            state[sd] = 3                              # a seed in the queue
+            heapq.heappush(heap, (key[sd // nx, sd - (sd // nx) * nx], sd))
+    count = 0
+    while len(heap) > 0:
+        kv, idx = heapq.heappop(heap)
+        j = idx // nx
+        i = idx - j * nx
+        best = -1
+        best_key = np.inf
+        for d in range(4):
+            jj = j + (1 if d == 1 else (-1 if d == 3 else 0))
+            ii = i + (1 if d == 0 else (-1 if d == 2 else 0))
+            if jj < 0 or jj >= ny or ii < 0 or ii >= nx:
+                continue
+            nb = jj * nx + ii
+            if state[nb] == 2:
+                if best < 0 or key[jj, ii] < best_key:
+                    best = nb
+                    best_key = key[jj, ii]
+            elif state[nb] == 0:
+                state[nb] = 1
+                heapq.heappush(heap, (key[jj, ii], np.int64(nb)))
+        parent[idx] = -1 if state[idx] == 3 else best
+        state[idx] = 2
+        order[count] = idx
+        count += 1
+    return count
+
+
+def tree_priority(key, seeds):
+    """Flood from the seed pixels in the order of a key ("fast marching").
+
+    key: (ny, nx) real array; among the pixels that touch the flooded region the one with the
+    smallest key is taken next (NaN counts as the largest). Its parent is the flooded
+    4-neighbour with the smallest key. With key = escape count the flood runs from the
+    exterior inwards; with key = -count from the deepest pixel outwards.
+    Returns (order, parent) for march_branch.
+    """
+    key = np.asarray(key, dtype=np.float64)
+    if key.ndim != 2:
+        raise ValueError("key must be a 2-D array")
+    key = np.ascontiguousarray(np.where(np.isnan(key), np.inf, key))
+    ny, nx = key.shape
+    seeds = np.ascontiguousarray(np.asarray(seeds, dtype=np.int64).ravel())
+    if seeds.size == 0 or seeds.min() < 0 or seeds.max() >= ny * nx:
+        raise ValueError("seeds must be flat pixel indices of the grid")
+    order = np.empty(ny * nx, dtype=np.int64)
+    parent = np.full(ny * nx, -1, dtype=np.int64)
+    _tree_priority_kernel(key, seeds, order, parent)
+    return order, parent
+
+
+@njit(cache=True)
+def _tree_inherit_kernel(order, parent, flag, out):
+    for q in range(order.shape[0]):
+        idx = order[q]
+        par = parent[idx]
+        out[idx] = flag[idx] or (par >= 0 and out[par])
+
+
+def tree_inherit(order, parent, flag):
+    """Which pixels have a flagged pixel on their path from the seed (themselves included).
+
+    flag: boolean array, one entry per pixel (any shape with ny * nx entries). Returns a boolean
+    array of the same shape. With flag = (status == MARCH_UNRESOLVED) the result marks the
+    pixels whose branch was handed down through an unresolved step.
+    """
+    flag = np.asarray(flag, dtype=np.bool_)
+    out = np.zeros(flag.size, dtype=np.bool_)
+    _tree_inherit_kernel(np.ascontiguousarray(np.asarray(order, dtype=np.int64).ravel()),
+                         np.ascontiguousarray(np.asarray(parent, dtype=np.int64).ravel()),
+                         np.ascontiguousarray(flag.ravel()), out)
+    return out.reshape(flag.shape)
+
+
+def tree_edges(shape, parent):
+    """Edge masks of a tree: (tree_h, tree_v), True where the two pixels of a 4-neighbour edge are
+    parent and child. Shapes (ny, nx - 1) and (ny - 1, nx), as the masks of cut_metric."""
+    ny, nx = int(shape[0]), int(shape[1])
+    par = np.asarray(parent, dtype=np.int64).reshape(ny, nx)
+    idx = np.arange(ny * nx, dtype=np.int64).reshape(ny, nx)
+    tree_h = (par[:, :-1] == idx[:, 1:]) | (par[:, 1:] == idx[:, :-1])
+    tree_v = (par[:-1, :] == idx[1:, :]) | (par[1:, :] == idx[:-1, :])
+    return tree_h, tree_v
+
+
+def branch_state(gamma, p, itin, theta_safe=None):
+    """The branch with a given itinerary at one point: (w, dw, ell, n_ok).
+
+    itin: N - 1 integers (a pixel's row of march_branch's `itin`). w, dw have length N,
+    ell = L (length N - 1); n_ok is the number of leading L that float64 can be trusted for.
+    """
+    itin = np.ascontiguousarray(np.asarray(itin, dtype=np.int8).ravel())
+    n_l = itin.size
+    w = np.empty(n_l + 1, dtype=np.complex128)
+    dw = np.empty(n_l + 1, dtype=np.complex128)
+    ell = np.empty(n_l, dtype=np.complex128)
+    s = np.empty(n_l, dtype=np.float64)
+    kk = np.empty(n_l, dtype=np.float64)
+    ts = float(MARCH_THETA_SAFE if theta_safe is None else theta_safe)
+    _, n_ok = _branch_state(complex(gamma), complex(p), 1, n_l, ell, w, itin, ts, w, dw, ell, s, kk)
+    return w, dw, ell, int(n_ok)
+
+
+@njit(parallel=True, cache=True)
+def branch_seam_kernel(gamma, p, itin, n_trust, tol, max_halvings, budget, theta_safe, lvl_h, lvl_v, zl_h, zl_v):
+    """Seams of a stored branch on the horizontal and vertical pixel edges (see branch_seam_levels)."""
+    ny, nx = gamma.shape
+    n_l = itin.shape[2]
+    n_lev = n_l + 1
+    h_min = 2.0 ** (-max_halvings)
+    for j in prange(ny):
+        w = np.empty(n_lev, dtype=np.complex128)
+        dw = np.empty(n_lev, dtype=np.complex128)
+        ell = np.empty(n_l, dtype=np.complex128)
+        s = np.empty(n_l, dtype=np.float64)
+        kk = np.empty(n_l, dtype=np.float64)
+        w2 = np.empty(n_lev, dtype=np.complex128)
+        dw2 = np.empty(n_lev, dtype=np.complex128)
+        ell2 = np.empty(n_l, dtype=np.complex128)
+        s2 = np.empty(n_l, dtype=np.float64)
+        k2 = np.empty(n_l, dtype=np.float64)
+        wt = np.empty(n_lev, dtype=np.complex128)
+        dwt = np.empty(n_lev, dtype=np.complex128)
+        ellt = np.empty(n_l, dtype=np.complex128)
+        st = np.empty(n_l, dtype=np.float64)
+        kt = np.empty(n_l, dtype=np.float64)
+        dummy_w = np.zeros(n_lev, dtype=np.complex128)
+        dummy_l = np.zeros(n_l, dtype=np.complex128)
+        dummy_i = np.zeros(n_l, dtype=np.int8)
+        for i in range(nx):
+            fine_a, n_ok_a = _branch_state(gamma[j, i], p, 1, n_l, dummy_l, dummy_w, itin[j, i], theta_safe,
+                                           w, dw, ell, s, kk)
+            n_ok_a = min(n_ok_a, n_trust[j, i])
+            for e in range(2):
+                jb = j + e
+                ib = i + 1 - e
+                if jb >= ny or ib >= nx:
+                    continue
+                lvl = 0
+                zl = 0
+                gb = gamma[jb, ib]
+                if not (fine_a and np.isfinite(gb.imag)):
+                    lvl = -1
+                else:
+                    w2[:] = w
+                    dw2[:] = dw
+                    ell2[:] = ell
+                    s2[:] = s
+                    k2[:] = kk
+                    turn = np.floor((gamma[j, i].imag - gb.imag) / TWO_PI + 0.5)
+                    gc = complex(gb.real, gb.imag + TWO_PI * turn)      # b on the sheet reached from a
+                    failed, fine, n_ok, count, more = _edge_step(gamma[j, i], gc, p, tol, h_min, budget,
+                                                                 theta_safe, n_ok_a, w2, dw2, ell2, s2, k2,
+                                                                 wt, dwt, ellt, st, kt, dummy_w, dummy_i)
+                    if failed or not fine:
+                        lvl = -1
+                    else:
+                        n_cmp = min(n_ok, n_trust[jb, ib])
+                        delta = turn + 0.0j            # (w_a continued to b - w_b) / 2 pi i at the current level
+                        if turn != 0.0:                # w_1 = gamma itself is on another sheet: rebuild b
+                            lvl = 1
+                            fine_b, n_ok_b = _branch_state(gb, p, 1, n_l, dummy_l, dummy_w, itin[jb, ib], theta_safe,
+                                                           wt, dwt, ellt, st, kt)
+                            n_cmp = min(n_cmp, n_ok_b)
+                        for n in range(n_cmp):
+                            if turn != 0.0:
+                                diff = np.floor((ell2[n].imag - ellt[n].imag) / TWO_PI + 0.5)
+                            else:
+                                diff = k2[n] - itin[jb, ib, n]
+                            delta = p * delta + diff
+                            if lvl == 0 and diff != 0.0:
+                                lvl = n + 2
+                            if zl == 0 and np.abs(delta - np.floor(delta.real + 0.5)) > 1e-6:
+                                zl = n + 2
+                            if zl > 0:
+                                break
+                if e == 0:
+                    lvl_h[j, i] = lvl
+                    zl_h[j, i] = zl
+                else:
+                    lvl_v[j, i] = lvl
+                    zl_v[j, i] = zl
+
+
+def branch_seam_levels(gamma, p, itin, n_trust=None, tol=0.25, budget=0, max_halvings=40, theta_safe=None):
+    """Seams of a branch stored as an itinerary, per 4-neighbour pixel edge.
+
+    For the edge from pixel a to its right (or upper) neighbour b the branch at a is continued
+    to b (as march_branch does, with the same tol and budget) and compared with the branch
+    stored at b. Returns a dict of int32 arrays, (ny, nx - 1) for the horizontal edges and
+    (ny - 1, nx) for the vertical ones:
+      lvl_h, lvl_v   level m of the first w_m that differs (by a multiple of 2 pi i): the level
+                     of the seam in the sense of first_crossing_level. 1 means that the two
+                     pixels lie on different sheets of gamma itself. 0: the two pixels carry
+                     the same branch. -1: the edge is not resolved within the budget
+                     (budget = 0: in one step), so nothing can be said.
+      zl_h, zl_v     first level at which z itself differs, 0 if none. For a rational exponent
+                     a seam of w can leave every z_n unchanged.
+    gamma: the grid on the cover (the `gamma` of march_branch). n_trust: from march_branch
+    (default: all levels).
+    """
+    gamma = np.ascontiguousarray(np.asarray(gamma, dtype=np.complex128))
+    itin = np.ascontiguousarray(np.asarray(itin, dtype=np.int8))
+    if gamma.ndim != 2 or itin.ndim != 3 or itin.shape[:2] != gamma.shape:
+        raise ValueError("itin must have the shape (ny, nx, N - 1) of the grid")
+    ny, nx = gamma.shape
+    if n_trust is None:
+        n_trust = np.full((ny, nx), itin.shape[2], dtype=np.int16)
+    n_trust = np.ascontiguousarray(np.asarray(n_trust, dtype=np.int16))
+    lvl_h = np.zeros((ny, nx), dtype=np.int32)
+    lvl_v = np.zeros((ny, nx), dtype=np.int32)
+    zl_h = np.zeros((ny, nx), dtype=np.int32)
+    zl_v = np.zeros((ny, nx), dtype=np.int32)
+    ts = float(MARCH_THETA_SAFE if theta_safe is None else theta_safe)
+    branch_seam_kernel(gamma, complex(p), itin, n_trust, float(tol), int(max_halvings), int(budget), ts,
+                       lvl_h, lvl_v, zl_h, zl_v)
+    return {"lvl_h": lvl_h[:, :-1].copy(), "lvl_v": lvl_v[:-1, :].copy(),
+            "zl_h": zl_h[:, :-1].copy(), "zl_v": zl_v[:-1, :].copy()}
+
+
+def seams_in_use(seams, n):
+    """Drop the seams that change nothing either pixel computes.
+
+    seams: the dict of branch_seam_levels; n: escape index per pixel (ny, nx), 0 = does not
+    escape (the `n` of branch_escape for the same branch). A pixel that escapes at level n
+    uses the sheets of w_1 .. w_(n-1) only. A seam of level m is kept if m is below the escape
+    index of at least one of its two pixels; otherwise its level is set to 0 (and so is the
+    level at which z differs). Unresolved edges (-1) stay. Returns a new dict with the same keys.
+    """
+    n = np.asarray(n)
+    live = np.where(n == 0, np.iinfo(np.int32).max, n).astype(np.int64)
+    use_h = np.maximum(live[:, :-1], live[:, 1:])
+    use_v = np.maximum(live[:-1, :], live[1:, :])
+    out = {}
+    for key, use in (("h", use_h), ("v", use_v)):
+        lvl = np.asarray(seams["lvl_" + key])
+        if lvl.shape != use.shape:
+            raise ValueError("the seams and the escape index do not belong to the same grid")
+        drop = (lvl > 0) & (lvl >= use)
+        out["lvl_" + key] = np.where(drop, 0, lvl).astype(np.int32)
+        out["zl_" + key] = np.where(drop, 0, np.asarray(seams["zl_" + key])).astype(np.int32)
+    return out
+
+
+@njit(parallel=True, cache=True)
+def lift_difficulty_kernel(gamma, p, itin, theta_safe, d_out, lvl_out, de_out):
+    ny, nx = gamma.shape
+    n_l = itin.shape[2]
+    n_lev = n_l + 1
+    for j in prange(ny):
+        w = np.empty(n_lev, dtype=np.complex128)
+        dw = np.empty(n_lev, dtype=np.complex128)
+        ell = np.empty(n_l, dtype=np.complex128)
+        s = np.empty(n_l, dtype=np.float64)
+        kk = np.empty(n_l, dtype=np.float64)
+        dummy_w = np.zeros(n_lev, dtype=np.complex128)
+        dummy_l = np.zeros(n_l, dtype=np.complex128)
+        for i in range(nx):
+            d_out[j, i] = np.nan
+            lvl_out[j, i] = 0
+            de_out[j, i] = np.nan
+            g = gamma[j, i]
+            if not (np.isfinite(g.real) and np.isfinite(g.imag)):
+                continue
+            fine, n_ok = _branch_state(g, p, 1, n_l, dummy_l, dummy_w, itin[j, i], theta_safe, w, dw, ell, s, kk)
+            best = 0.0
+            where = 0
+            for n in range(n_ok):
+                if not np.isfinite(s[n]):
+                    best = np.inf
+                    where = n + 2
+                    break
+                if s[n] > best:
+                    best = s[n]
+                    where = n + 2
+            d_out[j, i] = best
+            lvl_out[j, i] = where
+            for n in range(n_lev):
+                if w[n].real > ESCAPE_RHO:
+                    a = np.abs(dw[n])
+                    if a > 0.0 and np.isfinite(a):
+                        de_out[j, i] = w[n].real / a
+                    break
+
+
+def lift_difficulty(gamma, p, n_levels, itin=None, theta_safe=None):
+    """How hard a pixel is to continue to: D = max over the levels of |dL / dgamma|.
+
+    An edge of length h is resolved in about h D / tol steps of continue_along_path (tol = 0.25),
+    so h D is the predicted cost of neighbour continuation at that pixel. itin: a branch from
+    march_branch (default: the pointwise lift). Returns a dict of (ny, nx) arrays:
+      d      D over the trusted levels (NaN where gamma is not finite, inf on a centre)
+      level  the level m of the w_m whose logarithm moves fastest (0 if D = 0)
+      de     distance estimate in the gamma-plane, rho_n / |W'_n| at the escape level (NaN if the
+             orbit does not escape within n_levels)
+    """
+    gamma = np.ascontiguousarray(np.asarray(gamma, dtype=np.complex128))
+    if gamma.ndim != 2:
+        raise ValueError("gamma must be a 2-D grid")
+    n_lev = int(n_levels)
+    if itin is None:
+        itin = np.zeros(gamma.shape + (n_lev - 1,), dtype=np.int8)
+    itin = np.ascontiguousarray(np.asarray(itin, dtype=np.int8))
+    if itin.shape != gamma.shape + (n_lev - 1,):
+        raise ValueError("itin must have the shape (ny, nx, N - 1)")
+    out = {"d": np.empty(gamma.shape, dtype=np.float64), "level": np.empty(gamma.shape, dtype=np.int32),
+           "de": np.empty(gamma.shape, dtype=np.float64)}
+    ts = float(MARCH_THETA_SAFE if theta_safe is None else theta_safe)
+    lift_difficulty_kernel(gamma, complex(p), itin, ts, out["d"], out["level"], out["de"])
+    return out
+
+
+@njit(parallel=True, cache=True)
+def branch_escape_kernel(gamma, itin, mode, a, b, pc, n_frac, p_re, p_im, max_iter, n_limbs, band, full,
+                         mu, n_out, nw_out, nu_out, b_out, rho_out, t_out):
+    """lifted_escape_exact_kernel with an itinerary: itin[j, i, n - 1] is added to the sheet of w_(n+1)."""
+    ny, nx = gamma.shape
+    n_itin = itin.shape[2]
+    lnp = np.log(np.hypot(p_re, p_im))
+    p_c = complex(p_re, p_im)
+    for j in prange(ny):
+        mag = np.zeros(n_limbs, dtype=np.int64)
+        work = np.zeros(n_limbs + pc.shape[0] + 2, dtype=np.int64)
+        for i in range(nx):
+            g = gamma[j, i]
+            mu[j, i] = np.nan
+            n_out[j, i] = 0
+            nw_out[j, i] = 0
+            nu_out[j, i] = 0
+            if full:
+                b_out[j, i] = complex(np.nan, np.nan)
+                rho_out[j, i] = np.nan
+                t_out[j, i] = np.nan
+            if not (np.isfinite(g.real) and np.isfinite(g.imag)):
+                continue                      # c = 0: interior by definition
+            x = g.imag / TWO_PI
+            k0 = np.ceil(x - 0.5)
+            t = x - k0                        # Im gamma = 2 pi (k0 + t)
+            t0 = t                            # Log c = Re gamma + 2 pi i t0
+            rho = g.real
+            n_k = 0
+            sign = 1
+            if k0 != 0.0:
+                mag[0] = np.int64(np.abs(k0))
+                n_k = 1
+                if k0 < 0.0:
+                    sign = -1
+            nw = 0
+            nu = 0
+            scale = 1.0 + 0.0j                # p^(n-1)
+            for n in range(1, max_iter + 1):
+                if not np.isfinite(rho):
+                    break
+                if rho > ESCAPE_RHO:
+                    mu[j, i] = n - np.log(min(rho, 1e300) / ESCAPE_RHO) / lnp
+                    n_out[j, i] = n
+                    break
+                if nw == 0:
+                    if n_k > 1:
+                        nw = n
+                    elif n_k == 1:
+                        if TWO_PI * np.abs(sign * mag[0] + t) > band:
+                            nw = n
+                    elif TWO_PI * np.abs(t) > band:
+                        nw = n
+                if n == max_iter:
+                    break
+                rho_u = p_re * rho
+                if p_im != 0.0:
+                    rho_u -= p_im * TWO_PI * (sign * _limbs_to_float(mag, n_k) + t)
+                if mode == 0:
+                    n_k = _limbs_mul_small(mag, n_k, a)
+                    if n_k < 0:
+                        nu = n
+                        break
+                    n_k, rem = _limbs_divmod_small(mag, n_k, b)
+                    frac = rem / b
+                else:
+                    n_k, frac = _limbs_mul_fixed(mag, n_k, pc, n_frac, work)
+                    if n_k < 0:
+                        nu = n
+                        break
+                f = sign * frac + p_re * t + p_im * rho / TWO_PI
+                d_re = g.real - rho_u
+                fr = t0 - f
+                d_im = TWO_PI * (fr - np.ceil(fr - 0.5))
+                if d_re > 36.0:               # |X| huge: Log(1 + X) = Log X to rounding
+                    rho = g.real
+                    l_im = d_im
+                elif d_re < -36.0:            # |X| tiny: Log(1 + X) = X to rounding
+                    e = np.exp(d_re)
+                    rho = rho_u + e * np.cos(d_im)
+                    l_im = e * np.sin(d_im)
+                else:
+                    ell = np.log(1.0 + np.exp(complex(d_re, d_im)))
+                    rho = rho_u + ell.real
+                    l_im = ell.imag
+                s = f + l_im / TWO_PI
+                m = np.ceil(s - 0.5)
+                t = s - m
+                if n - 1 < n_itin:
+                    m += itin[j, i, n - 1]    # the branch: this many sheets above the pointwise rule
+                n_k, sign = _limbs_add_small(mag, n_k, sign, np.int64(m))
+                if n_k < 0:
+                    nu = n
+                    break
+                scale = scale * p_c
+            nw_out[j, i] = nw
+            nu_out[j, i] = nu
+            if full:
+                kf = 0.0
+                if n_k > 0:
+                    kf = sign * _limbs_to_float(mag, n_k)
+                b_out[j, i] = complex(rho, TWO_PI * (kf + t)) / scale
+                rho_out[j, i] = rho
+                t_out[j, i] = t
+
+
+def branch_escape(gamma, p, itin, max_iter, backend="exact", exact_p=None, full=True):
+    """Escape data of a branch stored as an itinerary, with an exact sheet index.
+
+    The renderer for march_branch: levels covered by the itinerary follow it, later levels
+    follow the pointwise z-anchored rule. With itin all zeros this is
+    lifted_escape(gamma, p, max_iter, backend=backend, exact_p=exact_p), field by field.
+    gamma: (ny, nx); itin: int8 (ny, nx, N - 1). backend "exact" (Re p rational) or "fixed";
+    exact_p as in lifted_escape. Returns the dict of lifted_escape (mu, n, nw, nu, b, rho, t).
+    """
+    from fractions import Fraction
+
+    gamma = np.ascontiguousarray(np.asarray(gamma, dtype=np.complex128))
+    itin = np.ascontiguousarray(np.asarray(itin, dtype=np.int8))
+    if gamma.ndim != 2 or itin.ndim != 3 or itin.shape[:2] != gamma.shape:
+        raise ValueError("itin must have the shape (ny, nx, N - 1) of the grid")
+    if backend not in ("exact", "fixed"):
+        raise ValueError("unknown backend %r" % (backend,))
+    p = complex(p)
+    if p.real <= 0.0:
+        raise ValueError("the exact backends need Re p > 0")
+    finite = gamma.imag[np.isfinite(gamma.imag)]
+    if finite.size and np.abs(finite).max() > 1e8:
+        raise ValueError("Im gamma is too large for the sheet index of the start value")
+    shape = gamma.shape
+    big = shape if full else (1, 1)
+    out = {"mu": np.empty(shape, dtype=np.float64), "n": np.empty(shape, dtype=np.int32),
+           "nw": np.empty(shape, dtype=np.int32), "nu": np.empty(shape, dtype=np.int32),
+           "b": np.empty(big, dtype=np.complex128), "rho": np.empty(big, dtype=np.float64),
+           "t": np.empty(big, dtype=np.float64)}
+    n_limbs = int((int(max_iter) * max(0.0, math.log2(p.real)) + 64.0) / LIMB_BITS) + 4   # as lifted_escape
+    if backend == "exact":
+        fr = Fraction(p.real if exact_p is None else exact_p)
+        if fr.denominator >= 2 ** 31 or fr.numerator >= 2 ** 31:
+            raise ValueError("Re p is not a small fraction: pass exact_p=Fraction(a, b)")
+        if abs(float(fr) - p.real) > 1e-12 * abs(p.real):
+            raise ValueError("exact_p does not match p")
+        a, b, p_re = int(fr.numerator), int(fr.denominator), float(fr)
+        pc, n_frac, mode = np.zeros(1, dtype=np.int64), 0, 0
+    else:
+        n_frac = n_limbs + 3
+        big_p = _exact_real(p.real if exact_p is None else exact_p, LIMB_BITS * n_frac)
+        if abs(big_p / float(2 ** (LIMB_BITS * n_frac)) - p.real) > 1e-12 * abs(p.real):
+            raise ValueError("exact_p does not match p")
+        limbs = []
+        while big_p:
+            limbs.append(big_p & LIMB_MASK)
+            big_p >>= LIMB_BITS
+        pc = np.array(limbs + [0] * max(0, n_frac + 1 - len(limbs)), dtype=np.int64)
+        a, b, p_re, mode = 1, 1, p.real, 1
+    branch_escape_kernel(gamma, itin, mode, a, b, pc, int(n_frac), p_re, p.imag, int(max_iter), n_limbs,
+                         band_half_width(p), bool(full), out["mu"], out["n"], out["nw"], out["nu"], out["b"],
+                         out["rho"], out["t"])
+    if not full:
+        out["b"] = out["rho"] = out["t"] = None
+    return out

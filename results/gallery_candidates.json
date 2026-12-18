@@ -123,5 +123,74 @@
   },
   "thumb": "results/fig/E3_cand_unrolled_lift.png",
   "note": "Scene C under the lift: four sheets of z^phi + c, none like another; beside it the c-anchored picture repeats with period 2 pi / (p - 1)."
+ },
+ {
+  "id": "E4_radial_slits",
+  "session": "E4",
+  "params": {
+   "map": "power",
+   "p": 2.5,
+   "view": "c",
+   "center": [
+    -0.2,
+    0.0
+   ],
+   "width": 3.0,
+   "max_iter": 200,
+   "branch": "continuation along rays from infinity (sl.march_branch on the rows of an unrolled grid, tree_sweep 'left')",
+   "levels_carried": 28,
+   "backend": "exact",
+   "colouring": "smooth escape count"
+  },
+  "thumb": "results/fig/E4_cand_radial_slits.png",
+  "note": "Branch consistency along every ray from infinity: a radial slit behind each centre, down to the origin. What 'follow your neighbour' does when the neighbour is the next pixel outwards."
+ },
+ {
+  "id": "E4_inside_out",
+  "session": "E4",
+  "params": {
+   "map": "power",
+   "p": 2.5,
+   "view": "gamma (unrolled)",
+   "re": [
+    -0.75,
+    0.55
+   ],
+   "im": [
+    1.35,
+    3.05
+   ],
+   "max_iter": 200,
+   "branch": "continued from a trapped pixel outwards, smallest distance estimate first (sl.tree_priority, sl.march_branch)",
+   "levels_carried": 28,
+   "backend": "exact",
+   "colouring": "smooth escape count, winding brown"
+  },
+  "thumb": "results/fig/E4_cand_inside_out.png",
+  "note": "The same window as E3_seam_tree, on the branch of a pixel deep inside: the body of the set comes back, and the exterior is combed by the order of visit."
+ },
+ {
+  "id": "E4_erased",
+  "session": "E4",
+  "params": {
+   "map": "power",
+   "p": 2.5,
+   "view": "gamma (unrolled)",
+   "re": [
+    -0.75,
+    0.55
+   ],
+   "im": [
+    1.35,
+    3.05
+   ],
+   "max_iter": 200,
+   "branch": "fast marching from the right edge, key = escape count of the branch itself (sl.march_flood, key='count')",
+   "levels_carried": 28,
+   "backend": "exact",
+   "colouring": "smooth escape count"
+  },
+  "thumb": "results/fig/E4_cand_erased.png",
+  "note": "The same window again, each pixel on the branch that lets it escape soonest: the fewest seams of any rule, and almost no fractal left."
  }
 ]
