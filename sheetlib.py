@@ -710,3 +710,548 @@ def add_candidate(id, session, params, thumb, note):
         items.append(entry)
     _write_json(RESULTS / "gallery_candidates.json", items)
     return entry
+
+
+# --------------------------------------------------------------------------
+# orbits with derivatives (session E2)
+# --------------------------------------------------------------------------
+
+def _wrap_pi_np(x):
+    """wrap_pi for arrays: into (-pi, pi]."""
+    return x - TWO_PI * np.ceil((x - math.pi) / TWO_PI)
+
+
+def lift_orbit_np(gamma, p, n_levels):
+    """z-anchored lift w_1 .. w_L and its derivative W'_n = dw_n / dgamma, numpy.
+
+    gamma: complex array of any shape, on any sheet. Returns (w, dw), each of
+    shape (L,) + gamma.shape. This is the POINTWISE rule of plan section 5.3
+    (lift_step_py applied L - 1 times), with no escape stop. Derivative:
+    W'_1 = 1, W'_{n+1} = p W'_n + X_n (1 - p W'_n) / (1 + X_n), X_n = c exp(-p w_n).
+    At a zero of z_{n+1} (X_n = -1) the entries are -inf / inf / NaN.
+    """
+    gamma = np.asarray(gamma, dtype=np.complex128)
+    levels = int(n_levels)
+    w = np.empty((levels,) + gamma.shape, dtype=np.complex128)
+    dw = np.empty_like(w)
+    w[0] = gamma
+    dw[0] = 1.0
+    with np.errstate(all="ignore"):
+        for n in range(levels - 1):
+            u = p * w[n]
+            d = gamma - u                              # log of X_n on some sheet
+            big = d.real > 36.0                        # |X| huge: Log(1 + X) = Log X to rounding
+            x = np.exp(np.where(big, 0.0, d))
+            ell = np.where(big, d.real + 1j * _wrap_pi_np(d.imag), np.log1p(x))
+            q = np.where(big, 1.0, x / (1.0 + x))      # X / (1 + X)
+            w[n + 1] = u + ell
+            dw[n + 1] = p * dw[n] + q * (1.0 - p * dw[n])
+    return w, dw
+
+
+def principal_orbit_d_np(c, p, n_levels):
+    """Principal-branch orbit z_1 .. z_L and its derivative dz_n / dc, numpy.
+
+    Returns (z, dz), each of shape (L,) + c.shape: z' <- p exp((p - 1) Log z) z' + 1.
+    No escape stop: entries turn inf or NaN once the orbit overflows.
+    """
+    c = np.asarray(c, dtype=np.complex128)
+    levels = int(n_levels)
+    z = np.empty((levels,) + c.shape, dtype=np.complex128)
+    dz = np.empty_like(z)
+    z[0] = c
+    dz[0] = 1.0
+    with np.errstate(all="ignore"):
+        for n in range(levels - 1):
+            lz = np.log(z[n])
+            zero = z[n] == 0                           # 0^p = 0
+            z[n + 1] = np.where(zero, c, np.exp(p * lz) + c)
+            dz[n + 1] = np.where(zero, 1.0, p * np.exp((p - 1.0) * lz) * dz[n] + 1.0)
+    return z, dz
+
+
+def principal_loci(c, p, n, levels):
+    """Cut loci of the principal branch that precede the escape of both pixels.
+
+    c: grid, n: escape index from principal_escape (0 = not escaped).
+    Returns (lvl_h, lvl_v) as first_crossing_level does, with 0 where the first
+    crossing level is not below the escape index of both pixels (an escaped z_n
+    is never raised to the power p, so its side no longer matters).
+    """
+    lvl_h, lvl_v = first_crossing_level(principal_side_codes(c, p, levels))
+    alive = np.where(np.asarray(n) == 0, 10 ** 6, n)
+    lvl_h = np.where(lvl_h < np.minimum(alive[:, :-1], alive[:, 1:]), lvl_h, 0)
+    lvl_v = np.where(lvl_v < np.minimum(alive[:-1, :], alive[1:, :]), lvl_v, 0)
+    return lvl_h, lvl_v
+
+
+# --------------------------------------------------------------------------
+# centres: zeros of z_n under a branch rule (session E2)
+# --------------------------------------------------------------------------
+# rule "principal": coordinates are c, z_{n+1} = exp(p Log z_n) + c.
+# rule "lift":      coordinates are gamma, the z-anchored lift of section 5.3.
+
+@njit(parallel=True, cache=True)
+def centre_seed_kernel(grid, p, n_max, lift, reach, out):
+    """out[n-1, j, i] = 1 where the Newton step for z_n at pixel (j, i) is shorter than `reach`.
+
+    Only levels at which the orbit has not escaped (|z_n| <= exp(ESCAPE_RHO)) are marked.
+    """
+    ny, nx = grid.shape
+    r_esc = np.exp(ESCAPE_RHO)
+    for j in prange(ny):
+        for i in range(nx):
+            x = grid[j, i]
+            for n in range(n_max):
+                out[n, j, i] = 0
+            if lift:
+                w = x
+                dw = 1.0 + 0.0j
+                for n in range(1, n_max + 1):          # w = w_n, dw = W'_n
+                    if not (np.isfinite(w.real) and np.isfinite(w.imag)
+                            and np.isfinite(dw.real) and np.isfinite(dw.imag)):
+                        break
+                    if w.real > ESCAPE_RHO:
+                        break
+                    a = np.abs(dw)
+                    if n >= 2 and a * reach > 1.0:     # Newton step of z_n = exp(w_n) is -1 / W'_n
+                        out[n - 1, j, i] = 1
+                    if n == n_max:
+                        break
+                    u = p * w
+                    d = x - u
+                    if d.real > 36.0:
+                        ell = complex(d.real, d.imag - TWO_PI * np.ceil((d.imag - np.pi) / TWO_PI))
+                        q = 1.0 + 0.0j
+                    else:
+                        xx = np.exp(d)
+                        if d.real < -36.0:
+                            ell = xx
+                        else:
+                            ell = np.log(1.0 + xx)
+                        q = xx / (1.0 + xx)
+                    w = u + ell
+                    dw = p * dw + q * (1.0 - p * dw)
+            else:
+                z = x
+                dz = 1.0 + 0.0j
+                for n in range(1, n_max + 1):          # z = z_n, dz = dz_n / dc
+                    az = np.abs(z)
+                    if not (np.isfinite(az) and np.isfinite(dz.real) and np.isfinite(dz.imag)):
+                        break
+                    if az > r_esc:
+                        break
+                    if az < reach * np.abs(dz):
+                        out[n - 1, j, i] = 1
+                    if n == n_max:
+                        break
+                    if az == 0.0:
+                        z = x
+                        dz = 1.0 + 0.0j
+                    else:
+                        lz = np.log(z)
+                        z = np.exp(p * lz) + x
+                        dz = p * np.exp((p - 1.0) * lz) * dz + 1.0
+
+
+def _newton_step(x, p, n, rule):
+    """Newton step for a zero of z_n at the points x (complex array)."""
+    with np.errstate(all="ignore"):
+        if rule == "principal":
+            z, dz = principal_orbit_d_np(x, p, n)
+            return -z[n - 1] / dz[n - 1]
+        if rule == "lift":
+            _, dw = lift_orbit_np(x, p, n)
+            return -1.0 / dw[n - 1]
+    raise ValueError("unknown rule %r" % (rule,))
+
+
+def polish_centres(x, p, n, rule="principal", iters=80, tol=1e-12, max_step=None, max_drift=None):
+    """Newton iteration for zeros of z_n, started from the points x.
+
+    Each step is shortened to max_step if given; a point that moves further
+    than max_drift from its start, or whose step is not finite, is abandoned.
+    A point is done when its step is shorter than tol. After 12 iterations
+    points whose step has not at least halved are abandoned too (they are not
+    in the basin of a nearby zero).
+    Returns (x, step): final positions and the length of the last Newton step
+    (inf for abandoned points). A zero is a point with a tiny last step.
+    """
+    x = np.array(x, dtype=np.complex128).ravel()
+    start = x.copy()
+    last = np.full(x.shape, np.inf)
+    first = np.full(x.shape, np.nan)
+    active = np.ones(x.shape, dtype=bool)
+    for it in range(int(iters)):
+        idx = np.nonzero(active)[0]
+        if idx.size == 0:
+            break
+        step = _newton_step(x[idx], p, n, rule)
+        size = np.abs(step)
+        ok = np.isfinite(size)
+        if it == 0:
+            first[idx] = size
+        last[idx] = np.where(ok, size, np.inf)
+        done = ok & (size < tol)
+        if max_step is not None:
+            with np.errstate(all="ignore"):
+                step = np.where(size > max_step, step * (max_step / size), step)
+        moved = np.where(ok, x[idx] + step, x[idx])
+        x[idx] = moved
+        dead = ~ok
+        if max_drift is not None:
+            dead |= np.abs(moved - start[idx]) > max_drift
+        if it == 12:
+            dead |= ~(size < 0.5 * first[idx])
+        last[idx[dead & ~done]] = np.inf
+        active[idx[done | dead]] = False
+    return x, last
+
+
+def merge_points(x, tol):
+    """Cluster complex points closer than tol (single linkage); returns one mean per cluster."""
+    x = np.asarray(x, dtype=np.complex128).ravel()
+    if x.size < 2:
+        return x.copy()
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+
+    key = np.round(x / (0.01 * tol))
+    x = x[np.unique(key, return_index=True)[1]]
+    pairs = cKDTree(np.column_stack([x.real, x.imag])).query_pairs(tol, output_type="ndarray")
+    graph = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(x.size, x.size))
+    k, label = connected_components(graph, directed=False)
+    count = np.bincount(label, minlength=k)
+    return (np.bincount(label, weights=x.real, minlength=k)
+            + 1j * np.bincount(label, weights=x.imag, minlength=k)) / count
+
+
+def find_centres(grid, p, n_max, rule="principal", reach=1.5, tol=1e-10, merge=1e-7, extra_seeds=None):
+    """Centres (zeros of z_n, n <= n_max) of a branch rule inside the window of `grid`.
+
+    rule "principal": grid holds c (grid_c), the orbit is the principal branch.
+    rule "lift": grid holds gamma (grid_gamma), the orbit is the z-anchored lift.
+
+    Seeds: every pixel that has not escaped by level n and whose Newton step
+    for z_n is shorter than `reach` pixels (plus extra_seeds[n], if given).
+    Each seed is polished by Newton (polish_centres), kept if its last step is
+    below tol and it lies inside the window, and merged with its duplicates.
+
+    Returns a dict:
+      centres   {n: complex array}  zeros of z_n that are not zeros of a lower
+                                    level, sorted; c = 0 is left out
+      zeros     {n: complex array}  all distinct zeros of z_n found (for integer
+                                    p there must be p^(n-1) of them)
+      n_seeds, n_converged {n: int} diagnostics
+      rule, p, n_max, pixel
+    """
+    grid = np.ascontiguousarray(grid, dtype=np.complex128)
+    ny, nx = grid.shape
+    hx = abs(grid[0, 1] - grid[0, 0])
+    hy = abs(grid[1, 0] - grid[0, 0])
+    h = max(hx, hy)
+    x0, x1 = grid.real.min() - 0.5 * hx, grid.real.max() + 0.5 * hx
+    y0, y1 = grid.imag.min() - 0.5 * hy, grid.imag.max() + 0.5 * hy
+    if rule not in ("principal", "lift"):
+        raise ValueError("unknown rule %r" % (rule,))
+    mask = np.zeros((int(n_max), ny, nx), dtype=np.uint8)
+    centre_seed_kernel(grid, complex(p), int(n_max), rule == "lift", float(reach) * h, mask)
+    centres, zeros, n_seeds, n_conv = {}, {}, {}, {}
+    lower = np.zeros(1, dtype=np.complex128) if rule == "principal" else np.empty(0, dtype=np.complex128)
+    for n in range(1, int(n_max) + 1):
+        seeds = grid[mask[n - 1] > 0]
+        if extra_seeds is not None and n in extra_seeds:
+            seeds = np.concatenate([seeds, np.asarray(extra_seeds[n], dtype=np.complex128).ravel()])
+        n_seeds[n] = int(seeds.size)
+        x, last = polish_centres(seeds, p, n, rule, max_step=3.0 * h, max_drift=12.0 * h)
+        good = (last < tol) & (x.real >= x0) & (x.real <= x1) & (x.imag >= y0) & (x.imag <= y1)
+        n_conv[n] = int(good.sum())
+        roots = merge_points(x[good], merge)
+        roots = roots[np.lexsort((roots.imag, roots.real))]
+        zeros[n] = roots
+        if roots.size and lower.size:
+            dist = np.abs(roots[:, None] - lower[None, :]).min(axis=1)
+            new = roots[dist > 10.0 * merge]
+        else:
+            new = roots
+        centres[n] = new
+        lower = np.concatenate([lower, new])
+    return {"rule": rule, "p": p, "n_max": int(n_max), "pixel": h, "centres": centres, "zeros": zeros,
+            "n_seeds": n_seeds, "n_converged": n_conv}
+
+
+# --------------------------------------------------------------------------
+# analytic continuation along a path (session E2; ground truth for E3 - E5)
+# --------------------------------------------------------------------------
+# A branch of the orbit at gamma is a sequence w_1 = gamma, w_2, ... with
+# exp(w_{n+1}) = exp(p w_n) + exp(gamma). Write w_{n+1} = p w_n + L_n: then
+# L_n is a logarithm of 1 + X_n, X_n = exp(gamma - p w_n). Continuing the
+# branch along a path means keeping every L_n continuous. L_n is tracked
+# instead of w_n because it is the only part that can jump: after escape
+# |X_n| is tiny and L_n barely moves, while w_n itself changes by about
+# p^n times the step.
+
+def lift_init(gamma, p, n_levels, rule="lift"):
+    """Start state w_1 .. w_N at one point, as a complex array of length N.
+
+    rule "lift": the z-anchored lift (lift_step_py). rule "principal": the
+    principal-branch orbit, w_n = Log z_n; gamma must be on the principal sheet.
+    """
+    gamma = complex(gamma)
+    if rule not in ("lift", "principal"):
+        raise ValueError("unknown rule %r" % (rule,))
+    if rule == "principal" and not (-math.pi < gamma.imag <= math.pi):
+        raise ValueError("the principal rule needs gamma on the principal sheet")
+    c = cmath.exp(gamma)
+    w = [gamma]
+    for _ in range(int(n_levels) - 1):
+        v = lift_step_py(w[-1], c, p)
+        if rule == "principal":
+            v = complex(v.real, wrap_pi(v.imag))
+        w.append(v)
+    return np.array(w, dtype=np.complex128)
+
+
+def circle_path(centre, radius, n=721, turns=1.0, start=0.0):
+    """n samples on a circle: centre + radius * exp(i (start + 2 pi turns k / (n - 1))).
+
+    For a whole number of turns the last sample equals the first exactly.
+    """
+    ang = float(start) + TWO_PI * float(turns) * np.arange(int(n)) / (int(n) - 1.0)
+    path = complex(centre) + float(radius) * np.exp(1j * ang)
+    if float(turns) == round(float(turns)):
+        path[-1] = path[0]
+    return path
+
+
+@njit(cache=True)
+def _lift_state(g, p, l_prev, w, dw, ell, s, itin):
+    """Branch state at gamma = g with every L_n on the sheet nearest l_prev[n].
+
+    Fills w, dw (length N), ell = L_n, s = |dL_n / dgamma| and itin (length N - 1).
+    itin[n] is the sheet of L_n relative to the pointwise z-anchored rule.
+    Returns False when a value is not finite (the point is a centre).
+    """
+    n_lev = w.shape[0]
+    w[0] = g
+    dw[0] = 1.0
+    fine = True
+    for n in range(n_lev - 1):
+        u = p * w[n]
+        d = g - u
+        if d.real > 36.0:
+            e = np.exp(-d)
+            v = complex(d.real, d.imag - TWO_PI * np.ceil((d.imag - np.pi) / TWO_PI)) + e
+            q = 1.0 / (1.0 + e)
+        else:
+            x = np.exp(d)
+            if d.real < -36.0:
+                v = x
+            else:
+                v = np.log(1.0 + x)
+            q = x / (1.0 + x)
+        k = np.floor((l_prev[n].imag - v.imag) / TWO_PI + 0.5)
+        v = complex(v.real, v.imag + TWO_PI * k)
+        dl = q * (1.0 - p * dw[n])
+        ell[n] = v
+        s[n] = np.abs(dl)
+        itin[n] = k
+        w[n + 1] = u + v
+        dw[n + 1] = p * dw[n] + dl
+        if not (np.isfinite(v.real) and np.isfinite(v.imag) and np.isfinite(s[n])):
+            fine = False
+    return fine
+
+
+@njit(cache=True)
+def continue_kernel(gammas, p, w0, tol, max_halvings, max_substeps, w_out, dw_out, itin_out, substeps, ok):
+    """Adaptive continuation of the branch w0 (given at gammas[0]) along the polyline gammas."""
+    m = gammas.shape[0]
+    n_lev = w0.shape[0]
+    w = np.empty(n_lev, dtype=np.complex128)
+    dw = np.empty(n_lev, dtype=np.complex128)
+    ell = np.empty(n_lev - 1, dtype=np.complex128)
+    s = np.empty(n_lev - 1, dtype=np.float64)
+    itin = np.empty(n_lev - 1, dtype=np.float64)
+    wt = np.empty(n_lev, dtype=np.complex128)
+    dwt = np.empty(n_lev, dtype=np.complex128)
+    ellt = np.empty(n_lev - 1, dtype=np.complex128)
+    st = np.empty(n_lev - 1, dtype=np.float64)
+    itint = np.empty(n_lev - 1, dtype=np.float64)
+    for n in range(n_lev - 1):
+        ellt[n] = w0[n + 1] - p * w0[n]
+    good = _lift_state(gammas[0], p, ellt, w, dw, ell, s, itin)
+    w_out[0, :] = w
+    dw_out[0, :] = dw
+    itin_out[0, :] = itin
+    substeps[0] = 0
+    ok[0] = good
+    h_min = 2.0 ** (-max_halvings)
+    for k in range(1, m):
+        ga = gammas[k - 1]
+        gb = gammas[k]
+        seg = gb - ga
+        length = np.abs(seg)
+        t = 0.0
+        h = 1.0
+        count = 0
+        while t < 1.0:
+            if (not good) or t + h > 1.0:
+                h = 1.0 - t                     # after a failure: one unchecked step to the sample
+            tt = t + h
+            gt = gb if tt >= 1.0 else ga + tt * seg
+            fine = _lift_state(gt, p, ell, wt, dwt, ellt, st, itint)
+            accept = fine
+            if accept:
+                dg = length * h
+                for n in range(n_lev - 1):
+                    if s[n] * dg > tol or st[n] * dg > tol or np.abs(ellt[n] - ell[n]) > 2.0 * tol:
+                        accept = False
+                        break
+            if good and (not accept) and h > h_min and count < max_substeps:
+                h = 0.5 * h
+                continue
+            if not accept:
+                good = False
+            w[:] = wt
+            dw[:] = dwt
+            ell[:] = ellt
+            s[:] = st
+            itin[:] = itint
+            t = tt
+            count += 1
+            h = 2.0 * h
+        w_out[k, :] = w
+        dw_out[k, :] = dw
+        itin_out[k, :] = itin
+        substeps[k] = count
+        ok[k] = good
+
+
+def continue_along_path(gammas, p, n_levels, w0=None, tol=0.25, max_halvings=40, max_substeps=1000000):
+    """Analytic continuation of a branch of the orbit along a path in the gamma-plane.
+
+    gammas: the path, a 1-D complex array of points on the cover (gamma = log c
+    on any sheet); consecutive samples are joined by straight segments.
+    p: exponent. n_levels = N: the branch carries w_1 .. w_N.
+    w0: the branch at gammas[0] (length N, w0[0] = gammas[0]); default is the
+    z-anchored lift there (lift_init).
+
+    Between samples the step is halved until, for every level n,
+    |dL_n / dgamma| * |step| <= tol at both ends and L_n moved by at most
+    2 tol; each L_n is then put on the sheet nearest its previous value and
+    w_{n+1} = p w_n + L_n. A path that runs into a centre cannot be resolved:
+    from there on `ok` is False and the values are not to be trusted.
+
+    Returns (w, info). w: complex array (len(gammas), N), the branch at every
+    sample. info: 'ok' (bool per sample), 'substeps' (accepted steps on the
+    segment ending at each sample), 'dw' (W'_n = dw_n / dgamma along the
+    branch) and 'itin' (int, (len, N - 1)): the sheet of L_n relative to the
+    pointwise z-anchored rule, all zeros where the branch IS the z-anchored lift.
+    """
+    gammas = np.ascontiguousarray(np.asarray(gammas, dtype=np.complex128).ravel())
+    n_lev = int(n_levels)
+    if gammas.size < 1 or n_lev < 2:
+        raise ValueError("need at least one sample and two levels")
+    if w0 is None:
+        w0 = lift_init(gammas[0], p, n_lev)
+    w0 = np.ascontiguousarray(np.asarray(w0, dtype=np.complex128).ravel())
+    if w0.size != n_lev:
+        raise ValueError("w0 must hold n_levels values")
+    if abs(w0[0] - gammas[0]) > 1e-9 * (1.0 + abs(gammas[0])):
+        raise ValueError("w0[0] must equal gammas[0] (w_1 = gamma on the cover)")
+    m = gammas.size
+    w = np.empty((m, n_lev), dtype=np.complex128)
+    dw = np.empty((m, n_lev), dtype=np.complex128)
+    itin = np.empty((m, n_lev - 1), dtype=np.float64)
+    substeps = np.empty(m, dtype=np.int64)
+    ok = np.empty(m, dtype=np.bool_)
+    continue_kernel(gammas, complex(p), w0, float(tol), int(max_halvings), int(max_substeps),
+                    w, dw, itin, substeps, ok)
+    return w, {"ok": ok, "substeps": substeps, "dw": dw, "itin": np.rint(itin).astype(np.int64)}
+
+
+def continue_along_path_mp(gammas, p, n_levels, w0=None, tol=0.25, dps=40, max_halvings=60, max_substeps=200000):
+    """mpmath twin of continue_along_path: the same algorithm in `dps` decimal digits.
+
+    gammas, p and w0 may hold mpmath numbers or Python / numpy ones. Returns
+    (w, info): w is a list (one entry per sample) of lists of N mpmath complex
+    numbers; info has 'ok', 'substeps' (lists), 'itin' (int array) and 'dw'.
+    """
+    import mpmath as mp
+
+    def conv(v):
+        return v if isinstance(v, (mp.mpf, mp.mpc)) else mp.mpmathify(complex(v))
+
+    n_lev = int(n_levels)
+    with mp.workdps(int(dps)):
+        two_pi = 2 * mp.pi
+        pm = conv(p)
+        path = [mp.mpc(conv(g)) for g in gammas]
+
+        def state(g, l_prev):
+            w, dw, ell, s, itin = [mp.mpc(g)], [mp.mpc(1)], [], [], []
+            fine = True
+            for n in range(n_lev - 1):
+                u = pm * w[n]
+                x = mp.exp(g - u)
+                try:
+                    v = mp.log1p(x)
+                    q = x / (1 + x)
+                    if not (mp.isfinite(v.real) and mp.isfinite(v.imag)):
+                        raise ZeroDivisionError
+                except ZeroDivisionError:
+                    v, q, fine = mp.mpc(0), mp.mpc(0), False
+                k = 0 if l_prev is None else int(mp.nint((l_prev[n].imag - v.imag) / two_pi))
+                v = v + two_pi * k * 1j
+                dl = q * (1 - pm * dw[n])
+                ell.append(v)
+                s.append(abs(dl))
+                itin.append(k)
+                w.append(u + v)
+                dw.append(pm * dw[n] + dl)
+            return fine, w, dw, ell, s, itin
+
+        if w0 is None:
+            good, w, dw, ell, s, itin = state(path[0], None)
+        else:
+            w0 = [mp.mpc(conv(v)) for v in w0]
+            if len(w0) != n_lev:
+                raise ValueError("w0 must hold n_levels values")
+            good, w, dw, ell, s, itin = state(path[0], [w0[n + 1] - pm * w0[n] for n in range(n_lev - 1)])
+        w_out, dw_out, itin_out, substeps, ok = [w], [dw], [itin], [0], [good]
+        h_min = 2.0 ** (-int(max_halvings))
+        for k in range(1, len(path)):
+            ga, gb = path[k - 1], path[k]
+            seg = gb - ga
+            length = abs(seg)
+            t, h, count = 0.0, 1.0, 0
+            while t < 1.0:
+                if (not good) or t + h > 1.0:
+                    h = 1.0 - t
+                tt = t + h
+                gt = gb if tt >= 1.0 else ga + mp.mpf(tt) * seg
+                fine, wt, dwt, ellt, st, itint = state(gt, ell)
+                accept = fine
+                if accept:
+                    dg = length * h
+                    for n in range(n_lev - 1):
+                        if s[n] * dg > tol or st[n] * dg > tol or abs(ellt[n] - ell[n]) > 2.0 * tol:
+                            accept = False
+                            break
+                if good and (not accept) and h > h_min and count < max_substeps:
+                    h = 0.5 * h
+                    continue
+                if not accept:
+                    good = False
+                w, dw, ell, s, itin = wt, dwt, ellt, st, itint
+                t = tt
+                count += 1
+                h = 2.0 * h
+            w_out.append(w)
+            dw_out.append(dw)
+            itin_out.append(itin)
+            substeps.append(count)
+            ok.append(good)
+    return w_out, {"ok": ok, "substeps": substeps, "itin": np.array(itin_out, dtype=np.int64), "dw": dw_out}

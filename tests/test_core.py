@@ -522,3 +522,248 @@ def test_scene_principal_runs_every_scene():
     mu, n, _ = sl.scene_principal("C", 600)
     period = 3770 // 4
     assert 3770 % 4 != 0 or np.array_equal(n[:period], n[period:2 * period])
+
+
+# ------------------------------------------------- session E2: orbits with derivatives
+
+@pytest.mark.parametrize("p", [2, 2.5, sl.PHI, 2 + 0.3j])
+def test_lift_orbit_np_matches_scalar_and_derivative(p):
+    rng = np.random.default_rng(5)
+    gamma = (rng.uniform(-1.5, 1.0, 40) + 1j * rng.uniform(-3.0, 9.0, 40))
+    w, dw = sl.lift_orbit_np(gamma, p, 5)
+    assert w.shape == (5, 40) and dw.shape == (5, 40)
+    for k in range(40):
+        ref = sl.lift_init(gamma[k], p, 5)
+        assert np.allclose(w[:, k], ref, rtol=1e-12, atol=1e-12)
+    # derivative against a central difference (the pointwise rule is analytic away from its cuts)
+    h = 1e-6
+    wp, _ = sl.lift_orbit_np(gamma + h, p, 5)
+    wm, _ = sl.lift_orbit_np(gamma - h, p, 5)
+    fd = (wp - wm) / (2 * h)
+    smooth = np.abs(wp - wm).max(axis=0) < 1e-2          # no cut between the two samples
+    assert smooth.sum() > 25
+    assert np.allclose(dw[:, smooth], fd[:, smooth], rtol=2e-5, atol=2e-5)
+
+
+def test_lift_orbit_np_overflow_branch():
+    # deep inside the unit disc X_1 is huge: w_2 = gamma + log(1 + c^(p-1)) must come out finite
+    gamma = np.array([-40.0 + 0.3j, -80.0 - 2.0j])
+    w, dw = sl.lift_orbit_np(gamma, 2.5, 4)
+    assert np.all(np.isfinite(w)) and np.all(np.isfinite(dw))
+    assert np.allclose(np.exp(w[1] - gamma), 1.0, atol=1e-12)        # z_2 / c = 1 + c^1.5
+
+
+@pytest.mark.parametrize("p", [2.5, sl.PHI, 2 + 0.3j])
+def test_principal_orbit_d_np(p):
+    rng = np.random.default_rng(6)
+    c = rng.uniform(-1.2, 1.2, 60) + 1j * rng.uniform(-1.2, 1.2, 60)
+    z, dz = sl.principal_orbit_d_np(c, p, 5)
+    ref = sl.principal_orbit_np(c, p, 5)
+    both = np.isfinite(ref) & np.isfinite(z)
+    assert both.sum() > 200
+    assert np.allclose(z[both], ref[both], rtol=1e-12, atol=1e-12)
+    h = 1e-7
+    zp, _ = sl.principal_orbit_d_np(c + h, p, 5)
+    zm, _ = sl.principal_orbit_d_np(c - h, p, 5)
+    fd = (zp - zm) / (2 * h)
+    smooth = (np.abs(zp - zm) < 1e-4 * (1 + np.abs(z))).all(axis=0)
+    assert smooth.sum() > 30
+    assert np.allclose(dz[:, smooth], fd[:, smooth], rtol=1e-4, atol=1e-4)
+
+
+def test_principal_loci_matches_first_crossing():
+    c, _ = sl.grid_c(0j, 4.0, 80)
+    mu, n = sl.principal_escape(c, 2.5, 60)
+    lvl_h, lvl_v = sl.principal_loci(c, 2.5, n, 6)
+    raw_h, raw_v = sl.first_crossing_level(sl.principal_side_codes(c, 2.5, 6))
+    assert lvl_h.shape == raw_h.shape and lvl_v.shape == raw_v.shape
+    assert ((lvl_h == raw_h) | (lvl_h == 0)).all() and ((lvl_v == raw_v) | (lvl_v == 0)).all()
+    assert (lvl_h > 0).sum() > 50
+    # integer p: z_n does cross the negative axis, but the function also runs there
+    assert sl.principal_loci(c, 2, sl.principal_escape(c, 2, 60)[1], 4)[0].shape == raw_h.shape
+
+
+# ------------------------------------------------------------- session E2: centres
+
+def test_find_centres_mandelbrot():
+    grid, _ = sl.grid_c(-0.6 + 0j, 3.2, 400)
+    res = sl.find_centres(grid, 2, 5)
+    # z_n is a polynomial of degree 2^(n-1) with simple zeros, all inside this window
+    assert [len(res["zeros"][n]) for n in range(1, 6)] == [1, 2, 4, 8, 16]
+    # exact periods 1 (c = 0, left out), 2, 3, 4, 5
+    assert [len(res["centres"][n]) for n in range(1, 6)] == [0, 1, 3, 6, 15]
+    assert abs(res["centres"][2][0] + 1.0) < 1e-12
+    want3 = np.array([-1.754877666246693, -0.122561166876654 - 0.744861766619744j,
+                      -0.122561166876654 + 0.744861766619744j])
+    got3 = res["centres"][3]
+    assert all(np.abs(got3 - v).min() < 1e-10 for v in want3)
+    # every reported centre really is a zero of z_n
+    for n in (3, 4, 5):
+        z, _ = sl.principal_orbit_d_np(res["centres"][n], 2, n)
+        assert np.abs(z[n - 1]).max() < 1e-8
+
+
+def test_find_centres_level_two_is_exact():
+    p = 2.5
+    grid, _ = sl.grid_c(0j, 4.0, 300)
+    res = sl.find_centres(grid, p, 3)
+    got = res["centres"][2]
+    assert len(got) == 2
+    for sign in (1, -1):
+        assert np.abs(got - cmath.exp(sign * 2j * math.pi / 3)).min() < 1e-12
+    # the lift, three sheets: gamma = i pi (2j + 1) / (p - 1)
+    gam, _ = sl.grid_gamma((-1.0, 1.0), (-math.pi, 5 * math.pi), 200)
+    lift = sl.find_centres(gam, p, 2, rule="lift")
+    want = [math.pi * (2 * j + 1) / (p - 1) for j in range(-1, 4)]
+    want = [v for v in want if -math.pi < v < 5 * math.pi]
+    assert len(lift["centres"][2]) == len(want)
+    for v in want:
+        assert np.abs(lift["centres"][2] - 1j * v).min() < 1e-12
+    with pytest.raises(ValueError):
+        sl.find_centres(grid, p, 2, rule="other")
+
+
+def test_polish_centres_and_merge():
+    x, last = sl.polish_centres(np.array([-0.9 + 0.05j, 0.3 + 0.2j]), 2, 2)       # z_2 = c^2 + c
+    assert np.allclose(x, [-1.0, 0.0], atol=1e-12) and (last < 1e-12).all()
+    # a start far from any zero is abandoned when it drifts
+    x, last = sl.polish_centres(np.array([5.0 + 5.0j]), 2, 2, max_step=0.01, max_drift=0.05)
+    assert np.isinf(last[0])
+    merged = sl.merge_points(np.array([1.0, 1.0 + 1e-9, 2.0j, 1.0 - 1e-9j]), 1e-7)
+    assert len(merged) == 2
+
+
+# -------------------------------------------------- session E2: continuation along a path
+
+def test_lift_init_rules():
+    g = 0.2 + 2.5j
+    c = cmath.exp(g)
+    w = sl.lift_init(g, 2.5, 6)
+    wp = sl.lift_init(g, 2.5, 6, rule="principal")
+    for arr in (w, wp):
+        for n in range(5):
+            assert abs(cmath.exp(arr[n + 1]) - (cmath.exp(2.5 * arr[n]) + c)) < 1e-9 * abs(cmath.exp(arr[n + 1]))
+    z = sl.principal_orbit_np(np.array([c]), 2.5, 6)[:, 0]
+    assert np.allclose(wp, np.log(z), atol=1e-10)
+    assert np.all(np.abs(wp.imag) <= math.pi)
+    with pytest.raises(ValueError):
+        sl.lift_init(0.2 + 4.0j, 2.5, 4, rule="principal")
+    with pytest.raises(ValueError):
+        sl.lift_init(g, 2.5, 4, rule="other")
+
+
+def test_circle_path():
+    path = sl.circle_path(1 + 1j, 0.5, 9)
+    assert path.shape == (9,) and path[0] == path[-1] == 1.5 + 1j
+    assert np.allclose(np.abs(path - (1 + 1j)), 0.5)
+    half = sl.circle_path(0j, 2.0, 5, turns=0.5, start=math.pi / 2)
+    assert abs(half[0] - 2j) < 1e-12 and abs(half[-1] + 2j) < 1e-12
+
+
+def _recurrence_residual(w, gammas, p):
+    """Largest relative error of exp(w_{n+1}) = exp(p w_n) + c, in the log domain."""
+    worst = 0.0
+    for k in range(len(gammas)):
+        for n in range(w.shape[1] - 1):
+            u = p * w[k, n]
+            if (gammas[k] - u).real < -30 or w[k, n + 1].real > 600:
+                continue
+            lhs = cmath.exp(w[k, n + 1] - u)                  # (z^p + c) / z^p
+            rhs = 1.0 + cmath.exp(gammas[k] - u)
+            worst = max(worst, abs(lhs - rhs) / abs(rhs))
+    return worst
+
+
+@pytest.mark.parametrize("p", [2.5, sl.PHI, 2 + 0.3j])
+def test_continuation_keeps_the_recurrence_and_is_continuous(p):
+    gammas = np.linspace(2.0 + 0.4j, -0.3 + 1.7j, 60)
+    w, info = sl.continue_along_path(gammas, p, 7)
+    assert info["ok"].all()
+    assert w.shape == (60, 7) and info["dw"].shape == (60, 7) and info["itin"].shape == (60, 6)
+    assert np.allclose(w[:, 0], gammas)
+    assert _recurrence_residual(w, gammas, p) < 1e-9
+    # L_n = w_{n+1} - p w_n moves by less than 2 tol between accepted steps, so between samples
+    # it cannot jump by a multiple of 2 pi unnoticed: compare with a 20 times finer sampling
+    fine = np.linspace(2.0 + 0.4j, -0.3 + 1.7j, 60 * 20 - 19)
+    wf, info_f = sl.continue_along_path(fine, p, 7)
+    assert info_f["ok"].all()
+    assert np.allclose(wf[::20], w, rtol=1e-9, atol=1e-9)
+
+
+def test_continuation_from_far_out_is_the_z_anchored_lift():
+    # for large Re gamma every X_n is small and the z-anchored lift is the continuation
+    gammas = 3.0 + 1j * np.linspace(-3.0, 3.0, 40)
+    w, info = sl.continue_along_path(gammas, 2.5, 8)
+    assert info["ok"].all() and (info["itin"] == 0).all()
+    for k in (0, 17, 39):
+        assert np.allclose(w[k], sl.lift_init(gammas[k], 2.5, 8), rtol=1e-12)
+
+
+def test_monodromy_around_the_level_two_centre():
+    p = 2.5
+    centre = 2j * math.pi / 3                          # zero of z_2 = e^(p gamma) + e^gamma
+    path = sl.circle_path(centre, 0.05, 181)
+    w, info = sl.continue_along_path(path, p, 6)
+    assert info["ok"].all()
+    d = w[-1] - w[0]
+    assert abs(d[0]) < 1e-12                           # w_1 = gamma
+    assert abs(d[1] - 2j * math.pi) < 1e-9             # z_2 has a simple zero inside
+    predicted = (cmath.exp(2j * math.pi * p) - 1.0) * cmath.exp(p * w[0, 1])
+    measured = cmath.exp(w[-1, 2]) - cmath.exp(w[0, 2])
+    assert abs(measured - predicted) < 1e-11
+    assert abs(measured) > 1e-3                        # z_3 does not come back
+    # a second turn undoes it: e^(2 pi i p * 2) = 1 for p = 5/2
+    w2, info2 = sl.continue_along_path(path, p, 6, w0=w[-1])
+    assert info2["ok"].all()
+    d2 = w2[-1] - w[0]
+    assert abs(d2[1] - 4j * math.pi) < 1e-9
+    assert np.abs(np.exp(d2[2:]) - 1.0).max() < 1e-9
+    # two turns in one call give the same end state as the chained calls
+    w3, _ = sl.continue_along_path(sl.circle_path(centre, 0.05, 361, turns=2), p, 6)
+    assert np.allclose(w3[-1], w2[-1], rtol=1e-10, atol=1e-10)
+
+
+def test_monodromy_is_trivial_without_a_centre_and_for_integer_p():
+    # no centre inside: everything returns
+    path = sl.circle_path(1.5 + 0.5j, 0.3, 121)
+    w, info = sl.continue_along_path(path, 2.5, 8)
+    assert info["ok"].all()
+    assert np.abs(w[-1] - w[0]).max() < 1e-9 * np.abs(w[0]).max()
+    # integer p around the centre c = -1 of z_2 (gamma = i pi): w_2 winds once, every z_n returns
+    path = sl.circle_path(1j * math.pi, 0.05, 181)
+    w, info = sl.continue_along_path(path, 2, 6)
+    assert info["ok"].all()
+    d = w[-1] - w[0]
+    assert abs(d[1] - 2j * math.pi) < 1e-9
+    assert np.abs(np.exp(d) - 1.0).max() < 1e-9
+
+
+def test_continuation_flags_a_path_through_a_centre():
+    centre = 2j * math.pi / 3
+    gammas = np.array([centre + 0.2, centre, centre - 0.2])
+    w, info = sl.continue_along_path(gammas, 2.5, 4, max_halvings=20)
+    assert info["ok"][0] and not info["ok"][-1]
+    with pytest.raises(ValueError):
+        sl.continue_along_path(gammas, 2.5, 4, w0=np.zeros(4, dtype=complex))
+    with pytest.raises(ValueError):
+        sl.continue_along_path(gammas, 2.5, 4, w0=np.zeros(3, dtype=complex))
+
+
+@pytest.mark.parametrize("p", [2.5, sl.PHI])
+def test_continuation_matches_mpmath_twin(p):
+    import mpmath as mp
+
+    # around a zero of z_2; the start angle keeps the samples off the cut of the pointwise rule
+    # (the ray to the left of the centre), where the sheet number `itin` is a matter of rounding
+    path = sl.circle_path(1j * math.pi / (p - 1), 0.08, 25, start=0.3)
+    w, info = sl.continue_along_path(path, p, 6)
+    wm, info_m = sl.continue_along_path_mp(path, p, 6, dps=30)
+    assert info["ok"].all() and all(info_m["ok"])
+    assert (info["itin"] == info_m["itin"]).all()
+    for k in range(len(path)):
+        for n in range(6):
+            assert abs(complex(wm[k][n]) - w[k, n]) < 1e-9 * (1 + abs(w[k, n]))
+    # the twin also takes mpmath input and a start state
+    with mp.workdps(30):
+        wm2, info2 = sl.continue_along_path_mp([mp.mpc(g) for g in path[:5]], mp.mpf(p), 6, w0=wm[0], dps=30)
+    assert all(info2["ok"]) and abs(complex(wm2[4][5]) - w[4, 5]) < 1e-9 * (1 + abs(w[4, 5]))

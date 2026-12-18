@@ -16,5 +16,26 @@
   },
   "thumb": "results/fig/E1_cand_sceneB.png",
   "note": "Decorations beside the upper antenna of z^2.5 + c, sliced by the level-2 cut. Worth rendering again once the cut is gone, as a before/after pair."
+ },
+ {
+  "id": "E2_phase_unrolled",
+  "session": "E2",
+  "params": {
+   "map": "power",
+   "p": "phi",
+   "view": "gamma (unrolled, shown on its side)",
+   "re": [
+    -2.5,
+    1.5
+   ],
+   "im": [
+    "-pi",
+    "7pi"
+   ],
+   "branch": "z-anchored lift, pointwise",
+   "colouring": "phase portrait of z_6"
+  },
+  "thumb": "results/fig/E2_cand_phase_unrolled.png",
+  "note": "Phase portrait of z_6 for p = phi over four sheets: every centre is a point where all hues meet, the seams of the lift run from each centre to Re gamma = -infinity, and no two sheets are alike."
  }
 ]
