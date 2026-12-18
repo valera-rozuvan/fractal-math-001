@@ -40,7 +40,7 @@ This file is the only thing a session needs besides the files on disk. Each sess
 | ID | Title | Status | Date | Outcome (one line) |
 |---|---|---|---|---|
 | S0 | Bootstrap: environment, tooling, notebook intro | done | 2026-12-17 | Environment, `sheetlib`, `tools/nb.py`, 37 tests and notebook section P0 in place; C2 holds within the float64 safe depth, and beyond it interior points escape falsely |
-| E1 | Baseline: principal-branch cuts, scenes, cut metric | todo | | |
+| E1 | Baseline: principal-branch cuts, scenes, cut metric | done | 2026-12-17 | C3 (E1 part) confirmed with a correction: 99.9 % of detected cuts lie on predicted `z_n ∈ R⁻` loci and integer `p` has none, but the jump in `μ` dies out as `\|c\|^(1−p^m)`, so only the orbit is cut out to infinity. Metric amended (local roughness replaces the percentile cap). Baselines: A 159, B 1,753, C 9,552, D 51 cut edges |
 | E2 | Branch points and monodromy | todo | | |
 | E3 | Lifted iteration and the precision horizon | todo | | |
 | E4 | Neighbour continuation (Rychveldir's proposal) | todo | | |
@@ -196,20 +196,30 @@ test -x .venv/bin/python || echo "NO VENV - run S0"
 
 ## 7. Shared conventions
 
-### 7.1 Benchmark scenes (E1 adjusts, then freezes them here)
+### 7.1 Benchmark scenes (frozen in E1)
 
-| Scene | Map | View | Window (proposed) | Max iterations |
-|---|---|---|---|---|
-| A | `z^2.5 + c` | c-plane | centre 0, width 4 | 200 |
-| B | `z^2.5 + c` | c-plane zoom on a visible principal cut | chosen in E1 | 300 |
-| C | `z^φ + c` | unrolled γ-plane | `Re γ ∈ [−2.5, 1.5]`, `Im γ ∈ [−π, 7π]` | 200 |
-| D | tetration `c^z` | c-plane | centre 0, width 8 | 200 |
+| Scene | Map | View | Window | Max iterations | Principal-branch baseline (cut edges) |
+|---|---|---|---|---|---|
+| A | `z^2.5 + c` | c-plane | centre 0, width 4 | 200 | 159 |
+| B | `z^2.5 + c` | c-plane zoom where the level-2 cut slices the decorations beside the upper antenna | centre `−0.15 + 1.10i`, width 0.5 | 300 | 1,753 |
+| C | `z^φ + c` | unrolled γ-plane | `Re γ ∈ [−2.5, 1.5]`, `Im γ ∈ [−π, 7π]` (600 × 3770 px) | 200 | 9,552 |
+| D | tetration `c^z` | c-plane | centre 0, width 8 | 200 | 51 (a floor, not branch cuts) |
 
-Benchmark resolution 600 px wide (and 1200 px for the metric). Exploration figures about 900 px wide.
+The scenes are in `sheetlib.SCENES`; `sl.scene_grid(name, nx)` returns `(grid, extent)` (for C the grid holds `γ`) and `sl.scene_principal(name, nx)` returns the baseline `(mu, n, extent)`. Benchmark resolution 600 px wide (and 1200 px for the metric). Exploration figures about 900 px wide.
 
-### 7.2 Cut metric
+### 7.2 Cut metric (as built in E1)
 
-For 4-neighbour pixel pairs where both escaped, `J = |μ_a − μ_b|`. An edge is a **cut edge** if `J > 0.25` at 600 px and the largest jump on the same segment at 1200 px exceeds `0.7·J` (a true discontinuity persists under refinement, a steep gradient halves). Exclude edges where either pixel's escape count is above the scene's 90th percentile, to stay clear of legitimate boundary detail. Report `cut_edges` and `cut_fraction = cut_edges / exterior_edges`. E1 must show the metric gives under 0.1 % for `p = 2` and `p = 3` before anyone relies on it.
+`sl.cut_metric(mu_600, mu_1200)` with its defaults. For 4-neighbour pixel pairs at 600 px where both escaped, `J = |μ_a − μ_b|`. An edge is a **cut edge** if
+
+1. both pixels are **eligible**: `sl.roughness(mu_1200, tau = 0.125, win = 12)` is below 0.25 at each. Roughness is the share of escaped fine pixels, in a 12 × 12 fine-pixel window, whose jump to the right or upper neighbour exceeds `J_min / 2` (or whose neighbour did not escape). A single cut marks about a tenth of the window; unresolved boundary detail or a steep gradient marks nearly all of it;
+2. `J > J_min = 0.25`;
+3. the largest jump between adjacent fine pixels in the 2 × 4 block of 1200 px pixels under the two coarse pixels exceeds `0.7·J` (a true discontinuity persists under refinement, a resolved gradient halves).
+
+Report `cut_edges`, `eligible_edges` and `cut_fraction = cut_edges / exterior_edges` (exterior = both pixels escaped). The function also returns the edge masks (`cut_h`, `cut_v`, `elig_h`, `elig_v`) and the roughness map.
+
+Validated in E1: 0 false cut edges on twelve integer-`p` fields (`p = 2, 3`, full view and five zooms), a planted step found completely (1,964 of 1,964 edges, none elsewhere), and 99.9 % of the cut edges of scenes A–C lie on a predicted `z_n ∈ R⁻` crossing. The original rule (exclude pixels above the scene's 90th percentile of the escape count) is still available as `cut_metric(lo, hi, rough_max=None, pct=90)` but must not be used: it gave 103,757 false cut edges on the same twelve fields.
+
+Limits: the metric is a lower bound. It does not count cuts where the picture is unresolved (7 to 15 % of the exterior edges of scenes A–C) or cuts whose jump is below 0.25, and `μ` only sees `|z|`, so a cut that changes the angle but hardly the modulus is invisible to it (see the note in the E3 spec).
 
 ### 7.3 Notebook entry template
 
@@ -260,6 +270,7 @@ Any session that finds a striking view appends `{id, session, params, thumb, not
 - **Prediction (C2, C3, C5):** cut metric falls sharply versus E1; remaining cuts are arcs between the E2 centres; float64 fails near `28/ln|p|` iterations.
 - **From S0:** past the horizon the float64 lift does not just blur the picture, it makes interior points escape. Measured with the pure-Python reference on 2000 random `|c| < 2`: `p = 3`, 60 iterations, 143 points whose classic orbit stays bounded escape in the lift, the earliest at `n = 38`; `p = 2`, 5 at 60 iterations and 104 at 100, the earliest at `n = 59`. Reproduce this with the compiled kernel, and make sure the unresolved mask covers it.
 - **Do:** numba `lifted_escape` with z-anchored and c-anchored variants (5.3). Verify C2. Compare float64 against `mpmath` on a small grid for `p = 2.5` and `φ` and plot the iteration at which the phase error passes 1e-3. Implement exact sheet arithmetic for rational `p` (5.5 option 1); irrational `p` and double-double are stretch goals; add the unresolved mask. Re-run the 5.6 pre-check properly. Cut metric on scenes A–C. Compare against `continue_along_path` along horizontal rays from large `Re γ`. Classify pixels: radial escape, trapped band, winding escape.
+- **From E1:** score with `sl.cut_metric` at its defaults against the baselines of section 7.1, and report `eligible_edges` too (a different branch changes where the picture is resolved). `μ` cannot certify branch consistency on its own: across a cut the orbit jumps by the factor `|1 − e^(2πip)|` at any distance while the jump of `μ` decays like `|c|^(1−p^m)`. Also test a quantity that carries the angle (`w_n`, or `Im B`) for continuity between neighbouring pixels. `sl.first_crossing_level` gives the principal-branch loci to compare the lifted cuts with; `p = 2 + 0.3i` on the full view (4,992 cut edges) is a useful stress case.
 - **Hand on:** default arithmetic backend and safe depth per `p`; metric table; the classification map (input to E8).
 
 ### E4 — Neighbour continuation (Rychveldir's proposal)
@@ -292,6 +303,7 @@ Any session that finds a striking view appends `{id, session, params, thumb, not
 - **Question:** why do the tetration and exponential pictures look alike, and what do the other branches look like?
 - **Prediction (C7):** identical escape data under `c = e^γ` on the principal strip; other strips differ. For complex `p`, `|z^p| = e^(Re p·ρ − Im p·Θ)`, so the sheet index changes the modulus and the picture becomes strongly asymmetric.
 - **Do:** tetration in the γ-plane against the c-plane picture; strips `k = −2 … 2`; the `κ = log γ` chart against `e^z + κ`; a side-by-side like the one in the chat. Lifted versus principal for `p = 2 + 0.3i` and one more complex exponent. Stretch: `z → z^z + c` via `w' = w·e^w + Log(1 + c·exp(−w·e^w))`.
+- **From E1:** `sl.tetration_escape` exists (principal branch, smooth count `n − ln(ρ_n/46)/ln(ρ_n/ρ_(n−1))`). Only 10.7 % of scene D escapes. Its one seam (`c ∈ R⁻`) is invisible in `μ` because the map is mirror-symmetric (0 of 86 edges across it are cut edges), and its 51 cut edges are escape-band cliffs, not branch cuts: do not expect a branch change to lower that number. To see the other branches use the γ-plane or a colouring that carries the angle. For complex `p` the modulus jumps by `e^(2π·Im p)` across every cut, and the smooth count has a step of at most 0.03 at band edges (it divides by `ln|p|` while `ρ` grows by `Re p`).
 - **Hand on:** verdict on C7; gallery candidates (tetration with all branches, complex exponent).
 
 ### E8 — Noise threads: hashes, circle maps, twists
@@ -310,6 +322,7 @@ Any session that finds a striking view appends `{id, session, params, thumb, not
 
 - **Question:** how should lifted fractals be drawn well?
 - **Do:** colour fields from the lifted coordinate (potential, unwrapped angle stripes, sheet index, DE shading) with smooth palettes. Supersampling: R2 jitter versus regular grid versus white jitter at equal sample count, RMSE against a 16×16 reference. 8-bit quantisation: no dither versus white versus R2/blue-noise dither on a smooth gradient. Confirm the fixed-point integer-add R2 matches the float version. Build `render(params)` with compute and colour separated and raw fields cached in `results/gallery/*.npz`.
+- **From E1:** colouring decides how much branch damage shows. A colouring that uses only `|z|` hides most cuts of a real exponent; one that uses the angle (stripes, binary decomposition, orbit traps) exposes every locus out to the escape radius. Show a principal-branch picture and its repaired version side by side for each angle-based colouring.
 - **Hand on:** the rendering pipeline; default sampling and dither; gallery candidates.
 
 ### F1 — Final suggested solution
@@ -331,6 +344,13 @@ Appends "Part 4". Choose 5 parameter sets from the candidate pool plus fresh exp
   - **`sheetlib` as built** (read its module docstring first): arrays are `(ny, nx)` with row 0 at the bottom, pixel centres; `n` is the index of `z_n` with `z_1 = c`; not escaped means `mu = NaN` and `n = 0`. `grid_c(center, width, nx, ny=None)` and `grid_gamma(re_range, im_range, nx, ny=None)` return `(array, extent)`. `principal_escape(c, p, max_iter)` returns `(mu, n)`; its compiled body is `principal_escape_kernel`. Pure-Python references: `lift_step_py(w, c, p)`, `lift_orbit_py(gamma, p, max_iter)`, `classic_orbit_py(c, p, max_iter)` (integer `p`), each orbit function returning `(orbit, n, mu)`; `wrap_pi`. `palette(t, period=16, phase=0, name="dusk")` (also `"ember"`, `"ice"`), `show(img, extent, title, save=<name>, width=9, cmap=…)` (a 2-D field goes through `palette` unless `cmap` is given; the figure is closed), `show_source(*fns)`, `save_fig(fig, name)`. `roberts(n, d=2, start=1)`, `roberts_alpha(d)`, `r2(n)`. `save_result(id, data)`, `load_result(id)`, `add_candidate(id, session, params, thumb, note)` (replaces an entry with the same id), `load_candidates()`. `SCENES` is empty until E1.
   - **For every later session:** the setup cell already imports `cmath, json, math, platform, sys, time, Path, matplotlib, plt, numba, np, Markdown, display` and `sheetlib as sl`. Write markdown cells in entry files as `# ` comment lines under `# %% [markdown]`; inside tables use `\lvert … \rvert`, never `|`, in formulas. Do not print absolute paths (they would put the home directory into the notebook). Size: a 900 px fractal figure costs about 0.5 MB in the notebook, a 1920×1200 supersampled render about 1.2 MB as PNG and 0.3 MB as JPEG, so the 40 MB limit leaves about 3 MB per entry.
   - **Gallery candidates:** none.
+- 2026-12-17, E1 WIP: `sheetlib` gained `tetration_escape`, `principal_orbit_np`, `principal_side_codes`, `first_crossing_level`, `edge_jumps`, `roughness`, `cut_metric`, `edge_pixels`, `scene_grid`, `scene_principal` and a filled `SCENES`; 51 tests pass. Scene B chosen: centre `−0.15 + 1.10i`, width 0.5. The percentile cap of section 7.2 failed in zooms (false cuts for `p = 2, 3`), so `cut_metric` uses a local roughness rule instead; exploration scripts are in `scratch/E1/x01 … x06`. Still to do: `entries/E1.py`, sync, run, sections 7.1 / 7.2 / 10 of this file, backup, board.
+- 2026-12-17, E1 done. `sync E1` / `run E1` succeed (entry runs in 74 s), `check: clean`, notebook 4.06 MB, 51 tests pass, backup in `backups/sheet_dynamics.E1.ipynb`, `results/E1.json` and five figures `results/fig/E1_*.png` written. Nothing was committed to git.
+  - **Found:** (1) The cuts of the principal branch are exactly the predicted loci: 11,451 of 11,464 cut edges in scenes A–C lie where some `z_n` crosses `R⁻` before either pixel escapes; `p = 2` and `p = 3` give 0 cut edges on the full view and in five zooms. (2) "Run out to infinity" holds for the orbit only. On circles `|c| = r` the orbit jump across a locus is `|1 − e^(2πip)|` at every radius (level-2 direction `72.00°` at `r = 10⁴` for `p = 2.5`), while the jump of `μ` follows a parameter-free one-step prediction, `∝ |c|^(1−p^m)/ln|c|`, to two digits from 0.24 at `r = 1.5` down to `2e-12` at `r = 100`. For real `p` the visible tears are therefore a near-set phenomenon. (3) Mirror symmetry `μ(c̄) = μ(c)` for real `p` and for tetration hides the level-1 seam completely (0 of 169 and 0 of 86 edges across the negative real axis); for `p = 2 + 0.3i` it shows (122 of 145) and fades only like `1/ln|c|`. (4) Scene D's 51 cut edges are escape-band cliffs of the exponential map (38 continuous when refined 10⁴ ×, 13 with non-escaping points in between), a floor for that scene.
+  - **Refuted / abandoned:** the 90th-percentile cap of the original section 7.2 (103,757 false cut edges over twelve integer-`p` control fields, up to 19 % of a window); no eligibility rule at all (382,758); a "smooth on both sides" filter (886 false for `p = 2`, most true cuts lost); the expectation that scene A would carry a large baseline (159 only, the damage near the set is unresolved at 600 px, so scene B carries that measurement).
+  - **`sheetlib` additions** (all tested): `tetration_escape(c, max_iter)` and `tetration_escape_kernel`; `principal_orbit_np(c, p, n_levels)` (numpy, small inputs, NaN after escape); `principal_side_codes(c, p, n_levels)` (int8, side of `R⁻` per level, 0 from the escape level on); `first_crossing_level(codes)` → `(lvl_h, lvl_v)`; `edge_jumps(mu)`; `roughness(mu_hi, tau, win)`; `cut_metric(mu_lo, mu_hi, …)`; `edge_pixels(mask_h, mask_v)` (edge masks to a pixel mask, for overlays); `SCENES`, `scene_grid(name, nx)`, `scene_principal(name, nx)`. Edge masks: horizontal `(ny, nx−1)`, vertical `(ny−1, nx)`.
+  - **For every later session:** matplotlib mathtext has no `\lvert`; use `|c|` in figure labels and keep `\lvert … \rvert` for markdown only. Scene C is 600 × 3770 px (and 1200 × 7540 for the metric, about 9 s to render); show it transposed. An unrolled principal-branch picture is `2π`-periodic in `Im γ`, so C's baseline is four copies. Exploration scripts are in `scratch/E1/` (`x01 … x08`) and can be deleted.
+  - **Gallery candidates:** `E1_sceneB` (the principal-branch "before" picture of scene B; render it again once the cut is gone, as a before/after pair). The principal-branch `p = 2 + 0.3i` full view (in `E1_six_maps.png`) is the most damaged picture seen and would make a second before/after pair.
 
 ## 10. Plan amendments
 
@@ -340,3 +360,9 @@ Appends "Part 4". Choose 5 parameter sets from the candidate pool plus fresh exp
 - 2026-12-17 (S0), section 5.5: horizon figures corrected to match `28 / ln|p|` (58 for `φ`, 100 for the plastic number; were 57 and 98).
 - 2026-12-17 (S0), E3 spec: "From S0" line added with the measured false escapes beyond the horizon.
 - 2026-12-17 (S0), tests: the integer-`p` comparisons are capped at depth `int(16 / ln p)` (23 for `p = 2`, 14 for `p = 3`), where the float64 phase error is near 1e-9. The S0 spec did not name a depth.
+- 2026-12-17 (E1), section 7.1: scenes frozen. A, C and D as proposed; B chosen (centre `−0.15 + 1.10i`, width 0.5, 300 iterations). The table now carries the baselines.
+- 2026-12-17 (E1), section 7.2 rewritten. The 90th-percentile cap is replaced by a local roughness rule, because the cap let 103,757 false cut edges through on integer-`p` zooms. "Largest jump on the same segment at 1200 px" is defined as the largest fine jump in the 2 × 4 fine block under the two coarse pixels. `cut_fraction` keeps the denominator the plan named (exterior edges); `eligible_edges` is reported beside it.
+- 2026-12-17 (E1), tetration smooth count: `μ = n − ln(ρ_n/46)/ln(ρ_n/ρ_(n−1))`, because the `ln|p|` form of section 5.3 has no meaning without an exponent. It reduces to the plan's formula when `ρ_n = p·ρ_(n−1)`.
+- 2026-12-17 (E1), claim C3: "principal-branch cuts run to infinity" is true of the orbit, not of the escape count. Read C3 with that distinction in E3 and F1.
+- 2026-12-17 (E1), specs of E3, E7 and E9: a "From E1" line added to each (angle-carrying continuity test and metric usage; the tetration floor and symmetry; colouring and visibility of cuts).
+- 2026-12-17 (E1), additions beyond the E1 spec: the far-field measurement on circles, the planted-step positive control, the sensitivity table, the per-level attribution of cut edges, and in `sheetlib` the helpers `principal_orbit_np`, `edge_jumps`, `edge_pixels`, `roughness`, `scene_grid`, `scene_principal`.

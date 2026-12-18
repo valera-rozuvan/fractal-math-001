@@ -43,8 +43,16 @@ PLASTIC = 1.3247179572447460              # plastic number, root of x^3 = x + 1
 ESCAPE_RHO = 46.0                         # escape when ln|z| exceeds this
 TWO_PI = 2.0 * math.pi
 
-# Benchmark scenes. Empty until session E1 freezes them (plan section 7.1).
-SCENES = {}
+# Benchmark scenes (plan section 7.1), frozen in session E1. Use scene_grid and
+# scene_principal to turn a scene into a grid and its principal-branch baseline.
+SCENES = {
+    "A": {"map": "power", "p": 2.5, "view": "c", "center": 0j, "width": 4.0, "aspect": 1.0, "max_iter": 200},
+    "C": {"map": "power", "p": PHI, "view": "gamma", "re": (-2.5, 1.5),
+          "im": (-math.pi, 7.0 * math.pi), "max_iter": 200},
+    "B": {"map": "power", "p": 2.5, "view": "c", "center": -0.15 + 1.10j, "width": 0.5, "aspect": 1.0,
+          "max_iter": 300},
+    "D": {"map": "tetration", "p": None, "view": "c", "center": 0j, "width": 8.0, "aspect": 1.0, "max_iter": 200},
+}
 
 
 # --------------------------------------------------------------------------
@@ -139,6 +147,300 @@ def principal_escape(c, p, max_iter):
     n_out = np.empty(c2.shape, dtype=np.int32)
     principal_escape_kernel(c2, complex(p), int(max_iter), mu, n_out)
     return mu.reshape(shape), n_out.reshape(shape)
+
+
+# --------------------------------------------------------------------------
+# principal-branch tetration (session E1)
+# --------------------------------------------------------------------------
+
+@njit(parallel=True, cache=True)
+def tetration_escape_kernel(c, max_iter, mu, n_out):
+    """z_1 = c, z <- exp(z * Log c) with the principal Log. Fills mu, n_out."""
+    ny, nx = c.shape
+    for j in prange(ny):
+        for i in range(nx):
+            cc = c[j, i]
+            mu[j, i] = np.nan
+            n_out[j, i] = 0
+            if cc == 0:
+                continue                      # interior by definition
+            g = np.log(cc)                    # gamma = Log c, the only branch choice
+            z = cc
+            rho_prev = np.log(np.abs(cc))     # rho_1
+            for n in range(1, max_iter):
+                u = g * z                     # z is z_n; rho_{n+1} = Re u exactly
+                rho = u.real
+                if rho > ESCAPE_RHO:
+                    f = 0.0
+                    if rho_prev > 0.0:
+                        f = np.log(rho / ESCAPE_RHO) / np.log(rho / rho_prev)
+                    mu[j, i] = (n + 1) - f
+                    n_out[j, i] = n + 1
+                    break
+                z = np.exp(u)
+                rho_prev = rho
+
+
+def tetration_escape(c, max_iter):
+    """Escape data of tetration z <- c^z on the PRINCIPAL branch, z_0 = 1 (so z_1 = c).
+
+    Escape when rho_n = ln|z_n| > ESCAPE_RHO. The smooth count is
+    mu = n - ln(rho_n / ESCAPE_RHO) / ln(rho_n / rho_{n-1}): the general form
+    of the power-map count (there rho_n = p * rho_{n-1}), continuous across
+    escape bands wherever the orbit is continuous. rho_{n+1} = Re(z_n * Log c)
+    is read before the exponential, so nothing overflows.
+    Returns (mu, n) with the conventions of principal_escape. |c| > 1e20 is
+    not treated as escaped at n = 1.
+    """
+    c = np.asarray(c, dtype=np.complex128)
+    shape = c.shape
+    c2 = np.ascontiguousarray(c.reshape(-1, shape[-1]) if c.ndim >= 2 else c.reshape(1, -1))
+    mu = np.empty(c2.shape, dtype=np.float64)
+    n_out = np.empty(c2.shape, dtype=np.int32)
+    tetration_escape_kernel(c2, int(max_iter), mu, n_out)
+    return mu.reshape(shape), n_out.reshape(shape)
+
+
+# --------------------------------------------------------------------------
+# predicted cut loci of the principal branch (session E1)
+# --------------------------------------------------------------------------
+
+def principal_orbit_np(c, p, n_levels):
+    """z_1 .. z_L of the principal-branch iteration, as a numpy array (L,) + c.shape.
+
+    Meant for small inputs (1-D samples). From the level at which |z_n| exceeds
+    exp(ESCAPE_RHO) on, the entries after that level are NaN; the escaping
+    z_n itself is kept.
+    """
+    c = np.asarray(c, dtype=np.complex128)
+    out = np.full((int(n_levels),) + c.shape, complex(np.nan, np.nan), dtype=np.complex128)
+    z = c.copy()
+    alive = np.ones(c.shape, dtype=bool)
+    r_esc = math.exp(ESCAPE_RHO)
+    for n in range(int(n_levels)):
+        out[n] = np.where(alive, z, complex(np.nan, np.nan))
+        with np.errstate(all="ignore"):
+            alive = alive & (np.abs(z) <= r_esc)
+            zn = np.exp(p * np.log(z)) + c
+        zn = np.where(z == 0, c, zn)          # 0^p = 0
+        z = np.where(alive, zn, z)
+    return out
+
+
+def principal_side_codes(c, p, n_levels):
+    """Which side of the negative real axis z_n lies on, for n = 1 .. L.
+
+    Returns int8 of shape (L,) + c.shape: +1 where Re z_n < 0 and Im z_n >= 0
+    (arg z_n near +pi), -1 where Re z_n < 0 and Im z_n < 0 (arg z_n near -pi),
+    0 where Re z_n >= 0. From the level at
+    which the orbit escapes on (|z_n| > exp(ESCAPE_RHO)) the code is 0, because
+    that z_n is never raised to the power p.
+    """
+    c = np.asarray(c, dtype=np.complex128)
+    codes = np.zeros((int(n_levels),) + c.shape, dtype=np.int8)
+    z = c.copy()
+    alive = np.ones(c.shape, dtype=bool)
+    r_esc = math.exp(ESCAPE_RHO)
+    for n in range(int(n_levels)):
+        with np.errstate(all="ignore"):
+            alive = alive & (np.abs(z) <= r_esc)
+            side = np.where(np.signbit(z.imag), -1, 1)     # as np.log: Im = -0.0 is below the cut
+            codes[n] = np.where(alive & (z.real < 0), side, 0)
+            zn = np.exp(p * np.log(z)) + c
+        zn = np.where(z == 0, c, zn)
+        z = np.where(alive, zn, z)
+    return codes
+
+
+def first_crossing_level(codes):
+    """Predicted cut locus of the principal branch, per 4-neighbour pixel edge.
+
+    codes: output of principal_side_codes, shape (L, ny, nx).
+    Returns (lvl_h, lvl_v): lvl_h[j, i] is the first n at which pixels (j, i)
+    and (j, i+1) have z_n on opposite sides of the negative real axis (codes
+    +1 and -1), 0 if there is no such level; lvl_v[j, i] likewise for (j, i)
+    and (j+1, i). Up to its first crossing level the orbit is continuous along
+    the edge, so the first level is the one that creates the cut.
+    """
+    codes = np.asarray(codes)
+    out = []
+    for a, b in ((codes[:, :, :-1], codes[:, :, 1:]), (codes[:, :-1, :], codes[:, 1:, :])):
+        cross = (a.astype(np.int16) * b) == -1
+        out.append(np.where(cross.any(axis=0), cross.argmax(axis=0) + 1, 0).astype(np.int32))
+    return out[0], out[1]
+
+
+# --------------------------------------------------------------------------
+# cut metric (plan section 7.2, session E1)
+# --------------------------------------------------------------------------
+
+def edge_jumps(mu):
+    """Absolute jumps of a field across 4-neighbour edges.
+
+    Returns (jh, jv): jh[j, i] = |mu[j, i+1] - mu[j, i]| with shape (ny, nx-1),
+    jv[j, i] = |mu[j+1, i] - mu[j, i]| with shape (ny-1, nx). NaN where either
+    pixel is NaN (not escaped).
+    """
+    mu = np.asarray(mu, dtype=np.float64)
+    return np.abs(np.diff(mu, axis=1)), np.abs(np.diff(mu, axis=0))
+
+
+def _fine_block_max(mu_hi, nx):
+    """Largest fine jump in the 2 x 4 block of fine pixels under each horizontal coarse edge."""
+    fh = np.abs(np.diff(mu_hi, axis=1))          # (2ny, 2nx-1)
+    fv = np.abs(np.diff(mu_hi, axis=0))          # (2ny-1, 2nx)
+    m = nx - 1
+    parts = [fh[r::2, k:k + 2 * m:2][:, :m] for r in (0, 1) for k in (0, 1, 2)]
+    parts += [fv[0::2, k:k + 2 * m:2][:, :m] for k in (0, 1, 2, 3)]
+    with np.errstate(invalid="ignore"):
+        return np.fmax.reduce(parts)             # NaN only where all ten are NaN
+
+
+def roughness(mu_hi, tau=0.125, win=12):
+    """Local roughness of the fine field, one value per coarse pixel, in [0, 1].
+
+    A fine pixel is ROUGH when its jump to the right or to the upper neighbour
+    exceeds tau, or when that neighbour did not escape. The result is the share
+    of rough pixels among the escaped fine pixels in a win x win fine window,
+    averaged over the four fine pixels of each coarse pixel (1 where the window
+    holds no escaped pixel).
+
+    A single cut crossing the window marks at most about 1.4 / win of it. Where
+    the picture is not resolved (boundary detail finer than a pixel, or a
+    gradient steeper than tau per fine pixel) nearly every pixel is rough.
+    """
+    from scipy.ndimage import uniform_filter
+
+    mu_hi = np.asarray(mu_hi, dtype=np.float64)
+    esc = np.isfinite(mu_hi)
+    jr = np.zeros(mu_hi.shape)
+    ju = np.zeros(mu_hi.shape)
+    with np.errstate(invalid="ignore"):
+        d = np.abs(np.diff(mu_hi, axis=1))
+        jr[:, :-1] = np.where(np.isnan(d), np.inf, d)
+        jr[:, -1] = jr[:, -2]                    # the last column has no right neighbour
+        d = np.abs(np.diff(mu_hi, axis=0))
+        ju[:-1, :] = np.where(np.isnan(d), np.inf, d)
+        ju[-1, :] = ju[-2, :]                    # the top row has no upper neighbour
+    rough = esc & ((jr > tau) | (ju > tau))
+    num = uniform_filter(rough.astype(np.float64), size=int(win), mode="nearest")
+    den = uniform_filter(esc.astype(np.float64), size=int(win), mode="nearest")
+    with np.errstate(invalid="ignore", divide="ignore"):
+        f = np.where(den > 1e-12, num / den, 1.0)
+    return 0.25 * (f[0::2, 0::2] + f[1::2, 0::2] + f[0::2, 1::2] + f[1::2, 1::2])
+
+
+def cut_metric(mu_lo, mu_hi, j_min=0.25, persist=0.7, rough_max=0.25, rough_win=12, pct=None, cap=None):
+    """Cut metric (plan section 7.2 as amended in session E1).
+
+    mu_lo: smooth count on the benchmark grid, shape (ny, nx); mu_hi: the same
+    window at exactly twice the resolution, shape (2ny, 2nx). NaN = not escaped.
+
+    A 4-neighbour edge of the coarse grid is a CUT EDGE when
+      * both pixels escaped,
+      * both pixels are ELIGIBLE: roughness(mu_hi, j_min / 2, rough_win) is
+        below rough_max at each, so the picture around them is resolved,
+      * its jump J = |mu_a - mu_b| exceeds j_min, and
+      * the largest jump between adjacent fine pixels inside the 2 x 4 block of
+        fine pixels covering the two coarse pixels exceeds persist * J.
+    A true discontinuity keeps its size under refinement; a resolved gradient
+    halves.
+
+    The original rule of section 7.2 used a global cap instead of the local
+    roughness: pass rough_max=None and pct=90 (or an explicit cap) to get it.
+    It is kept for comparison only: in zoomed windows it lets unresolved
+    boundary detail through as false cuts (notebook entry E1).
+
+    Returns a dict: cut_edges, exterior_edges (both pixels escaped),
+    eligible_edges, candidate_edges (eligible and J > j_min),
+    cut_fraction = cut_edges / exterior_edges, the parameters, the boolean edge
+    masks cut_h, elig_h (ny, nx-1) and cut_v, elig_v (ny-1, nx), and `rough`
+    (ny, nx), or None when the roughness rule is off.
+    """
+    mu_lo = np.asarray(mu_lo, dtype=np.float64)
+    mu_hi = np.asarray(mu_hi, dtype=np.float64)
+    ny, nx = mu_lo.shape
+    if mu_hi.shape != (2 * ny, 2 * nx):
+        raise ValueError("mu_hi must have exactly twice the resolution of mu_lo")
+    if cap is None and pct is not None:
+        cap = float(np.nanpercentile(mu_lo, pct)) if np.isfinite(mu_lo).any() else float("inf")
+    rough = None if rough_max is None else roughness(mu_hi, 0.5 * j_min, rough_win)
+    ok = np.ones((ny, nx), dtype=bool)
+    if rough is not None:
+        ok &= rough < rough_max
+    if cap is not None:
+        with np.errstate(invalid="ignore"):
+            ok &= mu_lo <= cap
+    cuts, eligs = [], []
+    counts = np.zeros(4, dtype=np.int64)
+    for lo, hi, good in ((mu_lo, mu_hi, ok), (mu_lo.T, mu_hi.T, ok.T)):
+        with np.errstate(invalid="ignore"):
+            jump = np.abs(lo[:, :-1] - lo[:, 1:])
+            ext = np.isfinite(jump)
+            elig = ext & good[:, :-1] & good[:, 1:]
+            cand = elig & (jump > j_min)
+            cut = cand & (_fine_block_max(hi, lo.shape[1]) > persist * jump)
+        counts += (cut.sum(), ext.sum(), elig.sum(), cand.sum())
+        cuts.append(cut)
+        eligs.append(elig)
+    return {
+        "cut_edges": int(counts[0]), "exterior_edges": int(counts[1]),
+        "eligible_edges": int(counts[2]), "candidate_edges": int(counts[3]),
+        "cut_fraction": float(counts[0]) / max(1, int(counts[1])),
+        "j_min": float(j_min), "persist": float(persist),
+        "rough_max": None if rough_max is None else float(rough_max), "rough_win": int(rough_win),
+        "cap": None if cap is None else float(cap),
+        "cut_h": cuts[0], "cut_v": cuts[1].T, "elig_h": eligs[0], "elig_v": eligs[1].T,
+        "rough": rough,
+    }
+
+
+def edge_pixels(mask_h, mask_v):
+    """Pixels touching a flagged edge: boolean (ny, nx) from edge masks (ny, nx-1) and (ny-1, nx)."""
+    mask_h = np.asarray(mask_h, dtype=bool)
+    mask_v = np.asarray(mask_v, dtype=bool)
+    out = np.zeros((mask_h.shape[0], mask_v.shape[1]), dtype=bool)
+    out[:, :-1] |= mask_h
+    out[:, 1:] |= mask_h
+    out[:-1, :] |= mask_v
+    out[1:, :] |= mask_v
+    return out
+
+
+# --------------------------------------------------------------------------
+# benchmark scenes (plan section 7.1, frozen in session E1)
+# --------------------------------------------------------------------------
+
+def scene_grid(name, nx=600):
+    """Grid of a benchmark scene at nx pixels across. Returns (grid, extent).
+
+    For a c-plane scene the grid holds c; for an unrolled scene it holds gamma
+    (c = exp(gamma)). The pixel count along the other axis scales exactly with
+    nx / 600, so the 1200 px grid is the 2 x refinement that cut_metric needs.
+    """
+    sc = SCENES[name]
+    if sc["view"] == "c":
+        ny = int(round(sc["aspect"] * 600)) * nx // 600
+        return grid_c(sc["center"], sc["width"], nx, ny)
+    if sc["view"] == "gamma":
+        (x0, x1), (y0, y1) = sc["re"], sc["im"]
+        ny = int(round((y1 - y0) / ((x1 - x0) / 600.0))) * nx // 600
+        return grid_gamma(sc["re"], sc["im"], nx, ny)
+    raise ValueError("unknown view %r" % sc["view"])
+
+
+def scene_principal(name, nx=600):
+    """Principal-branch baseline of a benchmark scene. Returns (mu, n, extent)."""
+    sc = SCENES[name]
+    grid, extent = scene_grid(name, nx)
+    c = np.exp(grid) if sc["view"] == "gamma" else grid
+    if sc["map"] == "power":
+        mu, n = principal_escape(c, sc["p"], sc["max_iter"])
+    elif sc["map"] == "tetration":
+        mu, n = tetration_escape(c, sc["max_iter"])
+    else:
+        raise ValueError("unknown map %r" % sc["map"])
+    return mu, n, extent
 
 
 # --------------------------------------------------------------------------

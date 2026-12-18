@@ -309,3 +309,216 @@ def test_add_candidate_is_idempotent(tmp_path, monkeypatch):
     assert [it["id"] for it in items] == ["a", "b"]
     assert items[0]["note"] == "first, revised"
     assert set(items[0]) == {"id", "session", "params", "thumb", "note"}
+
+
+# ------------------------------------------------------------ session E1
+# tetration, predicted cut loci, cut metric, scenes
+
+def tetration_py(c, max_iter):
+    """Scalar reference for sl.tetration_escape."""
+    g = cmath.log(c)
+    z = c
+    rho_prev = math.log(abs(c))
+    for n in range(1, max_iter):
+        u = g * z
+        if u.real > sl.ESCAPE_RHO:
+            f = math.log(u.real / sl.ESCAPE_RHO) / math.log(u.real / rho_prev) if rho_prev > 0 else 0.0
+            return n + 1, (n + 1) - f
+        z = cmath.exp(u)
+        rho_prev = u.real
+    return 0, float("nan")
+
+
+def test_tetration_matches_scalar_reference():
+    rng = np.random.default_rng(3)
+    pts = rng.uniform(-4, 4, 1500) + 1j * rng.uniform(-4, 4, 1500)
+    mu, n = sl.tetration_escape(pts, 60)
+    assert mu.shape == pts.shape and n.dtype == np.int32
+    for k, c in enumerate(pts):
+        n1, mu1 = tetration_py(complex(c), 60)
+        assert n[k] == n1
+        if n1:
+            assert abs(mu[k] - mu1) < 1e-9
+        else:
+            assert math.isnan(mu[k])
+    assert (n > 0).sum() > 50 and (n == 0).sum() > 50
+
+
+def test_tetration_special_points():
+    mu, n = sl.tetration_escape(np.array([0j, 1 + 0j, 3 + 0j, 1.2 + 0j]), 100)
+    assert n[0] == 0 and n[1] == 0                    # c = 0 by definition, c = 1 is a fixed point
+    assert n[3] == 0                                  # 1.2 < e^(1/e): the tower converges
+    # 3, 27, 7.6e12, then 3^(7.6e12): escapes at n = 4
+    rho3 = 27.0 * math.log(3.0)
+    rho4 = 3.0 ** 27 * math.log(3.0)
+    assert n[2] == 4
+    assert abs(mu[2] - (4 - math.log(rho4 / sl.ESCAPE_RHO) / math.log(rho4 / rho3))) < 1e-12
+    mu2, n2 = sl.tetration_escape(np.complex128(3.0), 100)        # scalar input
+    assert mu2.shape == () and n2 == 4
+    assert sl.tetration_escape(np.array([3 + 0j]), 3)[1][0] == 0   # needs n = 4
+
+
+def test_tetration_smooth_count_is_continuous_across_bands():
+    c = np.linspace(2.0, 3.0, 20001) + 0j              # escape index drops from 5 to 4 on the way
+    mu, n = sl.tetration_escape(c, 50)
+    assert n[0] == 5 and n[-1] == 4
+    assert np.abs(np.diff(mu)).max() < 0.01
+    assert mu[0] > mu[-1]
+
+
+@pytest.mark.parametrize("p", [2.5, sl.PHI, 2 + 0.3j])
+def test_principal_orbit_and_side_codes(p):
+    rng = np.random.default_rng(17)
+    c = rng.uniform(-2, 2, 300) + 1j * rng.uniform(-2, 2, 300)
+    levels = 9
+    zs = sl.principal_orbit_np(c, p, levels)
+    codes = sl.principal_side_codes(c, p, levels)
+    assert zs.shape == (levels, 300) and codes.shape == (levels, 300) and codes.dtype == np.int8
+    r_esc = math.exp(sl.ESCAPE_RHO)
+    seen = set()
+    for k in range(300):
+        z = complex(c[k])
+        escaped = False
+        for lv in range(levels):
+            if escaped:
+                assert np.isnan(zs[lv, k].real) and codes[lv, k] == 0
+                continue
+            assert abs(zs[lv, k] - z) <= 1e-9 * abs(z)
+            if abs(z) > r_esc:
+                escaped = True
+                assert codes[lv, k] == 0              # the escaping z_n is never raised to p
+                continue
+            want = 0 if z.real >= 0 else (1 if z.imag >= 0 else -1)
+            assert codes[lv, k] == want
+            seen.add(want)
+            z = cmath.exp(p * cmath.log(z)) + complex(c[k])
+    assert seen == {-1, 0, 1}
+    # 2-D input keeps its shape; c = 0 stays at 0
+    assert sl.principal_side_codes(c.reshape(15, 20), p, 3).shape == (3, 15, 20)
+    assert np.all(sl.principal_orbit_np(np.array([0j]), p, 4) == 0)
+
+
+def test_first_crossing_level():
+    codes = np.zeros((3, 2, 3), dtype=np.int8)
+    codes[0] = [[1, 1, 0], [1, -1, -1]]               # level 1
+    codes[1] = [[1, -1, -1], [0, 0, 1]]               # level 2
+    codes[2] = [[-1, 1, 1], [1, -1, 0]]               # level 3
+    lvl_h, lvl_v = sl.first_crossing_level(codes)
+    assert lvl_h.shape == (2, 2) and lvl_v.shape == (1, 3)
+    assert lvl_h.tolist() == [[2, 0], [1, 0]]         # first level wins; 0 where no crossing
+    assert lvl_v.tolist() == [[3, 1, 2]]
+
+
+def test_edge_jumps_and_edge_pixels():
+    mu = np.array([[0.0, 1.0, np.nan], [0.5, 3.0, 4.0]])
+    jh, jv = sl.edge_jumps(mu)
+    assert jh.shape == (2, 2) and jv.shape == (1, 3)
+    assert jh[0, 0] == 1.0 and np.isnan(jh[0, 1]) and jh[1, 1] == 1.0
+    assert jv[0, 0] == 0.5 and jv[0, 1] == 2.0 and np.isnan(jv[0, 2])
+    mh = np.zeros((3, 3), dtype=bool)
+    mv = np.zeros((2, 4), dtype=bool)
+    mh[0, 1] = True                                   # edge between (0, 1) and (0, 2)
+    mv[1, 3] = True                                   # edge between (1, 3) and (2, 3)
+    px = sl.edge_pixels(mh, mv)
+    assert px.shape == (3, 4)
+    assert sorted(zip(*np.nonzero(px))) == [(0, 1), (0, 2), (1, 3), (2, 3)]
+
+
+def sampled(fn, ny, nx):
+    """fn(x, y) at pixel centres, in coarse-pixel units, at 1x and 2x resolution."""
+    out = []
+    for k in (1, 2):
+        x = (np.arange(nx * k) + 0.5) / k
+        y = (np.arange(ny * k) + 0.5) / k
+        out.append(fn(x[None, :], y[:, None]))
+    return out
+
+
+def test_cut_metric_rejects_a_resolved_gradient():
+    lo, hi = sampled(lambda x, y: 0.4 * x + 0.0 * y, 40, 50)
+    r = sl.cut_metric(lo, hi, rough_max=None)
+    assert r["exterior_edges"] == 40 * 49 + 39 * 50
+    assert r["candidate_edges"] == 40 * 49            # J = 0.4 on every horizontal edge
+    assert r["cut_edges"] == 0                        # but the fine jumps are 0.2 < 0.7 * 0.4
+    assert r["rough"] is None and r["cap"] is None
+    r = sl.cut_metric(lo, hi)                         # default rule: nothing is even eligible
+    assert r["eligible_edges"] == 0 and r["cut_edges"] == 0
+    assert r["rough"].shape == (40, 50) and r["rough"].min() > 0.9
+
+
+def test_cut_metric_finds_exactly_the_step():
+    def side(x, y):
+        return (y > 0.37 * x + 10.3).astype(float)
+
+    lo, hi = sampled(lambda x, y: 0.05 * x + 0.03 * y + 0.5 * side(x, y), 60, 80)
+    s = side((np.arange(80) + 0.5)[None, :], (np.arange(60) + 0.5)[:, None])
+    want_h = s[:, :-1] != s[:, 1:]
+    want_v = s[:-1, :] != s[1:, :]
+    assert want_h.sum() > 10 and want_v.sum() > 50
+    for kw in ({}, {"rough_max": None}):
+        r = sl.cut_metric(lo, hi, **kw)
+        assert np.array_equal(r["cut_h"], want_h)
+        assert np.array_equal(r["cut_v"], want_v)
+        assert r["cut_edges"] == want_h.sum() + want_v.sum()
+        assert abs(r["cut_fraction"] - r["cut_edges"] / r["exterior_edges"]) < 1e-15
+    assert sl.cut_metric(lo, hi)["rough"].max() < 0.25
+    # a step below j_min is not a cut
+    lo2, hi2 = sampled(lambda x, y: 0.2 * side(x, y), 60, 80)
+    assert sl.cut_metric(lo2, hi2)["cut_edges"] == 0
+
+
+def test_cut_metric_nan_cap_and_shape():
+    def fn(x, y):
+        f = 0.02 * x + 0.5 * (x > 20.2)
+        return np.where((x - 8) ** 2 + (y - 15) ** 2 < 16, np.nan, f + 0.0 * y)
+
+    lo, hi = sampled(fn, 30, 40)
+    r = sl.cut_metric(lo, hi, rough_max=None)
+    assert r["exterior_edges"] < 30 * 39 + 29 * 40    # edges into the hole do not count
+    assert r["cut_edges"] == 30 and r["cut_v"].sum() == 0
+    assert np.array_equal(np.nonzero(r["cut_h"].any(axis=0))[0], [19])
+    # the percentile rule of the original section 7.2: the upper side of the step is above the cap
+    r = sl.cut_metric(lo, hi, rough_max=None, pct=40)
+    assert abs(r["cap"] - np.nanpercentile(lo, 40)) < 1e-15
+    assert r["cut_edges"] == 0 and 0 < r["eligible_edges"] < r["exterior_edges"]
+    assert sl.cut_metric(lo, hi, rough_max=None, cap=100.0)["cut_edges"] == 30
+    with pytest.raises(ValueError):
+        sl.cut_metric(lo, lo)
+
+
+def test_roughness():
+    lo, hi = sampled(lambda x, y: 0.01 * x + 0.01 * y, 20, 20)
+    assert sl.roughness(hi).shape == (20, 20) and sl.roughness(hi).max() == 0.0
+    noise = np.random.default_rng(1).normal(0.0, 5.0, (40, 40))
+    assert sl.roughness(noise).min() > 0.8
+    assert np.all(sl.roughness(np.full((40, 40), np.nan)) == 1.0)
+    # a pixel next to a non-escaped pixel is rough
+    hole = hi.copy()
+    hole[18:22, 18:22] = np.nan
+    assert sl.roughness(hole, win=4)[9, 8] > 0.0
+
+
+def test_scenes_are_frozen():
+    assert sorted(sl.SCENES) == ["A", "B", "C", "D"]
+    assert sl.SCENES["A"]["p"] == 2.5 and sl.SCENES["B"]["p"] == 2.5
+    assert sl.SCENES["C"]["p"] == sl.PHI and sl.SCENES["D"]["map"] == "tetration"
+    shapes = {"A": (600, 600), "B": (600, 600), "C": (3770, 600), "D": (600, 600)}
+    for name, shape in shapes.items():
+        g, extent = sl.scene_grid(name)
+        assert g.shape == shape
+        g2, extent2 = sl.scene_grid(name, 1200)
+        assert g2.shape == (2 * shape[0], 2 * shape[1]) and extent2 == extent
+    assert sl.scene_grid("A")[1] == (-2.0, 2.0, -2.0, 2.0)
+    assert sl.scene_grid("C")[1] == (-2.5, 1.5, -math.pi, 7 * math.pi)
+
+
+def test_scene_principal_runs_every_scene():
+    for name in sl.SCENES:
+        mu, n, extent = sl.scene_principal(name, 60)
+        g, _ = sl.scene_grid(name, 60)
+        assert mu.shape == g.shape == n.shape
+        assert (n > 0).any() and np.isfinite(mu[n > 0]).all() and np.isnan(mu[n == 0]).all()
+    # the unrolled scene ignores the sheet on the principal branch: period 2*pi in Im gamma
+    mu, n, _ = sl.scene_principal("C", 600)
+    period = 3770 // 4
+    assert 3770 % 4 != 0 or np.array_equal(n[:period], n[period:2 * period])

@@ -1,0 +1,20 @@
+[
+ {
+  "id": "E1_sceneB",
+  "session": "E1",
+  "params": {
+   "map": "power",
+   "p": 2.5,
+   "view": "c",
+   "center": [
+    -0.15,
+    1.1
+   ],
+   "width": 0.5,
+   "max_iter": 300,
+   "branch": "principal (the before picture)"
+  },
+  "thumb": "results/fig/E1_cand_sceneB.png",
+  "note": "Decorations beside the upper antenna of z^2.5 + c, sliced by the level-2 cut. Worth rendering again once the cut is gone, as a before/after pair."
+ }
+]
