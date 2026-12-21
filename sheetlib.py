@@ -3796,3 +3796,346 @@ def ray_seam_level(seams, seed):
     unresolved = np.zeros((ny, nx), dtype=np.bool_)
     _ray_seam_kernel(lvl_h, lvl_v, j0, i0, level, unresolved)
     return level, unresolved
+
+
+# --------------------------------------------------------------------------
+# the sheets of gamma: twists, sheet-aligned grids, the spiral view (session E6)
+# --------------------------------------------------------------------------
+# Move the parameter up by s sheets: gamma = gamma_0 + 2 pi i s, s any real number
+# (a whole sheet for integer s; c itself turns by 2 pi s). Under the pointwise
+# z-anchored lift, w_n = 2 pi i p^(n-1) s + v_n, and v is the lift at gamma_0 of
+# the NON-AUTONOMOUS map
+#     zhat_(n+1) = zhat_n^p + c_0 exp(-2 pi i tau_n),    tau_n = fract((p^n - 1) s),
+# with |z_n| = |zhat_n|. The numbers tau_n are the "twists" of the shift
+# (sheet_twists; for a whole sheet k they are fract(p^n k)). twisted_escape runs
+# the lift with any twist sequence, so the sheets become members of a family of
+# pictures indexed by the twist vector.
+
+def sheet_twists(k, p, n_levels, exact_p=None):
+    """The twists tau_n = (p^n - 1) k mod 1 of a shift by k sheets, n = 1 .. N - 1, as floats in (-1/2, 1/2].
+
+    k: the shift of Im gamma in units of 2 pi. For an integer k (a whole sheet) tau_n is
+    fract(p^n k); any real k is accepted (an int, a Fraction, or a float taken as the binary
+    number it is) and then describes the picture at gamma_0 + 2 pi i k against the one at
+    gamma_0. p real. exact_p as in lifted_escape: None (the float p as the binary number it
+    is), a Fraction, "phi", "plastic", or a function of no arguments returning an mpmath
+    real at the working precision. The products are formed exactly (Fractions) or with
+    enough bits (mpmath), so the values are right at any depth. Entry n - 1 belongs to
+    tau_n, the phase that enters z_(n+1).
+    """
+    from fractions import Fraction
+
+    n_lev = int(n_levels)
+    if n_lev < 1:
+        raise ValueError("need at least one level")
+    pc = complex(p)
+    if pc.imag != 0.0:
+        raise ValueError("sheet_twists takes a real exponent")
+    out = np.zeros(max(0, n_lev - 1), dtype=np.float64)
+    half = Fraction(1, 2)
+    if exact_p is None or isinstance(exact_p, (int, Fraction)):
+        fr = Fraction(pc.real) if exact_p is None else Fraction(exact_p)
+        if abs(float(fr) - pc.real) > 1e-12 * abs(pc.real):
+            raise ValueError("exact_p does not match p")
+        k_fr = Fraction(k)
+        x = k_fr
+        for n in range(1, n_lev):
+            x = x * fr
+            y = x - k_fr
+            out[n - 1] = float(y - math.ceil(y - half))
+        return out
+    import mpmath as mp
+
+    kf = Fraction(k)
+    size = max(1.0, abs(float(kf))) * max(1.0, abs(pc.real)) ** n_lev
+    bits = int(math.log2(size)) + 96
+    dps = int(bits * 0.30103) + 8
+    with mp.workdps(dps):
+        pm = _mp_exponent(pc.real, exact_p, dps)
+        if abs(float(pm) - pc.real) > 1e-12 * abs(pc.real):
+            raise ValueError("exact_p does not match p")
+        k_mp = mp.mpf(kf.numerator) / mp.mpf(kf.denominator)
+        x = k_mp
+        for n in range(1, n_lev):
+            x = x * pm
+            y = x - k_mp
+            out[n - 1] = float(y - mp.ceil(y - mp.mpf(1) / 2))
+    return out
+
+
+@njit(parallel=True, cache=True)
+def twisted_escape_kernel(gamma, twist, mode, a, b, pc, n_frac, p_re, max_iter, n_limbs, band, full,
+                          mu, n_out, nw_out, nu_out, b_out, rho_out, t_out):
+    """lifted_escape_exact_kernel for a real exponent, with the phase 2 pi twist[n - 1] taken off X_n.
+
+    mode 0: p = a / b; mode 1: fixed-point limbs pc. Levels beyond the twist array have twist 0.
+    Fills the output arrays (see twisted_escape).
+    """
+    ny, nx = gamma.shape
+    lnp = np.log(np.abs(p_re))
+    n_tw = twist.shape[0]
+    for j in prange(ny):
+        mag = np.zeros(n_limbs, dtype=np.int64)
+        work = np.zeros(n_limbs + pc.shape[0] + 2, dtype=np.int64)
+        for i in range(nx):
+            g = gamma[j, i]
+            mu[j, i] = np.nan
+            n_out[j, i] = 0
+            nw_out[j, i] = 0
+            nu_out[j, i] = 0
+            if full:
+                b_out[j, i] = complex(np.nan, np.nan)
+                rho_out[j, i] = np.nan
+                t_out[j, i] = np.nan
+            if not (np.isfinite(g.real) and np.isfinite(g.imag)):
+                continue                      # c = 0: interior by definition
+            x = g.imag / TWO_PI
+            k0 = np.ceil(x - 0.5)
+            t = x - k0                        # Im gamma = 2 pi (k0 + t)
+            t0 = t                            # Log c = Re gamma + 2 pi i t0
+            rho = g.real
+            n_k = 0
+            sign = 1
+            if k0 != 0.0:
+                mag[0] = np.int64(np.abs(k0))
+                n_k = 1
+                if k0 < 0.0:
+                    sign = -1
+            nw = 0
+            nu = 0
+            scale = 1.0                       # p^(n-1)
+            for n in range(1, max_iter + 1):
+                if not np.isfinite(rho):
+                    break
+                if rho > ESCAPE_RHO:
+                    mu[j, i] = n - np.log(min(rho, 1e300) / ESCAPE_RHO) / lnp
+                    n_out[j, i] = n
+                    break
+                if nw == 0:
+                    if n_k > 1:
+                        nw = n
+                    elif n_k == 1:
+                        if TWO_PI * np.abs(sign * mag[0] + t) > band:
+                            nw = n
+                    elif TWO_PI * np.abs(t) > band:
+                        nw = n
+                if n == max_iter:
+                    break
+                rho_u = p_re * rho
+                if mode == 0:
+                    n_k = _limbs_mul_small(mag, n_k, a)
+                    if n_k < 0:
+                        nu = n
+                        break
+                    n_k, rem = _limbs_divmod_small(mag, n_k, b)
+                    frac = rem / b
+                else:
+                    n_k, frac = _limbs_mul_fixed(mag, n_k, pc, n_frac, work)
+                    if n_k < 0:
+                        nu = n
+                        break
+                f = sign * frac + p_re * t
+                d_re = g.real - rho_u
+                fr = t0 - f
+                if n - 1 < n_tw:
+                    fr -= twist[n - 1]        # the only place the twist enters: the phase of X_n
+                d_im = TWO_PI * (fr - np.ceil(fr - 0.5))
+                if d_re > 36.0:               # |X| huge: Log(1 + X) = Log X to rounding
+                    rho = g.real
+                    l_im = d_im
+                elif d_re < -36.0:            # |X| tiny: Log(1 + X) = X to rounding
+                    e = np.exp(d_re)
+                    rho = rho_u + e * np.cos(d_im)
+                    l_im = e * np.sin(d_im)
+                else:
+                    ell = np.log(1.0 + np.exp(complex(d_re, d_im)))
+                    rho = rho_u + ell.real
+                    l_im = ell.imag
+                s = f + l_im / TWO_PI
+                m = np.ceil(s - 0.5)
+                t = s - m
+                n_k, sign = _limbs_add_small(mag, n_k, sign, np.int64(m))
+                if n_k < 0:
+                    nu = n
+                    break
+                scale = scale * p_re
+            nw_out[j, i] = nw
+            nu_out[j, i] = nu
+            if full:
+                kf = 0.0
+                if n_k > 0:
+                    kf = sign * _limbs_to_float(mag, n_k)
+                b_out[j, i] = complex(rho, TWO_PI * (kf + t)) / scale
+                rho_out[j, i] = rho
+                t_out[j, i] = t
+
+
+def twisted_escape(gamma, p, max_iter, twist, backend="exact", exact_p=None, full=True):
+    """The z-anchored lift with a phase sequence: zhat_(n+1) = zhat_n^p + c exp(-2 pi i twist[n - 1]).
+
+    gamma: complex array of log c (any sheet; the sheet of gamma acts as in lifted_escape).
+    p: real exponent. twist: floats, entry n - 1 is the twist tau_n in turns that enters
+    z_(n+1); levels beyond the array have twist 0. backend "exact" (p rational) or "fixed",
+    exact_p as in lifted_escape: the sheet index of the state is exact at any depth.
+
+    With twist all zero this is lifted_escape(gamma, p, max_iter, backend=backend), field by
+    field. With twist = sheet_twists(k, p, max_iter) it is the lift at gamma + 2 pi i k
+    (sheet k for an integer k, any height for a real one): the same mu, n and rho, while the
+    angle is the REDUCED one, Theta_n - 2 pi p^(n-1) k.
+
+    Returns the dict of lifted_escape (mu, n, nw, nu, b, rho, t). nw, b and t belong to the
+    reduced angle, so lift_classify gives the classes of the reduced state: 0 where it stays
+    in the band (z_n then converges if the twists die out), 2 where it winds.
+    """
+    from fractions import Fraction
+
+    gamma = np.asarray(gamma, dtype=np.complex128)
+    shape = gamma.shape
+    g2 = np.ascontiguousarray(gamma.reshape(-1, shape[-1]) if gamma.ndim >= 2 else gamma.reshape(1, -1))
+    pc_ = complex(p)
+    if pc_.imag != 0.0:
+        raise ValueError("twisted_escape takes a real exponent")
+    p_re = pc_.real
+    if p_re <= 0.0:
+        raise ValueError("the exact backends need p > 0")
+    if backend not in ("exact", "fixed"):
+        raise ValueError("unknown backend %r" % (backend,))
+    twist = np.ascontiguousarray(np.asarray(twist, dtype=np.float64).ravel())
+    if twist.size and not np.isfinite(twist).all():
+        raise ValueError("the twists must be finite")
+    finite = g2.imag[np.isfinite(g2.imag)]
+    if finite.size and np.abs(finite).max() > 1e8:
+        raise ValueError("Im gamma is too large for the sheet index of the start value")
+    big = g2.shape if full else (1, 1)
+    out = {
+        "mu": np.empty(g2.shape, dtype=np.float64), "n": np.empty(g2.shape, dtype=np.int32),
+        "nw": np.empty(g2.shape, dtype=np.int32), "nu": np.empty(g2.shape, dtype=np.int32),
+        "b": np.empty(big, dtype=np.complex128), "rho": np.empty(big, dtype=np.float64),
+        "t": np.empty(big, dtype=np.float64),
+    }
+    n_limbs = int((int(max_iter) * max(0.0, math.log2(p_re)) + 64.0) / LIMB_BITS) + 4      # as lifted_escape
+    if backend == "exact":
+        fr = Fraction(p_re if exact_p is None else exact_p)
+        if fr.denominator >= 2 ** 31 or fr.numerator >= 2 ** 31:
+            raise ValueError("p is not a small fraction: pass exact_p=Fraction(a, b)")
+        if abs(float(fr) - p_re) > 1e-12 * abs(p_re):
+            raise ValueError("exact_p does not match p")
+        a, b, p_use = int(fr.numerator), int(fr.denominator), float(fr)
+        pc, n_frac, mode = np.zeros(1, dtype=np.int64), 0, 0
+    else:
+        n_frac = n_limbs + 3
+        big_p = _exact_real(p_re if exact_p is None else exact_p, LIMB_BITS * n_frac)
+        if abs(big_p / float(2 ** (LIMB_BITS * n_frac)) - p_re) > 1e-12 * abs(p_re):
+            raise ValueError("exact_p does not match p")
+        limbs = []
+        while big_p:
+            limbs.append(big_p & LIMB_MASK)
+            big_p >>= LIMB_BITS
+        pc = np.array(limbs + [0] * max(0, n_frac + 1 - len(limbs)), dtype=np.int64)
+        a, b, p_use, mode = 1, 1, p_re, 1
+    tw = twist if twist.size else np.zeros(1, dtype=np.float64)
+    twisted_escape_kernel(g2, tw, mode, a, b, pc, int(n_frac), p_use, int(max_iter), n_limbs, band_half_width(p_re),
+                          bool(full), out["mu"], out["n"], out["nw"], out["nu"], out["b"], out["rho"], out["t"])
+    for key in ("mu", "n", "nw", "nu"):
+        out[key] = out[key].reshape(shape)
+    for key in ("b", "rho", "t"):
+        out[key] = out[key].reshape(shape) if full else None
+    return out
+
+
+def sheet_grid(re_range, sheets, nx=300, rows_per_sheet=None):
+    """Unrolled gamma grid whose rows are aligned to the sheets, so that a shift by s sheets is s * R rows.
+
+    Sheet k is the strip (2 k - 1) pi < Im gamma <= (2 k + 1) pi. sheets = (k_lo, k_hi), both
+    included. Every sheet has the same R = rows_per_sheet rows, at Im gamma = 2 pi k + y_j with
+    the same offsets y_j on every sheet (default R: the value that makes the pixels as square
+    as possible). Returns (gamma, extent); gamma has shape (R * (k_hi - k_lo + 1), nx), row 0
+    at the bottom, and row (k - k_lo) * R + j belongs to sheet k.
+    """
+    x0, x1 = float(re_range[0]), float(re_range[1])
+    k_lo, k_hi = int(sheets[0]), int(sheets[1])
+    if k_hi < k_lo or nx < 1:
+        raise ValueError("need k_lo <= k_hi and at least one column")
+    dx = (x1 - x0) / nx
+    rows = max(1, int(round(TWO_PI / dx))) if rows_per_sheet is None else int(rows_per_sheet)
+    if rows < 1:
+        raise ValueError("need at least one row per sheet")
+    x = x0 + (np.arange(nx) + 0.5) * dx
+    y = -math.pi + (np.arange(rows) + 0.5) * (TWO_PI / rows)
+    k = np.arange(k_lo, k_hi + 1, dtype=np.float64)
+    yy = (TWO_PI * k[:, None] + y[None, :]).ravel()
+    gamma = x[None, :] + 1j * yy[:, None]
+    return gamma, (x0, x1, (2 * k_lo - 1) * math.pi, (2 * k_hi + 1) * math.pi)
+
+
+def spiral_gamma(zeta, gamma_a, x0, dx):
+    """The spiral view (plan section 5.7): the point of the unrolled gamma-plane shown at an image point zeta.
+
+    The strip x0 <= Re gamma < x0 + dx, with all its sheets, is wrapped conformally into the
+    punctured zeta-plane: g = gamma_a + (1 - i dx / 2 pi) Log zeta, turn = floor((Re g - x0) / dx),
+    gamma = g - turn (dx + 2 pi i). gamma is continuous across the cut of Log zeta. Its only
+    jump is on the spiral where Re g - x0 is a multiple of dx: there the right edge of the
+    strip at one height meets the left edge 2 pi lower. Along a ray from the origin
+    successive turns are 2 pi + dx^2 / 2 pi apart in Im gamma, and a factor e^dx apart in |zeta|.
+
+    zeta: complex array (zeta = 0 gives a non-finite gamma, which the kernels take as
+    interior). Returns (gamma, turn) with turn an int32 array.
+    """
+    zeta = np.asarray(zeta, dtype=np.complex128)
+    dx = float(dx)
+    if dx <= 0.0:
+        raise ValueError("dx must be positive")
+    with np.errstate(divide="ignore", invalid="ignore"):
+        big_l = np.log(zeta)
+        g = complex(gamma_a) + (1.0 - 1j * dx / TWO_PI) * big_l
+        good = np.isfinite(g.real) & np.isfinite(g.imag)
+        turn = np.floor((np.where(good, g.real, 0.0) - float(x0)) / dx)
+        gamma = np.where(good, g - turn * (dx + 1j * TWO_PI), complex(np.nan, np.nan))
+    return gamma, turn.astype(np.int32)
+
+
+def star_discrepancy_1d(x):
+    """Exact star discrepancy of points in [0, 1): sup over t of |#{x_i < t} / N - t|."""
+    x = np.sort(np.asarray(x, dtype=np.float64).ravel())
+    n = x.size
+    if n == 0:
+        raise ValueError("need at least one point")
+    if x[0] < 0.0 or x[-1] > 1.0:
+        raise ValueError("the points must lie in [0, 1]")
+    i = np.arange(1, n + 1, dtype=np.float64)
+    return float(max((i / n - x).max(), (x - (i - 1.0) / n).max()))
+
+
+@njit(cache=True)
+def _l2_star_kernel(pts):
+    n, d = pts.shape
+    s1 = 0.0
+    for i in range(n):
+        prod = 1.0
+        for j in range(d):
+            prod *= 1.0 - pts[i, j] * pts[i, j]
+        s1 += prod
+    s2 = 0.0
+    for i in range(n):
+        for l in range(i, n):
+            prod = 1.0
+            for j in range(d):
+                prod *= 1.0 - max(pts[i, j], pts[l, j])
+            s2 += prod if l == i else 2.0 * prod
+    return 3.0 ** (-d) - 2.0 ** (1 - d) * s1 / n + s2 / (n * n)
+
+
+def l2_star_discrepancy(points):
+    """L2 star discrepancy of points in [0, 1)^d by Warnock's formula (exact, O(N^2 d)).
+
+    points: (N, d), or (N,) for d = 1. A random set has the expected square
+    (2^-d - 3^-d) / N; a low-discrepancy sequence falls about like 1 / N.
+    """
+    pts = np.asarray(points, dtype=np.float64)
+    if pts.ndim == 1:
+        pts = pts[:, None]
+    if pts.ndim != 2 or pts.shape[0] < 1:
+        raise ValueError("points must be (N, d)")
+    if pts.min() < 0.0 or pts.max() > 1.0:
+        raise ValueError("the points must lie in [0, 1]")
+    return float(math.sqrt(max(0.0, _l2_star_kernel(np.ascontiguousarray(pts)))))

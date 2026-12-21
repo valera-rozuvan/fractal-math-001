@@ -1776,3 +1776,182 @@ def test_log_form_with_an_exact_sheet_index():
             sl.perturb_escape(g, 2.5, 200, ref, form="exact", **{"rule": "log", **bad})
     with pytest.raises(ValueError):
         sl.perturb_escape(g, 2.5, 400, ref, form="exact", rule="log")
+
+
+# ------------------------------------------- sheets, twists, spiral view (E6)
+
+def _random_gamma(n, re_range, seed):
+    rng = np.random.default_rng(seed)
+    return (rng.uniform(re_range[0], re_range[1], n) + 1j * rng.uniform(-math.pi, math.pi, n))[None, :]
+
+
+def test_sheet_twists_are_exact():
+    from fractions import Fraction
+
+    import mpmath as mp
+
+    # a rational exponent against Python integers, far beyond what a float product could give
+    for a, b, k in ((5, 2, 7), (7, 3, -4), (3, 2, 1000)):
+        tw = sl.sheet_twists(k, a / b, 120, exact_p=Fraction(a, b))
+        assert tw.shape == (119,) and (tw > -0.5).all() and (tw <= 0.5).all()
+        for n in (1, 2, 5, 40, 119):
+            want = Fraction((a ** n * k) % b ** n, b ** n)
+            want = want - 1 if want > Fraction(1, 2) else want
+            assert abs(tw[n - 1] - float(want)) < 1e-15
+    # 2.5 is a short binary fraction: no exact_p needed
+    assert np.array_equal(sl.sheet_twists(7, 2.5, 30), sl.sheet_twists(7, 2.5, 30, exact_p=Fraction(5, 2)))
+    assert np.array_equal(sl.sheet_twists(3, 2, 12), np.zeros(11))             # integer p: no twist on any sheet
+    # the golden ratio against mpmath; the twists of a sheet die out like k phi^-n (a Pisot number)
+    tw = sl.sheet_twists(13, sl.PHI, 80, exact_p="phi")
+    with mp.workdps(80):
+        for n in (1, 2, 9, 30, 79):
+            v = 13 * mp.phi ** n
+            assert abs(tw[n - 1] - float(v - mp.nint(v))) < 1e-13
+    assert np.abs(tw[40:]).max() < 13 * sl.PHI ** -40
+    fib = [0, 1]
+    while len(fib) < 30:
+        fib.append(fib[-1] + fib[-2])
+    x = 13 * sl.PHI - round(13 * sl.PHI)
+    for n in (1, 2, 3, 6):                                                      # tau_n = fract(F_n fract(k phi))
+        d = tw[n - 1] - fib[n] * x
+        assert abs(d - round(d)) < 1e-11
+    # a shift by a real number of sheets: tau_n = (p^n - 1) k mod 1
+    tw = sl.sheet_twists(Fraction(2, 3), 2.5, 5)
+    assert np.allclose(tw, [0.0, 0.5, -0.25, 0.375])
+    assert np.allclose(sl.sheet_twists(0.25, 2.5, 3), [0.375, 0.3125])
+    f = sl.sheet_twists(1, math.sqrt(3.0), 9, exact_p=lambda: mp.sqrt(3))
+    assert np.abs(f[1::2]).max() < 1e-12 and abs(f[0] - (math.sqrt(3.0) - 2.0)) < 1e-12    # even powers are integers
+    assert sl.sheet_twists(5, 2.5, 1).shape == (0,)
+    for bad in ({"p": 2.5 + 0.1j}, {"n_levels": 0}, {"exact_p": Fraction(7, 3)}, {"exact_p": "phi"}):
+        kw = {"p": 2.5, "n_levels": 5, **bad}
+        with pytest.raises(ValueError):
+            sl.sheet_twists(1, kw["p"], kw["n_levels"], exact_p=kw.get("exact_p"))
+
+
+def test_twisted_escape_with_zero_twist_is_the_exact_lift():
+    from fractions import Fraction
+
+    g = _random_gamma(3000, (-1.5, 0.8), 61) + 2j * math.pi * 3
+    for p, backend, ex in ((2.5, "exact", None), (7.0 / 3.0, "exact", Fraction(7, 3)), (sl.PHI, "fixed", "phi")):
+        a = sl.lifted_escape(g, p, 150, backend=backend, exact_p=ex)
+        for twist in (np.zeros(149), np.zeros(4), []):
+            b = sl.twisted_escape(g, p, 150, twist, backend=backend, exact_p=ex)
+            for key in ("mu", "n", "nw", "nu", "b", "rho", "t"):
+                assert np.array_equal(a[key], b[key], equal_nan=True), (p, key)
+        assert (a["n"] > 0).sum() > 500 and (a["n"] == 0).sum() > 100
+
+
+@pytest.mark.parametrize("case", [(2.5, "exact", None, (-1.4, 0.8)), (sl.PHI, "fixed", "phi", (-2.5, 1.5))])
+def test_a_sheet_is_the_principal_sheet_with_its_twists(case):
+    p, backend, ex, re_range = case
+    g = _random_gamma(4000, re_range, 62)
+    for k in (1, 2, -3, 34, 0.37):
+        a = sl.lifted_escape(g + 2j * math.pi * k, p, 200, backend=backend, exact_p=ex)
+        b = sl.twisted_escape(g, p, 200, sl.sheet_twists(k, p, 200, exact_p=ex), backend=backend, exact_p=ex)
+        same = a["n"] == b["n"]
+        assert same.mean() > 0.998                      # a pixel on the boundary can fall either way by rounding
+        both = same & (a["n"] > 0)
+        assert both.sum() > 1000 and np.median(np.abs(a["mu"][both] - b["mu"][both])) < 1e-10
+        early = both & (a["n"] <= 12)
+        assert np.abs(a["mu"][early] - b["mu"][early]).max() < 1e-6
+    # another sheet is another picture, and for an integer exponent it is not
+    other = sl.lifted_escape(g + 2j * math.pi, p, 200, backend=backend, exact_p=ex)
+    assert (other["n"] != sl.lifted_escape(g, p, 200, backend=backend, exact_p=ex)["n"]).mean() > 0.1
+    two = sl.twisted_escape(g, 2, 60, sl.sheet_twists(5, 2, 60))
+    assert np.array_equal(two["n"], sl.lifted_escape(g, 2, 60, backend="exact")["n"])
+
+
+def test_twisted_escape_shapes_classes_and_arguments():
+    g = _random_gamma(500, (-1.4, 0.8), 63)[0]
+    r = sl.twisted_escape(g, 2.5, 80, sl.sheet_twists(1, 2.5, 80))
+    assert r["mu"].shape == (500,) and r["n"].dtype == np.int32 and r["b"].shape == (500,)
+    lean = sl.twisted_escape(g, 2.5, 80, [0.25, 0.5], full=False)
+    assert lean["b"] is None and lean["rho"] is None and lean["t"] is None and lean["mu"].shape == (500,)
+    # the reduced angle: with zero twist, small |c| inside the band is trapped; one large twist throws it out
+    small = np.array([[-3.0 + 0.2j, -3.0 - 0.5j]])
+    assert (sl.lift_classify(sl.twisted_escape(small, 2.5, 100, [])) == 0).all()
+    assert (sl.lift_classify(sl.twisted_escape(small, 2.5, 100, [0.5])) == 2).all()
+    for kw in ({"p": 2.5 + 0.2j}, {"backend": "float"}, {"twist": [np.nan]}, {"p": -1.5}, {"exact_p": __import__("fractions").Fraction(7, 3)}):
+        args = {"p": 2.5, "twist": [0.1], "backend": "exact", "exact_p": None, **kw}
+        with pytest.raises(ValueError):
+            sl.twisted_escape(g, args["p"], 50, args["twist"], backend=args["backend"], exact_p=args["exact_p"])
+
+
+def test_sheet_grid_rows_are_aligned_to_the_sheets():
+    g, ext = sl.sheet_grid((-1.4, 0.8), (-1, 3), 22, 16)
+    assert g.shape == (5 * 16, 22) and ext == (-1.4, 0.8, -3.0 * math.pi, 7.0 * math.pi)
+    assert abs(g[0, 0].real - (-1.4 + 0.05)) < 1e-12 and abs(g[0, -1].real - (0.8 - 0.05)) < 1e-12
+    for k in range(-1, 4):
+        rows = g[(k + 1) * 16:(k + 2) * 16]
+        assert np.abs(rows.imag - (g[16:32].imag + 2.0 * math.pi * k)).max() < 1e-12       # sheet 0 is the second block
+        assert (np.ceil(rows.imag / (2.0 * math.pi) - 0.5) == k).all()                     # the kernels' sheet index
+    assert abs(g[16, 0].imag - (-math.pi + math.pi / 16)) < 1e-12
+    # the default makes the pixels as square as possible
+    g2, _ = sl.sheet_grid((0.0, 1.0), (0, 0), 100)
+    assert g2.shape == (628, 100)
+    # a shift by whole sheets is a shift by whole rows: the depth-3 picture of z^(5/2) + c has the period 4
+    g3, _ = sl.sheet_grid((-1.0, 0.5), (0, 7), 12, 16)
+    r = sl.lifted_escape(g3, 2.5, 3, backend="exact")
+    z3 = np.exp(r["rho"] + 2j * math.pi * r["t"])
+    assert np.abs(z3[64:] - z3[:64]).max() < 1e-9 and np.abs(z3[32:] - z3[:-32]).max() > 1e-3
+    for bad in (((0, 1), (2, 1), 10, 8), ((0, 1), (0, 1), 0, 8), ((0, 1), (0, 1), 10, 0)):
+        with pytest.raises(ValueError):
+            sl.sheet_grid(*bad)
+
+
+def test_spiral_gamma():
+    x0, dx, ga = -1.25, 2.0, 0.75 + 0.3j
+    rng = np.random.default_rng(64)
+    zeta = np.exp(rng.uniform(-6.0, 1.0, 4000)) * np.exp(1j * rng.uniform(-math.pi, math.pi, 4000))
+    gamma, turn = sl.spiral_gamma(zeta, ga, x0, dx)
+    assert turn.dtype == np.int32 and gamma.shape == zeta.shape
+    assert (gamma.real >= x0 - 1e-12).all() and (gamma.real < x0 + dx + 1e-12).all()
+    # the defining formula, and several turns are in view
+    g = ga + (1.0 - 1j * dx / (2.0 * math.pi)) * np.log(zeta)
+    assert np.abs(gamma - (g - turn * (dx + 2j * math.pi))).max() < 1e-12 and np.ptp(turn) >= 3
+    # continuous across the cut of Log zeta: a point just above the negative real axis and its mirror image
+    r = np.exp(rng.uniform(-5.0, 1.0, 400))
+    up, tu = sl.spiral_gamma(-r + 1e-9j * r, ga, x0, dx)
+    dn, td = sl.spiral_gamma(-r - 1e-9j * r, ga, x0, dx)
+    away = (np.minimum(up.real - x0, x0 + dx - up.real) > 1e-6)
+    assert away.sum() > 300 and np.abs(up - dn)[away].max() < 1e-7 and (tu - td)[away].min() == 1 == (tu - td)[away].max()
+    # along a ray, a factor e^dx in |zeta| is one turn: Re gamma comes back, Im gamma moves by 2 pi + dx^2 / 2 pi
+    out, t_out = sl.spiral_gamma(zeta * math.exp(dx), ga, x0, dx)
+    ok = t_out == turn + 1                               # a point on the edge of the strip can fall either way by rounding
+    assert ok.mean() > 0.999
+    assert np.abs(out[ok] - gamma[ok] + 1j * (2.0 * math.pi + dx * dx / (2.0 * math.pi))).max() < 1e-9
+    # the origin is interior, and the kernels take it as such
+    g0, t0 = sl.spiral_gamma(np.array([0j, 1.0]), ga, x0, dx)
+    assert not np.isfinite(g0[0].real) and t0[0] == 0 and np.isfinite(g0[1].real)
+    assert sl.lifted_escape(g0, 2.5, 50, backend="exact")["n"][0] == 0
+    with pytest.raises(ValueError):
+        sl.spiral_gamma(zeta, ga, x0, 0.0)
+
+
+def test_discrepancies():
+    n = 64
+    mid = (np.arange(n) + 0.5) / n
+    assert abs(sl.star_discrepancy_1d(mid) - 0.5 / n) < 1e-15                    # the best possible set
+    assert abs(sl.star_discrepancy_1d([0.3]) - 0.7) < 1e-15
+    assert abs(sl.star_discrepancy_1d(np.zeros(5)) - 1.0) < 1e-15
+    # Warnock's formula for one point x: D^2 = x^2 - x + 1 / 3
+    for x in (0.0, 0.25, 0.5, 0.9):
+        assert abs(sl.l2_star_discrepancy([x]) ** 2 - (x * x - x + 1.0 / 3.0)) < 1e-14
+    # one point (x, y): 1/9 - (1 - x^2)(1 - y^2)/2 + (1 - x)(1 - y)
+    x, y = 0.3, 0.8
+    want = 1.0 / 9.0 - (1 - x * x) * (1 - y * y) / 2.0 + (1 - x) * (1 - y)
+    assert abs(sl.l2_star_discrepancy([[x, y]]) ** 2 - want) < 1e-14
+    # random sets have the mean square (2^-d - 3^-d) / N; Roberts' sequences are far below
+    rng = np.random.default_rng(65)
+    for d in (1, 2):
+        sq = np.mean([sl.l2_star_discrepancy(rng.random((200, d))) ** 2 for _ in range(300)])
+        assert abs(sq / ((2.0 ** -d - 3.0 ** -d) / 200) - 1.0) < 0.15
+        assert sl.l2_star_discrepancy(sl.roberts(1000, d)) < 0.3 * math.sqrt((2.0 ** -d - 3.0 ** -d) / 1000)
+    assert sl.star_discrepancy_1d(sl.roberts(1000, 1)[:, 0]) < 0.004 < sl.star_discrepancy_1d(rng.random(1000))
+    for bad in ([], [1.5], [-0.1]):
+        with pytest.raises(ValueError):
+            sl.star_discrepancy_1d(bad)
+    with pytest.raises(ValueError):
+        sl.l2_star_discrepancy([[0.5, 1.5]])
+    with pytest.raises(ValueError):
+        sl.l2_star_discrepancy(np.zeros((2, 2, 2)))

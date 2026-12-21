@@ -274,5 +274,75 @@
   },
   "thumb": "results/fig/E5_cand_sunburst.png",
   "note": "What perturbation stands in for, done honestly: one slit behind every centre as seen from the reference. The finite-reference twin of E4_radial_slits."
+ },
+ {
+  "id": "E6_frieze_phi",
+  "session": "E6",
+  "params": {
+   "map": "power",
+   "p": "phi",
+   "view": "gamma (unrolled, shown on its side)",
+   "re": [
+    -2.5,
+    1.5
+   ],
+   "sheets": [
+    -1,
+    6
+   ],
+   "max_iter": 200,
+   "branch": "z-anchored lift, pointwise",
+   "backend": "fixed",
+   "colouring": "smooth escape count; non-escaping black (angle in the band) and brown (winding)",
+   "grid": "sl.sheet_grid(re, sheets, nx)"
+  },
+  "thumb": "results/fig/E6_cand_frieze_phi.png",
+  "note": "Eight sheets of z^phi + c side by side: a frieze that never repeats. The arches come back every 1.618 sheets, the decorations follow fract(k phi), and the black body lives where the angle stays in the band."
+ },
+ {
+  "id": "E6_spiral_5_2",
+  "session": "E6",
+  "params": {
+   "map": "power",
+   "p": "5/2",
+   "view": "spiral (sl.spiral_gamma)",
+   "x0": -1.25,
+   "dx": 2.0,
+   "gamma_a": 0.75,
+   "zeta_center": [
+    0.0,
+    0.0
+   ],
+   "zeta_width": 2.0,
+   "max_iter": 200,
+   "branch": "z-anchored lift, pointwise",
+   "backend": "exact",
+   "colouring": "smooth escape count, sl.palette(mu, phase=0.3); non-escaping black and brown"
+  },
+  "thumb": "results/fig/E6_cand_spiral_5_2.png",
+  "note": "The spiral view of z^2.5 + c: every turn inwards climbs 1.1 sheets. The black body belongs to the principal sheet; the other turns carry the brown winding body. A Droste map with the sheet in place of the picture in the picture."
+ },
+ {
+  "id": "E6_spiral_phi",
+  "session": "E6",
+  "params": {
+   "map": "power",
+   "p": "phi",
+   "view": "spiral (sl.spiral_gamma)",
+   "x0": -0.9,
+   "dx": 1.6,
+   "gamma_a": 0.7000000000000001,
+   "zeta_center": [
+    0.0,
+    0.0
+   ],
+   "zeta_width": 2.0,
+   "max_iter": 200,
+   "branch": "z-anchored lift, pointwise",
+   "backend": "fixed",
+   "colouring": "smooth escape count, sl.palette(mu, phase=0); non-escaping black and brown"
+  },
+  "thumb": "results/fig/E6_cand_spiral_phi.png",
+  "note": "The spiral view of z^phi + c, strip 0.41 < |c| < 2.0: a nautilus whose chambers are the sheets."
  }
 ]
