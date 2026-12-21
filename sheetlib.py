@@ -2920,3 +2920,879 @@ def branch_escape(gamma, p, itin, max_iter, backend="exact", exact_p=None, full=
     if not full:
         out["b"] = out["rho"] = out["t"] = None
     return out
+
+
+# --------------------------------------------------------------------------
+# perturbation from a reference orbit (session E5)
+# --------------------------------------------------------------------------
+# A reference is a point gamma_ref = log C with its orbit W_n = log Z_n on some
+# branch. A pixel is computed relative to it. With eps_n = w_n - W_n both
+# classical forms are one recursion,
+#     eps_(n+1) = p eps_n + D_n,    D_n = log(1 + X_n) - L_n^ref   (mod 2 pi i),
+# and they differ in what is wrapped into (-pi, pi]:
+#   rule "z"     Im eps_(n+1): w_(n+1) is the logarithm of z_(n+1) nearest W_(n+1).
+#                This is the z-space recursion
+#                    delta' = Z^p expm1(p log1p(delta / Z)) + delta_c,
+#                cut where z_n / Z_n is negative real.
+#   rule "log"   Im D_n: L_n is the logarithm of 1 + X_n nearest L_n^ref. This is
+#                    eps' = p eps + Log((1 + X) / (1 + X_ref)),
+#                cut where (1 + X_n) / (1 + X_n^ref) is negative real.
+#   rule "lift"  neither: L_n = Log(1 + X_n), the pointwise lift in delta arithmetic.
+# On a grid this is a STAR tree: every pixel has the reference as its parent and
+# takes one evaluation (march_branch calls these steps "naive_w" and "naive").
+# rule "segment" of perturb_branch is the sub-stepped continuation along the
+# straight segment from the reference, which the two forms stand in for.
+#
+# Three kernels compute a whole picture (perturb_escape):
+#   form "delta"  the z-space recursion as written above, float64. It needs Z_n
+#                 itself, so it ends where the reference escapes, and it loses
+#                 log10|Z / z| digits. With rebase it restarts from Z_0 = 0.
+#   form "eps"    the recursion in eps, float64, the modulus kept on its own.
+#                 Rule "z" has no horizon (Im eps stays wrapped); rules "log"
+#                 and "lift" flag a pixel whose Im eps outgrows the mantissa.
+#   form "exact"  rule "log" with the pixel's own sheet index in limbs.
+# perturb_branch gives the same branches as itineraries (float64 decisions over
+# N levels), for branch_seam_levels and the other tools of session E4.
+
+STAR_RULES = {"segment": 0, "log": 1, "z": 2}
+EPS_RULES = {"z": 0, "log": 1, "lift": 2}
+PERTURB_OK, PERTURB_REF_ENDED = 0, 1
+
+
+def _mp_exponent(p, exact_p, dps):
+    """The exponent as an mpmath real: exact_p as in lifted_escape, else the float p as the binary number it is."""
+    import mpmath as mp
+
+    if exact_p is None:
+        return mp.mpf(float(p))
+    bits = 4 * int(dps) + 64
+    return mp.mpf(_exact_real(exact_p, bits)) / mp.mpf(2) ** bits
+
+
+def ref_orbit(gamma_ref, p, n_levels, rule="lift", itin=None, exact_p=None, dps=None):
+    """A reference orbit for perturbation: computed with mpmath, returned as float64 arrays.
+
+    gamma_ref = log C on any sheet; p real. rule "lift": the pointwise z-anchored lift, or with
+    `itin` (N - 1 integers, see march_branch) the branch with that itinerary. rule "principal":
+    the principal-branch orbit, w_n = Log z_n (gamma_ref is moved to the principal sheet).
+    exact_p as in lifted_escape. dps: default covers the size of the unwrapped angle.
+
+    Returns a dict (N = n_levels; index n - 1 belongs to z_n):
+      gamma, p, rule
+      w     complex (N,)   w_n rounded to float64 (a large angle loses its phase: use th)
+      rho   float (N,)     ln|Z_n|
+      th    float (N,)     the angle of Z_n in (-pi, pi], exact
+      z     complex (N,)   Z_n (inf once it overflows)
+      zp    complex (N,)   Z_n^p on the reference's branch, = Z_(n+1) - C
+      ell   complex (N-1,) L_n = w_(n+1) - p w_n
+      thx   float (N-1,)   the angle of X_n = C / Z_n^p in (-pi, pi], exact
+      n_escape             first n with rho_n > ESCAPE_RHO, 0 if none
+    """
+    import mpmath as mp
+
+    n_lev = int(n_levels)
+    pc = complex(p)
+    if pc.imag != 0.0:
+        raise ValueError("ref_orbit takes a real exponent")
+    if rule not in ("lift", "principal"):
+        raise ValueError("unknown rule %r" % (rule,))
+    if n_lev < 2:
+        raise ValueError("need at least two levels")
+    if dps is None:
+        dps = int(n_lev * max(0.0, math.log10(abs(pc.real)))) + 40
+    out = {"gamma": complex(gamma_ref), "p": pc.real, "rule": rule,
+           "w": np.empty(n_lev, dtype=np.complex128), "rho": np.empty(n_lev, dtype=np.float64),
+           "th": np.empty(n_lev, dtype=np.float64), "z": np.empty(n_lev, dtype=np.complex128),
+           "zp": np.empty(n_lev, dtype=np.complex128), "ell": np.empty(n_lev - 1, dtype=np.complex128),
+           "thx": np.empty(n_lev - 1, dtype=np.float64), "n_escape": 0}
+    with mp.workdps(int(dps)):
+        two_pi = 2 * mp.pi
+
+        def wrap(x):
+            return x - two_pi * mp.ceil((x - mp.pi) / two_pi)
+
+        def polar(rho, ang):
+            if rho > 700:
+                return complex(np.inf, 0.0)
+            return complex(mp.exp(rho) * mp.cos(ang), mp.exp(rho) * mp.sin(ang))
+
+        pm = _mp_exponent(pc.real, exact_p, dps)
+        big = 2.4 * int(dps) + 40.0           # exp(-big) is below one unit of the working precision
+        g = mp.mpc(mp.mpmathify(complex(gamma_ref)))
+        g0 = mp.mpc(g.real, wrap(g.imag))
+        if rule == "principal":
+            g = g0
+            out["gamma"] = complex(g)
+        w = g
+        for n in range(n_lev):
+            out["w"][n] = complex(w)
+            out["rho"][n] = float(w.real)
+            out["th"][n] = float(wrap(w.imag))
+            out["z"][n] = polar(w.real, wrap(w.imag))
+            u = pm * w
+            out["zp"][n] = polar(u.real, wrap(u.imag))
+            if out["n_escape"] == 0 and w.real > ESCAPE_RHO:
+                out["n_escape"] = n + 1
+            if n == n_lev - 1:
+                break
+            d = g0 - u
+            if d.real < -big:                 # |X| below the working precision: Log(1 + X) = 0 to rounding
+                ell = mp.mpc(0)               # (mpmath's complex log stalls on 1 + something of size exp(-1e80))
+            elif d.real > big:                # |X| huge: Log(1 + X) = Log X to rounding
+                ell = mp.mpc(d.real, wrap(d.imag))
+            else:
+                ell = mp.log(1 + mp.exp(d))
+            if itin is not None and n < len(itin):
+                ell += two_pi * int(itin[n]) * 1j
+            if rule == "principal":
+                ell -= two_pi * mp.ceil(((u + ell).imag - mp.pi) / two_pi) * 1j
+            out["ell"][n] = complex(ell)
+            out["thx"][n] = float(wrap(d.imag))
+            w = u + ell
+    return out
+
+
+@njit(parallel=True, cache=True)
+def star_kernel(gamma, p, g_refs, w_refs, trust_refs, known_refs, ref_id, rule, n_path, wrap_gamma, tol,
+                max_halvings, budget, theta_safe, itin, substeps, evals, status, n_trust, geff, nfail, ratio):
+    """Every pixel from its reference, independently (see perturb_branch). Fills the output arrays."""
+    ny, nx = gamma.shape
+    n_l = itin.shape[2]
+    n_lev = n_l + 1
+    h_min = 2.0 ** (-max_halvings)
+    for j in prange(ny):
+        w = np.empty(n_lev, dtype=np.complex128)
+        dw = np.empty(n_lev, dtype=np.complex128)
+        ell = np.empty(n_l, dtype=np.complex128)
+        s = np.empty(n_l, dtype=np.float64)
+        kk = np.empty(n_l, dtype=np.float64)
+        wt = np.empty(n_lev, dtype=np.complex128)
+        dwt = np.empty(n_lev, dtype=np.complex128)
+        ellt = np.empty(n_l, dtype=np.complex128)
+        st = np.empty(n_l, dtype=np.float64)
+        kt = np.empty(n_l, dtype=np.float64)
+        ell_ref = np.empty(n_l, dtype=np.complex128)
+        w_ref = np.empty(n_lev, dtype=np.complex128)
+        dummy_w = np.zeros(n_lev, dtype=np.complex128)
+        dummy_l = np.zeros(n_l, dtype=np.complex128)
+        dummy_i = np.zeros(n_l, dtype=np.int8)
+        for i in range(nx):
+            r = ref_id[j, i]
+            g_ref = g_refs[r]
+            g = gamma[j, i]
+            substeps[j, i] = 0
+            evals[j, i] = 0
+            nfail[j, i] = 0
+            ratio[j, i] = np.nan
+            n_trust[j, i] = 0
+            geff[j, i] = g
+            for n in range(n_l):
+                itin[j, i, n] = 0
+            if not (np.isfinite(g.real) and np.isfinite(g.imag)):
+                status[j, i] = MARCH_CENTRE
+                continue
+            if wrap_gamma:                          # the pixel on the sheet of gamma nearest the reference's
+                g = complex(g.real, g.imag + TWO_PI * np.floor((g_ref.imag - g.imag) / TWO_PI + 0.5))
+            for n in range(n_lev):
+                w_ref[n] = w_refs[r, n]
+            for n in range(n_l):
+                ell_ref[n] = w_ref[n + 1] - p * w_ref[n]
+            failed = False
+            count = 1
+            n_eval = 1
+            if rule == 0:                           # sub-stepped continuation along the straight segment
+                fine, n_ok = _branch_state(g_ref, p, 0, n_l, ell_ref, dummy_w, dummy_i, theta_safe, w, dw, ell, s, kk)
+                count = 0
+                if fine and n_path <= 1:            # straight in gamma
+                    failed, fine, n_ok, count, more = _edge_step(g_ref, g, p, tol, h_min, budget, theta_safe, n_ok,
+                                                                 w, dw, ell, s, kk, wt, dwt, ellt, st, kt,
+                                                                 dummy_w, dummy_i)
+                    n_eval += more
+                elif fine:                          # straight in c: a polyline in gamma with small turns
+                    c_ref = np.exp(g_ref)
+                    seg = np.exp(g) - c_ref
+                    ga = g_ref
+                    t = 0.0
+                    h = 1.0 / n_path
+                    while t < 1.0:
+                        if t + h > 1.0:
+                            h = 1.0 - t
+                        tt = t + h
+                        lg = np.log(c_ref + tt * seg)
+                        gb = complex(lg.real, lg.imag + TWO_PI * np.floor((ga.imag - lg.imag) / TWO_PI + 0.5))
+                        if np.abs(gb.imag - ga.imag) > 0.25 and h > 1e-9:
+                            h = 0.5 * h             # near the origin the angle turns fast
+                            continue
+                        f2, fine, n_ok, cnt, more = _edge_step(ga, gb, p, tol, h_min, budget, theta_safe, n_ok,
+                                                               w, dw, ell, s, kk, wt, dwt, ellt, st, kt,
+                                                               dummy_w, dummy_i)
+                        failed = failed or f2
+                        count += cnt
+                        n_eval += more
+                        ga = gb
+                        t = tt
+                        h = min(2.0 * h, 1.0 / n_path)
+                        if not fine:
+                            break
+                    g = ga                          # the sheet of gamma the path arrives on
+            elif rule == 1:                         # log form: every L nearest the reference's L
+                fine, n_ok = _branch_state(g, p, 0, known_refs[r], ell_ref, dummy_w, dummy_i, theta_safe,
+                                           w, dw, ell, s, kk)
+            else:                                   # z form: every w nearest the reference's w
+                fine, n_ok = _branch_state(g, p, 2, known_refs[r], dummy_l, w_ref, dummy_i, theta_safe,
+                                           w, dw, ell, s, kk)
+            n_ok = min(n_ok, trust_refs[r])
+            code = MARCH_OK
+            if not fine:
+                code = MARCH_CENTRE
+            elif failed:
+                code = MARCH_UNRESOLVED
+            if code != MARCH_CENTRE:
+                for n in range(n_ok):
+                    if np.abs(kk[n]) > 127.0:
+                        code = MARCH_OVERFLOW
+            if code == MARCH_OK or code == MARCH_UNRESOLVED:
+                for n in range(n_l):
+                    itin[j, i, n] = np.int8(kk[n]) if n < n_ok else 0
+                first = 0                           # the classical criterion |delta_n| < |Z_n|
+                worst = 0.0
+                for n in range(min(n_ok + 1, n_lev)):
+                    if w[n].real > ESCAPE_RHO:
+                        break
+                    e = w[n] - w_ref[n]
+                    a = np.exp(min(e.real, 700.0))
+                    q = np.sqrt((a * np.cos(e.imag) - 1.0) ** 2 + (a * np.sin(e.imag)) ** 2)
+                    if q > worst:
+                        worst = q
+                    if first == 0 and q >= 1.0:
+                        first = n + 1
+                nfail[j, i] = first
+                ratio[j, i] = worst
+            geff[j, i] = g
+            substeps[j, i] = count
+            evals[j, i] = n_eval
+            status[j, i] = code
+            n_trust[j, i] = n_ok
+
+
+def perturb_branch(gamma, p, n_levels, gamma_ref, w_ref=None, ref_id=None, rule="z", path="gamma", n_path=64,
+                   wrap_gamma=True, known=None, tol=0.25, budget=1 << 14, max_halvings=40, theta_safe=None):
+    """The branch that perturbation from a reference selects, as an itinerary (float64 decisions).
+
+    gamma: (ny, nx) grid of log c. gamma_ref: the reference, a number, or an array of R
+    references with ref_id (ny, nx) naming the reference of each pixel (default 0).
+    w_ref: the reference orbit(s) w_1 .. w_N, shape (N,) or (R, N); default the pointwise
+    lift at each reference (lift_init). Any branch will do: lift_init(..., rule="principal"),
+    ref_orbit(...)["w"], or the w of branch_state.
+    rule:
+      "z"        w_n nearest W_n: the z-space recursion delta' = Z^p expm1(p log1p(delta / Z)) + delta_c
+      "log"      L_n nearest L_n^ref: eps' = p eps + Log((1 + X) / (1 + X_ref))
+      "segment"  continuation along the straight segment from the reference in sub-steps (the step
+                 of continue_along_path, at most `budget` accepted steps). path "gamma": straight
+                 in gamma; "c": straight in c = exp(gamma), followed as a polyline of n_path pieces
+                 or more, and the pixel takes the sheet of gamma the path arrives on.
+    wrap_gamma: move each pixel to the sheet of gamma nearest its reference's (the c-plane reading);
+    False keeps the sheet given (an unrolled grid).
+    known ("z" and "log" only): None uses every level of the reference; "escape" uses its levels
+    up to its escape and the pointwise z-anchored rule after that; or a number of levels, or one
+    per reference.
+
+    Returns the dict of march_branch (itin, substeps, evals, status, n_trust, gamma) and
+      nfail   first level n with |delta_n| >= |Z_n| before the pixel escapes (0: none)
+      ratio   max over those levels of |delta_n / Z_n|
+    Render with branch_escape(out["gamma"], p, out["itin"], ...); seams with branch_seam_levels.
+    """
+    gamma = np.ascontiguousarray(np.asarray(gamma, dtype=np.complex128))
+    if gamma.ndim != 2:
+        raise ValueError("gamma must be a 2-D grid")
+    if rule not in STAR_RULES:
+        raise ValueError("unknown rule %r" % (rule,))
+    if path not in ("gamma", "c"):
+        raise ValueError("unknown path %r" % (path,))
+    n_lev = int(n_levels)
+    if n_lev < 2:
+        raise ValueError("need at least two levels")
+    p = complex(p)
+    g_refs = np.ascontiguousarray(np.asarray(gamma_ref, dtype=np.complex128).ravel())
+    n_refs = g_refs.size
+    if w_ref is None:
+        w_refs = np.array([lift_init(g, p, n_lev) for g in g_refs], dtype=np.complex128)
+    else:
+        w_refs = np.ascontiguousarray(np.asarray(w_ref, dtype=np.complex128).reshape(n_refs, -1))
+    if w_refs.shape != (n_refs, n_lev):
+        raise ValueError("w_ref must hold n_levels values per reference")
+    if np.abs(w_refs[:, 0] - g_refs).max() > 1e-9 * (1.0 + np.abs(g_refs).max()):
+        raise ValueError("w_ref[0] must equal gamma_ref (w_1 = gamma on the cover)")
+    if ref_id is None:
+        ref_id = np.zeros(gamma.shape, dtype=np.int64)
+    ref_id = np.ascontiguousarray(np.asarray(ref_id, dtype=np.int64))
+    if ref_id.shape != gamma.shape or ref_id.min() < 0 or ref_id.max() >= n_refs:
+        raise ValueError("ref_id must name a reference for every pixel")
+    ts = float(MARCH_THETA_SAFE if theta_safe is None else theta_safe)
+    trust = np.full(n_refs, n_lev - 1, dtype=np.int64)       # levels of each reference float64 can be trusted for
+    esc = np.full(n_refs, n_lev - 1, dtype=np.int64)         # index of its first escaped w
+    for r in range(n_refs):
+        for n in range(n_lev - 1):
+            u = p * w_refs[r, n]
+            if (g_refs[r] - u).real >= -36.0 and abs(u.imag) > ts:
+                trust[r] = n
+                break
+        hit = np.nonzero(w_refs[r].real > ESCAPE_RHO)[0]
+        if hit.size:
+            esc[r] = min(int(hit[0]), n_lev - 1)
+    if known is None:
+        known_refs = np.full(n_refs, n_lev - 1, dtype=np.int64)
+    elif isinstance(known, str):
+        if known != "escape":
+            raise ValueError("unknown value %r for known" % (known,))
+        known_refs = esc
+    else:
+        known_refs = np.clip(np.broadcast_to(np.asarray(known, dtype=np.int64), (n_refs,)).copy(), 0, n_lev - 1)
+    out = {"itin": np.zeros(gamma.shape + (n_lev - 1,), dtype=np.int8), "substeps": np.zeros(gamma.shape, dtype=np.int32),
+           "evals": np.zeros(gamma.shape, dtype=np.int32), "status": np.zeros(gamma.shape, dtype=np.uint8),
+           "n_trust": np.zeros(gamma.shape, dtype=np.int16), "gamma": gamma.copy(),
+           "nfail": np.zeros(gamma.shape, dtype=np.int32), "ratio": np.zeros(gamma.shape, dtype=np.float64)}
+    star_kernel(gamma, p, g_refs, w_refs, trust, np.ascontiguousarray(known_refs), ref_id, STAR_RULES[rule],
+                int(n_path) if path == "c" else 1, bool(wrap_gamma), float(tol), int(max_halvings), int(budget), ts,
+                out["itin"], out["substeps"], out["evals"], out["status"], out["n_trust"], out["gamma"],
+                out["nfail"], out["ratio"])
+    return out
+
+
+@njit(cache=True)
+def _clog1p(q):
+    """log(1 + q) for complex q, accurate for small |q| (principal branch)."""
+    return complex(0.5 * np.log1p(q.real * (2.0 + q.real) + q.imag * q.imag), np.arctan2(q.imag, 1.0 + q.real))
+
+
+@njit(cache=True)
+def _cexpm1(a):
+    """exp(a) - 1 for complex a, accurate for small |a|."""
+    er = np.expm1(a.real)
+    sh = np.sin(0.5 * a.imag)
+    return complex(er * np.cos(a.imag) - 2.0 * sh * sh, (er + 1.0) * np.sin(a.imag))
+
+
+@njit(parallel=True, cache=True)
+def perturb_z_kernel(par, par_ref, p, z_ref, zp_ref, tha_ref, n_ref, max_iter, rebase, family,
+                     mu, n_out, nfail, ratio, zmin, nreb, lreb, sreb, status):
+    """The z-space recursion in float64 deltas (see perturb_escape, form "delta"). Fills the output arrays.
+
+    family 0: z -> z^p + c, z_1 = c, parameter c. family 1: zeta -> lam zeta^p + 1, zeta_1 = 1,
+    parameter lam; zp_ref then holds lam_ref Z^p = Z' - 1 and the escape test is on ln|c zeta|.
+    """
+    ny, nx = par.shape
+    lnp = np.log(np.abs(p))
+    for j in prange(ny):
+        for i in range(nx):
+            v = par[j, i]
+            mu[j, i] = np.nan
+            n_out[j, i] = 0
+            nfail[j, i] = 0
+            ratio[j, i] = 0.0
+            zmin[j, i] = np.inf
+            nreb[j, i] = 0
+            lreb[j, i] = 0
+            sreb[j, i] = 0
+            status[j, i] = PERTURB_OK
+            if not (np.isfinite(v.real) and np.isfinite(v.imag)) or v == 0.0:
+                continue                      # c = 0: interior by definition
+            dpar = v - par_ref
+            lq = 0.0 + 0.0j
+            shift = 0.0
+            if family == 1:
+                lq = _clog1p(dpar / par_ref)
+                shift = np.log(np.abs(v)) / (p - 1.0)
+                d = 0.0 + 0.0j
+                add = 0.0 + 0.0j
+            else:
+                d = dpar
+                add = dpar
+            m = 1                             # index of the reference value under the pixel; 0: the start, Z_0 = 0
+            for n in range(1, max_iter + 1):
+                if m == 0:
+                    z = d
+                else:
+                    z = z_ref[m - 1] + d
+                az = np.abs(z)
+                if not np.isfinite(az):
+                    break
+                big_z = z
+                a_ref = 0.0
+                ad = np.abs(d)
+                if m >= 1:
+                    big_z = z_ref[m - 1]
+                    a_ref = np.abs(big_z)
+                    q = ad / a_ref if a_ref > 0.0 else np.inf
+                    if q > ratio[j, i]:
+                        ratio[j, i] = q
+                    if nfail[j, i] == 0 and q >= 1.0:
+                        nfail[j, i] = n
+                    if a_ref > 0.0 and az / a_ref < zmin[j, i]:
+                        zmin[j, i] = az / a_ref       # z = Z + delta has lost -log10 of this many digits
+                rho = np.log(az) + shift if az > 0.0 else -np.inf
+                if rho > ESCAPE_RHO:
+                    mu[j, i] = n - np.log(min(rho, 1e300) / ESCAPE_RHO) / lnp
+                    n_out[j, i] = n
+                    break
+                if n == max_iter:
+                    break
+                if m >= 1:
+                    if rebase and (az < ad or m >= n_ref):
+                        if nreb[j, i] == 0:       # which sheet the rebase leaves: that of w_n minus the principal one
+                            lreb[j, i] = n
+                            if az > 0.0 and a_ref > 0.0:
+                                turn = (tha_ref[m - 1] + np.angle(z / big_z) - np.angle(z)) / TWO_PI
+                                sreb[j, i] = np.int8(max(-127.0, min(127.0, np.floor(turn + 0.5))))
+                        nreb[j, i] += 1
+                        d = z
+                        m = 0
+                    elif m >= n_ref:              # no Z_(m+1): the reference has ended
+                        status[j, i] = PERTURB_REF_ENDED
+                        lreb[j, i] = n
+                        break
+                if m == 0:                        # from the start of the reference: the power itself, principal
+                    pw = np.exp(p * np.log(d)) if d != 0.0 else 0.0 + 0.0j
+                    if family == 1:
+                        d = v * pw
+                    else:
+                        d = pw + add
+                else:
+                    d = zp_ref[m - 1] * _cexpm1(lq + p * _clog1p(d / z_ref[m - 1])) + add
+                m += 1
+
+
+@njit(parallel=True, cache=True)
+def perturb_eps_kernel(gamma, g_ref, p, thx_ref, elli_ref, rho_ref, max_iter, rule, wrap_gamma, theta_safe,
+                       mu, n_out, nu_out, nfail, ratio, rho_out, ei_out, itin):
+    """The log-space recursion in float64 deltas (see perturb_escape, form "eps"). Fills the output arrays.
+
+    State: rho = ln|z_n| itself and ei = Im(w_n - W_n). The reference enters through the angle of
+    X_n^ref (thx_ref) and Im L_n^ref (elli_ref) only; rho_ref is used for the criterion |delta| < |Z|.
+    rule 0: wrap ei ("z"); 1: wrap the increment ("log"); 2: no wrap ("lift").
+    """
+    ny, nx = gamma.shape
+    lnp = np.log(np.abs(p))
+    n_itin = itin.shape[2]
+    for j in prange(ny):
+        for i in range(nx):
+            g = gamma[j, i]
+            mu[j, i] = np.nan
+            n_out[j, i] = 0
+            nu_out[j, i] = 0
+            nfail[j, i] = 0
+            ratio[j, i] = 0.0
+            rho_out[j, i] = np.nan
+            ei_out[j, i] = np.nan
+            for n in range(n_itin):
+                itin[j, i, n] = 0
+            if not (np.isfinite(g.real) and np.isfinite(g.imag)):
+                continue                      # c = 0: interior by definition
+            e1 = g.imag - g_ref.imag
+            if wrap_gamma:
+                e1 = e1 - TWO_PI * np.ceil((e1 - np.pi) / TWO_PI)
+            rho = g.real
+            ei = e1
+            nu = 0
+            for n in range(1, max_iter + 1):
+                if not np.isfinite(rho):
+                    break
+                if rho > ESCAPE_RHO:
+                    mu[j, i] = n - np.log(min(rho, 1e300) / ESCAPE_RHO) / lnp
+                    n_out[j, i] = n
+                    break
+                a = np.exp(min(rho - rho_ref[n - 1], 700.0))
+                q = np.sqrt((a * np.cos(ei) - 1.0) ** 2 + (a * np.sin(ei)) ** 2)
+                if q > ratio[j, i]:
+                    ratio[j, i] = q
+                if nfail[j, i] == 0 and q >= 1.0:
+                    nfail[j, i] = n
+                if n == max_iter:
+                    break
+                d_re = g.real - p * rho
+                phi = thx_ref[n - 1] + e1 - p * ei          # the angle of X, on some sheet
+                if d_re < -36.0:                            # |X| < 3e-16: its phase does not matter
+                    a = np.exp(d_re)
+                    l_re = a * np.cos(phi)
+                    l_im = a * np.sin(phi)
+                else:
+                    if nu == 0 and np.abs(p * ei) > theta_safe:
+                        nu = n                              # the phase of X is needed and is not trusted
+                    phi = phi - TWO_PI * np.ceil((phi - np.pi) / TWO_PI)
+                    if d_re > 36.0:
+                        l_re = d_re
+                        l_im = phi
+                    else:
+                        ell = np.log(1.0 + np.exp(complex(d_re, phi)))
+                        l_re = ell.real
+                        l_im = ell.imag
+                dd0 = l_im - elli_ref[n - 1]
+                dd = dd0
+                if rule == 1:
+                    dd = dd - TWO_PI * np.ceil((dd - np.pi) / TWO_PI)
+                en = p * ei + dd
+                if rule == 0:
+                    en = en - TWO_PI * np.ceil((en - np.pi) / TWO_PI)
+                if n - 1 < n_itin:                          # the sheet of L_n relative to the pointwise rule
+                    k = np.floor((en - p * ei - dd0) / TWO_PI + 0.5)
+                    itin[j, i, n - 1] = np.int8(max(-127.0, min(127.0, k)))
+                rho = p * rho + l_re
+                ei = en
+            nu_out[j, i] = nu
+            rho_out[j, i] = rho
+            ei_out[j, i] = ei
+
+
+@njit(parallel=True, cache=True)
+def perturb_log_exact_kernel(gamma, g_ref_im, wrap_gamma, elli_ref, mode, a, b, pc, n_frac, p_re, max_iter, n_limbs,
+                             mu, n_out, nu_out, rho_out, t_out, itin):
+    """The log rule with an exact sheet index (see perturb_escape, form "exact"). Fills the output arrays.
+
+    lifted_escape_exact_kernel with one change: L_n is put on the sheet nearest Im L_n^ref (elli_ref).
+    mode 0: p = a / b; mode 1: fixed-point limbs pc.
+    """
+    ny, nx = gamma.shape
+    lnp = np.log(np.abs(p_re))
+    n_itin = itin.shape[2]
+    for j in prange(ny):
+        mag = np.zeros(n_limbs, dtype=np.int64)
+        work = np.zeros(n_limbs + pc.shape[0] + 2, dtype=np.int64)
+        for i in range(nx):
+            g = gamma[j, i]
+            mu[j, i] = np.nan
+            n_out[j, i] = 0
+            nu_out[j, i] = 0
+            rho_out[j, i] = np.nan
+            t_out[j, i] = np.nan
+            for n in range(n_itin):
+                itin[j, i, n] = 0
+            if not (np.isfinite(g.real) and np.isfinite(g.imag)):
+                continue                      # c = 0: interior by definition
+            gi = g.imag
+            if wrap_gamma:                    # the pixel on the sheet of gamma nearest the reference's
+                gi = gi + TWO_PI * np.floor((g_ref_im - gi) / TWO_PI + 0.5)
+            x = gi / TWO_PI
+            k0 = np.ceil(x - 0.5)
+            t = x - k0                        # Im gamma = 2 pi (k0 + t)
+            t0 = t                            # Log c = Re gamma + 2 pi i t0
+            rho = g.real
+            n_k = 0
+            sign = 1
+            if k0 != 0.0:
+                mag[0] = np.int64(np.abs(k0))
+                n_k = 1
+                if k0 < 0.0:
+                    sign = -1
+            nu = 0
+            for n in range(1, max_iter + 1):
+                if not np.isfinite(rho):
+                    break
+                if rho > ESCAPE_RHO:
+                    mu[j, i] = n - np.log(min(rho, 1e300) / ESCAPE_RHO) / lnp
+                    n_out[j, i] = n
+                    break
+                if n == max_iter:
+                    break
+                rho_u = p_re * rho
+                if mode == 0:
+                    n_k = _limbs_mul_small(mag, n_k, a)
+                    if n_k < 0:
+                        nu = n
+                        break
+                    n_k, rem = _limbs_divmod_small(mag, n_k, b)
+                    frac = rem / b
+                else:
+                    n_k, frac = _limbs_mul_fixed(mag, n_k, pc, n_frac, work)
+                    if n_k < 0:
+                        nu = n
+                        break
+                f = sign * frac + p_re * t
+                d_re = g.real - rho_u
+                fr = t0 - f
+                d_im = TWO_PI * (fr - np.ceil(fr - 0.5))
+                if d_re > 36.0:               # |X| huge: Log(1 + X) = Log X to rounding
+                    rho = g.real
+                    l_im = d_im
+                elif d_re < -36.0:            # |X| tiny: Log(1 + X) = X to rounding
+                    e = np.exp(d_re)
+                    rho = rho_u + e * np.cos(d_im)
+                    l_im = e * np.sin(d_im)
+                else:
+                    ell = np.log(1.0 + np.exp(complex(d_re, d_im)))
+                    rho = rho_u + ell.real
+                    l_im = ell.imag
+                s = f + l_im / TWO_PI
+                m = np.ceil(s - 0.5)
+                t = s - m
+                k = np.floor((elli_ref[n - 1] - l_im) / TWO_PI + 0.5)      # the sheet of L nearest the reference's L
+                if n - 1 < n_itin:
+                    itin[j, i, n - 1] = np.int8(max(-127.0, min(127.0, k)))
+                n_k, sign = _limbs_add_small(mag, n_k, sign, np.int64(m + k))
+                if n_k < 0:
+                    nu = n
+                    break
+            nu_out[j, i] = nu
+            rho_out[j, i] = rho
+            t_out[j, i] = t
+
+
+def perturb_escape(gamma, p, max_iter, ref, form="eps", rule="z", rebase=False, ref_rho=ESCAPE_RHO, wrap_gamma=True,
+                   theta_safe=None, n_itin=0, exact_p=None):
+    """Escape data by perturbation from one reference orbit, in float64 deltas.
+
+    gamma: array of log c (for a c-plane grid pass np.log(c)); p real; ref: the dict of
+    ref_orbit, with at least max_iter levels for form "eps".
+    form "delta": the z-space recursion delta' = Z^p expm1(p log1p(delta / Z)) + delta_c, literally
+      (rule "z" only). It has the reference's data up to the first level with ln|Z_n| > ref_rho
+      (default: the escape radius; None: as long as Z is finite). A pixel that outlives the
+      reference has status PERTURB_REF_ENDED. z = Z + delta loses log10|Z / z| digits, so a pixel
+      near a large Z is noise: see zmin. rebase=True: when |z_n| < |delta_n|, or the reference
+      has ended, set delta = z_n and go on from the start of the reference (Z_0 = 0), which
+      takes the principal power once.
+    form "eps": the same recursion in eps = w - W with the modulus kept on its own, so that it
+      runs on after the reference has escaped. rule "z", "log" or "lift" (see the comment above).
+      A pixel whose phase was needed after |p Im eps| passed theta_safe is flagged in nu (never
+      for rule "z": its eps stays wrapped).
+    form "exact": rule "log" with the pixel's own sheet index kept exactly, as backend "exact"
+      (p rational) or "fixed" of lifted_escape does, chosen by exact_p (None or a Fraction: exact;
+      "phi", "plastic", a float given as exact_p, or a function: fixed). No pixel is flagged
+      unless it runs out of limbs. With a real positive reference this is the lift itself.
+    wrap_gamma: put each pixel on the sheet of gamma nearest the reference's (the c-plane reading).
+
+    Returns a dict of arrays shaped like gamma: mu, n (conventions of principal_escape),
+      nfail  first level with |delta_n| >= |Z_n| before escape (0: none), ratio  the largest |delta_n / Z_n|
+             (forms "delta" and "eps")
+    and for "delta": zmin (smallest |z_n / Z_n|: the digits lost), nreb (rebases), lreb (level of the
+      first rebase, or of the end of the data), sreb (the sheet the first rebase leaves, relative to
+      the principal one), status;
+    for "eps": nu, rho and ei (ln|z| and Im(w - W) at the last level), and with n_itin > 0 `itin`,
+      the itinerary of the first n_itin levels (as march_branch stores it; zero from the pixel's
+      escape on, where the kernel stops);
+    for "exact": nu, rho, t (Theta / 2 pi mod 1 at the last level) and `itin` as for "eps".
+    """
+    gamma = np.asarray(gamma, dtype=np.complex128)
+    shape = gamma.shape
+    g2 = np.ascontiguousarray(gamma.reshape(-1, shape[-1]) if gamma.ndim >= 2 else gamma.reshape(1, -1))
+    pc = complex(p)
+    if pc.imag != 0.0:
+        raise ValueError("perturb_escape takes a real exponent")
+    if form not in ("delta", "eps", "exact"):
+        raise ValueError("unknown form %r" % (form,))
+    if rule not in EPS_RULES:
+        raise ValueError("unknown rule %r" % (rule,))
+    n_max = int(max_iter)
+    out = {"mu": np.empty(g2.shape, dtype=np.float64), "n": np.empty(g2.shape, dtype=np.int32),
+           "nfail": np.empty(g2.shape, dtype=np.int32), "ratio": np.empty(g2.shape, dtype=np.float64)}
+    if form == "delta":
+        if rule != "z":
+            raise ValueError("form 'delta' is the z rule")
+        good = np.isfinite(ref["z"]) & np.isfinite(ref["zp"])
+        n_ref = int(good.size if good.all() else np.argmin(good))
+        if ref_rho is not None:
+            over = np.nonzero(ref["rho"] > float(ref_rho))[0]
+            if over.size:
+                n_ref = min(n_ref, int(over[0]) + 1)
+        if n_ref < 1:
+            raise ValueError("the reference orbit has no finite level")
+        g_ref = complex(ref["gamma"])
+        if wrap_gamma:
+            c = np.exp(g2)
+        else:
+            raise ValueError("form 'delta' works in the c-plane: wrap_gamma must be True")
+        out.update({"zmin": np.empty(g2.shape, dtype=np.float64), "nreb": np.empty(g2.shape, dtype=np.int32),
+                    "lreb": np.empty(g2.shape, dtype=np.int32), "sreb": np.empty(g2.shape, dtype=np.int8),
+                    "status": np.empty(g2.shape, dtype=np.uint8)})
+        perturb_z_kernel(c, cmath.exp(g_ref), pc.real, np.ascontiguousarray(ref["z"]), np.ascontiguousarray(ref["zp"]),
+                         np.ascontiguousarray(ref["w"].imag), n_ref, n_max, bool(rebase), 0,
+                         out["mu"], out["n"], out["nfail"], out["ratio"], out["zmin"], out["nreb"], out["lreb"],
+                         out["sreb"], out["status"])
+    elif form == "exact":
+        from fractions import Fraction
+
+        if rule != "log":
+            raise ValueError("form 'exact' is the log rule (rule 'z' needs no exact index: use form 'eps')")
+        if rebase:
+            raise ValueError("rebase belongs to form 'delta'")
+        if ref["ell"].size < n_max - 1:
+            raise ValueError("the reference orbit is shorter than max_iter")
+        if pc.real <= 0.0:
+            raise ValueError("the exact backends need p > 0")
+        finite = g2.imag[np.isfinite(g2.imag)]
+        if finite.size and np.abs(finite).max() > 1e8:
+            raise ValueError("Im gamma is too large for the sheet index of the start value")
+        n_limbs = int((n_max * max(0.0, math.log2(pc.real)) + 64.0) / LIMB_BITS) + 4          # as lifted_escape
+        if exact_p is None or isinstance(exact_p, Fraction):
+            fr = Fraction(pc.real if exact_p is None else exact_p)
+            if fr.denominator >= 2 ** 31 or fr.numerator >= 2 ** 31:
+                raise ValueError("p is not a small fraction: pass exact_p")
+            if abs(float(fr) - pc.real) > 1e-12 * abs(pc.real):
+                raise ValueError("exact_p does not match p")
+            a, b, p_re = int(fr.numerator), int(fr.denominator), float(fr)
+            limb_p, n_frac, mode = np.zeros(1, dtype=np.int64), 0, 0
+        else:
+            n_frac = n_limbs + 3
+            big_p = _exact_real(exact_p, LIMB_BITS * n_frac)
+            if abs(big_p / float(2 ** (LIMB_BITS * n_frac)) - pc.real) > 1e-12 * abs(pc.real):
+                raise ValueError("exact_p does not match p")
+            limbs = []
+            while big_p:
+                limbs.append(big_p & LIMB_MASK)
+                big_p >>= LIMB_BITS
+            limb_p = np.array(limbs + [0] * max(0, n_frac + 1 - len(limbs)), dtype=np.int64)
+            a, b, p_re, mode = 1, 1, pc.real, 1
+        out.pop("nfail")
+        out.pop("ratio")
+        out.update({"nu": np.empty(g2.shape, dtype=np.int32), "rho": np.empty(g2.shape, dtype=np.float64),
+                    "t": np.empty(g2.shape, dtype=np.float64),
+                    "itin": np.zeros(g2.shape + (max(0, int(n_itin)),), dtype=np.int8)})
+        perturb_log_exact_kernel(g2, complex(ref["gamma"]).imag, bool(wrap_gamma), np.ascontiguousarray(ref["ell"].imag),
+                                 mode, a, b, limb_p, int(n_frac), p_re, n_max, n_limbs,
+                                 out["mu"], out["n"], out["nu"], out["rho"], out["t"], out["itin"])
+    else:
+        if rebase:
+            raise ValueError("rebase belongs to form 'delta'")
+        if ref["thx"].size < n_max - 1:
+            raise ValueError("the reference orbit is shorter than max_iter")
+        ts = float(THETA_SAFE if theta_safe is None else theta_safe)
+        out.update({"nu": np.empty(g2.shape, dtype=np.int32), "rho": np.empty(g2.shape, dtype=np.float64),
+                    "ei": np.empty(g2.shape, dtype=np.float64),
+                    "itin": np.zeros(g2.shape + (max(0, int(n_itin)),), dtype=np.int8)})
+        perturb_eps_kernel(g2, complex(ref["gamma"]), pc.real, np.ascontiguousarray(ref["thx"]),
+                           np.ascontiguousarray(ref["ell"].imag), np.ascontiguousarray(ref["rho"]), n_max,
+                           EPS_RULES[rule], bool(wrap_gamma), ts, out["mu"], out["n"], out["nu"], out["nfail"],
+                           out["ratio"], out["rho"], out["ei"], out["itin"])
+    for key in list(out):
+        out[key] = out[key].reshape(shape + out[key].shape[2:])
+    return out
+
+
+def perturb_escape_lambda(lam, p, max_iter, lam_ref, rebase=False, dps=None):
+    """The z-space recursion for zeta -> lam zeta^p + 1, zeta_1 = 1 (the c-anchored rule in lam = c^(p-1)).
+
+    delta' = (Z' - 1) expm1(log1p(delta_lam / lam_ref) + p log1p(delta / Z)); the reference orbit
+    takes the principal power and is computed with mpmath. Escape is tested on
+    ln|z| = ln|zeta| + ln|lam| / (p - 1), as sl.lifted_escape(np.log(lam) / (p - 1), p, ...,
+    anchor="c") does. rebase as in perturb_escape. Returns the dict of form "delta".
+    """
+    import mpmath as mp
+
+    lam = np.asarray(lam, dtype=np.complex128)
+    shape = lam.shape
+    l2 = np.ascontiguousarray(lam.reshape(-1, shape[-1]) if lam.ndim >= 2 else lam.reshape(1, -1))
+    pc = complex(p)
+    if pc.imag != 0.0 or pc.real <= 1.0:
+        raise ValueError("perturb_escape_lambda takes a real exponent above 1")
+    n_max = int(max_iter)
+    z_ref = np.full(n_max, np.inf + 0.0j, dtype=np.complex128)
+    zp_ref = np.full(n_max, np.inf + 0.0j, dtype=np.complex128)
+    tha = np.zeros(n_max, dtype=np.float64)
+    n_ref = 0
+    with mp.workdps(int(dps) if dps is not None else 60):
+        lr = mp.mpmathify(complex(lam_ref))
+        pm = mp.mpf(pc.real)
+        shift = mp.log(abs(lr)) / (pm - 1)
+        zeta = mp.mpc(1)
+        for n in range(n_max):
+            if zeta == 0 or mp.log(abs(zeta)) + shift > ESCAPE_RHO:
+                break
+            term = lr * mp.exp(pm * mp.log(zeta))          # lam_ref Z^p with the principal power
+            z_ref[n] = complex(zeta)
+            zp_ref[n] = complex(term)
+            tha[n] = float(mp.arg(zeta))
+            n_ref = n + 1
+            zeta = term + 1
+    if n_ref < 1:
+        raise ValueError("the reference orbit has no level")
+    out = {"mu": np.empty(l2.shape, dtype=np.float64), "n": np.empty(l2.shape, dtype=np.int32),
+           "nfail": np.empty(l2.shape, dtype=np.int32), "ratio": np.empty(l2.shape, dtype=np.float64),
+           "zmin": np.empty(l2.shape, dtype=np.float64), "nreb": np.empty(l2.shape, dtype=np.int32),
+           "lreb": np.empty(l2.shape, dtype=np.int32), "sreb": np.empty(l2.shape, dtype=np.int8),
+           "status": np.empty(l2.shape, dtype=np.uint8)}
+    perturb_z_kernel(l2, complex(lam_ref), pc.real, z_ref, zp_ref, tha, n_ref, n_max, bool(rebase), 1,
+                     out["mu"], out["n"], out["nfail"], out["ratio"], out["zmin"], out["nreb"], out["lreb"],
+                     out["sreb"], out["status"])
+    for key in list(out):
+        out[key] = out[key].reshape(shape)
+    out["n_ref"] = n_ref
+    return out
+
+
+def edge_components(open_h, open_v):
+    """Label the pixels of a grid by what can be reached through open 4-neighbour edges.
+
+    open_h (ny, nx - 1) and open_v (ny - 1, nx): True where the edge may be crossed (the shapes
+    of the masks of cut_metric). Returns an int32 array (ny, nx) of labels 1, 2, ...; two pixels
+    carry the same label exactly when a path of open edges joins them. With the seams of a
+    branch closed, the label of the reference pixel marks the region on which the branch is the
+    continuation from the reference.
+    """
+    from scipy import ndimage
+
+    open_h = np.asarray(open_h, dtype=bool)
+    open_v = np.asarray(open_v, dtype=bool)
+    ny, nx = open_h.shape[0], open_v.shape[1]
+    if open_h.shape != (ny, nx - 1) or open_v.shape != (ny - 1, nx):
+        raise ValueError("the masks must be (ny, nx - 1) and (ny - 1, nx)")
+    big = np.zeros((2 * ny - 1, 2 * nx - 1), dtype=bool)
+    big[::2, ::2] = True
+    big[::2, 1::2] = open_h
+    big[1::2, ::2] = open_v
+    labels, _ = ndimage.label(big)
+    return labels[::2, ::2].astype(np.int32)
+
+
+@njit(parallel=True, cache=True)
+def _ray_seam_kernel(lvl_h, lvl_v, j0, i0, level, unresolved):
+    ny, nx = level.shape
+    for j in prange(ny):
+        for i in range(nx):
+            best = 0
+            open_edge = False
+            di = i - i0
+            dj = j - j0
+            si = 1 if di >= 0 else -1
+            sj = 1 if dj >= 0 else -1
+            for k in range(abs(di)):                    # the lines between columns
+                t = (k + 0.5) / abs(di)
+                row = int(np.floor(j0 + t * dj + 0.5))
+                col = i0 + si * k
+                v = lvl_h[row, min(col, col + si)]
+                if v < 0:
+                    open_edge = True
+                elif v > 0 and (best == 0 or v < best):
+                    best = v
+            for k in range(abs(dj)):                    # the lines between rows
+                t = (k + 0.5) / abs(dj)
+                col = int(np.floor(i0 + t * di + 0.5))
+                row = j0 + sj * k
+                v = lvl_v[min(row, row + sj), col]
+                if v < 0:
+                    open_edge = True
+                elif v > 0 and (best == 0 or v < best):
+                    best = v
+            level[j, i] = best
+            unresolved[j, i] = open_edge
+
+
+def ray_seam_level(seams, seed):
+    """The lowest level of a seam that the straight segment from a seed pixel to each pixel crosses.
+
+    seams: the dict of branch_seam_levels (every seam, not only those in use); seed = (j, i).
+    Returns (level, unresolved): level is int32 (ny, nx), 0 where the segment crosses no seam;
+    unresolved is True where it crosses an edge that could not be classified (-1).
+    A rule applied pixel by pixel is the continuation along the segment from the seed as far
+    as the levels below `level` go: a pixel that escapes at level n uses w_1 .. w_(n-1), so it
+    is on the continued branch if level == 0 or level > n - 1.
+    """
+    lvl_h = np.ascontiguousarray(np.asarray(seams["lvl_h"], dtype=np.int32))
+    lvl_v = np.ascontiguousarray(np.asarray(seams["lvl_v"], dtype=np.int32))
+    ny, nx = lvl_h.shape[0], lvl_v.shape[1]
+    if lvl_h.shape != (ny, nx - 1) or lvl_v.shape != (ny - 1, nx):
+        raise ValueError("the seam masks must be (ny, nx - 1) and (ny - 1, nx)")
+    j0, i0 = int(seed[0]), int(seed[1])
+    if not (0 <= j0 < ny and 0 <= i0 < nx):
+        raise ValueError("the seed is not a pixel of the grid")
+    level = np.zeros((ny, nx), dtype=np.int32)
+    unresolved = np.zeros((ny, nx), dtype=np.bool_)
+    _ray_seam_kernel(lvl_h, lvl_v, j0, i0, level, unresolved)
+    return level, unresolved

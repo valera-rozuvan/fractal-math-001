@@ -1428,3 +1428,351 @@ def test_seams_in_use():
     used = sl.seams_in_use(se, res["n"])
     assert 0 < (used["lvl_v"] > 0).sum() < (se["lvl_v"] > 0).sum()
     assert ((used["lvl_v"] > 0) <= (se["lvl_v"] > 0)).all()
+
+
+# ------------------------------------------------------- perturbation (session E5)
+
+E5_REF = 0.5 + 2.2j                                    # exterior reference used in entry E5
+
+
+def test_ref_orbit_matches_the_other_references():
+    g0, p = 0.3 + 0.7j, 2.5
+    ref = sl.ref_orbit(g0, p, 12)
+    w = sl.lift_init(g0, p, 12)
+    assert ref["gamma"] == g0 and ref["p"] == p and ref["rule"] == "lift"
+    assert np.abs(ref["w"] - w).max() < 1e-9 * np.abs(w).max()
+    mpw = sl.lift_orbit_mp(g0, p, 12, stop_at_escape=False)
+    assert abs(complex(mpw[7]) - ref["w"][7]) < 1e-10 * abs(ref["w"][7])
+    c = cmath.exp(g0)
+    fin = np.isfinite(ref["z"][1:]) & (np.abs(ref["z"][1:]) < 1e100)
+    assert fin.sum() >= 4
+    assert np.allclose(ref["zp"][:-1][fin], ref["z"][1:][fin] - c, rtol=1e-12, atol=1e-12)      # Z^p = Z' - C
+    assert np.allclose(ref["ell"], ref["w"][1:] - p * ref["w"][:-1], rtol=1e-6, atol=1e-6)
+    lev = 3
+    assert abs(sl.wrap_pi(ref["thx"][lev] - (g0 - p * w[lev]).imag)) < 1e-9
+    assert abs(sl.wrap_pi(ref["th"][lev] - w[lev].imag)) < 1e-9 and abs(ref["rho"][lev] - w[lev].real) < 1e-9
+    assert ref["n_escape"] == 1 + int(np.argmax(ref["rho"] > sl.ESCAPE_RHO))
+    # the principal rule keeps every angle in (-pi, pi] and moves gamma to the principal sheet
+    pr = sl.ref_orbit(-0.6 + 2.7j + 2j * math.pi, p, 30, rule="principal")
+    assert abs(pr["gamma"] - (-0.6 + 2.7j)) < 1e-12 and np.abs(pr["w"].imag).max() <= math.pi
+    assert np.abs(pr["w"] - sl.lift_init(-0.6 + 2.7j, p, 30, rule="principal")).max() < 1e-6
+    # a branch given by an itinerary
+    itin = np.array([1, 0, -1, 0, 0], dtype=np.int8)
+    br = sl.ref_orbit(g0, p, 6, itin=itin)
+    ws, _, _, _ = sl.branch_state(g0, p, itin)
+    assert np.abs(br["w"] - ws).max() < 1e-9 * np.abs(ws).max()
+    # long after the escape the orbit is still returned (mpmath's complex log must not be asked for log(1 + 1e-(1e80)))
+    far = sl.ref_orbit(E5_REF, p, 200)
+    assert far["n_escape"] == 7 and np.isfinite(far["thx"]).all() and far["rho"][-1] > 1e70
+    assert np.isinf(far["z"][-1].real) and abs(far["ell"][-1]) == 0.0
+    phi = sl.ref_orbit(0.2 + 1.0j, sl.PHI, 40, exact_p="phi")
+    assert np.isfinite(phi["thx"]).all()
+    with pytest.raises(ValueError):
+        sl.ref_orbit(g0, 2 + 0.3j, 5)
+    with pytest.raises(ValueError):
+        sl.ref_orbit(g0, p, 5, rule="nearest")
+    with pytest.raises(ValueError):
+        sl.ref_orbit(g0, p, 1)
+
+
+def test_perturb_branch_segment_is_continue_along_path():
+    g, _ = sl.grid_gamma(E4_WINDOW[0], E4_WINDOW[1], 14)
+    seg = sl.perturb_branch(g, 2.5, 10, E5_REF, rule="segment", wrap_gamma=False, budget=10 ** 6)
+    assert seg["itin"].shape == g.shape + (9,) and (seg["status"] == sl.MARCH_OK).all()
+    assert (seg["itin"] != 0).any()                    # some segments cross seams of the lift
+    for j in range(0, g.shape[0], 3):
+        for i in range(g.shape[1]):
+            w, info = sl.continue_along_path(np.array([E5_REF, g[j, i]]), 2.5, 10)
+            assert info["ok"].all()
+            assert np.array_equal(info["itin"][-1], seg["itin"][j, i])
+            assert info["substeps"][-1] == seg["substeps"][j, i]
+    # straight in c is another path: it arrives on some sheet of gamma and can pass a centre on the other side
+    sc = sl.perturb_branch(g, 2.5, 10, E5_REF, rule="segment", path="c", budget=10 ** 6)
+    assert (sc["status"] == sl.MARCH_OK).all()
+    assert np.abs(np.exp(sc["gamma"]) - np.exp(g)).max() < 1e-12
+    assert 0 < (sc["itin"] != seg["itin"]).any(axis=2).sum() < g.size
+    # a short segment is the same on both paths, and equal to the two one-evaluation rules
+    near, _ = sl.grid_gamma((0.49995, 0.50005), (2.19995, 2.20005), 6)
+    a = sl.perturb_branch(near, 2.5, 10, E5_REF, rule="segment", wrap_gamma=False)
+    for rule, kw in (("segment", {"path": "c"}), ("z", {}), ("log", {})):
+        b = sl.perturb_branch(near, 2.5, 10, E5_REF, rule=rule, **kw)
+        assert np.array_equal(a["itin"], b["itin"]), rule
+    # a hundred times further out the log form still is, the z form is not: its angle has turned by more than pi
+    wider, _ = sl.grid_gamma((0.49, 0.51), (2.19, 2.21), 6)
+    a = sl.perturb_branch(wider, 2.5, 10, E5_REF, rule="segment", wrap_gamma=False)
+    assert np.array_equal(a["itin"], sl.perturb_branch(wider, 2.5, 10, E5_REF, rule="log", wrap_gamma=False)["itin"])
+    assert not np.array_equal(a["itin"], sl.perturb_branch(wider, 2.5, 10, E5_REF, rule="z", wrap_gamma=False)["itin"])
+
+
+def test_perturb_branch_is_the_naive_march_on_a_star_tree():
+    # every pixel continued from one reference pixel in one evaluation: march_branch calls these rules naive / naive_w
+    g, _ = sl.grid_gamma(E4_WINDOW[0], E4_WINDOW[1], 40)
+    ny, nx = g.shape
+    ref_idx = (ny // 2) * nx + nx - 2
+    order = np.concatenate([[ref_idx], np.delete(np.arange(ny * nx), ref_idx)])
+    parent = np.full(ny * nx, ref_idx, dtype=np.int64)
+    parent[ref_idx] = -1
+    gref = g.ravel()[ref_idx]
+    for rule, march_rule in (("log", "naive"), ("z", "naive_w")):
+        m = sl.march_branch(g, 2.5, 12, order, parent, rule=march_rule, known_rho=1e300)
+        s = sl.perturb_branch(g, 2.5, 12, gref, rule=rule, wrap_gamma=False)
+        assert np.array_equal(m["itin"], s["itin"]), rule
+        assert (s["evals"] == 1).all() and (s["status"] == sl.MARCH_OK).all()
+    z = sl.perturb_branch(g, 2.5, 12, gref, rule="z", wrap_gamma=False)
+    lg = sl.perturb_branch(g, 2.5, 12, gref, rule="log", wrap_gamma=False)
+    assert (z["itin"] != lg["itin"]).any()             # the two forms are two rules
+    assert z["nfail"].ravel()[ref_idx] == 0 and z["ratio"].ravel()[ref_idx] < 1e-12
+    assert (z["nfail"] > 0).mean() > 0.5               # far from the reference |delta| < |Z| fails
+    # known = "escape": the reference's levels up to its escape, the pointwise lift after it
+    k = sl.perturb_branch(g, 2.5, 12, gref, rule="z", wrap_gamma=False, known="escape")
+    n_esc = int(np.argmax(sl.lift_init(gref, 2.5, 12).real > sl.ESCAPE_RHO))
+    assert 0 < n_esc < 11
+    assert np.array_equal(k["itin"][..., :n_esc], z["itin"][..., :n_esc]) and not k["itin"][..., n_esc:].any()
+    assert np.array_equal(sl.perturb_branch(g, 2.5, 12, gref, rule="z", wrap_gamma=False, known=n_esc)["itin"], k["itin"])
+
+
+def test_perturb_branch_anchors_tiles_and_arguments():
+    g, _ = sl.grid_gamma(E4_WINDOW[0], E4_WINDOW[1], 30)
+    # the log form from a real positive reference is the pointwise lift: L_ref is real
+    lg = sl.perturb_branch(g, 2.5, 14, math.log(0.3), rule="log", wrap_gamma=False)
+    assert not lg["itin"].any()
+    # and from far out as well
+    assert not sl.perturb_branch(g, 2.5, 14, 8.0 + 2.2j, rule="log", wrap_gamma=False)["itin"].any()
+    # one reference per pixel, each on the lift: both forms give the lift back
+    ids = np.arange(g.size).reshape(g.shape)
+    for rule in ("z", "log"):
+        t = sl.perturb_branch(g, 2.5, 14, g.ravel(), ref_id=ids, rule=rule, wrap_gamma=False)
+        assert not t["itin"].any() and (t["nfail"] == 0).all()
+    # two references: each half of the grid is what its own reference gives
+    half = (np.arange(g.shape[1])[None, :] >= g.shape[1] // 2).astype(np.int64) * np.ones((g.shape[0], 1), dtype=np.int64)
+    refs = np.array([-0.5 + 2.0j, 0.5 + 2.2j])
+    two = sl.perturb_branch(g, 2.5, 14, refs, ref_id=half, rule="z", wrap_gamma=False)
+    for r in (0, 1):
+        one = sl.perturb_branch(g, 2.5, 14, refs[r], rule="z", wrap_gamma=False)
+        assert np.array_equal(two["itin"][half == r], one["itin"][half == r])
+    # wrap_gamma moves a pixel to the sheet nearest the reference's
+    up = sl.perturb_branch(g + 2j * math.pi, 2.5, 14, E5_REF, rule="z")
+    same = sl.perturb_branch(g, 2.5, 14, E5_REF, rule="z", wrap_gamma=False)
+    assert np.abs(up["gamma"] - g).max() < 1e-12 and np.array_equal(up["itin"], same["itin"])
+    # a reference orbit on another branch can be given
+    wp = sl.lift_init(-0.6 + 2.7j, 2.5, 14, rule="principal")
+    pr = sl.perturb_branch(g, 2.5, 14, -0.6 + 2.7j, w_ref=wp, rule="z", wrap_gamma=False)
+    ws, _, _, _ = sl.branch_state(pr["gamma"][3, 4], 2.5, pr["itin"][3, 4])
+    assert np.abs(ws.imag - wp.imag).max() <= math.pi + 1e-9
+    for bad in ({"rule": "nearest"}, {"path": "z"}, {"known": "always"}, {"w_ref": wp[:5]}, {"ref_id": ids},
+                {"w_ref": wp + 1.0}):
+        with pytest.raises(ValueError):
+            sl.perturb_branch(g, 2.5, 14, -0.6 + 2.7j, **bad)
+    with pytest.raises(ValueError):
+        sl.perturb_branch(g[0], 2.5, 14, E5_REF)
+    with pytest.raises(ValueError):
+        sl.perturb_branch(g, 2.5, 1, E5_REF)
+
+
+def test_z_form_from_a_positive_reference_is_the_principal_rule():
+    c, _ = sl.grid_c(0j, 4.0, 120)
+    mu0, n0 = sl.principal_escape(c, 2.5, 60)
+    for cref in (0.3, 0.05, 1.9):
+        ref = sl.ref_orbit(math.log(cref), 2.5, 60)
+        e = sl.perturb_escape(np.log(c), 2.5, 60, ref, form="eps", rule="z")
+        assert np.array_equal(e["n"], n0) and (e["nu"] == 0).all()
+        both = n0 > 0
+        assert np.abs(e["mu"][both] - mu0[both]).max() < 1e-3
+    # the literal recursion needs a reference that does not escape before the pixel
+    ref = sl.ref_orbit(math.log(0.3), 2.5, 60)
+    d = sl.perturb_escape(np.log(c), 2.5, 60, ref, form="delta")
+    assert np.array_equal(d["n"], n0) and (d["status"] == sl.PERTURB_OK).all()
+    assert d["zmin"].min() > 1e-6 and (d["nreb"] == 0).all()
+
+
+def test_delta_form_data_end_digits_and_rebasing():
+    c, _ = sl.grid_c(0j, 4.0, 120)
+    mu0, n0 = sl.principal_escape(c, 2.5, 60)
+    ref = sl.ref_orbit(math.log(1.9), 2.5, 60)         # escapes at level 6
+    d = sl.perturb_escape(np.log(c), 2.5, 60, ref, form="delta")
+    ended = d["status"] == sl.PERTURB_REF_ENDED
+    assert 0.05 < ended.mean() < 0.6 and (d["lreb"][ended] == ref["n_escape"]).all()
+    wrong = ~ended & (d["n"] != n0)
+    assert wrong.sum() > 100 and (d["zmin"][wrong] < 1e-6).mean() > 0.95      # false escapes: z = Z + delta is noise
+    short = sl.perturb_escape(np.log(c), 2.5, 60, ref, form="delta", ref_rho=math.log(10.0))
+    assert (short["status"] == sl.PERTURB_REF_ENDED).all()
+    longer = sl.perturb_escape(np.log(c), 2.5, 60, ref, form="delta", ref_rho=None)
+    assert (longer["status"] == sl.PERTURB_REF_ENDED).sum() < ended.sum()
+    # rebasing takes the principal power: from a real positive reference nothing changes, and every pixel is right
+    rb = sl.perturb_escape(np.log(c), 2.5, 60, ref, form="delta", rebase=True)
+    assert np.array_equal(rb["n"], n0) and (rb["sreb"] == 0).all() and (rb["nreb"] > 0).mean() > 0.9
+    assert (rb["status"] == sl.PERTURB_OK).all()
+    # from another reference the first rebase leaves the reference's sheet for the principal one on part of the picture
+    other = sl.ref_orbit(cmath.log(0.3j), 2.5, 60, rule="principal")
+    ro = sl.perturb_escape(np.log(c), 2.5, 60, other, form="delta", rebase=True)
+    assert 0.02 < (ro["sreb"] != 0).mean() < 0.9 and set(np.unique(ro["sreb"])) <= {-1, 0, 1}
+    plain = sl.perturb_escape(np.log(c), 2.5, 60, other, form="delta")
+    assert (ro["n"] == n0).mean() > (plain["n"] == n0).mean()
+
+
+@pytest.mark.parametrize("p", [2.0, 3.0])
+def test_perturbation_is_classic_for_integer_p(p):
+    c, _ = sl.grid_c(0j, 4.0, 100)
+    mu0, n0 = sl.principal_escape(c, p, 80)
+    for cref in (0.3 + 0.1j, -0.6 + 0.4j, 1.5 + 1.5j):
+        ref = sl.ref_orbit(cmath.log(cref), p, 80)
+        ez = sl.perturb_escape(np.log(c), p, 80, ref, form="eps", rule="z")
+        assert np.array_equal(ez["n"], n0)
+        el = sl.perturb_escape(np.log(c), p, 80, ref, form="eps", rule="log")
+        good = el["nu"] == 0
+        assert good.mean() > 0.8 and np.array_equal(el["n"][good], n0[good])
+        rb = sl.perturb_escape(np.log(c), p, 80, ref, form="delta", rebase=True)
+        assert np.array_equal(rb["n"], n0)
+
+
+def test_eps_kernel_matches_the_star_itinerary_and_the_exact_renderer():
+    g, _ = sl.grid_gamma(E4_WINDOW[0], E4_WINDOW[1], 60)
+    for gref, rrule in ((E5_REF, "lift"), (-0.6 + 2.7j, "principal")):
+        ref = sl.ref_orbit(gref, 2.5, 200, rule=rrule)
+        w28 = sl.ref_orbit(gref, 2.5, 28, rule=rrule)["w"]
+        for rule in ("z", "log"):
+            e = sl.perturb_escape(g, 2.5, 200, ref, form="eps", rule=rule, wrap_gamma=False, n_itin=27)
+            m = sl.perturb_branch(g, 2.5, 28, gref, w_ref=w28, rule=rule, wrap_gamma=False)
+            assert (m["n_trust"] >= 20).all()
+            lev = np.arange(27)[None, None, :]
+            used = (lev < m["n_trust"][..., None]) & ((e["n"][..., None] == 0) | (lev <= e["n"][..., None] - 2))
+            assert used.mean() > 0.2                           # the kernel stops at the escape: compare up to there
+            assert np.array_equal(np.where(used, e["itin"], 0), np.where(used, m["itin"], 0)), (rrule, rule)
+            res = sl.branch_escape(m["gamma"], 2.5, m["itin"], 200)
+            early = (res["n"] > 0) & (res["n"] <= 20)          # escaped on levels the itinerary covers
+            assert early.sum() > 500 and np.array_equal(e["n"][early], res["n"][early])
+            assert np.abs(e["mu"][early] - res["mu"][early]).max() < 1e-6
+            assert np.array_equal(e["nfail"][early] > 0, m["nfail"][early] > 0)
+            if rule == "z":
+                assert (e["nu"] == 0).all() and np.abs(e["ei"][np.isfinite(e["ei"])]).max() <= math.pi + 1e-12
+    # the lift in delta arithmetic: where it is not flagged it is the exact lift
+    ref = sl.ref_orbit(E5_REF, 2.5, 200)
+    el = sl.perturb_escape(g, 2.5, 200, ref, form="eps", rule="lift", wrap_gamma=False, n_itin=5)
+    ex = sl.lifted_escape(g, 2.5, 200, backend="exact")
+    good = el["nu"] == 0
+    assert good.mean() > 0.5 and np.array_equal(el["n"][good], ex["n"][good]) and not el["itin"].any()
+
+
+def test_perturb_escape_shapes_and_arguments():
+    ref = sl.ref_orbit(math.log(0.3), 2.5, 40)
+    line = np.log(np.linspace(0.2, 1.8, 9) * np.exp(0.4j))
+    e = sl.perturb_escape(line, 2.5, 40, ref)
+    assert e["mu"].shape == (9,) and e["itin"].shape == (9, 0) and e["n"].dtype == np.int32
+    assert sl.perturb_escape(line, 2.5, 40, ref, n_itin=3)["itin"].shape == (9, 3)
+    d = sl.perturb_escape(line.reshape(3, 3), 2.5, 40, ref, form="delta")
+    assert d["status"].shape == (3, 3) and np.array_equal(d["n"].ravel(), e["n"])
+    zero = sl.perturb_escape(np.array([-np.inf + 0j, 0j]), 2.5, 40, ref)
+    assert zero["n"][0] == 0 and np.isnan(zero["mu"][0])                # c = 0 is interior by definition
+    for bad in ({"form": "z"}, {"rule": "principal"}, {"form": "delta", "rule": "log"}, {"rebase": True},
+                {"form": "delta", "wrap_gamma": False}):
+        with pytest.raises(ValueError):
+            sl.perturb_escape(line, 2.5, 40, ref, **bad)
+    with pytest.raises(ValueError):
+        sl.perturb_escape(line, 2.5, 80, ref)                           # the reference is too short
+    with pytest.raises(ValueError):
+        sl.perturb_escape(line, 2 + 0.3j, 40, ref)
+
+
+def test_perturb_escape_lambda_and_the_c_anchored_rule():
+    lam, _ = sl.grid_c(-0.4 + 0j, 5.0, 100)
+    ca = sl.lifted_escape(np.log(lam) / 1.5, 2.5, 60, anchor="c", full=False)
+    # a reference whose orbit is real and positive: the rule is the principal power of zeta, which is the c-anchored rule
+    a = sl.perturb_escape_lambda(lam, 2.5, 60, -0.5)
+    assert a["n_ref"] == 60 and np.array_equal(a["n"], ca["n"]) and (a["status"] == sl.PERTURB_OK).all()
+    both = ca["n"] > 0
+    assert np.abs(a["mu"][both] - ca["mu"][both]).max() < 1e-3
+    # an escaping reference runs out of data; rebasing gives the principal power back everywhere
+    out = sl.perturb_escape_lambda(lam, 2.5, 60, 2 + 2j)
+    assert out["n_ref"] < 10 and (out["status"] == sl.PERTURB_REF_ENDED).mean() > 0.9
+    rb = sl.perturb_escape_lambda(lam, 2.5, 60, 2 + 2j, rebase=True)
+    assert np.array_equal(rb["n"], ca["n"])
+    # another bounded reference is another rule
+    b = sl.perturb_escape_lambda(lam, 2.5, 60, 0.3j)
+    assert b["n_ref"] == 60 and 0 < (b["n"] != ca["n"]).sum() < 0.2 * lam.size
+    with pytest.raises(ValueError):
+        sl.perturb_escape_lambda(lam, 1.0, 60, -0.5)
+
+
+def test_edge_components():
+    open_h = np.ones((3, 3), dtype=bool)
+    open_v = np.ones((2, 4), dtype=bool)
+    assert (sl.edge_components(open_h, open_v) == 1).all()
+    open_h[:, 1] = False                               # a wall between columns 1 and 2
+    lab = sl.edge_components(open_h, open_v)
+    assert lab.shape == (3, 4) and lab.dtype == np.int32
+    assert (lab[:, :2] == lab[0, 0]).all() and (lab[:, 2:] == lab[0, 3]).all() and lab[0, 0] != lab[0, 3]
+    open_h[2, 1] = True                                # a door in the wall
+    assert len(np.unique(sl.edge_components(open_h, open_v))) == 1
+    lab = sl.edge_components(np.zeros((2, 2), dtype=bool), np.zeros((1, 3), dtype=bool))
+    assert len(np.unique(lab)) == 6                    # no open edge: every pixel on its own
+    with pytest.raises(ValueError):
+        sl.edge_components(open_h, open_v[:, :3])
+
+
+def test_ray_seam_level():
+    ny, nx = 7, 9
+    seams = {"lvl_h": np.zeros((ny, nx - 1), dtype=np.int32), "lvl_v": np.zeros((ny - 1, nx), dtype=np.int32)}
+    seams["lvl_h"][:, 4] = 3                           # a seam of level 3 between columns 4 and 5, top to bottom
+    seams["lvl_h"][2, 6] = 2                           # a short seam of level 2 further right, in row 2
+    seams["lvl_v"][4, 1] = -1                          # an edge that could not be classified, above the seed's row
+    level, unresolved = sl.ray_seam_level(seams, (3, 1))
+    assert level.shape == (ny, nx) and level.dtype == np.int32 and unresolved.dtype == np.bool_
+    assert (level[:, :5] == 0).all() and (level[:, 5:] >= 2).all()
+    assert level[3, 8] == 3 and level[3, 5] == 3       # along the seed's row only the wall is crossed
+    assert level[2, 8] == 2 or level[1, 8] == 2        # a segment that passes through the short seam takes the lower level
+    assert unresolved[6, 1] and not unresolved[0, 1] and not unresolved[3, 8]
+    assert level[3, 1] == 0 and not unresolved[3, 1]
+    # on a real branch: the one-evaluation rule is the segment continuation where no seam is crossed
+    g, _ = sl.grid_gamma(E4_WINDOW[0], E4_WINDOW[1], 60)
+    j0, i0 = 39, 57
+    gref = complex(g[j0, i0])
+    lg = sl.perturb_branch(g, 2.5, 12, gref, rule="log", wrap_gamma=False)
+    seg = sl.perturb_branch(g, 2.5, 12, gref, rule="segment", wrap_gamma=False, budget=10 ** 6)
+    se = sl.branch_seam_levels(lg["gamma"], 2.5, lg["itin"], lg["n_trust"], budget=10 ** 6)
+    level, unresolved = sl.ray_seam_level(se, (j0, i0))
+    clear = (level == 0) & ~unresolved & (seg["status"] == sl.MARCH_OK)
+    assert clear.mean() > 0.2 and (level > 0).mean() > 0.2
+    assert (lg["itin"][clear] == seg["itin"][clear]).all(axis=1).mean() > 0.95     # a coarse grid: segments graze seam ends
+    assert (lg["itin"][level > 0] == seg["itin"][level > 0]).all(axis=1).mean() < 0.5
+    with pytest.raises(ValueError):
+        sl.ray_seam_level(seams, (7, 0))
+    with pytest.raises(ValueError):
+        sl.ray_seam_level({"lvl_h": seams["lvl_h"], "lvl_v": seams["lvl_v"][:, :5]}, (0, 0))
+
+
+def test_log_form_with_an_exact_sheet_index():
+    g, _ = sl.grid_gamma(E4_WINDOW[0], E4_WINDOW[1], 60)
+    exact = sl.lifted_escape(g, 2.5, 200, backend="exact")
+    # a real positive reference has a real L: the log rule is the pointwise lift, field by field
+    ref = sl.ref_orbit(math.log(0.3), 2.5, 200)
+    a = sl.perturb_escape(g, 2.5, 200, ref, form="exact", rule="log", wrap_gamma=False, n_itin=27)
+    for key in ("mu", "n", "rho", "t"):
+        assert np.array_equal(a[key], exact[key], equal_nan=True), key
+    assert not a["itin"].any() and (a["nu"] == 0).all() and "nfail" not in a
+    # an escaping reference: the 28-level itinerary of the star kernel is the whole rule
+    ref = sl.ref_orbit(E5_REF, 2.5, 200)
+    b = sl.perturb_escape(g, 2.5, 200, ref, form="exact", rule="log", wrap_gamma=False, n_itin=27)
+    m = sl.perturb_branch(g, 2.5, 28, E5_REF, rule="log", wrap_gamma=False)
+    res = sl.branch_escape(m["gamma"], 2.5, m["itin"], 200)
+    assert np.array_equal(b["n"], res["n"]) and np.array_equal(b["mu"], res["mu"], equal_nan=True)
+    assert (b["itin"] != 0).any()
+    # a bounded reference off the real axis: the rule holds at every level; float64 deltas agree where they are not flagged
+    for gref, rrule in ((-0.6 + 2.7j, "principal"), (-0.7 + 1.5j, "lift")):
+        ref = sl.ref_orbit(gref, 2.5, 200, rule=rrule)
+        c = sl.perturb_escape(g, 2.5, 200, ref, form="exact", rule="log", wrap_gamma=False)
+        e = sl.perturb_escape(g, 2.5, 200, ref, form="eps", rule="log", wrap_gamma=False)
+        good = e["nu"] == 0
+        early = good & (e["n"] > 0) & (e["n"] <= 60)       # past that two float routes can differ on chaotic pixels
+        assert good.mean() > 0.9 and early.sum() > 500 and np.array_equal(c["n"][early], e["n"][early])
+        assert (c["n"][good] == e["n"][good]).mean() > 0.995 and (c["nu"] == 0).all()
+    # the c-plane reading, and an irrational exponent
+    up = sl.perturb_escape(g + 2j * math.pi, 2.5, 200, ref, form="exact", rule="log")
+    assert np.array_equal(up["n"], c["n"])
+    rphi = sl.ref_orbit(math.log(0.3), sl.PHI, 120, exact_p="phi")
+    f = sl.perturb_escape(g, sl.PHI, 120, rphi, form="exact", rule="log", wrap_gamma=False, exact_p="phi")
+    assert np.array_equal(f["n"], sl.lifted_escape(g, sl.PHI, 120, backend="fixed", exact_p="phi")["n"])
+    for bad in ({"rule": "z"}, {"rebase": True}, {"exact_p": __import__("fractions").Fraction(7, 3)}):
+        with pytest.raises(ValueError):
+            sl.perturb_escape(g, 2.5, 200, ref, form="exact", **{"rule": "log", **bad})
+    with pytest.raises(ValueError):
+        sl.perturb_escape(g, 2.5, 400, ref, form="exact", rule="log")

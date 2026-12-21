@@ -1,0 +1,2 @@
+claude --permission-mode plan --resume 3e48248a-5ec5-4f77-b565-8d438a3ae760
+

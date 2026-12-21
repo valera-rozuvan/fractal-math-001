@@ -192,5 +192,87 @@
   },
   "thumb": "results/fig/E4_cand_erased.png",
   "note": "The same window again, each pixel on the branch that lets it escape soonest: the fewest seams of any rule, and almost no fractal left."
+ },
+ {
+  "id": "E5_sceneB_body_branch",
+  "session": "E5",
+  "params": {
+   "map": "power",
+   "p": 2.5,
+   "view": "c",
+   "center": [
+    -0.15,
+    1.1
+   ],
+   "width": 0.5,
+   "max_iter": 300,
+   "branch": "z form of perturbation (w_n nearest the reference's W_n) from one bounded reference: sl.perturb_escape(form='eps', rule='z')",
+   "reference_c": [
+    -0.3995833333333333,
+    0.8504166666666667
+   ],
+   "reference_orbit": "principal",
+   "backend": "float64 deltas, mpmath reference",
+   "colouring": "smooth escape count"
+  },
+  "thumb": "results/fig/E5_cand_sceneB_body_branch.png",
+  "note": "Scene B on the branch of a reference deep in the set: the cut that sliced the decorations is gone (283 cut edges against 1,753), and so are the decorations on its far side. The 'after' picture for E1_sceneB."
+ },
+ {
+  "id": "E5_exterior_anchor",
+  "session": "E5",
+  "params": {
+   "map": "power",
+   "p": 2.5,
+   "view": "gamma (unrolled)",
+   "re": [
+    -0.75,
+    0.55
+   ],
+   "im": [
+    1.35,
+    3.05
+   ],
+   "max_iter": 200,
+   "branch": "z form of perturbation from an exterior reference, whose angle winds: sl.perturb_escape(form='eps', rule='z')",
+   "reference_gamma": [
+    0.50125,
+    2.1978343949044588
+   ],
+   "reference_orbit": "lift",
+   "backend": "float64 deltas, mpmath reference",
+   "colouring": "smooth escape count"
+  },
+  "thumb": "results/fig/E5_cand_exterior_anchor.png",
+  "note": "The window of E3_seam_tree again, every pixel tied to one orbit that escapes: a third picture of the same map, with the seam tree replaced by a smooth bay."
+ },
+ {
+  "id": "E5_sunburst",
+  "session": "E5",
+  "params": {
+   "map": "power",
+   "p": 2.5,
+   "view": "gamma (unrolled)",
+   "re": [
+    -0.75,
+    0.55
+   ],
+   "im": [
+    1.35,
+    3.05
+   ],
+   "max_iter": 200,
+   "branch": "continuation along the straight segment from one reference to every pixel: sl.perturb_branch(rule='segment')",
+   "reference_gamma": [
+    0.50125,
+    2.1978343949044588
+   ],
+   "levels_carried": 28,
+   "backend": "exact",
+   "colouring": "smooth escape count",
+   "cost": "about 1,300 orbit evaluations per pixel"
+  },
+  "thumb": "results/fig/E5_cand_sunburst.png",
+  "note": "What perturbation stands in for, done honestly: one slit behind every centre as seen from the reference. The finite-reference twin of E4_radial_slits."
  }
 ]
