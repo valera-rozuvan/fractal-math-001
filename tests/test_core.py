@@ -2082,3 +2082,307 @@ def test_lift_mu_modulus_is_continuous_across_band_edges():
     assert n == res["n"][0] > 0
     want = n - math.log(abs(orbit[n - 1]) / sl.ESCAPE_RHO) / math.log(abs(p))
     assert abs(sl.lift_mu_modulus(res, p)[0] - want) < 1e-9
+
+
+# ------------------------------------------------- session E8: hashes, noise
+
+def test_int_hash_and_hash01():
+    x = np.arange(-50, 50)
+    h = sl.int_hash(x)
+    assert h.dtype == np.uint32 and h.shape == x.shape
+    assert np.array_equal(h, sl.int_hash(x))                       # deterministic
+    assert len(set(h.tolist())) == x.size                          # no collision on 100 small integers
+    assert not np.array_equal(h, sl.int_hash(x, seed=1))
+    assert sl.int_hash(np.array([5]))[0] != sl.int_hash(np.array([-5]))[0]
+    assert sl.int_hash(np.array([[1, 2], [3, 4]])).shape == (2, 2)
+    big = np.array([2 ** 40 + 7, 2 ** 40 + 8, 2 ** 61])           # more than one limb
+    assert len(set(sl.int_hash(big).tolist())) == 3
+    u = sl.hash01(np.arange(200000))
+    assert u.min() >= 0.0 and u.max() < 1.0
+    assert abs(u.mean() - 0.5) < 0.005
+    assert sl.star_discrepancy_1d(u[:3000]) < 0.04                 # the level of random numbers, 0.84 / sqrt(N) = 0.015
+    with pytest.raises(TypeError):
+        sl.int_hash(np.array([0.5]))
+
+
+def test_sin_hash_is_the_argument_of_an_entire_function():
+    x = np.linspace(-20.0, 20.0, 20001)
+    k = 43758.5453
+    h = sl.sin_hash(x)
+    arg = np.angle(np.exp(2j * np.pi * k * np.sin(x))) / (2.0 * np.pi) % 1.0
+    d = np.abs(h - arg)
+    d = np.minimum(d, 1.0 - d)                                     # distance on the circle
+    assert d.max() < 1e-9
+    # float32: the integer part takes the mantissa. 2^15 <= |k sin x| < 2^16 leaves steps of 1 / 256
+    h32 = sl.sin_hash(x, dtype=np.float32)
+    assert h32.dtype == np.float32
+    coarse = np.abs(np.sin(x)) >= 2.0 ** 15 / k + 1e-4
+    assert coarse.mean() > 0.4
+    assert np.all((h32[coarse].astype(np.float64) * 256.0) % 1.0 == 0.0)
+    assert len(set(h32[coarse].tolist())) <= 256
+    assert len(set(h[coarse].tolist())) > 5000
+    with pytest.raises(ValueError):
+        sl.sin_hash(x, dtype=np.int32)
+
+
+def test_value_noise_is_a_blended_hash():
+    k = np.arange(-5, 6)
+    assert np.allclose(sl.value_noise(k.astype(float), seed=3), sl.hash01(k, seed=3))
+    x = np.linspace(-3.0, 3.0, 6001)
+    v = sl.value_noise(x, seed=3)
+    assert np.abs(np.diff(v)).max() < 2.0 * 1.875 * (x[1] - x[0])  # continuous: the slope is at most 15 / 8
+    for cell in (-2, 0, 1):
+        seg = v[(x >= cell) & (x <= cell + 1)]
+        dd = np.diff(seg)
+        assert np.all(dd >= -1e-15) or np.all(dd <= 1e-15)         # monotone between two integers
+    eps = 1e-4
+    assert abs(sl.value_noise(np.array([2.0 + eps]), 3)[0] - sl.value_noise(np.array([2.0 - eps]), 3)[0]) < 1e-9
+    assert np.allclose(sl.fade(np.array([0.0, 0.5, 1.0])), [0.0, 0.5, 1.0])
+
+
+def test_circle_map_orbit_rotation_tongues_and_the_sin_hash():
+    om = 1.0 / sl.PHI
+    frac, turns = sl.circle_map_orbit(0.0, om, 0.0, 500)
+    n = np.arange(500)
+    assert np.allclose(frac + turns, n * om, atol=1e-12)           # k = 0: the rotation
+    assert np.allclose(frac, (n * om) % 1.0, atol=1e-12)
+    # the sin-hash is the displacement of one step at k = 2 pi * 43758.5453 along x_n = n / 2 pi
+    kh = 43758.5453
+    for m in (1, 2, 17, 355, 100000):
+        f, t = sl.circle_map_orbit(m / (2.0 * math.pi), om, 2.0 * math.pi * kh, 2)
+        disp = (f[0] + t[0]) + om - (f[1] + t[1])                  # x + Omega - F(x) = K_h sin n
+        d = abs(disp % 1.0 - float(sl.sin_hash(np.array([float(m)]))[0]))
+        assert min(d, 1.0 - d) < 1e-6
+    # mode locking: rotation number 0 inside |Omega| < k / 2 pi, 1 / 2 at Omega = 1 / 2
+    for omega, k, rot in ((0.05, 0.5, 0.0), (0.5, 0.5, 0.5), (0.5 + 0.9 * 0.5 ** 2 / (8 * math.pi), 0.5, 0.5)):
+        f, t = sl.circle_map_orbit(0.1, omega, k, 4001)
+        assert abs((f[-1] + t[-1] - 0.1) / 4000 - rot) < 2e-3
+    with pytest.raises(ValueError):
+        sl.circle_map_orbit(0.0, 0.3, 0.5, 0)
+
+
+def test_circle_escape_tongues_centre_and_symmetries():
+    k = 0.5
+    om = np.array([[0.02 + 0j, 0.5 + 0j, 1j * math.sqrt(1.0 - k * k) / (2 * math.pi), 0.3 + 0.2j]])
+    r = sl.circle_escape(om, k, 3000)
+    assert r["n"].tolist() == [[0, 0, 0, r["n"][0, 3]]] and r["n"][0, 3] > 0
+    assert r["per"][0, :3].tolist() == [1, 2, 1]
+    assert r["rot"][0, 0] == 0.0 and r["rot"][0, 1] == 0.5
+    xs = math.asin(2 * math.pi * 0.02 / k) / (2 * math.pi)         # the attracting fixed point of the 0/1 tongue
+    assert abs(r["lam"][0, 0] - math.log(abs(1.0 - k * math.cos(2 * math.pi * xs)))) < 1e-6
+    assert r["lam"][0, 2] < -20.0                                  # a centre: the critical point is the fixed point
+    assert r["end"][0, 3] in (-1, 1) and r["end"][0, :3].tolist() == [0, 0, 0]
+    assert np.isfinite(r["mu"][0, 3]) and r["n"][0, 3] - 1 <= r["mu"][0, 3] <= r["n"][0, 3]
+    assert not r["nu"].any()
+    zc = sl.circle_critical_point(k)
+    assert abs(math.cos(2 * math.pi * zc.real) * math.cosh(2 * math.pi * zc.imag) - 1.0 / k) < 1e-12
+    assert sl.circle_critical_point(2.0).imag == 0.0 and sl.circle_critical_point(1.0) == 0j
+    # the two critical points: mirror pictures, and the picture of -Omega
+    g, _ = sl.grid_c(0.1 + 0.15j, 0.5, 40)
+    a = sl.circle_escape(g, k, 300, crit=1, full=False)
+    b = sl.circle_escape(np.conj(g), k, 300, crit=-1, full=False)
+    c = sl.circle_escape(-g, k, 300, crit=-1, full=False)
+    assert (a["n"] > 0).mean() > 0.2
+    for other in (b, c):
+        assert np.array_equal(a["n"], other["n"]) and np.array_equal(a["end"], -other["end"])
+    # an attracting fixed point exists exactly for Omega = +-sqrt(k^2 - (1 - mu)^2) / 2 pi, |mu| < 1
+    g, _ = sl.grid_c(0j, 0.9, 48)
+    s = np.sqrt(k * k - (2 * np.pi * g) ** 2 + 0j)
+    mult = np.minimum(np.abs(1.0 - s), np.abs(1.0 + s))
+    p1 = (sl.circle_escape(g, k, 3000, crit=1, full=False)["per"] == 1) | \
+         (sl.circle_escape(g, k, 3000, crit=-1, full=False)["per"] == 1)
+    assert (mult < 0.9).sum() > 100 and (mult > 1.1).sum() > 100
+    assert p1[mult < 0.9].all() and not p1[mult > 1.1].any()
+    with pytest.raises(ValueError):
+        sl.circle_critical_point(0.0)
+    assert sl.circle_escape(np.array([0.3 + 0.2j, 0.1j]), k, 50)["n"].shape == (2,)
+
+
+# ------------------------------------------------- session E8: twist profiles
+
+def test_profile_escape_defaults_are_the_exact_lift():
+    c, _ = sl.grid_c(0j, 4.0, 96)
+    g = np.log(c)
+    for p, kw in ((2.5, {}), (sl.PHI, {"backend": "fixed", "exact_p": "phi"})):
+        a = sl.lifted_escape(g, p, 120, backend=kw.get("backend", "exact"), exact_p=kw.get("exact_p"))
+        b = sl.profile_escape(g, p, 120, **kw)
+        for key in ("mu", "n", "nw", "nu", "rho", "t", "b"):
+            assert np.array_equal(a[key], b[key], equal_nan=True), key
+        assert np.array_equal(b["gamma"], g)
+    lift = sl.profile_escape(g, 2.5, 120)
+    for kw in ({"twist": "sine"}, {"twist": "value_noise", "amp": 0.0}, {"twist": "sheet_hash", "amp": 0.0},
+               {"twist": "pixel_hash", "amp": 0.0}, {"phases": np.zeros(7)}):
+        other = sl.profile_escape(g, 2.5, 120, **kw)
+        assert np.array_equal(lift["n"], other["n"]) and np.array_equal(lift["rho"], other["rho"], equal_nan=True)
+    row = sl.profile_escape(g[40], 2.5, 60)
+    assert row["n"].shape == (96,) and np.array_equal(row["n"], sl.profile_escape(g, 2.5, 60)["n"][40])
+
+
+def test_profile_escape_index_rules_are_branch_rules():
+    c, _ = sl.grid_c(0j, 4.0, 120)
+    g = np.log(c)
+    mu_p, n_p = sl.principal_escape(c, 2.5, 150)
+    pr = sl.profile_escape(g, 2.5, 150, index="principal")
+    assert (pr["n"] != n_p).mean() < 2e-3                          # the principal rule, up to rounding at the edge
+    same = (pr["n"] == n_p) & (n_p > 0) & (n_p < 60)                # a late escape amplifies the last bit
+    assert same.sum() > 10000
+    assert np.abs(pr["mu"][same] - mu_p[same]).max() < 1e-6
+    lv = sl.profile_escape(g, 2.5, 150, index="levels", levels=np.zeros(5, dtype=int))
+    assert np.array_equal(lv["n"], pr["n"])
+    # every index rule is an itinerary: branch_escape draws the same branch from it
+    rules = ({"index": "principal"}, {"index": "levels", "levels": np.array([1, 0, 1, 1, 0, 0, 1] * 5)},
+             {"index": "pixel_hash", "seed": 4}, {"index": "sheet_hash", "seed": 2})
+    for kw in rules:
+        a = sl.profile_escape(g, 2.5, 30, n_itin=29, **kw)
+        b = sl.branch_escape(a["gamma"], 2.5, a["itin"], 30)
+        assert np.array_equal(a["n"], b["n"])
+        assert np.allclose(a["rho"], b["rho"], rtol=1e-9, atol=1e-9, equal_nan=True)     # gamma moved a sheet: last bits
+        assert a["itin"].shape == (120, 120, 29) and np.abs(a["itin"]).max() <= 4
+    # symbols 0 / 1 of 5 / 2 are the two signs of the root: z' = +-Pow(z) + c
+    sym = np.array([1, 0, 1, 1, 0, 1, 0, 0])
+    a = sl.profile_escape(g, 2.5, 9, index="levels", levels=sym)
+    z = c.copy()
+    with np.errstate(all="ignore"):
+        for s in sym:
+            z = (-1.0) ** s * np.exp(2.5 * np.log(z)) + c
+        ok = np.isfinite(a["rho"]) & (a["n"] == 0) & np.isfinite(z)
+        assert ok.sum() > 2000
+        assert np.abs(np.log(np.abs(z[ok])) - a["rho"][ok]).max() < 1e-8
+    h1 = sl.profile_escape(g, 2.5, 60, index="pixel_hash", seed=1)
+    h2 = sl.profile_escape(g, 2.5, 60, index="pixel_hash", seed=2)
+    assert np.array_equal(h1["n"], sl.profile_escape(g, 2.5, 60, index="pixel_hash", seed=1)["n"])
+    assert (h1["n"] != h2["n"]).mean() > 0.02
+    s1 = sl.profile_escape(g, 2.5, 60, index="sheet_hash", seed=1)                       # a table from sheets to signs
+    assert np.array_equal(s1["n"], sl.profile_escape(g, 2.5, 60, index="sheet_hash", seed=1)["n"])
+    assert (s1["n"] != sl.profile_escape(g, 2.5, 60, index="sheet_hash", seed=3)["n"]).mean() > 0.01
+    assert np.array_equal(sl.profile_escape(g, 2.5, 60, index="sheet_hash", n_symbols=1)["n"],
+                          sl.profile_escape(g, 2.5, 60, index="principal")["n"])
+    assert sl.profile_escape(g, 2.5, 20, n_itin=5)["itin"].shape == (120, 120, 5)        # the lift: all zero
+    assert not sl.profile_escape(g, 2.5, 20, n_itin=5)["itin"].any()
+    for bad in ({"index": "nearest"}, {"twist": "perlin"}, {"index": "levels"}, {"backend": "float"},
+                {"index": "pixel_hash", "backend": "fixed", "exact_p": "phi"}, {"amp": float("nan")}):
+        with pytest.raises(ValueError):
+            sl.profile_escape(g, 2.5 if "exact_p" not in bad else sl.PHI, 20, **bad)
+    with pytest.raises(ValueError):
+        sl.profile_escape(g, 2.5 + 0.1j, 20)
+
+
+def test_a_rotation_of_the_power_is_a_rotation_of_c():
+    # z' = e^(2 pi i tau_n) z^p + c under the lift is zhat' = zhat^p + c e^(-2 pi i sigma_(n+1)),
+    # sigma_(n+1) = tau_n + p sigma_n: profile_escape(phases=tau) against twisted_escape(twist=sigma)
+    c, _ = sl.grid_c(0j, 4.0, 80)
+    g = np.log(c)
+    tau = np.array([0.21, -0.13, 0.4, 0.05, -0.33, 0.17, 0.3, -0.45, 0.11, 0.26])
+    sigma = np.zeros(tau.size)
+    s = 0.0
+    for q in range(tau.size):
+        s = tau[q] + 2.5 * s
+        sigma[q] = s
+    a = sl.profile_escape(g, 2.5, 11, phases=tau)
+    b = sl.twisted_escape(g, 2.5, 11, sigma)
+    assert (a["n"] != b["n"]).mean() < 2e-3
+    ok = (a["n"] == b["n"]) & np.isfinite(a["rho"]) & np.isfinite(b["rho"])
+    assert np.abs(a["rho"][ok] - b["rho"][ok]).max() < 1e-6 * (1.0 + np.abs(a["rho"][ok]).max())
+
+
+def test_value_noise_twist_is_continuous_and_not_conformal():
+    p, amp, seed = 2.5, 1.0, 5
+    # two points on either side of Im gamma = pi (the edge of sheets 0 and 1): w_2 is continuous for
+    # the value noise, and jumps for the plain hash of the sheet index
+    eps = 1e-7
+    pair = np.array([[0.3 + 1j * (math.pi - eps), 0.3 + 1j * (math.pi + eps)]])
+    vn = sl.profile_escape(pair, p, 2, twist="value_noise", amp=amp, seed=seed)
+    sh = sl.profile_escape(pair, p, 2, twist="sheet_hash", amp=amp, seed=seed)
+    w_vn = vn["b"] * p                                             # w_2 = B p^(2-1)
+    w_sh = sh["b"] * p
+    assert abs(w_vn[0, 1] - w_vn[0, 0]) < 1e-5
+    jump = amp * (sl.hash01(np.array([1]), seed)[0] - sl.hash01(np.array([0]), seed)[0])
+    z_ratio = np.exp(w_sh[0, 1] - w_sh[0, 0])                      # z_2 above / z_2 below: the power is turned by the jump
+    assert abs(w_sh[0, 1] - w_sh[0, 0]) > 0.05
+    c0 = np.exp(pair[0, 0])
+    u0 = p * pair[0, 0] + 2j * math.pi * amp * sl.hash01(np.array([0]), seed)[0]
+    pred = (np.exp(u0 + 2j * math.pi * jump) + c0) / (np.exp(u0) + c0)
+    assert abs(z_ratio - pred) < 1e-5
+    # Beltrami coefficient of gamma -> w_2: -T' / (2 p + T' + 2 X_1), T' = dT / d(Theta / 2 pi)
+    h = 1e-5
+    g0 = 0.4 + 1.1j
+    pts = np.array([[g0 - h, g0 + h, g0 - 1j * h, g0 + 1j * h]])
+    w = sl.profile_escape(pts, p, 2, twist="value_noise", amp=amp, seed=seed)["b"] * p
+    d_a = (w[0, 1] - w[0, 0]) / (2 * h)
+    d_b = (w[0, 3] - w[0, 2]) / (2 * h)
+    measured = (d_a + 1j * d_b) / (d_a - 1j * d_b)
+    x = g0.imag / (2 * math.pi)                                    # sheet 0: T = amp * value_noise(x + 1/2)
+    dx = 1e-6
+    t_prime = (sl.value_noise(np.array([x + 0.5 + dx]), seed)[0] - sl.value_noise(np.array([x + 0.5 - dx]), seed)[0]) / (2 * dx) * amp
+    u = p * g0 + 2j * math.pi * amp * sl.value_noise(np.array([x + 0.5]), seed)[0]
+    x1 = np.exp(g0 - u)
+    assert abs(t_prime) > 0.05
+    assert abs(measured - (-t_prime / (2 * p + t_prime + 2 * x1))) < 1e-4
+    lift = sl.profile_escape(pts, p, 2)["b"] * p                   # the lift is conformal
+    d_a = (lift[0, 1] - lift[0, 0]) / (2 * h)
+    d_b = (lift[0, 3] - lift[0, 2]) / (2 * h)
+    assert abs((d_a + 1j * d_b) / (d_a - 1j * d_b)) < 1e-6
+
+
+def test_lift_index_orbit_is_the_exact_kernel_and_reads_one_symbol():
+    from fractions import Fraction
+
+    for gam, p, ex, backend in ((math.log(0.42) + 3.0j, 2.5, None, "exact"), (-0.6 + 2.9j, 1.5, None, "exact"),
+                                (0.1 + 2.5j, 7.0 / 3.0, Fraction(7, 3), "exact"),
+                                (-0.9 + 3.0j, sl.PHI, "phi", "fixed")):
+        for depth in (25, 60):
+            o = sl.lift_index_orbit(gam, p, depth, exact_p=ex)
+            r = sl.lifted_escape(np.array([[gam]]), p, depth, backend=backend, exact_p=ex)
+            assert int(r["n"][0, 0]) == o["n"]
+            assert abs(o["rho"][-1] - r["rho"][0, 0]) < 1e-9 * (1.0 + abs(r["rho"][0, 0]))
+            assert abs(o["t"][-1] - r["t"][0, 0]) < 1e-9
+            assert len(o["k"]) == len(o["t"]) == len(o["rho"]) == len(o["m"]) + 1
+    o = sl.lift_index_orbit(math.log(0.42) + 3.0j, 2.5, 300)
+    k = o["k"]
+    assert o["n"] == 0 and abs(k[-1]) > 2 ** 300                   # winding: the index grows like p^n
+    for n in range(len(k) - 1):                                    # 5 / 2: the symbol is the parity,
+        assert abs(o["sym"][n]) == 0.5 * (abs(k[n]) & 1)           # and the next parity is a bit nobody has read
+        assert (abs(k[n + 1]) & 1) == ((abs(k[n]) >> 1) & 1) ^ (int(o["m"][n]) & 1)
+    # the lift is the principal power turned by the symbol
+    c = cmath.exp(math.log(0.42) + 3.0j)
+    z = c
+    for n in range(60):
+        assert abs(math.log(abs(z)) - o["rho"][n]) < 1e-7
+        z = cmath.exp(2j * math.pi * o["sym"][n]) * cmath.exp(2.5 * cmath.log(z)) + c
+    trapped = sl.lift_index_orbit(math.log(0.2) + 0.3j, 2.5, 200)
+    assert trapped["n"] == 0 and not any(trapped["k"])
+    with pytest.raises(ValueError):
+        sl.lift_index_orbit(0.1 + 1j, 2.5 + 1j, 10)
+
+
+def test_branch_reach_bounds_every_branch_rule():
+    from fractions import Fraction
+
+    p = Fraction(5, 2)
+    c_star = 1.5 / 2.5 ** (5.0 / 3.0)                              # (p - 1) / p^(p / (p - 1)) = 0.3257
+    w = cmath.exp(2j * math.pi / 3.0)
+    cs = np.array([[0.2 + 0j, (c_star - 0.02) * w, (c_star + 0.03) * w, -(c_star - 0.02) + 0j, 1.0 + 0j, 1.7 + 0j,
+                    2.5 + 0j]])
+    r = sl.branch_reach(cs, p, n_grid=512)
+    assert r["first_out"].dtype == np.int32 and r["closed"].all()
+    assert r["first_out"][0, :2].tolist() == [0, 0]                # inside c*: every path is bounded
+    assert r["first_out"][0, 2] > 5                                # on the ray 120 degrees the threshold is c*
+    assert r["first_out"][0, 3] == 0
+    assert r["all_out"][0, :5].tolist() == [0, 0, 0, 0, 0]         # c = 1: the path 1 -> 0 -> 1 is bounded
+    assert r["first_out"][0, 4] == 2
+    assert r["all_out"][0, 5] > 0 and r["all_out"][0, 6] == 1      # outside 2^(1/(p-1)) = 1.587 every path escapes
+    # threefold symmetry of the correspondence (order a - b)
+    c, _ = sl.grid_c(-0.2 + 0.3j, 0.5, 10)
+    a = sl.branch_reach(c, p, n_grid=512)
+    b = sl.branch_reach(c * w, p, n_grid=512)
+    assert ((a["first_out"] > 0) == (b["first_out"] > 0)).mean() > 0.9
+    # the non-escaping set of a rule lies between the two sets
+    c, _ = sl.grid_c(0j, 3.6, 24)
+    rr = sl.branch_reach(c, p, max_iter=200, n_grid=512)
+    for res in (sl.lifted_escape(np.log(c), 2.5, 200, backend="exact"), sl.profile_escape(np.log(c), 2.5, 200, index="principal")):
+        inside = res["n"] == 0
+        assert inside[rr["first_out"] == 0].all()                  # M_all is in it
+        assert (rr["all_out"][inside] == 0).mean() > 0.97          # and it is in M_some (to the resolution of the bitmap)
+    assert sl.branch_reach(np.array([0.2, 2.0]), p, n_grid=64)["first_out"].shape == (2,)
+    with pytest.raises(ValueError):
+        sl.branch_reach(cs, Fraction(1, 2))

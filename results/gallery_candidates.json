@@ -430,5 +430,103 @@
   },
   "thumb": "results/fig/E7_cand_complex_arm.png",
   "note": "A complex exponent under the lift: the body of the set is cut off by a logarithmic spiral, and an escaping arm winds into c = 0. Plain, but it is the picture of the tilted band."
+ },
+ {
+  "id": "E8_circle_necklace",
+  "session": "E8",
+  "params": {
+   "map": "circle map z -> z + Omega - (K / 2 pi) sin(2 pi z)",
+   "K": 1.0,
+   "view": "Omega",
+   "center": [
+    0.0,
+    0.0
+   ],
+   "width": 1.0,
+   "max_iter": 1500,
+   "kernel": "sl.circle_escape(omega, 1.0, 1500, crit=1, tol=1e-8)",
+   "backend": "float64 (the map is entire)",
+   "colouring": "escaping pixels by the smooth count (ember: upper end, dusk: lower end, period 6); the others by the period of their cycle, shaded by ln|multiplier| (circle_rgb in entry E8)"
+  },
+  "thumb": "results/fig/E8_cand_circle_necklace.png",
+  "note": "The Arnold tongues of the circle map seen from the complex plane: a period-1 region with a necklace of discs, and fans of escape to both ends of the cylinder. One period of Re Omega; K = 0.5 and K = 2 are other members."
+ },
+ {
+  "id": "E8_circle_copy",
+  "session": "E8",
+  "params": {
+   "map": "circle map",
+   "K": 2.0,
+   "view": "Omega",
+   "center": [
+    0.4628,
+    0.0
+   ],
+   "width": 0.012,
+   "max_iter": 4000,
+   "kernel": "sl.circle_escape(omega, 2.0, 4000, crit=1, tol=1e-8)",
+   "colouring": "escaping pixels by the smooth count (ember: upper end, dusk: lower end, period 6); the others by the period of their cycle, shaded by ln|multiplier| (circle_rgb in entry E8)"
+  },
+  "thumb": "results/fig/E8_cand_circle_copy.png",
+  "note": "A small Mandelbrot copy on the period-3 window of the circle map at K = 2: what a critical point gives and the exponential family cannot."
+ },
+ {
+  "id": "E8_tongue",
+  "session": "E8",
+  "params": {
+   "map": "circle map",
+   "K": 0.5,
+   "view": "Omega",
+   "center": [
+    0.338523,
+    -0.004
+   ],
+   "width": 0.11,
+   "max_iter": 4000,
+   "kernel": "sl.circle_escape(omega, 0.5, 4000, crit=1, tol=1e-8)",
+   "colouring": "escaping pixels by the smooth count (ember: upper end, dusk: lower end, period 6); the others by the period of their cycle, shaded by ln|multiplier| (circle_rgb in entry E8)"
+  },
+  "thumb": "results/fig/E8_cand_tongue.png",
+  "note": "The tongue 1/3 at K = 0.5: two discs joined on the real axis, one whole and one torn into fans, with the smaller tongues strung along the axis."
+ },
+ {
+  "id": "E8_walk_halo",
+  "session": "E8",
+  "params": {
+   "map": "power",
+   "p": 2.5,
+   "view": "c",
+   "center": [
+    0.0,
+    0.0
+   ],
+   "width": 2.2,
+   "max_iter": 400,
+   "branch": "index='pixel_hash': the branch of z^p drawn by an integer hash of (pixel, level)",
+   "kernel": "sl.profile_escape(np.log(c), 2.5, 400, index='pixel_hash', seed=1)",
+   "colouring": "escape index, sl.palette period 32; not escaped: black"
+  },
+  "thumb": "results/fig/E8_cand_walk_halo.png",
+  "note": "Every branch at once, sampled by a hash: a three-cornered core (the set where every branch stays bounded) in a halo of static. Supersampling turns the static into a smooth survival probability."
+ },
+ {
+  "id": "E8_frontier_shards",
+  "session": "E8",
+  "params": {
+   "map": "power",
+   "p": 2.5,
+   "view": "c",
+   "center": [
+    -0.42,
+    0.0
+   ],
+   "width": 0.36,
+   "max_iter": 2000,
+   "branch": "z-anchored lift, pointwise",
+   "backend": "exact",
+   "colouring": "escape index, sl.palette period 24; not escaped: brown"
+  },
+  "thumb": "results/fig/E8_cand_frontier_shards.png",
+  "note": "The frontier of the winding region again (candidate E3_winding_frontier), now with its explanation: the lift dithers a survival probability with the digits of its own sheet index."
  }
 ]

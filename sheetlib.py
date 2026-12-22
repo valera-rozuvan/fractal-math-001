@@ -4373,3 +4373,911 @@ def lift_mu_modulus(res, p):
     ok = (np.asarray(res["n"]) > 0) & np.isfinite(b) & (b > 0.0)
     out[ok] = 1.0 - (np.log(b[ok]) - math.log(ESCAPE_RHO)) / lnp
     return out
+
+
+# --------------------------------------------------------------------------
+# hashes, value noise, the circle map (session E8)
+# --------------------------------------------------------------------------
+# Three ways to make "random" numbers from an integer or a real number:
+#   int_hash   an integer mixer (shift, xor, multiply): bits are folded on purpose;
+#   sin_hash   fract(K sin x), the hash of shader folklore: the argument (in turns)
+#              of the entire function exp(2 pi i K sin z) on the real axis;
+#   roberts    fract(n alpha): a rigid rotation, no mixing at all.
+# value_noise is Perlin's construction in its simplest form: hash(floor x)
+# blended by fade(fract x). The circle map x <- x + Omega - (K / 2 pi) sin(2 pi x)
+# joins the two ends: K = 0 is the rotation, and one step at K = 2 pi * 43758.5453
+# is the sin-hash (its displacement, along the rotation x_n = n / 2 pi).
+
+HASH_GOLD = 0x9E3779B9
+
+
+@njit(cache=True)
+def _mul32(x, m):
+    """(x * m) mod 2^32 for 0 <= x, m < 2^32, without leaving the range of int64."""
+    lo = (x & 0xFFFF) * m
+    hi = ((x >> 16) * m) & 0xFFFF
+    return (lo + (hi << 16)) & 0xFFFFFFFF
+
+
+@njit(cache=True)
+def _mix32(x):
+    """A 32-bit integer mixer (xor-shift, multiply, twice), on an int64 holding 0 .. 2^32 - 1."""
+    x = x & 0xFFFFFFFF
+    x = x ^ (x >> 16)
+    x = _mul32(x, 0x7FEB352D)
+    x = x ^ (x >> 15)
+    x = _mul32(x, 0x846CA68B)
+    x = x ^ (x >> 16)
+    return x
+
+
+@njit(cache=True)
+def _hash_limbs(mag, n, sign, seed):
+    """Hash (0 .. 2^32 - 1) of the integer sign * mag[0:n], limbs of 30 bits, zero is n = 0."""
+    h = _mix32(seed + HASH_GOLD)
+    for q in range(n):
+        h = _mix32(h ^ mag[q])
+    tail = 0
+    if n > 0:
+        tail = 2 * n + (1 if sign < 0 else 0)
+    return _mix32(h + tail)
+
+
+@njit(cache=True)
+def _hash_pair(a, b, seed):
+    """Hash (0 .. 2^32 - 1) of two integers and a seed: for a pixel and a level."""
+    h = _mix32(seed + HASH_GOLD)
+    h = _mix32(h ^ (a & 0xFFFFFFFF))
+    return _mix32(h + (b & 0xFFFFFFFF))
+
+
+@njit(cache=True)
+def _int_hash_kernel(x, seed, out):
+    mag = np.zeros(4, dtype=np.int64)
+    for i in range(x.shape[0]):
+        v = x[i]
+        sign = 1
+        if v < 0:
+            sign = -1
+            v = -v
+        n = 0
+        while v > 0:
+            mag[n] = v & LIMB_MASK
+            v = v >> LIMB_BITS
+            n += 1
+        out[i] = _hash_limbs(mag, n, sign, seed)
+
+
+def int_hash(x, seed=0):
+    """An integer hash: uint32 array shaped like the integer array x.
+
+    The integer is hashed through its sign and its 30-bit limbs with a
+    multiply-xorshift mixer, so that the kernels can hash a sheet index of any
+    size the same way (profile_escape). seed: any integer (taken mod 2^32).
+    """
+    x = np.asarray(x)
+    if x.dtype.kind not in "iu":
+        raise TypeError("int_hash takes integers")
+    flat = np.ascontiguousarray(x.astype(np.int64).ravel())
+    if flat.size and flat.min() == np.iinfo(np.int64).min:
+        raise ValueError("the integer is too large")
+    out = np.empty(flat.shape, dtype=np.int64)
+    _int_hash_kernel(flat, int(seed) & 0xFFFFFFFF, out)
+    return out.astype(np.uint32).reshape(x.shape)
+
+
+def hash01(x, seed=0):
+    """int_hash as a float in [0, 1)."""
+    return int_hash(x, seed).astype(np.float64) / 4294967296.0
+
+
+def sin_hash(x, k=43758.5453, dtype=np.float64):
+    """fract(k sin x), computed in the arithmetic of `dtype` (float64 or float32).
+
+    The integer part of k sin x takes up to 16 bits of the mantissa: 37 bits are
+    left of a float64 and 8 of a float32.
+    """
+    dt = np.dtype(dtype)
+    if dt not in (np.dtype(np.float64), np.dtype(np.float32)):
+        raise ValueError("dtype must be float64 or float32")
+    xx = np.asarray(x, dtype=dt)
+    y = (dt.type(k) * np.sin(xx)).astype(dt)
+    return y - np.floor(y)
+
+
+def fade(t):
+    """Perlin's quintic fade 6 t^5 - 15 t^4 + 10 t^3: monotone on [0, 1], flat at both ends."""
+    t = np.asarray(t, dtype=np.float64)
+    return t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
+
+
+def value_noise(x, seed=0):
+    """Value noise in one dimension: hash01(floor x) blended with hash01(floor x + 1) by fade(fract x).
+
+    Continuous, with zero slope at the integers; between two integers it is monotone.
+    """
+    x = np.asarray(x, dtype=np.float64)
+    k = np.floor(x)
+    s = fade(x - k)
+    ki = k.astype(np.int64)
+    return (1.0 - s) * hash01(ki, seed) + s * hash01(ki + 1, seed)
+
+
+@njit(cache=True)
+def _circle_orbit_kernel(x0, omega, k, frac, turns):
+    c = k / TWO_PI
+    xi = np.floor(x0)
+    xf = x0 - xi
+    for i in range(frac.shape[0]):
+        frac[i] = xf
+        turns[i] = xi
+        xf = xf + omega - c * np.sin(TWO_PI * xf)
+        fl = np.floor(xf)
+        xi += fl
+        xf -= fl
+
+
+def circle_map_orbit(x0, omega, k, n):
+    """Orbit of the lifted circle map F(x) = x + omega - (k / 2 pi) sin(2 pi x), real x.
+
+    Returns (frac, turns), two float arrays of length n: x_i = turns_i + frac_i with
+    frac in [0, 1) and turns an integer (the "sheet index" of the lift: it is counted and
+    never used, because F commutes with x -> x + 1). k = 0 is the rotation by omega;
+    0 < k < 1 a circle diffeomorphism; k > 1 is not invertible.
+    The rotation number is (turns[-1] + frac[-1] - x0) / (n - 1).
+    """
+    n = int(n)
+    if n < 1:
+        raise ValueError("need at least one point")
+    frac = np.empty(n, dtype=np.float64)
+    turns = np.empty(n, dtype=np.float64)
+    _circle_orbit_kernel(float(x0), float(omega), float(k), frac, turns)
+    return frac, turns
+
+
+CIRCLE_Y_ESC = ESCAPE_RHO / TWO_PI        # escape when |Im z| > this: |exp(2 pi i z)| or its inverse > 1e20
+CIRCLE_DX_SAFE = 1.0e9                    # after a step with |Re dz| above this, Re z mod 1 is good to 1e-7 only
+
+
+@njit(parallel=True, cache=True)
+def circle_escape_kernel(omega, kk, x0, y0, max_iter, max_period, tol, full,
+                         mu, n_out, end_out, per_out, nu_out, lam_out, rot_out, x_out, y_out, yp_out):
+    """z_0 = x0 + i y0, z <- z + omega - (kk / 2 pi) sin(2 pi z). Fills the output arrays (see circle_escape)."""
+    ny, nx = omega.shape
+    c = kk / TWO_PI
+    for j in prange(ny):
+        for i in range(nx):
+            om = omega[j, i]
+            mu[j, i] = np.nan
+            n_out[j, i] = 0
+            end_out[j, i] = 0
+            per_out[j, i] = 0
+            nu_out[j, i] = 0
+            if full:
+                lam_out[j, i] = np.nan
+                rot_out[j, i] = np.nan
+                x_out[j, i] = np.nan
+                y_out[j, i] = np.nan
+                yp_out[j, i] = np.nan
+            if not (np.isfinite(om.real) and np.isfinite(om.imag)):
+                continue
+            x = x0 - np.floor(x0 + 0.5)       # Re z mod 1, kept in [-1/2, 1/2)
+            y = y0
+            y_prev = y
+            adv = 0.0                         # Re z_n - Re z_0, unwrapped
+            nu = 0
+            escaped = False
+            steps = 0
+            for n in range(1, max_iter + 1):
+                a = TWO_PI * x
+                b = TWO_PI * y                # |b| <= 46 here: nothing overflows
+                dx = om.real - c * np.sin(a) * np.cosh(b)
+                dy = om.imag - c * np.cos(a) * np.sinh(b)
+                y_prev = y
+                y = y + dy
+                xs = x + dx
+                x = xs - np.floor(xs + 0.5)
+                adv += dx
+                steps = n
+                if not (np.abs(y) <= CIRCLE_Y_ESC):          # also catches a non-finite y
+                    escaped = True
+                    n_out[j, i] = n
+                    end_out[j, i] = 1 if y > 0.0 else -1
+                    r1 = TWO_PI * np.abs(y)
+                    r0 = TWO_PI * np.abs(y_prev)
+                    f = 0.0
+                    if r0 > 0.0 and r1 > r0 and np.isfinite(r1):
+                        f = np.log(r1 / ESCAPE_RHO) / np.log(r1 / r0)
+                        if f > 1.0:
+                            f = 1.0
+                    mu[j, i] = n - f
+                    break
+                if nu == 0 and np.abs(dx) > CIRCLE_DX_SAFE:
+                    nu = n                    # the orbit goes on with a Re z that is not trusted
+            nu_out[j, i] = nu
+            if full:
+                x_out[j, i] = x
+                y_out[j, i] = y
+                yp_out[j, i] = y_prev
+                if steps > 0 and not escaped:
+                    rot_out[j, i] = adv / steps
+            if escaped:
+                continue
+            # the orbit has not escaped: look for a cycle, z_(N+q) = z_N mod 1
+            xr = x
+            yr = y
+            scale = tol * (1.0 + np.abs(yr))
+            s = 0.0
+            trn = 0.0
+            for q in range(1, max_period + 1):
+                a = TWO_PI * x
+                b = TWO_PI * y
+                ch = np.cosh(b)
+                sh = np.sinh(b)
+                d_re = 1.0 - kk * np.cos(a) * ch             # F'(z) = 1 - kk cos(2 pi z)
+                d_im = kk * np.sin(a) * sh
+                d2 = d_re * d_re + d_im * d_im
+                s += 0.5 * np.log(d2) if d2 > 0.0 else -np.inf
+                dx = om.real - c * np.sin(a) * ch
+                dy = om.imag - c * np.cos(a) * sh
+                y = y + dy
+                xs = x + dx
+                x = xs - np.floor(xs + 0.5)
+                trn += dx
+                if not (np.abs(y) <= CIRCLE_Y_ESC):
+                    break                     # a late escape: no cycle
+                ddx = x - xr
+                ddx = ddx - np.floor(ddx + 0.5)
+                if np.abs(ddx) + np.abs(y - yr) <= scale:
+                    per_out[j, i] = q
+                    if full:
+                        lam_out[j, i] = s
+                        rot_out[j, i] = np.floor(trn + 0.5) / q
+                    break
+
+
+def circle_critical_point(k, crit=1):
+    """A critical point of F(z) = z + omega - (k / 2 pi) sin(2 pi z): cos(2 pi z) = 1 / k.
+
+    k < 1: +-(i / 2 pi) arccosh(1 / k); k = 1: 0 (double); k > 1: +-(1 / 2 pi) arccos(1 / k).
+    crit = +1 or -1 chooses the sign. The others differ by integers.
+    """
+    k = float(k)
+    if k <= 0.0:
+        raise ValueError("the map has critical points only for k > 0")
+    s = 1.0 if crit >= 0 else -1.0
+    if k < 1.0:
+        return complex(0.0, s * math.acosh(1.0 / k) / TWO_PI)
+    return complex(s * math.acos(1.0 / k) / TWO_PI, 0.0)
+
+
+def circle_escape(omega, k, max_iter, crit=1, z0=None, max_period=64, tol=1e-9, full=True):
+    """The complexified circle map z <- z + omega - (k / 2 pi) sin(2 pi z) over a grid of complex omega.
+
+    The orbit starts at a critical point (crit = +1 or -1, see circle_critical_point), or at
+    z0 if that is given. The map is entire and commutes with z -> z + 1: Re z is kept mod 1
+    and its integer advance is only counted. Both ends of the cylinder are escape routes:
+    the orbit has escaped at the first n with |Im z_n| > CIRCLE_Y_ESC (= 46 / 2 pi).
+
+    Returns a dict of arrays shaped like omega:
+      mu, n   smooth count and escape index (n = 0, mu = NaN: no escape within max_iter);
+              mu = n - ln(r_n / 46) / ln(r_n / r_(n-1)) with r = 2 pi |Im z|, cut to [n - 1, n]
+      end     +1 or -1: the end through which the orbit left (the sign of Im z_n); 0 if none
+      per     for an orbit that has not escaped: the smallest q <= max_period with
+              z_(N+q) = z_N mod 1 to tol (1 + |Im z_N|), N = max_iter; 0 if none
+      nu      0 if resolved, else the first level after which the orbit went on with a
+              Re z that had lost its digits (a step with |Re dz| > CIRCLE_DX_SAFE)
+      lam     ln|multiplier| of that cycle (NaN without one; -inf at a centre)
+      rot     rotation number: (advance of Re z over the cycle) / per, an exact fraction,
+              where a cycle was found; else the mean advance of Re z per step (NaN after an escape)
+      x, y    Re z mod 1 in [-1/2, 1/2) and Im z at the last level; yp: Im z one level earlier
+    full=False skips lam, rot, x, y, yp.
+    """
+    omega = np.asarray(omega, dtype=np.complex128)
+    shape = omega.shape
+    o2 = np.ascontiguousarray(omega.reshape(-1, shape[-1]) if omega.ndim >= 2 else omega.reshape(1, -1))
+    if int(max_iter) < 1 or int(max_period) < 0:
+        raise ValueError("need max_iter >= 1 and max_period >= 0")
+    zc = complex(z0) if z0 is not None else circle_critical_point(k, crit)
+    if abs(zc.imag) > CIRCLE_Y_ESC:
+        raise ValueError("the start point lies beyond the escape height")
+    big = o2.shape if full else (1, 1)
+    out = {
+        "mu": np.empty(o2.shape, dtype=np.float64), "n": np.empty(o2.shape, dtype=np.int32),
+        "end": np.empty(o2.shape, dtype=np.int8), "per": np.empty(o2.shape, dtype=np.int32),
+        "nu": np.empty(o2.shape, dtype=np.int32),
+        "lam": np.empty(big, dtype=np.float64), "rot": np.empty(big, dtype=np.float64),
+        "x": np.empty(big, dtype=np.float64), "y": np.empty(big, dtype=np.float64),
+        "yp": np.empty(big, dtype=np.float64),
+    }
+    circle_escape_kernel(o2, float(k), zc.real, zc.imag, int(max_iter), int(max_period), float(tol), bool(full),
+                         out["mu"], out["n"], out["end"], out["per"], out["nu"], out["lam"], out["rot"],
+                         out["x"], out["y"], out["yp"])
+    for key in ("mu", "n", "end", "per", "nu"):
+        out[key] = out[key].reshape(shape)
+    for key in ("lam", "rot", "x", "y", "yp"):
+        out[key] = out[key].reshape(shape) if full else None
+    return out
+
+
+# --------------------------------------------------------------------------
+# twist profiles: one kernel for every pointwise rule on the cover (session E8)
+# --------------------------------------------------------------------------
+# State on the cover: rho = ln|z_n| and the unwrapped angle Theta_n = 2 pi (k_n + t_n),
+# k_n an exact integer (the sheet index), t_n in (-1/2, 1/2]. A rule decides the phase
+# of the power: in turns it is
+#     p (j_n + t_n) + T_n,
+# and then z_(n+1) = z_n^p + c is added with the z-anchored logarithm, as the lift does.
+#   index  what j_n is. "lift": j = k (the analytic continuation of session E3).
+#          "principal": j = 0. "levels": j = levels[n - 1], one sequence for all pixels.
+#          "pixel_hash": j uniform in 0 .. n_symbols - 1 from an integer hash of
+#          (pixel, level, seed): the random walk on the tree of branches.
+#          "sheet_hash": j = hash(k) mod n_symbols, k the sheet the pointwise step
+#          reached: a hash of the sheet index that stays a branch rule.
+#          Every such rule takes a value of z^p, so it is a branch rule, and it has an
+#          itinerary in the sense of march_branch: itin[n - 1] = j_(n+1) - (the sheet the
+#          pointwise step gives w_(n+1)).
+#   twist  a real number of turns T_n added to the phase; unless it is a multiple of p
+#          (mod 1) the result is not a value of z^p.
+#          "sheet_hash": amp * hash01(k) (optionally in `steps` equal steps): constant on
+#          a sheet, a jump at every sheet edge. "value_noise": amp * value_noise(k + t + 1/2):
+#          the hash of the sheet index blended by Perlin's fade, continuous everywhere.
+#          "sine": omega - (k_sine / 2 pi) sin(2 pi t): with it the angle map is
+#          x -> p x + omega - (K / 2 pi) sin(2 pi x), the circle map for p = 1.
+#          "pixel_hash": amp * hash01(pixel, level, seed): independent uniform phases.
+#          phases[n - 1] is added in every mode (a rotation of z^p at level n).
+
+PROFILE_INDEX = {"lift": 0, "principal": 1, "levels": 2, "pixel_hash": 3, "sheet_hash": 4}
+PROFILE_TWIST = {None: 0, "none": 0, "sheet_hash": 1, "value_noise": 2, "sine": 3, "pixel_hash": 4}
+
+
+@njit(parallel=True, cache=True)
+def profile_escape_kernel(gamma, index_mode, twist_mode, levels, phases, amp, steps, k_sine, omega_t, seed, n_sym,
+                          mode, a, b, pc, n_frac, p_re, max_iter, n_limbs, band, full,
+                          mu, n_out, nw_out, nu_out, b_out, rho_out, t_out, k1_out, itin):
+    """The exact-index lift with an index rule and a twist (see the comment above). Fills the output arrays."""
+    ny, nx = gamma.shape
+    lnp = np.log(np.abs(p_re))
+    n_lev = levels.shape[0]
+    n_ph = phases.shape[0]
+    n_itin = itin.shape[2]
+    seed2 = _mix32(seed ^ 0x5BD1E995)
+    for j in prange(ny):
+        mag = np.zeros(n_limbs, dtype=np.int64)
+        mag2 = np.zeros(n_limbs + 1, dtype=np.int64)
+        work = np.zeros(n_limbs + pc.shape[0] + 2, dtype=np.int64)
+        for i in range(nx):
+            g = gamma[j, i]
+            pix = j * nx + i
+            mu[j, i] = np.nan
+            n_out[j, i] = 0
+            nw_out[j, i] = 0
+            nu_out[j, i] = 0
+            k1_out[j, i] = 0
+            for q in range(n_itin):
+                itin[j, i, q] = 0
+            if full:
+                b_out[j, i] = complex(np.nan, np.nan)
+                rho_out[j, i] = np.nan
+                t_out[j, i] = np.nan
+            if not (np.isfinite(g.real) and np.isfinite(g.imag)):
+                continue                      # c = 0: interior by definition
+            x = g.imag / TWO_PI
+            k0 = np.ceil(x - 0.5)
+            t = x - k0                        # Im gamma = 2 pi (k0 + t)
+            t0 = t                            # Log c = Re gamma + 2 pi i t0
+            rho = g.real
+            jv = np.int64(k0)
+            if index_mode == 1:
+                jv = 0
+            elif index_mode == 2:
+                jv = levels[0] if n_lev > 0 else 0
+            elif index_mode == 3:
+                jv = _hash_pair(pix, 1, seed) % n_sym
+            elif index_mode == 4:
+                mag[0] = abs(jv)
+                jv = _hash_limbs(mag, 1 if jv != 0 else 0, 1 if jv >= 0 else -1, seed) % n_sym
+            k1_out[j, i] = jv
+            n_k = 0
+            sign = 1
+            if jv != 0:
+                mag[0] = abs(jv)
+                n_k = 1
+                if jv < 0:
+                    sign = -1
+            nw = 0
+            nu = 0
+            scale = 1.0                       # p^(n-1)
+            for n in range(1, max_iter + 1):
+                if not np.isfinite(rho):
+                    break
+                if rho > ESCAPE_RHO:
+                    mu[j, i] = n - np.log(min(rho, 1e300) / ESCAPE_RHO) / lnp
+                    n_out[j, i] = n
+                    break
+                if nw == 0:
+                    if n_k > 1:
+                        nw = n
+                    elif n_k == 1:
+                        if TWO_PI * np.abs(sign * mag[0] + t) > band:
+                            nw = n
+                    elif TWO_PI * np.abs(t) > band:
+                        nw = n
+                if n == max_iter:
+                    break
+                # the twist of this level, from the state before the power
+                tw = 0.0
+                if n - 1 < n_ph:
+                    tw = phases[n - 1]
+                if twist_mode == 1:
+                    h = _hash_limbs(mag, n_k, sign, seed) / 4294967296.0
+                    if steps > 0:
+                        h = np.floor(steps * h) / steps
+                    tw += amp * h
+                elif twist_mode == 2:
+                    h0 = _hash_limbs(mag, n_k, sign, seed) / 4294967296.0
+                    for q in range(n_k):
+                        mag2[q] = mag[q]
+                    n2, s2 = _limbs_add_small(mag2, n_k, sign, 1)
+                    h1 = _hash_limbs(mag2, n2, s2, seed) / 4294967296.0
+                    u = t + 0.5
+                    u = u * u * u * (u * (u * 6.0 - 15.0) + 10.0)
+                    tw += amp * ((1.0 - u) * h0 + u * h1)
+                elif twist_mode == 3:
+                    tw += omega_t - k_sine / TWO_PI * np.sin(TWO_PI * t)
+                elif twist_mode == 4:
+                    tw += amp * (_hash_pair(pix, n, seed2) / 4294967296.0)
+                rho_u = p_re * rho
+                if mode == 0:
+                    n_k = _limbs_mul_small(mag, n_k, a)
+                    if n_k < 0:
+                        nu = n
+                        break
+                    n_k, rem = _limbs_divmod_small(mag, n_k, b)
+                    frac = rem / b
+                else:
+                    n_k, frac = _limbs_mul_fixed(mag, n_k, pc, n_frac, work)
+                    if n_k < 0:
+                        nu = n
+                        break
+                f = sign * frac + p_re * t + tw
+                d_re = g.real - rho_u
+                fr = t0 - f
+                d_im = TWO_PI * (fr - np.ceil(fr - 0.5))
+                if d_re > 36.0:               # |X| huge: Log(1 + X) = Log X to rounding
+                    rho = g.real
+                    l_im = d_im
+                elif d_re < -36.0:            # |X| tiny: Log(1 + X) = X to rounding
+                    e = np.exp(d_re)
+                    rho = rho_u + e * np.cos(d_im)
+                    l_im = e * np.sin(d_im)
+                else:
+                    ell = np.log(1.0 + np.exp(complex(d_re, d_im)))
+                    rho = rho_u + ell.real
+                    l_im = ell.imag
+                s = f + l_im / TWO_PI
+                m = np.ceil(s - 0.5)
+                t = s - m
+                n_k, sign = _limbs_add_small(mag, n_k, sign, np.int64(m))
+                if n_k < 0:
+                    nu = n
+                    break
+                if index_mode != 0:           # put w_(n+1) on the sheet the rule names
+                    jv = 0
+                    if index_mode == 2:
+                        jv = levels[n] if n < n_lev else 0
+                    elif index_mode == 3:
+                        jv = _hash_pair(pix, n + 1, seed) % n_sym
+                    elif index_mode == 4:
+                        jv = _hash_limbs(mag, n_k, sign, seed) % n_sym
+                    if n - 1 < n_itin:
+                        kpw = 0.0
+                        if n_k == 1:
+                            kpw = float(sign * mag[0])
+                        elif n_k > 1:
+                            kpw = sign * 1.0e9
+                        itin[j, i, n - 1] = np.int8(max(-127.0, min(127.0, jv - kpw)))
+                    n_k = 0
+                    sign = 1
+                    if jv != 0:
+                        mag[0] = abs(jv)
+                        n_k = 1
+                        if jv < 0:
+                            sign = -1
+                scale = scale * p_re
+            nw_out[j, i] = nw
+            nu_out[j, i] = nu
+            if full:
+                kf = 0.0
+                if n_k > 0:
+                    kf = sign * _limbs_to_float(mag, n_k)
+                b_out[j, i] = complex(rho, TWO_PI * (kf + t)) / scale
+                rho_out[j, i] = rho
+                t_out[j, i] = t
+
+
+def profile_escape(gamma, p, max_iter, index="lift", twist=None, amp=1.0, steps=0, k_sine=0.0, omega=0.0,
+                   levels=None, phases=None, seed=0, n_symbols=None, backend="exact", exact_p=None, n_itin=0,
+                   full=True):
+    """Escape data of a pointwise rule given as an index rule and a twist profile, with an exact sheet index.
+
+    gamma: complex array of log c (for a c-plane grid pass np.log(c)); p: real exponent.
+    The phase of the power at level n is p (j_n + t_n) + T_n turns, with t_n the angle of z_n
+    in (-1/2, 1/2] turns; the sum with c is taken as the lift takes it.
+    index: "lift" (j = the sheet index k, the default), "principal" (j = 0), "levels"
+      (j = levels[n - 1], an integer sequence; 0 beyond its end), "pixel_hash" (j uniform in
+      0 .. n_symbols - 1 from a hash of pixel, level and seed; n_symbols defaults to the
+      denominator of p), "sheet_hash" (j = hash(k) mod n_symbols, k the sheet index the
+      pointwise step reached: a table from sheets to branches).
+    twist: None, "sheet_hash" (amp * hash01(k), in `steps` equal steps if steps > 0),
+      "value_noise" (amp * value_noise(k + t + 1/2)), "sine" (omega - (k_sine / 2 pi) sin(2 pi t)),
+      "pixel_hash" (amp * a uniform number per pixel and level). phases: floats, entry n - 1
+      is added to T_n in every mode.
+    backend "exact" (p rational) or "fixed", exact_p as in lifted_escape.
+
+    With the defaults this is lifted_escape(gamma, p, max_iter, backend=backend), field by
+    field; index="principal" is the principal rule (the picture of principal_escape).
+
+    Returns the dict of lifted_escape (mu, n, nw, nu, b, rho, t; nw, b and t belong to the
+    state the rule keeps) and
+      gamma  the grid on the cover as the rule starts it (the sheet of w_1 is j_1)
+      itin   with n_itin > 0 and an index rule: int8 (ny, nx, n_itin), the itinerary in the
+             sense of march_branch, zero from the pixel's escape on. With no twist,
+             branch_escape(out["gamma"], p, out["itin"], N) is this rule up to level
+             n_itin + 1, and branch_seam_levels finds its seams.
+    """
+    from fractions import Fraction
+
+    gamma = np.asarray(gamma, dtype=np.complex128)
+    shape = gamma.shape
+    g2 = np.ascontiguousarray(gamma.reshape(-1, shape[-1]) if gamma.ndim >= 2 else gamma.reshape(1, -1))
+    pc_ = complex(p)
+    if pc_.imag != 0.0:
+        raise ValueError("profile_escape takes a real exponent")
+    p_re = pc_.real
+    if p_re <= 0.0:
+        raise ValueError("the exact backends need p > 0")
+    if backend not in ("exact", "fixed"):
+        raise ValueError("unknown backend %r" % (backend,))
+    if index not in PROFILE_INDEX:
+        raise ValueError("unknown index rule %r" % (index,))
+    if twist not in PROFILE_TWIST:
+        raise ValueError("unknown twist %r" % (twist,))
+    lev = np.zeros(0, dtype=np.int64)
+    if index == "levels":
+        if levels is None:
+            raise ValueError("index='levels' needs the sequence `levels`")
+        lev_in = np.asarray(levels)
+        if lev_in.dtype.kind not in "iu":
+            raise TypeError("levels must be integers")
+        lev = np.ascontiguousarray(lev_in.astype(np.int64).ravel())
+        if lev.size and np.abs(lev).max() >= 2 ** 29:
+            raise ValueError("a level symbol is too large")
+    ph = np.zeros(0, dtype=np.float64)
+    if phases is not None:
+        ph = np.ascontiguousarray(np.asarray(phases, dtype=np.float64).ravel())
+        if ph.size and not np.isfinite(ph).all():
+            raise ValueError("the phases must be finite")
+    for name, val in (("amp", amp), ("k_sine", k_sine), ("omega", omega)):
+        if not math.isfinite(float(val)):
+            raise ValueError("%s must be finite" % name)
+    finite = g2.imag[np.isfinite(g2.imag)]
+    if finite.size and np.abs(finite).max() > 1e8:
+        raise ValueError("Im gamma is too large for the sheet index of the start value")
+    n_limbs = int((int(max_iter) * max(0.0, math.log2(p_re)) + 64.0) / LIMB_BITS) + 4      # as lifted_escape
+    if backend == "exact":
+        fr = Fraction(p_re if exact_p is None else exact_p)
+        if fr.denominator >= 2 ** 31 or fr.numerator >= 2 ** 31:
+            raise ValueError("p is not a small fraction: pass exact_p=Fraction(a, b)")
+        if abs(float(fr) - p_re) > 1e-12 * abs(p_re):
+            raise ValueError("exact_p does not match p")
+        a, b, p_use = int(fr.numerator), int(fr.denominator), float(fr)
+        pc, n_frac, mode = np.zeros(1, dtype=np.int64), 0, 0
+    else:
+        n_frac = n_limbs + 3
+        big_p = _exact_real(p_re if exact_p is None else exact_p, LIMB_BITS * n_frac)
+        if abs(big_p / float(2 ** (LIMB_BITS * n_frac)) - p_re) > 1e-12 * abs(p_re):
+            raise ValueError("exact_p does not match p")
+        limbs = []
+        while big_p:
+            limbs.append(big_p & LIMB_MASK)
+            big_p >>= LIMB_BITS
+        pc = np.array(limbs + [0] * max(0, n_frac + 1 - len(limbs)), dtype=np.int64)
+        a, b, p_use, mode = 1, 1, p_re, 1
+    n_sym = 1
+    if index in ("pixel_hash", "sheet_hash"):
+        if n_symbols is None:
+            if backend != "exact":
+                raise ValueError("index=%r needs n_symbols for an irrational exponent" % (index,))
+            n_symbols = b
+        n_sym = int(n_symbols)
+        if n_sym < 1:
+            raise ValueError("need at least one symbol")
+    n_it = max(0, int(n_itin)) if index != "lift" else 0
+    big = g2.shape if full else (1, 1)
+    out = {
+        "mu": np.empty(g2.shape, dtype=np.float64), "n": np.empty(g2.shape, dtype=np.int32),
+        "nw": np.empty(g2.shape, dtype=np.int32), "nu": np.empty(g2.shape, dtype=np.int32),
+        "b": np.empty(big, dtype=np.complex128), "rho": np.empty(big, dtype=np.float64),
+        "t": np.empty(big, dtype=np.float64),
+    }
+    k1 = np.empty(g2.shape, dtype=np.int64)
+    itin = np.zeros(g2.shape + (n_it,), dtype=np.int8)
+    profile_escape_kernel(g2, PROFILE_INDEX[index], PROFILE_TWIST[twist], lev, ph, float(amp), int(steps),
+                          float(k_sine), float(omega), int(seed) & 0xFFFFFFFF, n_sym,
+                          mode, a, b, pc, int(n_frac), p_use, int(max_iter), n_limbs, band_half_width(p_re),
+                          bool(full), out["mu"], out["n"], out["nw"], out["nu"], out["b"], out["rho"], out["t"],
+                          k1, itin)
+    for key in ("mu", "n", "nw", "nu"):
+        out[key] = out[key].reshape(shape)
+    for key in ("b", "rho", "t"):
+        out[key] = out[key].reshape(shape) if full else None
+    with np.errstate(invalid="ignore"):
+        k0 = np.ceil(g2.imag / TWO_PI - 0.5)
+        shift = np.where(np.isfinite(k0), k1 - k0, 0.0)             # sheets between the input and the start
+        out["gamma"] = (g2 + 1j * TWO_PI * shift).reshape(shape)
+    if int(n_itin) > 0:
+        out["itin"] = itin.reshape(shape + (n_it,)) if index != "lift" else \
+            np.zeros(shape + (int(n_itin),), dtype=np.int8)
+    return out
+
+
+def lift_index_orbit(gamma, p, n_levels, exact_p=None):
+    """The pointwise lift at ONE parameter with the sheet index as a Python integer (no limit on its size).
+
+    gamma: log c (complex, any sheet); p real; exact_p: None (the float p as the binary
+    number it is), a Fraction, "phi", "plastic", or a function returning an mpmath real.
+    The state is w_n = rho_n + 2 pi i (k_n + t_n). One step is
+        p k_n = q_n + sym_n   (q_n an integer, sym_n in (-1, 1) with the sign of k_n),
+        k_(n+1) = q_n + m_n,
+    where m_n is the small integer round(sym_n + p t_n + Im Log(1 + X_n) / 2 pi): the lift is
+    the principal power turned by sym_n turns, and sym_n is all that is read of k_n.
+
+    Returns a dict: "k" (list of Python ints k_1 .. k_L), "m" (int array, m_1 .. m_(L-1)),
+    "sym" (float array, sym_1 .. sym_(L-1)), "t" and "rho" (float arrays of length L),
+    "n" (the escape level, 0 if none within n_levels). L = n when the orbit escapes.
+    """
+    from fractions import Fraction
+
+    g = complex(gamma)
+    pc_ = complex(p)
+    if pc_.imag != 0.0 or pc_.real <= 0.0:
+        raise ValueError("lift_index_orbit takes a real exponent p > 0")
+    p_re = pc_.real
+    n_lev = int(n_levels)
+    if n_lev < 1:
+        raise ValueError("need at least one level")
+    exact = exact_p is None or isinstance(exact_p, (int, Fraction))
+    if exact:
+        fr = Fraction(p_re) if exact_p is None else Fraction(exact_p)
+        if abs(float(fr) - p_re) > 1e-12 * abs(p_re):
+            raise ValueError("exact_p does not match p")
+        pm = None
+    else:
+        import mpmath as mp
+
+        fr = None
+    x = g.imag / TWO_PI
+    k = int(math.ceil(x - 0.5))
+    t = x - k
+    t0 = t
+    rho = g.real
+    ks, ms, syms, ts, rhos = [k], [], [], [t], [rho]
+    n_esc = 0
+    for n in range(1, n_lev + 1):
+        if not math.isfinite(rho):
+            break
+        if rho > ESCAPE_RHO:
+            n_esc = n
+            break
+        if n == n_lev:
+            break
+        sign = 1 if k >= 0 else -1
+        ak = abs(k)
+        if exact:
+            num = ak * fr.numerator
+            q = num // fr.denominator
+            frac = (num - q * fr.denominator) / fr.denominator
+        else:
+            bits = max(1, ak.bit_length()) + 160
+            with mp.workdps(int(bits * 0.30103) + 10):
+                pm = _mp_exponent(p_re, exact_p, int(bits * 0.30103) + 10)
+                if abs(float(pm) - p_re) > 1e-12 * abs(p_re):
+                    raise ValueError("exact_p does not match p")
+                prod = mp.mpf(ak) * pm
+                qf = mp.floor(prod)
+                q = int(qf)
+                frac = float(prod - qf)
+        f = sign * frac + p_re * t
+        d_re = g.real - p_re * rho
+        frc = t0 - f
+        d_im = TWO_PI * (frc - math.ceil(frc - 0.5))
+        if d_re > 36.0:
+            rho_new = g.real
+            l_im = d_im
+        elif d_re < -36.0:
+            e = math.exp(d_re)
+            rho_new = p_re * rho + e * math.cos(d_im)
+            l_im = e * math.sin(d_im)
+        else:
+            ell = cmath.log(1.0 + cmath.exp(complex(d_re, d_im)))
+            rho_new = p_re * rho + ell.real
+            l_im = ell.imag
+        s = f + l_im / TWO_PI
+        m = int(math.ceil(s - 0.5))
+        t = s - m
+        k = sign * q + m
+        rho = rho_new
+        ks.append(k)
+        ms.append(m)
+        syms.append(sign * frac)
+        ts.append(t)
+        rhos.append(rho)
+    return {"k": ks, "m": np.array(ms, dtype=np.int64), "sym": np.array(syms, dtype=np.float64),
+            "t": np.array(ts, dtype=np.float64), "rho": np.array(rhos, dtype=np.float64), "n": n_esc}
+
+
+# --------------------------------------------------------------------------
+# every branch at once: the correspondence (z' - c)^b = z^a (session E8)
+# --------------------------------------------------------------------------
+# z -> z^(a/b) + c has b values. A branch rule (principal, lift, c-anchored, a
+# perturbation form, a marched branch) picks one of them at every level, so its
+# orbit is ONE path in a tree with b children per node. Two sets bound them all:
+#   M_all   every path from z_1 = c stays bounded   (inside the non-escaping set of any rule)
+#   M_some  some path from z_1 = c stays bounded    (it contains that set)
+# branch_reach follows all the paths at once on a bitmap of the z-plane: a cell
+# keeps the first point that lands in it, and only that point is continued.
+
+@njit(parallel=True, cache=True)
+def branch_reach_kernel(c, p_re, nb, a_num, max_iter, n_grid, cap, first_out, all_out, cells_out, closed_out):
+    ny, nx = c.shape
+    ph_re = np.empty(nb, dtype=np.float64)
+    ph_im = np.empty(nb, dtype=np.float64)
+    for q in range(nb):
+        ang = TWO_PI * ((a_num * q) % nb) / nb
+        ph_re[q] = np.cos(ang)
+        ph_im[q] = np.sin(ang)
+    for j in prange(ny):
+        cell_of = np.full(n_grid * n_grid, -1, dtype=np.int32)       # bitmap: index of the cell's point
+        pts = np.empty(cap, dtype=np.complex128)
+        where = np.empty(cap, dtype=np.int32)
+        edges = np.empty((cap, nb), dtype=np.int32)                  # -1: escapes, -2: not expanded
+        depth = np.empty(cap, dtype=np.int32)
+        for i in range(nx):
+            cc = c[j, i]
+            first_out[j, i] = 0
+            all_out[j, i] = 0
+            cells_out[j, i] = 0
+            closed_out[j, i] = 0
+            if not (np.isfinite(cc.real) and np.isfinite(cc.imag)):
+                continue
+            ac = np.abs(cc)
+            rad = (1.0 + ac) ** (1.0 / (p_re - 1.0))                 # beyond it every path runs away
+            if ac > rad:
+                first_out[j, i] = 1
+                all_out[j, i] = 1
+                closed_out[j, i] = 1
+                continue
+            h = 2.0 * rad / n_grid
+            n_pts = 1
+            pts[0] = cc
+            ix = min(n_grid - 1, max(0, int((cc.real + rad) / h)))
+            iy = min(n_grid - 1, max(0, int((cc.imag + rad) / h)))
+            where[0] = iy * n_grid + ix
+            cell_of[where[0]] = 0
+            lo = 0
+            hi = 1
+            first = 0
+            closed = 0
+            for lev in range(2, max_iter + 1):                       # the points of [lo, hi) are z_(lev-1)
+                for v in range(lo, hi):
+                    z = pts[v]
+                    az = np.abs(z)
+                    zr = 0.0
+                    zi = 0.0
+                    if az > 0.0:
+                        r = az ** p_re
+                        th = p_re * np.arctan2(z.imag, z.real)
+                        zr = r * np.cos(th)
+                        zi = r * np.sin(th)
+                    for q in range(nb):
+                        wr = zr * ph_re[q] - zi * ph_im[q] + cc.real
+                        wi = zr * ph_im[q] + zi * ph_re[q] + cc.imag
+                        if wr * wr + wi * wi > rad * rad:
+                            edges[v, q] = -1
+                            if first == 0:
+                                first = lev
+                            continue
+                        ix = min(n_grid - 1, max(0, int((wr + rad) / h)))
+                        iy = min(n_grid - 1, max(0, int((wi + rad) / h)))
+                        cid = iy * n_grid + ix
+                        u = cell_of[cid]
+                        if u < 0:
+                            if n_pts == cap:
+                                edges[v, q] = -2                    # out of room: left open
+                                continue
+                            u = n_pts
+                            pts[u] = complex(wr, wi)
+                            where[u] = cid
+                            cell_of[cid] = u
+                            n_pts += 1
+                        edges[v, q] = u
+                lo = hi
+                hi = n_pts
+                if lo == hi:
+                    closed = 1
+                    break
+            for v in range(lo, hi):                                  # the last layer was not expanded
+                for q in range(nb):
+                    edges[v, q] = -2
+            first_out[j, i] = first
+            cells_out[j, i] = n_pts
+            closed_out[j, i] = closed
+            # longest path to an escape: depth[v] = 1 + max over children (0 for an escape); a point on
+            # or before a cycle, or before an open edge, has none (-1) and keeps a bounded path
+            for v in range(n_pts):
+                depth[v] = -1
+            changed = True
+            sweeps = 0
+            while changed and sweeps < 4 * max_iter:
+                changed = False
+                sweeps += 1
+                for v in range(n_pts - 1, -1, -1):
+                    if depth[v] >= 0:
+                        continue
+                    best = 0
+                    known = True
+                    for q in range(nb):
+                        e = edges[v, q]
+                        if e == -1:
+                            continue
+                        if e == -2 or depth[e] < 0:
+                            known = False
+                            break
+                        if depth[e] + 1 > best:
+                            best = depth[e] + 1
+                    if known:
+                        depth[v] = best
+                        changed = True
+            if depth[0] >= 0:
+                all_out[j, i] = depth[0] + 2                         # the level of the last z that is still inside, plus one
+            for v in range(n_pts):
+                cell_of[where[v]] = -1
+
+
+def branch_reach(c, p, max_iter=400, n_grid=1024, cap=None):
+    """All branch sequences of z -> z^p + c at once, p = a / b rational: the sets M_all and M_some.
+
+    From z_1 = c every one of the b values of z^p + c is followed, on a bitmap of n_grid^2
+    cells over the square |Re z|, |Im z| <= R, R = (1 + |c|)^(1 / (p - 1)) (beyond R every
+    path runs away). A cell keeps the first point that lands in it, and only that point is
+    continued, so the reachable set is known to about one cell, 2 R / n_grid.
+
+    c: complex array (the parameter itself, not its logarithm); p: a Fraction, or a float
+    with a small denominator. Returns a dict of int32 arrays shaped like c:
+      first_out  level n of the first z_n beyond R on some path; 0: none was found, the
+                 parameter is in M_all at this resolution. A value > 0 is a true escaping
+                 path (each kept point is a true orbit point).
+      all_out    0 if some kept path stays inside for ever (it closes into a cycle of
+                 cells): the parameter is in M_some at this resolution. Else one more than
+                 the length of the longest path: every kept path has left by that level.
+      cells      number of cells reached (the size of the reachable set)
+      closed     1 if the reachable set closed up within max_iter levels and `cap` cells
+                 (default n_grid^2 / 2); if not, open paths count as bounded.
+    """
+    from fractions import Fraction
+
+    c = np.asarray(c, dtype=np.complex128)
+    shape = c.shape
+    c2 = np.ascontiguousarray(c.reshape(-1, shape[-1]) if c.ndim >= 2 else c.reshape(1, -1))
+    fr = Fraction(p) if not isinstance(p, Fraction) else p
+    if fr.denominator > 64 or fr <= 1:
+        raise ValueError("p must be a fraction a / b > 1 with a small denominator")
+    n_grid = int(n_grid)
+    if n_grid < 8 or int(max_iter) < 2:
+        raise ValueError("need n_grid >= 8 and max_iter >= 2")
+    cap = int(n_grid * n_grid // 2 if cap is None else cap)
+    out = {key: np.empty(c2.shape, dtype=np.int32) for key in ("first_out", "all_out", "cells", "closed")}
+    branch_reach_kernel(c2, float(fr), int(fr.denominator), int(fr.numerator), int(max_iter), n_grid, cap,
+                        out["first_out"], out["all_out"], out["cells"], out["closed"])
+    return {key: val.reshape(shape) for key, val in out.items()}
