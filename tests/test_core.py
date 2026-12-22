@@ -1955,3 +1955,130 @@ def test_discrepancies():
         sl.l2_star_discrepancy([[0.5, 1.5]])
     with pytest.raises(ValueError):
         sl.l2_star_discrepancy(np.zeros((2, 2, 2)))
+
+
+# ------------------------------------------- exponential family (session E7)
+
+def test_exp_escape_is_tetration_on_the_principal_strip():
+    c, _ = sl.grid_c(0j, 8.0, 160)                       # scene D, coarse
+    mu, n = sl.tetration_escape(c, 200)
+    res = sl.exp_escape(np.log(c), 200)
+    assert res["n"].dtype == np.int32 and res["mu"].shape == c.shape
+    # z_1 = exp(log c) differs from c by a rounding error: only chaotic pixels may change
+    assert (res["n"] == n).mean() > 0.998
+    both = (n > 0) & (res["n"] == n)
+    assert both.sum() > 2000
+    assert np.median(np.abs(mu[both] - res["mu"][both])) < 1e-12
+    assert np.isnan(res["mu"][res["n"] == 0]).all()
+    assert (res["nu"] == 0).all()                         # the map is entire: no phase is lost
+
+
+def test_exp_escape_against_mpmath():
+    rng = np.random.default_rng(71)
+    g = rng.uniform(-2.0, 3.0, 60) + 1j * rng.uniform(-5 * math.pi, 5 * math.pi, 60)      # strips -2 .. 2
+    levels = 12
+    res = sl.exp_escape(g, levels)
+    compared = 0
+    for i, gg in enumerate(g):
+        ws = sl.exp_orbit_mp(gg, levels)
+        n_mp = 0
+        for m, w in enumerate(ws, start=1):
+            if m >= 2 and w.real > sl.ESCAPE_RHO:
+                n_mp = m
+                break
+        assert n_mp == res["n"][i]
+        if n_mp == 0:
+            assert len(ws) == levels
+            w = complex(ws[-1])
+            assert abs(w - complex(res["rho"][i], res["th"][i])) < 1e-10 * (1.0 + abs(w))
+            compared += 1
+        else:
+            assert len(ws) == n_mp                        # the reference stops at the escape level
+    assert compared > 30 and (res["n"] > 0).sum() > 5
+
+
+def test_exp_escape_classes_and_fields():
+    # attracting fixed point: gamma = t exp(-t) has the fixed point z = exp(t) with multiplier t
+    for t in (0.5, 0.5j, -0.3 + 0.4j):
+        r = sl.exp_escape(np.array([t * cmath.exp(-t)]), 400)
+        assert r["n"][0] == 0 and r["per"][0] == 1 and r["nc"][0] == 0
+        assert abs(r["lam"][0] - math.log(abs(t))) < 1e-9
+    g = np.array([-3.5 + 0j, 3 + 2j, 3 + 0j, complex(-np.inf, 0.0), 0j])
+    r = sl.exp_escape(g, 200)
+    assert list(r["n"]) == [0, 0, 2, 0, 0]
+    assert list(r["per"]) == [2, 3, 0, 0, 1]              # 2-cycle; captured at level 2: period 3; c = 1: z = 1
+    assert list(r["nc"]) == [0, 2, 0, 0, 0]
+    x = 3.0 * math.exp(3.0)                               # rho_2 of gamma = 3
+    assert abs(r["mu"][2] - (2.0 - math.log(x / 46.0) / math.log(x / 3.0))) < 1e-12
+    assert abs(r["rho"][2] - x) < 1e-9 and r["th"][2] == 0.0
+    assert r["lam"][0] < 0.0 and r["lam"][1] < -40.0 and np.isnan(r["lam"][2])
+    assert abs(r["rmin"][1] - math.exp(3.0) * (3.0 * math.cos(2.0) - 2.0 * math.sin(2.0))) < 1e-9
+    assert np.isnan(r["rho"][3]) and r["per"][3] == 0     # c = 0 is interior by definition
+    # the period after a capture at level n is n + 1 (the orbit restarts at z_0 = 1)
+    gg, _ = sl.sheet_grid((-2.0, 3.0), (-1, 1), 90, 64)
+    r = sl.exp_escape(gg, 200, max_period=64)
+    cap = (r["n"] == 0) & (r["nc"] > 0) & (r["nc"] < 60)
+    assert cap.sum() > 500 and (r["per"][cap] == r["nc"][cap] + 1).mean() > 0.999
+    # arguments and shapes
+    r1 = sl.exp_escape(gg[5], 50, full=False)
+    assert r1["n"].shape == gg[5].shape and r1["rho"] is None and r1["lam"] is None
+    assert (sl.exp_escape(gg, 200, theta_safe=1.0)["nu"] > 0).any() and (r["nu"] == 0).all()
+    with pytest.raises(ValueError):
+        sl.exp_escape(gg, 0)
+
+
+def test_exp_escape_mirror_law_and_the_twist_of_a_strip():
+    rows = 48
+    g, _ = sl.sheet_grid((-2.0, 3.0), (-2, 2), 70, rows)
+    r = sl.exp_escape(g, 200)
+    rc = sl.exp_escape(np.conj(g), 200)
+    assert (r["n"] == rc["n"]).all() and (r["per"] == rc["per"]).all()       # strip -k is the mirror image of strip k
+    assert (r["n"][:rows] != r["n"][2 * rows:3 * rows]).mean() > 0.05         # and the strips are different pictures
+    # z_2 on strip k is z_2 on strip 0 times exp(2 pi i k c): w_2 gains 2 pi i k c
+    r2 = sl.exp_escape(g, 2)
+    w2 = r2["rho"] + 1j * r2["th"]
+    base, c = w2[2 * rows:3 * rows], np.exp(g[2 * rows:3 * rows])
+    for k in (-2, -1, 1, 2):
+        wk = w2[(k + 2) * rows:(k + 3) * rows]
+        assert np.max(np.abs(wk - base - 2j * math.pi * k * c) / (1.0 + np.abs(wk))) < 1e-13
+
+
+def test_kappa_escape_is_the_tetration_orbit():
+    kap, _ = sl.grid_gamma((-2.0, 2.5), (-math.pi, math.pi), 120)
+    mu_k, n_k = sl.kappa_escape(kap, 200)
+    res = sl.exp_escape(np.exp(kap), 200)
+    assert n_k.dtype == np.int32 and mu_k.shape == kap.shape
+    assert (n_k > 0).mean() > 0.05
+    assert (n_k == res["n"]).mean() > 0.998               # the same test on the same orbit, other arithmetic
+    both = (n_k > 0) & (n_k == res["n"])
+    assert np.median(np.abs(mu_k[both] - res["mu"][both])) < 1e-9
+    assert np.isnan(mu_k[n_k == 0]).all()
+    # a fixed bailout is another test: close for 46, not for 10
+    n_46 = sl.kappa_escape(kap, 200, bailout=46.0)[1]
+    n_10 = sl.kappa_escape(kap, 200, bailout=10.0)[1]
+    assert (n_46 == res["n"]).mean() > 0.99 > (n_10 == res["n"]).mean()
+    # one value by hand: kappa = 1: v = 1, e + 1, exp(e + 1) + 1 = 42.2, then far beyond any bailout
+    mu1, n1 = sl.kappa_escape(np.array([1.0 + 0j, complex(np.nan, 0.0)]), 50, bailout=40.0)
+    assert list(n1) == [2, 0] and np.isnan(mu1[1])
+    assert sl.kappa_escape(np.array([1.0 + 0j]), 50, bailout=46.0)[1][0] == 3
+
+
+def test_lift_mu_modulus_is_continuous_across_band_edges():
+    p = 2 + 0.3j
+    x = np.linspace(3.0, 6.0, 6001)
+    for y, step_min in ((1.2, 0.25), (2.0, 0.35)):
+        res = sl.lifted_escape((x + 1j * y)[None, :], p, 200, backend="exact")
+        mu_abs = sl.lift_mu_modulus(res, p)
+        n = res["n"][0]
+        edge = np.nonzero((n[1:] != n[:-1]) & (n[1:] > 0) & (n[:-1] > 0))[0]
+        assert len(edge) >= 1
+        assert np.abs(np.diff(res["mu"][0]))[edge].max() > step_min      # the kernel's count steps at a band edge
+        assert np.abs(np.diff(mu_abs[0]))[edge].max() < 1e-3             # the modulus count does not
+        assert np.isnan(mu_abs[0][n == 0]).all() and np.isfinite(mu_abs[0][n > 0]).all()
+    # definition: n - ln(|w_n| / 46) / ln|p|, checked against the pure-Python orbit
+    g = 2.0 + 0.4j
+    res = sl.lifted_escape(np.array([g]), p, 60)
+    orbit, n, _ = sl.lift_orbit_py(g, p, 60)
+    assert n == res["n"][0] > 0
+    want = n - math.log(abs(orbit[n - 1]) / sl.ESCAPE_RHO) / math.log(abs(p))
+    assert abs(sl.lift_mu_modulus(res, p)[0] - want) < 1e-9

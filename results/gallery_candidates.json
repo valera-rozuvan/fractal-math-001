@@ -344,5 +344,91 @@
   },
   "thumb": "results/fig/E6_cand_spiral_phi.png",
   "note": "The spiral view of z^phi + c, strip 0.41 < |c| < 2.0: a nautilus whose chambers are the sheets."
+ },
+ {
+  "id": "E7_tetration_spiral",
+  "session": "E7",
+  "params": {
+   "map": "tetration",
+   "view": "spiral (sl.spiral_gamma)",
+   "x0": -2.8,
+   "dx": 5.0,
+   "gamma_a": 2.2,
+   "zeta_center": [
+    0.0,
+    0.0
+   ],
+   "zeta_width": 2.0,
+   "max_iter": 600,
+   "kernel": "sl.exp_escape(gamma, 600, tol=1e-6)",
+   "backend": "float64 (the map is entire)",
+   "colouring": "escaping pixels by the smooth count (sl.palette, period 8, 'ember'); the others by the period of their cycle (atlas_rgb in entry E7)"
+  },
+  "thumb": "results/fig/E7_cand_tetration_spiral.png",
+  "note": "Every branch of c^z in one picture: the convergent power tower (cream) sits on the principal branch only, and each turn inwards is the next branch, with its own fingers."
+ },
+ {
+  "id": "E7_exp_atlas",
+  "session": "E7",
+  "params": {
+   "map": "tetration",
+   "view": "gamma (unrolled, shown on its side)",
+   "re": [
+    -5.5,
+    4.5
+   ],
+   "sheets": [
+    -2,
+    2
+   ],
+   "max_iter": 400,
+   "kernel": "sl.exp_escape",
+   "grid": "sl.sheet_grid(re, sheets, 400, 256)",
+   "colouring": "escaping pixels by the smooth count (sl.palette, period 8, 'ember'); the others by the period of their cycle (atlas_rgb in entry E7)"
+  },
+  "thumb": "results/fig/E7_cand_exp_atlas.png",
+  "note": "Five branches of tetration side by side, coloured by the period of the tower: an atlas of the exponential family. Neighbouring strips look alike and never repeat."
+ },
+ {
+  "id": "E7_kappa_chart",
+  "session": "E7",
+  "params": {
+   "map": "exp(v) + kappa (tetration in the chart kappa = log log c)",
+   "view": "kappa",
+   "re": [
+    -3.0,
+    3.6
+   ],
+   "im": [
+    "-pi",
+    "pi"
+   ],
+   "max_iter": 400,
+   "kernel": "sl.exp_escape(np.exp(kappa), 400) or sl.kappa_escape",
+   "colouring": "escaping pixels by the smooth count (sl.palette, period 8, 'ember'); the others by the period of their cycle (atlas_rgb in entry E7)",
+   "overlay": "curves Im e^kappa = (2k+1) pi, the borders of the branches of c^z"
+  },
+  "thumb": "results/fig/E7_cand_kappa_chart.png",
+  "note": "One period of the exponential family: the tetration picture of the chat is the part of it between the two innermost white curves."
+ },
+ {
+  "id": "E7_complex_arm",
+  "session": "E7",
+  "params": {
+   "map": "power",
+   "p": "2+i",
+   "view": "c",
+   "center": [
+    0.0,
+    0.0
+   ],
+   "width": 0.4,
+   "max_iter": 200,
+   "branch": "z-anchored lift, pointwise",
+   "backend": "exact",
+   "colouring": "sl.palette(sl.lift_mu_modulus(res, p), phase=0.3); body black; z = c for ever grey"
+  },
+  "thumb": "results/fig/E7_cand_complex_arm.png",
+  "note": "A complex exponent under the lift: the body of the set is cut off by a logarithmic spiral, and an escaping arm winds into c = 0. Plain, but it is the picture of the tilted band."
  }
 ]

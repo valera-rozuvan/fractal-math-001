@@ -4139,3 +4139,237 @@ def l2_star_discrepancy(points):
     if pts.min() < 0.0 or pts.max() > 1.0:
         raise ValueError("the points must lie in [0, 1]")
     return float(math.sqrt(max(0.0, _l2_star_kernel(np.ascontiguousarray(pts)))))
+
+
+# --------------------------------------------------------------------------
+# tetration and the exponential family on the cover (session E7)
+# --------------------------------------------------------------------------
+# Tetration z <- c^z is z <- exp(gamma z) with gamma = log c on some strip
+# (2 k - 1) pi < Im gamma <= (2 k + 1) pi: branch k of c^z. On the cover, with
+# w_n = log z_n, the map is ENTIRE:
+#     w_1 = gamma,    w_(n+1) = gamma exp(w_n).
+# There is no logarithm in it, so no branch is chosen after the strip of gamma,
+# and w_(n+1) depends on w_n through z_n = exp(w_n) only: the sheet index
+# round(Im w_n / 2 pi) can be read off, and it is never fed back.
+# With kappa = log gamma and v_n = w_(n+1) + kappa this is v <- exp(v) + kappa,
+# the orbit of the singular value kappa:  w_n = E^n(kappa) - kappa.
+
+CAPTURE_RHO = 46.0                        # "captured" when ln|z_n| < -CAPTURE_RHO: z_(n+1) = 1 = z_0 to 1e-20
+
+
+@njit(parallel=True, cache=True)
+def exp_escape_kernel(gamma, max_iter, max_period, tol, theta_safe, full,
+                      mu, n_out, nc_out, per_out, nu_out, lam_out, rmin_out, rho_out, th_out):
+    """w_1 = gamma, w_(n+1) = gamma exp(w_n). Fills the output arrays (see exp_escape)."""
+    ny, nx = gamma.shape
+    for j in prange(ny):
+        for i in range(nx):
+            g = gamma[j, i]
+            mu[j, i] = np.nan
+            n_out[j, i] = 0
+            nc_out[j, i] = 0
+            per_out[j, i] = 0
+            nu_out[j, i] = 0
+            if full:
+                lam_out[j, i] = np.nan
+                rmin_out[j, i] = np.nan
+                rho_out[j, i] = np.nan
+                th_out[j, i] = np.nan
+            if not (np.isfinite(g.real) and np.isfinite(g.imag)):
+                continue                      # c = 0: interior by definition
+            ag = np.abs(g)
+            lng = np.log(ag) if ag > 0.0 else -np.inf
+            w = g                             # w_1
+            rmin = w.real
+            nc = 0
+            nu = 0
+            escaped = False
+            for n in range(1, max_iter):
+                # w is w_n here; the escape of w_1 is not tested (as in tetration_escape)
+                if nc == 0 and w.real < -CAPTURE_RHO:
+                    nc = n
+                if nu == 0 and np.abs(w.imag) > theta_safe and w.real + lng > -37.0:
+                    nu = n                    # the phase of z_n is needed and is not trusted
+                rho_prev = w.real
+                w = g * np.exp(w)             # w_(n+1); Re w_n <= 46 here, so nothing overflows
+                if w.real < rmin:
+                    rmin = w.real
+                if w.real > ESCAPE_RHO:
+                    f = 0.0
+                    if rho_prev > 0.0:
+                        f = np.log(w.real / ESCAPE_RHO) / np.log(w.real / rho_prev)
+                    mu[j, i] = (n + 1) - f
+                    n_out[j, i] = n + 1
+                    escaped = True
+                    break
+                if not (np.isfinite(w.real) and np.isfinite(w.imag)):
+                    break
+            if (not escaped) and nc == 0 and w.real < -CAPTURE_RHO:
+                nc = max_iter
+            nc_out[j, i] = nc
+            nu_out[j, i] = nu
+            if full:
+                rmin_out[j, i] = rmin
+                rho_out[j, i] = w.real
+                th_out[j, i] = w.imag
+            if escaped or not (np.isfinite(w.real) and np.isfinite(w.imag)):
+                continue
+            # the orbit has not escaped: look for a cycle, w_(N + q) = w_N
+            w0 = w
+            scale = tol * (1.0 + np.abs(w0))
+            s = 0.0
+            for q in range(1, max_period + 1):
+                if w.real > 700.0:
+                    break
+                w = g * np.exp(w)
+                if w.real > ESCAPE_RHO or not (np.isfinite(w.real) and np.isfinite(w.imag)):
+                    break                     # a late escape: no cycle
+                s += w.real + lng             # ln|f'(z)| = ln|gamma z_(n+1)| along the orbit
+                if np.abs(w - w0) <= scale:
+                    per_out[j, i] = q
+                    if full:
+                        lam_out[j, i] = s
+                    break
+
+
+def exp_escape(gamma, max_iter, max_period=64, tol=1e-8, theta_safe=None, full=True):
+    """Escape data of tetration z <- c^z = exp(gamma z), z_0 = 1, on the cover: w_1 = gamma, w' = gamma exp(w).
+
+    gamma: complex array, log c on ANY strip (strip k is branch k of c^z; for the
+    principal branch pass np.log(c)). A non-finite gamma (c = 0) is interior.
+    The map is entire in w, so float64 needs no sheet arithmetic; `nu` flags the
+    rare pixel at which the phase of z_n was needed while |Im w_n| > theta_safe
+    (default THETA_SAFE).
+
+    Returns a dict of arrays shaped like gamma:
+      mu, n   smooth count and escape index (rho_n = Re w_n > 46), with the
+              conventions and the formula of tetration_escape
+      nc      first level n with rho_n < -CAPTURE_RHO ("captured": z_n = 0 and
+              z_(n+1) = 1 = z_0 to 1e-20), 0 if none. The orbit is iterated on.
+      per     for a pixel that has not escaped: the smallest q <= max_period
+              with |w_(N+q) - w_N| <= tol (1 + |w_N|), N = max_iter; 0 if none
+      nu      0 if resolved, else the first level whose phase was not trusted
+      lam     ln|multiplier| of that cycle, sum of (rho_j + ln|gamma|) over it
+              (NaN without a cycle, -inf or hugely negative after a capture)
+      rmin    the smallest rho_n met up to the escape level or max_iter
+      rho, th Re w_n and Im w_n (the UNWRAPPED angle of z_n) at the last level
+              reached: the escape level, or max_iter
+    full=False skips lam, rmin, rho and th.
+    """
+    gamma = np.asarray(gamma, dtype=np.complex128)
+    shape = gamma.shape
+    g2 = np.ascontiguousarray(gamma.reshape(-1, shape[-1]) if gamma.ndim >= 2 else gamma.reshape(1, -1))
+    if int(max_iter) < 1 or int(max_period) < 0:
+        raise ValueError("need max_iter >= 1 and max_period >= 0")
+    big = g2.shape if full else (1, 1)
+    out = {
+        "mu": np.empty(g2.shape, dtype=np.float64), "n": np.empty(g2.shape, dtype=np.int32),
+        "nc": np.empty(g2.shape, dtype=np.int32), "per": np.empty(g2.shape, dtype=np.int32),
+        "nu": np.empty(g2.shape, dtype=np.int32),
+        "lam": np.empty(big, dtype=np.float64), "rmin": np.empty(big, dtype=np.float64),
+        "rho": np.empty(big, dtype=np.float64), "th": np.empty(big, dtype=np.float64),
+    }
+    ts = float(THETA_SAFE if theta_safe is None else theta_safe)
+    exp_escape_kernel(g2, int(max_iter), int(max_period), float(tol), ts, bool(full),
+                      out["mu"], out["n"], out["nc"], out["per"], out["nu"],
+                      out["lam"], out["rmin"], out["rho"], out["th"])
+    for key in ("mu", "n", "nc", "per", "nu"):
+        out[key] = out[key].reshape(shape)
+    for key in ("lam", "rmin", "rho", "th"):
+        out[key] = out[key].reshape(shape) if full else None
+    return out
+
+
+def exp_orbit_mp(gamma, n_levels, dps=60, stop_at_escape=True):
+    """mpmath reference of the lifted exponential map: [w_1, ..., w_m], w_1 = gamma, w' = gamma exp(w).
+
+    gamma: complex (taken as the binary number it is) or an mpmath number.
+    Stops after the first w_n, n >= 2, with Re w_n > ESCAPE_RHO unless
+    stop_at_escape is False (do not switch it off far from the set: the next
+    value is a tower). dps must cover the size of Im w_n, up to about 1e20.
+    """
+    import mpmath as mp
+
+    with mp.workdps(int(dps)):
+        g = gamma if isinstance(gamma, (mp.mpf, mp.mpc)) else mp.mpmathify(complex(gamma))
+        g = mp.mpc(g)
+        ws = [g]
+        for _ in range(int(n_levels) - 1):
+            if stop_at_escape and len(ws) > 1 and ws[-1].real > ESCAPE_RHO:
+                break
+            ws.append(g * mp.exp(ws[-1]))
+        return ws
+
+
+@njit(parallel=True, cache=True)
+def kappa_escape_kernel(kappa, max_iter, bail0, relative, mu, n_out):
+    """v_0 = kappa, v_m = exp(v_(m-1)) + kappa; escape at the first m >= 2 with Re v_m > bailout."""
+    ny, nx = kappa.shape
+    for j in prange(ny):
+        for i in range(nx):
+            k = kappa[j, i]
+            mu[j, i] = np.nan
+            n_out[j, i] = 0
+            if not (np.isfinite(k.real) and np.isfinite(k.imag)):
+                continue
+            bail = bail0 + k.real if relative else bail0
+            v = k
+            x_prev = 0.0
+            for m in range(1, max_iter + 1):
+                if v.real > 700.0:
+                    break
+                v = np.exp(v) + k             # v_m
+                x = v.real - k.real if relative else v.real
+                if m >= 2 and v.real > bail:
+                    f = 0.0
+                    if x_prev > 0.0 and x > x_prev:
+                        b = bail - k.real if relative else bail
+                        if b > 0.0:
+                            f = np.log(x / b) / np.log(x / x_prev)
+                    mu[j, i] = m - f
+                    n_out[j, i] = m
+                    break
+                if not (np.isfinite(v.real) and np.isfinite(v.imag)):
+                    break
+                x_prev = x
+
+
+def kappa_escape(kappa, max_iter, bailout=None):
+    """Escape data of the exponential family E(v) = exp(v) + kappa: the orbit of its singular value kappa.
+
+    v_0 = kappa, v_m = E(v_(m-1)); the index n is the first m >= 2 with
+    Re v_m > bailout (m = 1 is skipped, as tetration_escape skips z_1).
+    bailout=None means ESCAPE_RHO + Re kappa at each pixel: with gamma = exp(kappa),
+    w_m = v_m - kappa is the lifted tetration orbit of exp_escape, so this is the
+    same test as rho_m > ESCAPE_RHO there and gives the same n. A number is used
+    as it is (the usual way to draw this family).
+    Returns (mu, n) with the conventions of principal_escape; mu is
+    n - ln(x_n / b) / ln(x_n / x_(n-1)) with x = Re v (minus Re kappa, and
+    b = ESCAPE_RHO, when bailout is None).
+    """
+    kappa = np.asarray(kappa, dtype=np.complex128)
+    shape = kappa.shape
+    k2 = np.ascontiguousarray(kappa.reshape(-1, shape[-1]) if kappa.ndim >= 2 else kappa.reshape(1, -1))
+    mu = np.empty(k2.shape, dtype=np.float64)
+    n_out = np.empty(k2.shape, dtype=np.int32)
+    relative = bailout is None
+    kappa_escape_kernel(k2, int(max_iter), float(ESCAPE_RHO if relative else bailout), relative, mu, n_out)
+    return mu.reshape(shape), n_out.reshape(shape)
+
+
+def lift_mu_modulus(res, p):
+    """Smooth count of the lift from the MODULUS of w_n: n - ln(|w_n| / 46) / ln|p| = 1 - ln(|B| / 46) / ln|p|.
+
+    res: the output of lifted_escape (z-anchored, full=True); B = res["b"] is
+    w_n / p^(n-1) at the escape level. Far from the seams w_(n+1) = p w_n, so
+    |w| grows by |p| per level whatever the direction of w, and this count is
+    continuous across the edge of an escape band. For a complex p the kernel's
+    own mu (from Re w_n) is not: Re w turns with arg p. For a real p this is a
+    different colouring, not a better one. NaN where the pixel has not escaped.
+    """
+    b = np.abs(np.asarray(res["b"]))
+    lnp = math.log(abs(complex(p)))
+    out = np.full(b.shape, np.nan)
+    ok = (np.asarray(res["n"]) > 0) & np.isfinite(b) & (b > 0.0)
+    out[ok] = 1.0 - (np.log(b[ok]) - math.log(ESCAPE_RHO)) / lnp
+    return out
