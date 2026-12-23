@@ -1,0 +1,62 @@
+{
+ "fig-principal-loci.jpg": {
+  "sha256": "182e36822aedcd8472ea4fbecadb0faf5d6fbf06858eaf1804b7245474ac7b6c",
+  "bytes": 252693,
+  "what": "principal rule, p = 5/2 and phi: loci z_n in R^- of levels 2..5, centres up to level 5"
+ },
+ "fig-propagated.jpg": {
+  "sha256": "c4049c9b4656fb6574ef29ace8cacd80737f009f56a0683514d9ddaca8135211",
+  "bytes": 173109,
+  "what": "scene W: lift; rows from infinity; inside-out breadth first; fast marching (key -de); 28 levels continued"
+ },
+ "fig-reference.jpg": {
+  "sha256": "6240283f619bce9d4e6b79260c3d6c33241b34676b420b7e19b95c3d03544381",
+  "bytes": 166728,
+  "what": "scene W: principal rule; z-form from a trapped reference; z-form and log-form from an exterior reference"
+ },
+ "fig-seam-tree.jpg": {
+  "sha256": "3dbefe40a5d1672d972fc83f83ed76dafa1f0ae060065d2e14994c6032e164bb",
+  "bytes": 215190,
+  "what": "scene W under the lift: count; seams by level with the centres of the lift; phase of z_4"
+ },
+ "fig-sheets.jpg": {
+  "sha256": "3d8c60cc338977b95907d3041be3c77bf87289442b5139aa2495392c46f0dfb9",
+  "bytes": 257597,
+  "what": "lift: sheets 0..3 of 5/2 and of phi as c-plane pictures (width 2.6, 400 levels); phi unrolled over sheets 0..3"
+ },
+ "fig-tetration.jpg": {
+  "sha256": "03072cb487cac26adc736b42550dfd91ab50d531112e7fed43fc0bd1713bc40a",
+  "bytes": 353584,
+  "what": "tetration: strips -2..2 of gamma; the chart kappa with Im e^kappa = (2k+1) pi; the c-plane of scene D; 600 levels"
+ },
+ "fig-three-rules.jpg": {
+  "sha256": "87faa665319b2360d7639f034a23b41ca2926d8c8a287a088498de514e65df83",
+  "bytes": 114427,
+  "what": "scene A: principal, lift (exact index), c-anchored; classes and seams 2..5 of the lift; circle |c| = 2^(2/3)"
+ },
+ "gallery-1-silk.jpg": {
+  "sha256": "9237f467bb31642f3ef0da5c57cb317cddecc3739289a82d66663cda93f24cdc",
+  "bytes": 357107,
+  "what": "renders/01_silk.png reduced to 1600 px, sha256 of the source e1c5ffaa2dee2fbbbd919ed55e1e7bb7aaee38932a735947666599e59b735a7c"
+ },
+ "gallery-2-nautilus.jpg": {
+  "sha256": "ab59d03cde14df1ce0668d08709dabd198318d6c1b8770b831e2892ca68b4dce",
+  "bytes": 352799,
+  "what": "renders/02_nautilus.png reduced to 1600 px, sha256 of the source f89548357201e898e570a875163840153e3bafa547112d291a11f656aff3f0ae"
+ },
+ "gallery-3-tower.jpg": {
+  "sha256": "315bff95f81773323deb8f691c28b6a814802329a96d15e4ce3fd543a6e643c8",
+  "bytes": 415652,
+  "what": "renders/03_tower.png reduced to 1600 px, sha256 of the source a1a42ca997b7d49cd8887692f39336cc2cc396abe5bce92707cf16dfdadc1d9a"
+ },
+ "gallery-4-scales.jpg": {
+  "sha256": "8af5804c3eebe16e7e376e50530049c79e52ae82a50da20731fe3d4cedb91141",
+  "bytes": 197945,
+  "what": "renders/04_scales.png reduced to 1600 px, sha256 of the source 87adf10c73a45db3ed73c1b3b31ef3ffb0d778d4fc9df0e9928aa3e1288ff86c"
+ },
+ "gallery-5-necklace.jpg": {
+  "sha256": "e58b488f997e734b2b6621347036b6cecba149f02e07a763cb17017d0ba96096",
+  "bytes": 624510,
+  "what": "renders/05_necklace.png reduced to 1600 px, sha256 of the source ecc3495c0a91b0a4cd79c0c4f201dab66871b7f43410b2fead13947499582fcd"
+ }
+}

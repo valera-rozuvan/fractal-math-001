@@ -1,0 +1,40 @@
+\section{Reproducibility}\label{app:repro}
+
+Everything this paper reports can be recomputed from the repository \repolink\ \cite{repo}; the PDF was built from
+revision \code{\reporevision}.
+
+The repository is laid out as follows.
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Path & Content\\
+\midrule
+\repofile{sheetlib.py} & the kernels and helpers (lift with exact index, propagation, reference forms, charts, rendering)\\
+\repofile{sheet_dynamics.ipynb} & the notebook: one entry per experiment, outputs embedded\\
+\repofile{entries/} & the source of each notebook entry\\
+\repofile{results/} & one JSON file per experiment; the numbers of this paper are read from these\\
+\repofile{renders/} & the five pictures of \cref{fig:gallery} at $3840\times2400$\\
+\repofile{tests/} & tests of the library\\
+\repofile{paper/} & this paper: sources, build script, figure scripts\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{The computations.} The notebook was run with Python \res{S0.python}, NumPy \res{S0.numpy} and Numba
+\res{S0.numba}; reference orbits use \code{mpmath} with $50$ to $80$ digits. Each experiment was written with its
+predictions before it was run, and records its refuted hypotheses beside its results. A render is a function of
+its parameters with no random number in it; the parameter sets of the five pictures and the SHA-256 of the files are
+in \repofile{results/F2.json}.
+
+\paragraph{The paper.} \repofile{paper/build.sh} builds the PDF in four steps. (1) \code{scripts/gen_numbers.py}
+reads \code{results/*.json} and writes every number used in the text, every generated table and the data of every
+chart; a number that the text asks for and the results do not hold stops the build. (2) \code{scripts/check_claims.py}
+tests the formulas of the proved statements numerically with the Python standard library alone, each check named by
+the label of its statement: the lift and its two radii, the monodromy formula at level $2$, the mirror identity and
+the jump of the count, the sheet-shift theorem and its periods, the identities for the golden and plastic numbers,
+the symbol recursions, \cref{alg:lift} against the definitions of the three rules, the conjugacy of tetration with
+the exponential family and the bound of \cref{prop:shell-thron}, the Bessel laws of the sine hash, the Beltrami
+coefficient of a twist, and the invariant curve of \cref{prop:julia}. These tests guard against slips of sign, index
+and constant; they are not proofs, and statements of existence such as \cref{thm:dichotomy} are not tested. (3) \code{scripts/make_figures.py} renders the raster figures through the library, if
+asked to; otherwise the figures stored with the paper are used. (4) \LaTeX. The address of the repository is read
+from one file, \code{paper/paper.conf}.

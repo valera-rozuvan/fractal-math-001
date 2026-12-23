@@ -1,0 +1,287 @@
+\section{The sheets}\label{sec:sheets}
+
+So far one sheet of the parameter plane was looked at, at a time. This section describes all of them. The result is
+that the sheets of $z^{p}+c$ are one map, drawn with a different sequence of rotations of $c$ on every sheet, and
+that the arithmetic nature of $p$ decides what those sequences do.
+
+\subsection{A sheet is a sequence of twists}
+
+\begin{theorem}[sheet shift]\label{thm:sheet-shift}
+Let $s\in\RR$ and let $(w_n)$ be the lifted orbit of $\gamma+2\pi\ii s$. Then
+\[
+  w_n=2\pi\ii\,p^{\,n-1}s+v_n,
+\]
+where $(v_n)$ is the lifted orbit at $\gamma$ of the non-autonomous map
+$\hat z\mapsto\hat z^{\,p}+c\,\ee^{-2\pi\ii\tau_n}$:
+\begin{equation}\label{eq:twisted}
+  v_1=\gamma,\qquad v_{n+1}=p\,v_n+\Log\bigl(1+c\,\ee^{-2\pi\ii\tau_n}\ee^{-pv_n}\bigr),\qquad
+  \tau_n=\fract\bigl((p^{\,n}-1)\,s\bigr),
+\end{equation}
+with $c=\ee^{\gamma}$. In particular $\abs{z_n}=\abs{\ee^{v_n}}$ for all $n$. For a shift by a whole sheet $k\in\ZZ$ the
+\emph{twists} are $\tau_n=\fract(p^{\,n}k)$.
+\end{theorem}
+
+\begin{proof}
+Induction on $n$. The parameter of the shifted orbit is $c\,\ee^{2\pi\ii s}$, so
+\[
+  X_n=c\,\ee^{2\pi\ii s}\,\ee^{-pw_n}=c\,\ee^{-2\pi\ii(p^{\,n}-1)s}\,\ee^{-pv_n},
+\]
+and $w_{n+1}=p\,w_n+\Log(1+X_n)=2\pi\ii\,p^{\,n}s+p\,v_n+\Log(1+X_n)$.
+\end{proof}
+
+Moving up by $s$ sheets is therefore the same as turning the parameter by $\tau_n$ of a turn at level $n$ and
+leaving everything else alone. The depth-$N$ picture of a sheet is a function of its twist vector
+$(\tau_1,\dots,\tau_{N-1})$, and a single kernel that accepts an arbitrary twist sequence draws every sheet.
+
+\begin{corollary}[periods]\label{cor:periods}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $p\ge2$ is an integer, all twists of a shift by $s=1/(p-1)$ vanish: the picture has the familiar
+      $(p-1)$-fold rotational symmetry, at every depth.
+\item Let $p=a/b$ in lowest terms. Then $z_n(\gamma+2\pi\ii k)=z_n(\gamma)$ whenever $b^{\,n-1}$ divides $k$, and the sheets
+      $k$ and $k'$ have the same projections $z_n$ up to level $1+v_b(k-k')$, where $b^{\,v_b(j)}$ is the largest power of $b$
+      dividing $j$. The moduli $\abs{z_1},\dots,\abs{z_n}$ are unchanged by every shift $s$ with $(p^{\,j}-1)s\in\ZZ$ for
+      $j<n$, and the smallest positive such shift is
+      \[
+        s_n=\frac{b^{\,n-1}}{a-b}\ \text{sheets}.
+      \]
+\item If $p$ is irrational, no shift $s\ne0$ satisfies $(p-1)s\in\ZZ$ and $(p^{2}-1)s\in\ZZ$ together.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) $(p^{\,n}-1)/(p-1)\in\ZZ$. (b) $\tau_j=\fract(a^{\,j}k/b^{\,j})$ vanishes if and only if $b^{\,j}$ divides $k$; if it
+does for $j\le n-1$, then $v_j=w_j(\gamma)$ for $j\le n$ and $p^{\,n-1}k\in\ZZ$. For the moduli write $s=u/v$ in lowest
+terms. The condition for $j=n-1$ reads $b^{\,n-1}v\mid(a^{\,n-1}-b^{\,n-1})\,u$, which forces $b^{\,n-1}\mid u$ because $b$ is
+prime to $a^{\,n-1}-b^{\,n-1}$; the condition for $j=1$ forces $v\mid a-b$. Conversely $b^{\,n-1}/(a-b)$ satisfies all
+conditions, since $a-b$ divides $a^{\,j}-b^{\,j}$. (c) The quotient of the two numbers is $p+1$.
+\end{proof}
+
+A rational exponent is thus \emph{limit-periodic}: each level has a period, the periods grow by the factor $b$, and
+the full-depth picture has none. Its sheets are ordered like $b$-adic integers: two sheets agree to the depth to
+which their difference is divisible by $b$. An irrational exponent has no period from level $3$ on. A non-integer
+exponent keeps the rotational symmetry of the integer case at level $2$ and loses a factor $b$ of it at each further
+level.
+
+\begin{observation}[twists and periods]\label{obs:periods}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The kernel with the twists of sheet $k$, run on sheet $0$, gives the escape level of sheet $k$ on all but
+      \res{E6.id.differs} pixel in \res{E6.id.cases} comparisons of \res{E6.id.pixels} pixels each $(k=1,2,5,-3,34,1000$
+      and two fractional shifts, six exponents$)$; $z_2=\ee^{2\pi\ii pk}c^{\,p}+c$ holds to \res{E6.id.z2}.
+\item For $p=5/2$, $3/2$ and $7/3$, $z_n$ of the lift has the period $b^{\,n-1}$ sheets in \res{E6.per.ok} of
+      \res{E6.per.cases} cases $($levels $2$ to $6)$, with no differing pixel at the period and every pixel differing at
+      each smaller shift. The picture of $\ln\abs{z_n}$ has $s_n$ sheets as its first vertical period in \res{E6.acr.ok} of
+      \res{E6.acr.cases} cases $($for instance $2/3,4/3,8/3,16/3$ sheets for $5/2$ at the levels $2$ to $5)$.
+\item For $p=\gold$ the vertical autocorrelation of the escape level is \res{E6.ac.phi.one} at a lag of one sheet
+      and rises along the Fibonacci lags; for $p=5/2$ it is \res{E6.ac.52.first} at the first period $2/3$ and climbs
+      slowly along the periods of the levels.
+\end{enumerate}
+\end{observation}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig-sheets}
+\caption{The sheets of the lift. \emph{Top row:} the sheets $0$ to $3$ of $z^{5/2}+c$, each as a $c$-plane picture of
+width $2.6$ about the origin; a sheet is glued to the next along the negative real axis. \emph{Middle row:} the same
+for $z^{\gold}+c$. \emph{Bottom:} $z^{\gold}+c$ unrolled over the sheets $0$ to $3$, with $\Im\gamma$ running to the
+right. Black: trapped; brown: winding; teal: winding with periodic $z_n$. For the rational exponent only sheet $0$
+carries the principal body, and the other sheets hold a different, brown set. For the golden exponent every sheet
+carries a body of the same shape, and the unrolled coast has a valley at each $\Im\gamma=2\pi k$ that reaches down to
+$\ln\cstar$; only the decorations differ from sheet to sheet. (The teal dot at the origin of the tiles of $5/2$ is
+an artefact of the test for periodicity, which compares $z$ at two levels: for small $\abs c$ the map contracts so
+strongly that a run of four equal symbols passes it; compare \cref{prop:pisot-winding}.)}
+\label{fig:sheets}
+\end{figure}
+
+\subsection{Golden and plastic exponents: the Roberts sequences}\label{sec:roberts}
+
+Let $\gold=(1+\sqrt5)/2$ and let $\plastic=1.3247\ldots$ be the plastic number, the real root of $x^{3}=x+1$. The
+low-discrepancy sequences of Roberts \cite{roberts} are
+\[
+  R_1(k)=\fract\bigl(\tfrac12+k/\gold\bigr),\qquad
+  R_2(k)=\bigl(\fract(\tfrac12+k/\plastic),\ \fract(\tfrac12+k/\plastic^{2})\bigr),
+\]
+rotations of the circle and of the torus by vectors built from these two numbers.
+
+\begin{proposition}\label{prop:roberts}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For $p=\gold$ the twists of sheet $k$ are $\tau_n=\fract(F_n\,x)$ with $x=\tau_1=\fract(k\gold)$ and $F_n$ the
+      Fibonacci numbers, and $R_1(k)=\fract(\tfrac12+\tau_1)$.
+\item For $p=\plastic$ they are $\tau_n=\fract(A_n\,x_2+B_n\,x_1)$ with $x_1=\tau_1$, $x_2=\tau_2$ and the integers of
+      $\plastic^{\,n}=A_n\plastic^{2}+B_n\plastic+C_n$, and
+      \[
+        R_2(k)=\fract\!\left(\tfrac12+M\begin{pmatrix}\tau_1\\ \tau_2\end{pmatrix}\right),\qquad
+        M=\begin{pmatrix}0&1\\1&-1\end{pmatrix},\quad\det M=-1 .
+      \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $\gold^{\,n}=F_n\gold+F_{n-1}$ and $1/\gold=\gold-1$. (b) $1/\plastic=\plastic^{2}-1$ and
+$1/\plastic^{2}=\plastic-\plastic^{2}+1$, both from $\plastic^{3}=\plastic+1$.
+\end{proof}
+
+So for these two exponents a sheet is one point of $R_1$, or of $R_2$, and its whole twist vector is a function of
+that point: the sheets are samples of a one-parameter (respectively two-parameter) family of pictures, taken at the
+points of a low-discrepancy sequence. Low discrepancy, however, is not what distinguishes them: the first twists
+$\fract(k\sqrt3)$ of the exponent $\sqrt3$ are as evenly spread. What distinguishes them is how the twists behave
+\emph{along the levels} of one sheet.
+
+\begin{proposition}[Pisot decay]\label{prop:pisot}
+Let $\norm{x}$ denote the distance from $x$ to the nearest integer.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\norm{\gold^{\,n}k}\le\abs k\,\gold^{-n}$ and $\norm{\plastic^{\,n}k}\le2\abs k\,\plastic^{-n/2}$ for all
+      $k\in\ZZ$, $n\ge1$. More generally, if $p$ is a Pisot number $($an algebraic integer greater than $1$ all of whose
+      other conjugates lie inside the unit circle$)$, then $\norm{p^{\,n}k}\to0$ geometrically for every $k$.
+\item If $p>1$ is algebraic and $\norm{\lambda p^{\,n}}\to0$ for some real $\lambda\ne0$, then $p$ is a Pisot number
+      \cite{bertin}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) The sum of the $n$-th powers of all conjugates of an algebraic integer is an integer. For $\gold$ the other
+conjugate is $-1/\gold$; for $\plastic$ the other two have modulus $\plastic^{-1/2}$, since the product of the three
+roots of $x^{3}-x-1$ is $1$. (b) is the theorem of Pisot and Vijayaraghavan.
+\end{proof}
+
+By \cref{thm:sheet-shift} and (a), on every sheet of a Pisot exponent the parameter of the map \eqref{eq:twisted}
+converges geometrically to $c$: each sheet is a finite disturbance of the principal one. For a rational exponent the
+twists of a sheet $k\ne0$ never die out, and for $\sqrt3$ every second one is zero and the others do not decay. This
+has a visible consequence for winding orbits.
+
+\begin{proposition}[only Pisot exponents let winding orbits settle]\label{prop:pisot-winding}
+Let $p>1$ be algebraic. Suppose a winding lifted orbit has a convergent projection, $z_n\to z_*$, with
+$z_*\notin\{0,c\}$ and $z_*/(z_*-c)\notin(-\infty,0]$. Then $p$ is a Pisot number.
+\end{proposition}
+
+\begin{proof}
+Choose arguments $\theta_n\to\theta_*$ of $z_n$ and put $K_n=(\Theta_n-\theta_n)/2\pi\in\ZZ$. Since
+$\ee^{pw_n}=z_{n+1}-c\to z_*-c\ne0$, the numbers $X_n=c\,\ee^{-pw_n}$ converge to $X_*=c/(z_*-c)$, and
+$1+X_*=z_*/(z_*-c)$ is off the cut of $\Log$, so $\alpha_n=\Im\Log(1+X_n)$ converges. From
+$\Theta_{n+1}=p\,\Theta_n+\alpha_n$,
+\[
+  K_{n+1}-p\,K_n=\frac{\alpha_n+p\,\theta_n-\theta_{n+1}}{2\pi}\ \longrightarrow\ \kappa .
+\]
+Put $e_n=K_{n+1}-p\,K_n-\kappa\to0$ and $Y_n=K_n+\kappa/(p-1)$. Then $Y_{n+1}=p\,Y_n+e_n$, whence
+$Y_n=\lambda p^{\,n}-\sum_{j\ge n}e_j\,p^{\,n-1-j}=\lambda p^{\,n}+o(1)$ with
+$\lambda=Y_1/p+\sum_{j\ge1}e_j\,p^{-1-j}$, and $\lambda\ne0$ because $\abs{K_n}\to\infty$ on a winding orbit. Therefore
+$K_{n+1}-K_n=\lambda(p-1)\,p^{\,n}+o(1)$ is an integer for every $n$, so $\norm{\lambda(p-1)p^{\,n}}\to0$, and
+\cref{prop:pisot}(b) applies.
+\end{proof}
+
+For a rational non-integer exponent the conclusion is elementary: an integer sequence with $bK_{n+1}-aK_n$
+convergent has $bK_{n+1}-aK_n=m$ eventually, and then $K_n+m/(a-b)$ is multiplied by $a/b$ at every step while
+remaining in $\frac1{a-b}\ZZ$, which forces it to vanish. A limit cycle of period $q$ is covered in the same way: then
+$K_{n+1}-p\,K_n-\kappa_n\to0$ with a $q$-periodic sequence $(\kappa_n)$; subtracting the $q$-periodic solution $(d_n)$ of
+$d_{n+1}=p\,d_n+\kappa_n$ gives $K_n=\lambda p^{\,n}+d_n+o(1)$, so that $K_{n+q}-K_n=\lambda(p^{\,q}-1)\,p^{\,n}+o(1)$ is an
+integer for every $n$, and again $p$ is a Pisot number. The proposition is a necessary condition; that winding orbits
+of a Pisot exponent do settle is an observation.
+
+\begin{observation}[Pisot and non-Pisot exponents]\label{obs:pisot}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\fract(\tfrac12+\tau_1(k))$ equals $R_1(k)$ to \res{E6.r1.err} and $\fract(\tfrac12+M(\tau_1,\tau_2)(k))$ equals
+      $R_2(k)$ to \res{E6.r2.err}, for $3000$ sheets. The star discrepancy of the first twists of $3000$ sheets is
+      \res{E6.disc.phi} for $\gold$, \res{E6.disc.sqrt3} for $\sqrt3$ and \res{E6.disc.random} for random points.
+\item Of the non-escaping winding pixels on the sheets $1$ to $20$, the share whose $z_n$ is periodic at $400$ levels is
+      \res{E6.conv.phi.lo} to \res{E6.conv.phi.hi} for $\gold$ and \res{E6.conv.pl.lo} to \res{E6.conv.pl.hi} for $\plastic$,
+      almost all with period $1$; it is \res{E6.conv.other} for $5/2$, $3/2$, $7/3$ and $\sqrt3$.
+\item On the positive real axis the first parameter that escapes within $200$ levels is $c=\res{E6.axis.phi}$ on all
+      eight sheets of $\gold$ examined $(\cstar=\res{c.cstar.phi})$. For $5/2$, $3/2$, $7/3$ and $\sqrt3$ only sheet $0$
+      has this threshold.
+\item The share of pixels whose escape level differs between the sheets $k=1,\dots,144$ of $\gold$ and sheet $0$ lies
+      on the curve of the one-parameter family $\tau_n=\fract(F_nx)$, $x\in[0,1)$, to within \res{E6.family.dev}.
+\end{enumerate}
+\end{observation}
+
+\Cref{fig:sheets} shows the outcome. For $\gold$ and $\plastic$ a body of the shape of the principal one exists
+on every sheet: it consists of winding orbits whose angle runs away while $z_n$ converges to the attractor of the
+principal sheet. For the other exponents no winding orbit with a periodic $z_n$ was found, in accordance with
+\cref{prop:pisot-winding}, and the winding set of a sheet $k\ne0$ is a different object.
+
+\subsection{Best-return sheets}
+
+For irrational $p$ the sheets closest to sheet $0$ are those with $\norm{pk}$ small, the denominators of the
+convergents of $p$: the Fibonacci numbers for $\gold$. One might expect sheet $F_m$ to agree with sheet $0$ to depth
+about $m$, the level at which the twist $F_n\,x$ with $\abs x=\gold^{-m}$ reaches order one. It agrees about twice as
+deep, for the following reason.
+
+\begin{proposition}\label{prop:fibonacci}
+Let $p=\gold$, $k=F_m$ and $\psi=-1/\gold$. Then $x=k\gold-F_{m+1}=-\psi^{m}$, and with $s=x/\sqrt5$
+\[
+  F_n\,x=(\gold^{\,n}-1)\,s+s\,(1-\psi^{n})\qquad(n\ge1).
+\]
+Hence sheet $F_m$ is sheet $0$ displaced vertically by $s$ sheets, $\abs s=\gold^{-m}/\sqrt5$, and then twisted by
+$s\,(1-\psi^{n})$, which is bounded by $\gold\abs s$ at every level.
+\end{proposition}
+
+\begin{proof}
+$F_n=(\gold^{\,n}-\psi^{n})/\sqrt5$, and by \cref{thm:sheet-shift} the twists $(\gold^{\,n}-1)s$ are those of a shift by
+$s$ sheets.
+\end{proof}
+
+The growing part of the twists is a rigid displacement, and what remains is uniformly small. For an irrational that
+is not a Pisot number no displacement absorbs the growth, because the other conjugate is not inside the unit circle.
+
+\begin{observation}\label{obs:returns}
+The first escape level at which more than a quarter of the pixels differ between a best-return sheet and sheet $0$
+grows with $\log_p k$ with the slope \res{E6.slope.phi} for $\gold$ at Fibonacci sheets, \res{E6.slope.sqrt3} for
+$\sqrt3$ at the denominators of its convergents, and \res{E6.slope.plastic} for $\plastic$ at Perrin numbers. For
+$5/2$ at the sheets $2^{\,j}$ it is one level per factor $2$, as \cref{cor:periods} requires.
+\end{observation}
+
+\subsection{The index along one orbit}\label{sec:index-orbit}
+
+Across sheets the integer $k$ acts through $\fract(p^{\,n}k)$. Along one lifted orbit it acts through the recursion
+of the sheet index. For $k_n\ge0$, by \eqref{eq:divmod},
+\begin{equation}\label{eq:index-recursion}
+  k_{n+1}=\floor{p\,k_n}+m_n,\qquad m_n=\round\!\Bigl(\fract(p\,k_n)+p\,t_n+\frac{\alpha_n}{2\pi}\Bigr),
+\end{equation}
+and the power is $\ee^{pw_n}=\ee^{2\pi\ii\,\fract(pk_n)}\,\Pow(z_n,p)$. The lift is therefore the principal map preceded
+by one rotation per level, the \emph{symbol} $\fract(p\,k_n)$:
+
+\begin{proposition}[the symbol]\label{prop:symbol}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For $p=a/b$ the symbol is $(a\,k_n\bmod b)/b$, one base-$b$ digit of information read from $k_n$. For $p=5/2$ it
+      is the parity of $k_n$, and
+      \[
+        \operatorname{bit}_0(k_{n+1})=\operatorname{bit}_1(k_n)\oplus\operatorname{bit}_0(m_n):
+      \]
+      each level reads a binary digit of the index that no earlier level has used.
+\item For $p=\sqrt3$ the symbol $s_n=\fract(p\,k_n)$ obeys the closed recursion $s_{n+1}=\fract\bigl(\sqrt3\,(m_n-s_n)\bigr)$,
+      an expanding map.
+\item For $p=\gold$ it obeys $s_{n+1}=\fract\bigl(\gold\,m_n-s_n/\gold\bigr)$, a contraction with the factor
+      $1/\gold$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $\floor{5k/2}=2k+\floor{k/2}$ has the parity of $\floor{k/2}$, which is the second binary digit of $k$. (b), (c):
+$k_{n+1}=p\,k_n-s_n+m_n$, so $s_{n+1}=\fract(p^{2}k_n+p\,(m_n-s_n))$, and $p^{2}k_n$ is $3k_n$ for $\sqrt3$ and
+$(\gold+1)k_n$ for $\gold$.
+\end{proof}
+
+This is the precise form of the statement that the lift \emph{feeds the sheet index back}. A rational exponent
+consumes the index one digit at a time; along the orbit the digits are as good as a pseudo-random sequence, but
+they are the digits of one integer that is shared by a whole patch of parameters (\cref{obs:lift-picture}). A
+Pisot exponent forgets the index geometrically, which is \cref{prop:pisot} seen from inside the orbit.
+
+\begin{observation}\label{obs:hidden}
+For $p=5/2$ the binary recursion of \cref{prop:symbol}(a) holds on \res{E8.bits.ok} of \res{E8.bits.levels} levels of
+an orbit followed with an exact index. On $40$ pixels of the fringe of the winding region there are
+\res{E8.fringe.diff} different symbol sequences, with the statistics of as many sequences from an integer hash.
+\end{observation}
+
+\subsection{The spiral chart}\label{sec:spiral}
+
+To show several sheets in one conformal picture, wrap the strip $x_0\le\Re\gamma<x_0+\Delta x$ of the unrolled plane
+with all its sheets into a spiral. For a point $\zeta$ of the image plane put
+\begin{equation}\label{eq:spiral}
+  g=\gamma_a+\Bigl(1-\frac{\ii\,\Delta x}{2\pi}\Bigr)\Log\zeta,\qquad
+  n=\Bigl\lfloor\frac{\Re g-x_0}{\Delta x}\Bigr\rfloor,\qquad
+  \gamma=g-n\,(\Delta x+2\pi\ii).
+\end{equation}
+Across the cut of $\Log\zeta$ the value of $g$ jumps by $\Delta x+2\pi\ii$ and $n$ by one, so $\gamma$ is continuous
+there. Its only discontinuity is the spiral $\Re g\in x_0+\Delta x\,\ZZ$, where the right edge of the strip meets the
+left edge one sheet lower; choosing $x_0<\ln\cstar$ and $x_0+\Delta x>\ln\rout$ puts both edges where every rule
+agrees (\cref{cor:sandwich}). The chart is the complex power $\zeta=(c/c_a)^{1/\kappa}$ with
+$\kappa=1-\ii\Delta x/2\pi$; a turn is $\ee^{\Delta x}$ times smaller than the one outside it, so a picture holds three
+or four sheets (\cref{fig:gallery}, second panel).

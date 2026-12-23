@@ -1,0 +1,380 @@
+\section{The lifted iteration}\label{sec:lift}
+
+\subsection{Definition}
+
+\begin{definition}[the lift]\label{def:lift}
+For $\gamma\in\CC$ and $c=\ee^{\gamma}$ put
+\begin{equation}\label{eq:lift}
+  X(w)=c\,\ee^{-pw},\qquad F_c(w)=pw+\Log\bigl(1+X(w)\bigr).
+\end{equation}
+The \emph{lifted orbit} of $\gamma$ is $w_1=\gamma$, $w_{n+1}=F_c(w_n)$, and we write $X_n=X(w_n)=c/z_n^{\,p}$.
+It is defined as long as $X_n\ne-1$.
+\end{definition}
+
+\begin{proposition}\label{prop:lift-basic}
+Let $p\in\CC$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\ee^{F_c(w)}=\ee^{pw}+c$. Hence a lifted orbit is a branched orbit, and its projection $z_n=\ee^{w_n}$ satisfies
+      $z_{n+1}=z_n^{\,p}+c$ with the power taken as $\ee^{pw_n}$, on the sheet the orbit is on.
+\item $F_c(w)$ is the logarithm of $\ee^{pw}+c$ obtained by continuing $pw$ along the segment
+      $t\mapsto\ee^{pw}+tc$, $t\in[0,1]$, whenever that segment avoids the origin.
+\item $F_c$ is holomorphic in $(w,\gamma)$ off the set where $X\in(-\infty,-1]$. Across $X\in(-\infty,-1)$ it jumps by
+      $2\pi\ii$, and $X=-1$ is the zero of $\ee^{pw}+c$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $\ee^{pw}\,(1+c\,\ee^{-pw})=\ee^{pw}+c$. (b) The function $t\mapsto pw+\Log(1+tX)$ is a continuous logarithm of
+$\ee^{pw}+tc$ on $[0,1]$ as long as $1+tX\notin(-\infty,0]$ for all $t\in[0,1]$, which fails exactly when
+$X\in(-\infty,-1]$; it equals $pw$ at $t=0$. (c) is the corresponding property of $\Log$.
+\end{proof}
+
+By (b) the lift is anchored to the power: the new logarithm is the one nearest $p\,w_n$, in the sense that
+$\Im(w_{n+1}-pw_n)\in(-\pi,\pi]$. We also call it the \emph{$z$-anchored} rule. In the terms of \cref{def:rule} a seam
+of level $n+1$ of the lift is a curve on which
+\begin{equation}\label{eq:lift-seam}
+  X_n\in(-\infty,-1),
+\end{equation}
+and it can only end where $X_n=-1$, a zero of $z_{n+1}$, where $X_n=\infty$, a zero of $z_n$, or on a seam of lower
+level, across which $X_n$ is itself discontinuous. The first seam is
+explicit: $X_1=\ee^{(1-p)\gamma}$, so for real $p$ the seams of level $2$ are the half-lines
+\begin{equation}\label{eq:level2-seam}
+  \Im\gamma=\frac{(2j+1)\pi}{p-1},\qquad \Re\gamma<0\qquad(j\in\ZZ),
+\end{equation}
+which run from $c=0$ to the centres of level $2$ on the unit circle (\cref{prop:level2}).
+
+The following step is what an implementation computes; it is~\eqref{eq:lift} written so that no large number is
+exponentiated. With $d=\gamma_0-pw$, so that $X=\ee^{d}$: for $\Re d>36$ take $\Log(1+X)=\Re d+\ii\wrap(\Im d)$, for
+$\Re d<-36$ take $\Log(1+X)=\ee^{d}$, and otherwise evaluate~\eqref{eq:lift} as it stands. The errors of the two
+shortcuts are below $\ee^{-36}$.
+
+\subsection{Integer exponents}
+
+\begin{proposition}\label{prop:integer}
+Let $p=d\ge2$ be an integer.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For every branched orbit of $c$, on every sheet and under every rule, $z_n$ is the classical orbit
+      $z_1=c$, $z_{n+1}=z_n^{\,d}+c$.
+\item On the half plane $\Re\gamma>\ln 2/(d-1)$ the limit
+      \[
+        B(\gamma)=\lim_{n\to\infty}\frac{w_n}{d^{\,n-1}}=\gamma+\sum_{n\ge1}d^{-n}\Log(1+X_n)
+      \]
+      of the lifted orbit exists, is holomorphic, satisfies $B(\gamma)-\gamma\to0$ as $\Re\gamma\to+\infty$, and
+      \[
+        \ee^{B(\gamma)}=\Phi(\ee^{\gamma}),
+      \]
+      where $\Phi$ is the B\"ottcher coordinate of the exterior of the connectedness locus of $z^{d}+c$
+      \cite{douady-hubbard-orsay,milnor}. Thus $\Re B$ is the Green function and $\Im B$ the external argument,
+      unwrapped.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) For an integer $d$, $\ee^{dw}$ depends on $\ee^{w}$ only. (b) By \cref{lem:radii}(b) below, $\abs{X_n}\le\tfrac12$
+on this half plane, so every $w_n$ is holomorphic there and $\abs{\Log(1+X_n)}\le\ln2$. The series converges
+uniformly, and its terms tend to $0$ uniformly as $\Re\gamma\to+\infty$ because $\abs{X_n}\le\abs c^{1-d}$. The function
+$\ee^{w_n/d^{\,n-1}}$ is a holomorphic $d^{\,n-1}$-th root of $z_n(c)$ which is asymptotic to $c$ at infinity; these roots
+converge to $\Phi$, which is characterised by $\Phi(c)=\lim z_n(c)^{1/d^{\,n-1}}$ and $\Phi(c)/c\to1$.
+\end{proof}
+
+So for integer exponents the lift computes nothing new in $z$; it computes the B\"ottcher coordinate on the way.
+Closer to the set the pointwise lift has seams also for integer $d$: they are invisible in $z$, and they are the
+well-known reason why the product formula for $\Phi$ with principal roots fails near the boundary.
+
+\begin{observation}[integer control]\label{obs:integer}
+For $p=2$ and $p=3$ the lift with an exact sheet index (\cref{sec:horizon}) gives the escape level of the classical
+iteration on \res{E3.c2.same2} of \res{E3.c2.pixels} pixels and on \res{E3.c2.same3} of \res{E3.c2.pixels}
+at $200$ levels, and the same escape level on the sheets $-2,\dots,4$ of $\gamma$. For $p=2$ and $\Re\gamma>0.75$,
+$\Re B$ equals the potential to \res{E3.boettcher.re} and $B$ satisfies the Cauchy--Riemann equations to
+\res{E3.boettcher.cr}. Across a seam of level $m$ of the lift, $\Im B$ jumps by $2\pi/2^{\,m-1}$ (ratio
+\res{E3.boettcher.ratio} at the levels $3$ to $11$), and the escape count shows none of these seams
+(\res{E3.boettcher.cut} cut edges among \res{E3.boettcher.pairs} resolved pixel pairs).
+\end{observation}
+
+\subsection{Two radii}
+
+From here on $p$ is real, $p>1$. Put
+\begin{equation}\label{eq:radii}
+  \cstar=\cstar(p)=\frac{p-1}{p^{\,p/(p-1)}},\qquad \rout=2^{1/(p-1)} .
+\end{equation}
+For $p=5/2$ these are $\res{c.cstar.52}$ and $\res{c.rout.52}$; for $p=\gold$ they are $\res{c.cstar.phi}$ and
+$\res{c.rout.phi}$; for $p=2$, $\tfrac14$ and $2$.
+
+\begin{lemma}[two radii]\label{lem:radii}
+Let $(w_n)$ be any branched orbit of $c$, with $r=\abs c$ and $z_n=\ee^{w_n}$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $r\le\cstar$ then $\abs{z_n}\le x_*$ for all $n$, where $x_*\le p^{-1/(p-1)}$ is the smallest positive fixed
+      point of $x\mapsto x^{p}+r$.
+\item If $r\ge\rout$ then $\abs{z_n}\ge r$ and $\abs{X_n}\le r^{1-p}\le\tfrac12$ for all $n$. If $r>\rout$ then
+      $\abs{z_n}\to\infty$.
+\item If $\abs{z_N}>\max(r,\rout)$ for some $N$, then $\abs{z_n}\to\infty$, and $\abs{X_n}<\tfrac12$ for $n\ge N$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+All three use only $\bigl|\abs{z_n}^{p}-r\bigr|\le\abs{z_{n+1}}\le\abs{z_n}^{p}+r$, which holds on every branch.
+
+(a) The function $g(x)=x^{p}+r$ is increasing and convex on $[0,\infty)$, and $x-x^{p}$ has its maximum
+$\cstar$ at $x_0=p^{-1/(p-1)}$. For $r\le\cstar$ it therefore has a fixed point $x_*\in[r,x_0]$, and
+$\abs{z_1}=r\le x_*$, $\abs{z_{n+1}}\le g(\abs{z_n})\le g(x_*)=x_*$.
+
+(b) $\abs{z_1}=r$, and if $\abs{z_n}\ge r$ then $\abs{z_{n+1}}\ge r^{p}-r=r\,(r^{p-1}-1)\ge r$, because $r^{p-1}\ge2$.
+Then $\abs{X_n}=r/\abs{z_n}^{p}\le r^{1-p}$. If $r^{p-1}>2$ the same computation gives
+$\abs{z_{n+1}}\ge\abs{z_n}\,(\abs{z_n}^{p-1}-1)\ge(r^{p-1}-1)\abs{z_n}$, a geometric growth.
+
+(c) Put $x=\abs{z_N}>\max(r,\rout)$. Then $\abs{z_{N+1}}\ge x^{p}-r\ge x\,(x^{p-1}-1)>x$, and the factor
+$x^{p-1}-1>1$ increases with $x$; $\abs{X_N}=r/x^{p}<x^{1-p}<\tfrac12$.
+\end{proof}
+
+\begin{definition}\label{def:Mall}
+$\Mall$ is the set of parameters $c$ none of whose branched orbits is unbounded, and $\Msome$ the set of
+parameters with at least one bounded branched orbit. For a branch rule, $K$ denotes its set of parameters with a
+bounded orbit (its \emph{non-escaping set}).
+\end{definition}
+
+\begin{corollary}[where rules can differ]\label{cor:sandwich}
+For every branch rule,
+\[
+  \{\abs c\le\cstar\}\;\subseteq\;\Mall\;\subseteq\;K\;\subseteq\;\Msome\;\subseteq\;\{\abs c\le\rout\}.
+\]
+The radius $\cstar$ cannot be enlarged: on the positive real axis the principal orbit is real and increasing, and it is
+unbounded exactly for $c>\cstar$.
+\end{corollary}
+
+All rules therefore have the same non-escaping set far out and deep inside: the sets $K$ of two rules can differ only
+within $\Msome\setminus\Mall$, inside the annulus $\cstar<\abs c\le\rout$. (The orbits themselves, and with them any
+colouring of the exterior that uses the angle, may differ everywhere.) Since $\rho_{\mathrm{esc}}=46$ exceeds
+$\ln\rout$ for $p\ge1.016$, which we assume from now on, \cref{lem:radii}(c) also shows that an orbit is unbounded if
+and only if it escapes in the sense of \cref{sec:setting}, on every branch.
+
+\begin{proposition}[symmetries]\label{prop:symmetry}
+If $(w_n)$ is a branched orbit of $c=\ee^{\gamma}$ and $m\in\ZZ$, then $(w_n+2\pi\ii m/(p-1))$ is a branched orbit of
+$c\,\ee^{2\pi\ii m/(p-1)}$, with the same moduli. Consequently $\Mall$ and $\Msome$ are invariant under the rotations
+by $2\pi m/(p-1)$ and under complex conjugation. For $p=a/b$ in lowest terms these rotations form the group of order
+$a-b$. For irrational $p$ they are dense in the circle.
+\end{proposition}
+
+\begin{proof}
+With $\alpha=2\pi m/(p-1)$ we have $p\alpha=\alpha+2\pi m$, hence
+$\ee^{p(w_n+\ii\alpha)}+c\,\ee^{\ii\alpha}=\ee^{\ii\alpha}(\ee^{pw_n}+c)=\ee^{w_{n+1}+\ii\alpha}$. For $p=a/b$ the angles
+$2\pi mb/(a-b)$ generate the rotations by multiples of $2\pi/(a-b)$, since $\gcd(b,a-b)=1$.
+\end{proof}
+
+\begin{proposition}[irrational exponents]\label{prop:irrational-sets}
+Let $p>1$ be irrational. Then $\Mall=\{\abs c\le\cstar\}$, and $\{\abs c<\rout\}\subseteq\Msome\subseteq\{\abs c\le\rout\}$.
+\end{proposition}
+
+\begin{proof}
+For irrational $p$ the values $\ee^{pw}$, over the logarithms $w$ of a fixed $z\ne0$, are dense on the circle of
+radius $\abs z^{p}$. Hence $\abs{z_{n+1}}$ can be chosen arbitrarily close to any number in
+$[\,\bigl|\abs{z_n}^{p}-r\bigr|,\ \abs{z_n}^{p}+r\,]$.
+
+If $r>\cstar$, the real orbit $x_1=r$, $x_{n+1}=x_n^{p}+r$ has no fixed point and tends to infinity. Fix $N$ with
+$x_N>\max(r,\rout)+1$. Choosing at each of the first $N$ levels a branch with $\abs{z_{n+1}}$ close enough to
+$\abs{z_n}^{p}+r$ gives $\abs{z_N}>\max(r,\rout)$, and the orbit is unbounded by \cref{lem:radii}(c). So
+$c\notin\Mall$.
+
+If $r<\rout$ and $0<\abs{z_n}\le r$, the lower end of the interval is smaller than $r$: it is $r-\abs{z_n}^{p}$ when
+$\abs{z_n}^{p}\le r$, and at most $r^{p}-r=r\,(r^{p-1}-1)<r$ otherwise. So a branch with $\abs{z_{n+1}}<r$ exists; and
+if $z_n=0$ then $z_{n+1}=c$. Starting from $\abs{z_1}=r$ this gives a branched orbit inside the disc of radius $r$.
+The remaining inclusions are \cref{cor:sandwich}.
+\end{proof}
+
+For a rational exponent $a/b$ a node of the tree has only $b$ children, and the two sets need not be discs.
+
+\begin{observation}\label{obs:Mall}
+For $p=5/2$ the boundary of $\Mall$, found by exhausting the tree of branches, lies between the radii
+\res{E8.Mall.min} (in the directions $0^{\circ}$ and $120^{\circ}$, where it is $\cstar$ up to the resolution of the
+search) and \res{E8.Mall.max}, and $\Msome$ reaches out to \res{E8.Msome.radius}, short of $\rout=1.587$. On a
+window of width \res{E8.sets.width}, $\Mall$ covers \res{E8.sets.Mall} and $\Msome$ \res{E8.sets.Msome} of the pixels;
+the non-escaping sets of the lift, the principal rule and the $c$-anchored rule each contain every pixel of the first
+and lie inside the second.
+\end{observation}
+
+\subsection{The band and the three classes}
+
+For the lift the angle obeys a simple inequality. Write $\alpha_n=\Im\Log(1+X_n)\in(-\pi,\pi]$, so that
+\begin{equation}\label{eq:angle-recursion}
+  \Theta_{n+1}=p\,\Theta_n+\alpha_n,\qquad \rho_{n+1}=p\,\rho_n+\ln\abs{1+X_n},
+\end{equation}
+and put $\vartheta_p=\pi/(p-1)$. The strip $\abs\Theta\le\vartheta_p$ of the $w$-plane is the \emph{band}.
+
+\begin{proposition}[the band]\label{prop:band}
+For a lifted orbit, if $\abs{\Theta_N}>\vartheta_p$ then for all $n\ge N$
+\[
+  \abs{\Theta_{n}}-\vartheta_p\;\ge\;p^{\,n-N}\bigl(\abs{\Theta_N}-\vartheta_p\bigr),
+\]
+and $\Theta_n$ keeps its sign. In particular an orbit that leaves the band never returns, and every lifted orbit
+whose angle stays bounded, such as a periodic one, lies in the band.
+\end{proposition}
+
+\begin{proof}
+$\abs{\Theta_{n+1}}\ge p\abs{\Theta_n}-\pi=p\,(\abs{\Theta_n}-\vartheta_p)+\vartheta_p$, because
+$p\,\vartheta_p-\pi=\vartheta_p$. The sign is kept because $p\abs{\Theta_n}>\pi\ge\abs{\alpha_n}$.
+\end{proof}
+
+\begin{proposition}[potential and winding rate]\label{prop:B}
+For every lifted orbit that is defined for all $n$ the limits
+\[
+  A(\gamma)=\lim_{n\to\infty}\frac{\Theta_n}{p^{\,n-1}},\qquad
+  G(\gamma)=\lim_{n\to\infty}\frac{\max(\rho_n,0)}{p^{\,n-1}}
+\]
+exist, and:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\bigl|A-\Theta_N/p^{\,N-1}\bigr|\le\vartheta_p\,p^{\,1-N}$ for all $N$, and $A\ne0$ if and only if the orbit
+      leaves the band;
+\item $G>0$ if and only if the orbit is unbounded, and then $w_n/p^{\,n-1}\to B=G+\ii A$;
+\item for an orbit that escapes at level $n$, the smooth count~\eqref{eq:mu} is
+      $\mu=1-\ln(G/\rho_{\mathrm{esc}})/\ln p$ up to an error of the order of $\abs{X_n}<\ee^{-(p-1)\rho_{\mathrm{esc}}}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) By \eqref{eq:angle-recursion}, $\Theta_{n+1}/p^{\,n}-\Theta_n/p^{\,n-1}=\alpha_n/p^{\,n}$ with $\abs{\alpha_n}\le\pi$, and
+$\sum_{n\ge N}\pi p^{-n}=\vartheta_p\,p^{\,1-N}$. If the angle stays in the band, $A=0$. If
+$\abs{\Theta_N}>\vartheta_p$, \cref{prop:band} gives $\abs A\ge p^{\,1-N}(\abs{\Theta_N}-\vartheta_p)>0$.
+
+(b) A bounded orbit has $\rho_n$ bounded above, so $G=0$. An unbounded orbit has $\abs{z_N}>\max(\abs c,\rout)$ for some
+$N$; by \cref{lem:radii}(c), $\abs{X_n}<\tfrac12$ for $n\ge N$, so
+$\bigl|\rho_{n+1}/p^{\,n}-\rho_n/p^{\,n-1}\bigr|\le\ln2\cdot p^{-n}$ and the limit exists, with
+$G\ge p^{\,1-N}\bigl(\rho_N-\ln2/(p-1)\bigr)>0$ since $\rho_N>\ln\rout$.
+
+(c) $G-\rho_n/p^{\,n-1}=\sum_{j\ge n}p^{-j}\ln\abs{1+X_j}$, and for $j\ge n$ we have
+$\abs{X_j}=\abs c/\abs{z_j}^{p}<\abs{z_j}^{1-p}<\ee^{-(p-1)\rho_{\mathrm{esc}}}$ (for $n=1$ because $z_1=c$, for $n>1$
+because $\abs c\le\ee^{\rho_{\mathrm{esc}}}<\abs{z_j}$); insert $\rho_n=p^{\,n-1}G\,(1+\varepsilon)$ into \eqref{eq:mu}.
+\end{proof}
+
+We call $G$ the \emph{potential}, $A$ the \emph{winding rate} and $B=G+\ii A$ the \emph{generalised B\"ottcher
+coordinate}; for integer $p$ it is the function of \cref{prop:integer}. By (c) the smooth count is a function of
+the potential alone.
+
+\begin{theorem}[three classes]\label{thm:classes}
+Every lifted orbit that is defined for all $n$ belongs to exactly one of three classes:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\emph{radial escape} & $G>0$ & $\abs{z_n}\to\infty$;\\
+\emph{winding} & $G=0$, $A\ne0$ & $\abs{z_n}$ bounded, $\abs{\Theta_n}\sim\abs A\,p^{\,n-1}$;\\
+\emph{trapped} & $G=0$, $A=0$ & $\abs{z_n}$ bounded, $\abs{\Theta_n}\le\vartheta_p$ for all $n$.
+\end{tabular}
+\end{center}
+\end{theorem}
+
+\begin{proof}
+\Cref{prop:B}(a) and (b).
+\end{proof}
+
+A winding orbit is the new phenomenon. Its projection stays in a bounded part of the plane while its sheet index
+grows like $p^{\,n}$: in $z$ it does not escape, on the cover it does. For an integer exponent the distinction
+exists as well and is invisible in $z$ (\cref{obs:classes}). Near $c=0$ the two bounded classes are separated by
+the band itself.
+
+\begin{proposition}[small parameters]\label{prop:small-c}
+Let $\abs c\le\cstar$. If $\abs{\Im\gamma}>\vartheta_p$ and the lifted orbit of $\gamma$ is defined for all $n$ $($which
+is automatic for $p>2)$, it is winding. If $\abs{\Im\gamma}<\vartheta_p$, the lifted orbit is defined for all $n$ and
+trapped as soon as $\Re\gamma$ is sufficiently negative, depending on $\vartheta_p-\abs{\Im\gamma}$.
+\end{proposition}
+
+\begin{proof}
+The orbit is bounded by \cref{lem:radii}(a). If $\abs{\Theta_1}=\abs{\Im\gamma}>\vartheta_p$ it is outside the band
+from the start, and \cref{prop:band,prop:B} apply. For $p>2$ the bound $x_*\le pr/(p-1)<2r$ derived below gives
+$\abs{z_n}^{p}\le x_*^{p}=x_*-r<r$, so $\abs{X_n}>1$ and the orbit never meets $X_n=-1$. Let $\abs{\Theta_1}<\vartheta_p$ and choose $\eta>0$ with
+$\abs{\Theta_1}+p\,\eta/(p-1)<\vartheta_p$. From $x_*^{p}=x_*-r$ and $x_*^{p-1}\le1/p$ we get $x_*\le pr/(p-1)$, so
+$\abs{1/X_n}=\abs{z_n}^{p}/r\le(pr/(p-1))^{p}/r$, which tends to $0$ with $r$; take $r$ so small that
+$\arcsin\abs{1/X_n}\le\eta$ for all $n$. For $\abs X>1$ one has $\Arg(1+X)=\Arg X+\Arg(1+1/X)$, hence
+\[
+  \Theta_{n+1}=p\,\Theta_n+\wrap(\Theta_1-p\,\Theta_n)+\delta_{n+1},\qquad \delta_{n+1}=\Arg(1+1/X_n),\quad\abs{\delta_{n+1}}\le\eta .
+\]
+If $\Theta_n=\Theta_1+\delta_n$ with $\abs{\delta_n}\le\eta$, then
+$\abs{\Theta_1-p\,\Theta_n}=\abs{(p-1)\Theta_1+p\,\delta_n}<\pi$, the wrap is trivial and
+$\Theta_{n+1}=\Theta_1+\delta_{n+1}$. By induction the angle stays within $\eta$ of $\Im\gamma$, inside the band.
+\end{proof}
+
+So far to the left in the unrolled plane the picture consists of one horizontal trapped strip of height
+$2\vartheta_p=2\pi/(p-1)$ and of winding orbits everywhere else. The strip is narrower than a sheet for $p>2$
+(the sector $\abs{\arg c}<120^{\circ}$ for $p=5/2$) and wider for $p<2$ ($\pm291^{\circ}$ for $p=\gold$, reaching
+into the neighbouring sheets).
+
+\begin{observation}[the classes]\label{obs:classes}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For $p=5/2$ on \res{E3.band.circles} circles inside $\abs c=\cstar$, \res{E3.band.in.trapped} of
+\res{E3.band.in.total} samples with $\abs{\arg c}<120^{\circ}$ are trapped and \res{E3.band.out.winding} of
+\res{E3.band.out.total} others are winding. For $p=\gold$ the trapped strip of scene C ends at
+$\Im\gamma=\res{E3.band.phi.edge}$, within one pixel ($0.0067$) of $\vartheta_{\gold}=\pi\gold=\res{E3.band.phi.pred}$.
+\item In \res{E3.band.steps} steps taken outside the band by reference orbits computed with $60$ digits, the angle
+shrinks \res{E3.band.shrink} times, and the median ratio $\abs{\Theta_{n+1}}/\abs{\Theta_n}$ for $p=5/2$ is
+\res{E3.band.ratio}.
+\item At \res{E3.b.levels} levels, $\abs B\le\res{E3.b.trapped}$ on the trapped pixels of scene A and
+$\abs{\Re B}\le\res{E3.b.winding}$ on its winding pixels, where $\abs{\Im B}$ has the median \res{E3.b.imag}.
+\item For the integer exponent $p=2$ the interior of the Mandelbrot set splits as well: on the principal sheet
+\res{E3.c2.trapped} interior pixels are trapped and \res{E3.c2.winding} are winding; on sheet $1$ all
+\res{E3.c2.sheet1} are winding.
+\end{enumerate}
+\end{observation}
+
+\subsection{Where the lift has no seam}
+
+\begin{theorem}[continuation from infinity]\label{thm:no-seam}
+On the half plane $H_p=\{\Re\gamma>\ln\rout\}$, that is for $\abs c>\rout$, the lift has no seam at any level. Every
+$w_n$ is holomorphic on $H_p$, $B=\lim w_n/p^{\,n-1}$ is holomorphic on $H_p$ with $\Re B>0$, and
+\[
+  B(\gamma)=\gamma+\sum_{n\ge1}p^{-n}\Log(1+X_n),\qquad \abs{B(\gamma)-\gamma}\le\frac{2\abs c^{1-p}}{p-1}.
+\]
+The lifted orbit is the unique branched orbit on $H_p$ that is continuous in $\gamma$ and satisfies
+$w_n-p^{\,n-1}\gamma\to0$ as $\Re\gamma\to+\infty$ for every $n$.
+\end{theorem}
+
+\begin{proof}
+By \cref{lem:radii}(b), $\abs{X_n}\le\abs c^{1-p}<\tfrac12$ on $H_p$, so \eqref{eq:lift-seam} never holds, every $w_n$ is
+holomorphic by induction, and $\abs{\Log(1+X_n)}\le2\abs{X_n}$ gives the series and the bound. $\Re B=G>0$ by
+\cref{prop:B}(b). For the uniqueness, two continuous branched orbits on the connected set $H_p$ differ at level $n$
+by a constant multiple of $2\pi\ii$ once they agree at the levels below, and the normalisation at infinity makes
+that multiple zero.
+\end{proof}
+
+This is the sense in which the lift is the analytic continuation from infinity: far out, where $z^{p}+c$ is a small
+perturbation of $z^{p}$, the branch is forced, and the lift follows it without a seam up to the circle $\abs c=\rout$.
+The principal rule does not: its seams run through $H_p$ to infinity (\cref{sec:principal}).
+
+\begin{observation}\label{obs:seam-reach}
+For $p=5/2$ the outermost seam of the lift found at any level up to $12$ lies at $\abs c=\res{E3.reach.max}$, against
+$\rout=\res{E3.reach.bound}$. Along \res{E3.rays.kept} of \res{E3.rays.total} horizontal rays followed inward from
+$\Re\gamma=3$ by adaptive continuation (\cref{sec:continuation}), the continued branch and the pointwise lift agree
+to \res{E3.rays.err} (relative) at every sample up to the first seam the ray meets; \res{E3.rays.share} of the
+escaping pixels of the window are reached before that.
+\end{observation}
+
+\subsection{Derivative and distance estimate}
+
+Differentiating \eqref{eq:lift} with respect to $\gamma$ gives, for $W_n=\partial w_n/\partial\gamma$,
+\begin{equation}\label{eq:derivative}
+  W_1=1,\qquad W_{n+1}=\frac{p\,W_n+X_n}{1+X_n},
+\end{equation}
+and on a seam-free region of escaping parameters $B'=\lim W_n/p^{\,n-1}$. In analogy with the integer case
+\cite{milnor,peitgen-saupe} we call
+\[
+  \DE(\gamma)=\frac{G(\gamma)}{\abs{B'(\gamma)}}
+\]
+the \emph{distance estimate} in the $\gamma$-plane; multiplied by $\abs c$ it estimates distances in the $c$-plane.
+
+\begin{proposition}\label{prop:de}
+Let $D$ be an open disc of radius $d$ about $\gamma$ that meets no seam of the lift and on which every parameter
+escapes. Then $d\le2\,\DE(\gamma)$.
+\end{proposition}
+
+\begin{proof}
+On $D$ all $w_n$ are holomorphic and $w_n/p^{\,n-1}\to B$ locally uniformly, so $B$ is holomorphic on $D$ with values
+in the right half plane. The Schwarz--Pick lemma for maps of a disc into a half plane gives
+$\abs{B'(\gamma)}\le2\,\Re B(\gamma)/d$.
+\end{proof}
+
+The bound reads: the nearest non-escaping parameter \emph{or seam} is at most $2\,\DE$ away. The complementary
+bound $d\ge\DE/2$ of the integer case rests on the Koebe quarter theorem for the univalent map $\Phi$, and it has
+no counterpart here: the boundary of the non-escaping set of the lift consists of limits of seams
+(\cref{cor:boundary-seams}), and the computations show that the potential does not tend to zero there.
+
+\begin{observation}\label{obs:de}
+On the windows examined, $d\le2\,\DE$ holds at \res{E9.de.upper} of the escaping pixels when $d$ is the distance to
+the nearest non-escaping pixel or seam; $d\ge\DE/2$ holds for $p=2$ and fails for $p=5/2$. Of the pixel edges
+between a trapped and an escaping pixel, \res{E9.de.w.seam} of \res{E9.de.w.edges} on scene W and
+\res{E9.de.coast.seam} of \res{E9.de.coast.edges} on a window on the body of the set are seam edges.
+\end{observation}

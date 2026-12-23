@@ -1,0 +1,284 @@
+\section{The same integer elsewhere: hashes, rotations and noise}\label{sec:noise}
+
+The sheet index is not peculiar to fractals. Wherever a real number is reduced modulo one, an integer is discarded,
+and three familiar constructions of computer graphics differ exactly in what they do with it: a hash, a
+low-discrepancy sequence, and interpolated noise. This section places them beside the maps of the previous
+sections. It answers the sixth question of the introduction.
+
+\subsection{The sine hash is the argument of an entire function}
+
+A one-line pseudo-random function in wide use in shader programs is
+\begin{equation}\label{eq:sinhash}
+  h(x)=\fract(K\sin x),\qquad K=K_h=43758.5453 .
+\end{equation}
+For real $y$, $\fract(y)$ is the argument of $\ee^{2\pi\ii y}$ measured in turns. Hence $h$ is the argument of the
+entire function $\Phi(z)=\exp(2\pi\ii K\sin z)$ on the real axis: the sine hash is a branch cut. Since $\Phi$ has no
+zeros its cuts have no end points; they are the curves on which $\Re(K\sin z)$ is an integer, about
+$4K\approx175\,000$ of them across one period of the real axis. Because $\Phi$ is smooth, everything about $h$ can be computed, and what comes out is
+not what one asks of a hash.
+
+\begin{proposition}[the sine hash is not a hash]\label{prop:sinhash}
+Let $x$ be equidistributed modulo $2\pi$; by Weyl's theorem \cite{kuipers-niederreiter} this holds for $x=n$,
+$n=1,2,\dots$ Let $J_m$ denote the Bessel functions.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \emph{Distribution.} The mean of $\ee^{2\pi\ii jh(x)}$ is $J_0(2\pi jK)$ for every integer $j$. In particular
+      $h(n)$ is not equidistributed in $[0,1)$; its density is $1+2\sum_{j\ge1}J_0(2\pi jK)\cos2\pi ju$.
+\item \emph{Echoes.} For every lag $\ell$ the mean of $\ee^{2\pi\ii(h(x+\ell)-h(x))}$ is
+      $J_0\bigl(4\pi K\abs{\sin(\ell/2)}\bigr)$, and the mean of $\ee^{2\pi\ii(h(x+\ell)+h(x))}$ is
+      $J_0\bigl(4\pi K\abs{\cos(\ell/2)}\bigr)$.
+\item \emph{Spectrum.} $\ee^{2\pi\ii h(n)}=\sum_{m\in\ZZ}J_m(2\pi K)\,\ee^{\ii mn}$: on the integers the sequence is a sum of
+      pure oscillations of the frequencies $m/2\pi$ modulo $1$ with the weights $J_m(2\pi K)^{2}$, which are negligible
+      for $\abs m>2\pi K$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+$\ee^{2\pi\ii jh}=\ee^{2\pi\ii jK\sin x}$, and $\frac1{2\pi}\int_0^{2\pi}\ee^{\ii a\sin x}\,\dd x=J_0(a)$. For (b),
+$\sin(x+\ell)\mp\sin x$ is a sinusoid in $x$ of amplitude $2\abs{\sin(\ell/2)}$, respectively $2\abs{\cos(\ell/2)}$.
+(c) is the Jacobi--Anger expansion.
+\end{proof}
+
+By (b) the hash of $n+\ell$ is correlated with the hash of $n$ whenever $\ell/2$ is close to a multiple of $\pi$, or
+of $\pi/2$: at the numerators of the convergents of $\pi$. Since $710-226\pi=6.0\times10^{-5}$, the difference
+$\sin(n+710)-\sin n$ is at most that, and the factor $K_h$ turns it into $2.6$ turns, which is not enough to forget.
+By (c) the hash is a sum of some $550\,000$ sine waves with fixed weights; it passes for a hash only while the
+sequence is too short to resolve them.
+
+There is also a matter of precision. $K\sin x$ has up to $16$ bits before the binary point, so in single precision,
+with its $24$-bit mantissa, $h$ is a multiple of $1/256$ wherever $\abs{\sin x}\ge2^{15}/K$, which is $46\,\%$ of the
+inputs. This is the precision horizon of \cref{sec:horizon}, met after one step instead of thirty: the integer part
+takes the bits that the fractional part needs.
+
+\begin{table}[t]
+\centering\small
+\input{generated/tables/echoes}
+\caption{The sine hash \eqref{eq:sinhash} on the integers against \cref{prop:sinhash}, which has no free parameter:
+correlations at lags that are numerators of convergents of $\pi$, and at generic lags. For an integer hash every
+entry would be $0\pm N^{-1/2}$. Data: \repofile{results/E8.json}.}
+\label{tab:echoes}
+\end{table}
+
+\begin{observation}\label{obs:sinhash}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item On \res{E8.id.samples} random arguments $\fract(K_h\sin x)$ and the argument of $\Phi$ differ by at most
+      \res{E8.id.err} of a turn.
+\item On the integers up to \res{E8.dist.n} the characteristic function equals $J_0(2\pi jK_h)$, $j=1,\dots,8$, to
+      \res{E8.dist.err}; the histogram has two spikes, next to $\fract(K_h)$ and $1-\fract(K_h)$, with
+      \res{E8.dist.spike} too many values in a bin of width $10^{-4}$.
+\item The correlations of \cref{prop:sinhash}(b) are measured as predicted (\cref{tab:echoes}).
+\item At $N=2^{24}$ terms, \res{E8.spec.power} of the power of the periodogram lies within two bins of one of the
+      \res{E8.spec.lines} predicted lines.
+\item In single precision the hash is a multiple of $1/256$ on \res{E8.f32.share} of the inputs.
+\end{enumerate}
+\end{observation}
+
+\subsection{From the rotation to the hash: the circle map}\label{sec:circle}
+
+The standard circle map
+\begin{equation}\label{eq:circle}
+  x\ \longmapsto\ x+\Omega-\frac{K}{2\pi}\sin2\pi x
+\end{equation}
+\cite{arnold} contains both ends. At $K=0$ it is the rotation whose orbit $\fract(n\Omega)$ is, for $\Omega=1/\gold$,
+the sequence $R_1$ of \cref{sec:roberts}. And the sine hash is the displacement of one step at the very large
+value $K=2\pi K_h$: from $x_n=n/2\pi$ the step is $\Omega-K_h\sin n$. The map commutes with $x\mapsto x+1$. The integer
+part of $x$ is therefore carried along and counted, its mean advance being the rotation number, and it is never used.
+That is the difference from the lift of $z^{p}$, whose angle map $\Theta\mapsto p\,\Theta+\alpha$ multiplies the
+integer part by a non-integer.
+
+\begin{observation}[the family]\label{obs:circle-real}
+The star discrepancy of $3000$ points of the orbit at $\Omega=1/\gold$ is \res{E8.circ.d0} at $K=0$. For small $K$ it
+stops decreasing at about $0.116\,K$, the value given by the first-order conjugacy to the rotation
+$(\res{E8.circ.d01}$ at $K=0.1)$. At the hash end it is \res{E8.circ.dhash}, the value for random points
+$(\res{E8.circ.drandom})$. In this family the rigid rotation is the only member with a discrepancy of order $1/N$:
+any nonlinearity loses that rate at once, and the far end only buys back $N^{-1/2}$.
+\end{observation}
+
+Over a complex $\Omega$, with the orbit started at a critical point $\cos2\pi z=1/K$ and escape defined by
+$\abs{\Im z}\to\infty$, the map \eqref{eq:circle} is entire and still commutes with $z\mapsto z+1$. Like the exponential
+family it has no branch to choose and no precision horizon. It differs from the exponential family in the two ways
+in which $\sin$ differs from $\exp$: it has critical points, so its parameter plane has bounded hyperbolic components
+with centres, among them small copies of the Mandelbrot set; and its cylinder has two ends, so there are two ways
+out instead of one way out and a capture.
+
+\begin{proposition}\label{prop:circle-fixed}
+The map \eqref{eq:circle} has a fixed point with the multiplier $\mu$ if and only if
+$\Omega=\pm\frac1{2\pi}\sqrt{K^{2}-(1-\mu)^{2}}$. In particular the real map has a fixed point exactly for
+$\abs\Omega\le K/2\pi$, the Arnold tongue of rotation number $0$.
+\end{proposition}
+
+\begin{proof}
+At a fixed point $\Omega=(K/2\pi)\sin2\pi z$ and $\mu=1-K\cos2\pi z$.
+\end{proof}
+
+\begin{observation}\label{obs:circle-complex}
+For $K=0.5$, $1$ and $2$ on one period of $\Re\Omega$, at $1500$ levels in double precision, \res{E8.cc.flagged}
+pixels take a step large enough to lose $\Re z$ modulo $1$. The region with an attracting fixed point is that of
+\cref{prop:circle-fixed} except within $2\,\%$ of $\abs\mu=1$. A tongue of the real map is a pair of discs joined on the
+real axis. At $K=0.5$, of \res{E8.cc.centres} centres of period $2$ to $12$ located by Newton iteration,
+\res{E8.cc.cusp} lie in components with a cusp. At $K=2$ the gaps between the centres of period $3$, $6$, $12$, $24$ on
+the real axis have the ratios \res{E8.cc.ratio1} and \res{E8.cc.ratio2}; the corresponding ratios of the Mandelbrot
+set are \res{E8.cc.mandel1} and \res{E8.cc.mandel2} (\cref{fig:gallery}, fifth panel).
+\end{observation}
+
+\subsection{The lift's own hash, and the frontier of the lifted set}\label{sec:frontier}
+
+By \cref{prop:symbol} the lift of a rational exponent reads one fresh digit of its sheet index per level. If those
+digits were free, the orbit of $c$ would be a path in the tree of branched orbits, and the sets $\Mall$ and $\Msome$
+of \cref{def:Mall} say where the choice of path can matter. Along one orbit the digits pass the tests that an
+integer hash passes. On its winding orbits the lift therefore behaves like a random walk on the tree: a winding
+parameter outside $\Mall$ escapes as soon as the walk meets an escaping word, and that is a waiting time. (A trapped
+orbit has the index $0$ throughout and takes no part in this.)
+
+\begin{observation}[the frontier]\label{obs:frontier}
+On a window of width $0.36$ about $c=-0.42$ for $p=5/2$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item under the lift \res{E8.fr.lift.200}, \res{E8.fr.lift.1000} and \res{E8.fr.lift.2000} of the pixels have escaped
+      at $200$, $1000$ and $2000$ levels; with the digit replaced by an integer hash of pixel and level,
+      \res{E8.fr.walk.200}, \res{E8.fr.walk.1000} and \res{E8.fr.walk.2000}. At most \res{E8.fr.ceiling} can ever escape,
+      because $\Mall$ covers the rest;
+\item on eight rays the innermost escaping radius of the lift at $2000$ levels is \res{E8.fr.gap.lo} to
+      \res{E8.fr.gap.hi} above the boundary of $\Mall$;
+\item the escaped set of the lift is not noise: in the fringe its indicator has a correlation between neighbouring
+      pixels of \res{E8.fr.corr.600}, \res{E8.fr.corr.1200} and \res{E8.fr.corr.2400} at $600$, $1200$ and $2400$ pixels,
+      against \res{E8.fr.corr.walk} for the hashed walk. The digits are shared by patches, and the frontier is a fractal
+      curve that a finer picture resolves better.
+\end{enumerate}
+\end{observation}
+
+The two pictures are halftones of one grey level, the survival probability of the walk, drawn with two different
+screens: white static for the hash, coherent shards for the lift.
+
+\begin{conjecture}\label{conj:frontier}
+For $p=a/b$ non-integer, the set of parameters outside $\Mall$ whose lifted orbit is winding has measure zero:
+almost every parameter outside $\Mall$ whose angle leaves the band escapes.
+\end{conjecture}
+
+\subsection{Twists, value noise, and the price of continuity}\label{sec:twist}
+
+Every pointwise rule can be written as the lift with a modified phase of the power,
+\begin{equation}\label{eq:twist-profile}
+  \arg\bigl(z^{p}\bigr)=p\,\Theta+2\pi\,T(\Theta/2\pi),
+\end{equation}
+where the \emph{twist profile} $T$ is $0$ for the lift and $-p\,\round(x)$ for the principal rule. A profile is a
+branch of $z^{p}$ only if $T$ takes its values in $p\ZZ+\ZZ$, so it must be piecewise constant, and it then has
+seams. One may ask for less: let $T$ be any function, for instance a hash of the sheet index, $T=h(\round x)$, or
+that hash interpolated across the sheet by a smooth fade, which is the construction of value noise in the manner of
+Perlin \cite{perlin}: a hash of an integer, blended within the cell. The blended profile is continuous on the cover,
+so the seam of the hashed profile is gone. The price is exact.
+
+\begin{proposition}[the price of a continuous twist]\label{prop:beltrami}
+Let $T$ be differentiable and let the first power be taken with the phase \eqref{eq:twist-profile}, so that
+$w_2=u+\Log(1+\ee^{\gamma-u})$ with $u=p\gamma+2\pi\ii\,T(\Im\gamma/2\pi)$. Then the map $\gamma\mapsto w_2$ has the
+Beltrami coefficient
+\[
+  \frac{\partial w_2/\partial\conj\gamma}{\partial w_2/\partial\gamma}=\frac{-T'}{2p+T'+2X},\qquad X=\ee^{\gamma-u}.
+\]
+It is conformal only where $T'=0$.
+\end{proposition}
+
+\begin{proof}
+$\partial u/\partial\gamma=p+T'/2$ and $\partial u/\partial\conj\gamma=-T'/2$, and
+$\partial w_2=(\partial u+X)/(1+X)$, $\conj\partial w_2=\conj\partial u/(1+X)$.
+\end{proof}
+
+A twist is thus either locally constant, and then it is a branch with seams, or it is continuous and not conformal:
+continuity and analyticity exclude each other. The fade of value noise is what a repair of a branch cut would have to
+be, and it destroys the object it repairs.
+
+\begin{observation}[profiles]\label{obs:profiles}
+One kernel with an index rule and a twist draws every pointwise rule; with its defaults it is the lift on every
+pixel of scene A, and with the principal index rule it differs from the principal kernel on \res{E8.prof.principal.diff}
+of \res{E8.prof.pixels} pixels. The measured Beltrami coefficient of the faded hash agrees with
+\cref{prop:beltrami} to \res{E8.fade.err}, and the jump of $w_2$ across a sheet edge is \res{E8.fade.jump.noise} with the
+fade against \res{E8.fade.jump.hash} without. On scene A the cut edges are \res{E8.prof.lift} for the lift,
+\res{E8.prof.hashrot} for the hash as a rotation, \res{E8.prof.noise} for value noise and \res{E8.prof.sine1} for a
+sine twist with $K=1$: no profile lowers the count without changing the set that is drawn. A sine twist of the
+strength $2\pi K_h$ of the shader hash gives static.
+\end{observation}
+
+\subsection{A fractal coast is a noise without a hash}
+
+The noises of computer graphics are sums of octaves: a base noise at frequencies $\ell^{\,n}$ with amplitudes
+$g^{\,n}$, where the base noise is an interpolated hash. A Julia set near the circle has the same form with no hash
+in it.
+
+\begin{proposition}[first-order coast]\label{prop:julia}
+Let $p>1$ and $\abs c<(p-1)\,\ee^{-p}/2p$. There is exactly one bounded continuous function $\eta_c\colon\RR\to\CC$
+with $\sup\abs{\eta_c}\le1$ such that the curve $w(\Theta)=\ii\Theta+\eta_c(\Theta)$ on the cover is carried into itself
+by the lift, with the angle multiplied by $p$:
+\[
+  F_c\bigl(w(\Theta)\bigr)=w(p\,\Theta)\qquad(\Theta\in\RR).
+\]
+It depends holomorphically on $c$, and uniformly in $\Theta$
+\[
+  \eta_c(\Theta)=c\,a(\Theta)+O(c^{2}),\qquad a(\Theta)=-\sum_{n\ge1}p^{-n}\ee^{-\ii p^{\,n}\Theta}.
+\]
+Hence the points $z(\Theta)=\ee^{w(\Theta)}$ satisfy $z(p\,\Theta)=z(\Theta)^{p}+c$, with the power taken on the curve,
+and for real $c$
+\[
+  \ln\abs{z(\Theta)}=-c\sum_{n\ge1}p^{-n}\cos\bigl(p^{\,n}\Theta\bigr)+O(c^{2}).
+\]
+\end{proposition}
+
+\begin{proof}
+The equation reads $\eta(p\,\Theta)=p\,\eta(\Theta)+\Log\bigl(1+c\,\ee^{-\ii p\Theta-p\eta(\Theta)}\bigr)$, that is
+$\eta=T_c\eta$ with
+\[
+  (T_c\eta)(\Theta)=\frac1p\Bigl[\eta(p\,\Theta)-\Log\bigl(1+c\,\ee^{-\ii p\Theta-p\eta(\Theta)}\bigr)\Bigr].
+\]
+On the unit ball of the bounded continuous functions the argument $x=c\,\ee^{-\ii p\Theta-p\eta}$ of the logarithm has
+$\abs x\le\abs c\,\ee^{p}<\tfrac12$, where $\abs{\Log(1+x)}\le2\abs x$ and $\Log(1+x)$ is Lipschitz with the constant $2$.
+Hence $\sup\abs{T_c\eta}\le(1+2\abs c\,\ee^{p})/p\le1$ and $T_c$ is a contraction with the constant
+$(1+2p\abs c\,\ee^{p})/p<1$. Its fixed point $\eta_c$ is the uniform limit of the iterates $T_c^{\,n}0$, which are
+holomorphic in $c$, and $\eta_0=0$. Differentiating $\eta_c=T_c\eta_c$ at $c=0$ gives, for $a=\partial_c\eta_c|_{c=0}$,
+the equation $a(\Theta)=\bigl(a(p\,\Theta)-\ee^{-\ii p\Theta}\bigr)/p$, whose only bounded solution is the series: the
+difference $d$ of two bounded solutions satisfies $d(\Theta)=d(p\,\Theta)/p$, hence $\sup\abs d\le\sup\abs d/p$.
+\end{proof}
+
+For $p=2$ the curve $z(\Theta)$ is the Julia set of $z^{2}+c$, a quasicircle, parametrised by the external angle
+\cite{milnor}. For non-integer $p$ it is the invariant curve of the lift near the unit circle, and it lives on the
+cover: $\eta_c$ is not $2\pi$-periodic.
+
+The first-order term is a lacunary series of Weierstrass type with the gain $1/p$ and the lacunarity $p$. For $p=2$
+it is the octave sum of a shader noise, with cosines in the place of the noise and the doubling map in the place of
+the hash. For a non-integer exponent the series is a function of the unrolled angle and is not periodic: no two
+sheets have the same coast.
+
+\begin{figure}[t]
+\centering
+\input{tikz/chart-julia}
+\caption{The Julia set of $z^{2}+c$ at $c=0.05$ as a function of the external angle: the distance of its points from
+the unit circle (computed by backward iteration) against the first-order formula of \cref{prop:julia}, a sum of
+octaves with the gain $\tfrac12$ and the lacunarity $2$.}
+\label{fig:julia}
+\end{figure}
+
+\begin{observation}\label{obs:julia}
+For $z^{2}+c$ the first-order formula, with $\Theta$ the external angle, is off by \res{E8.julia.err} at $c=0.05$,
+which is $\res{E8.julia.coef}\,c^{2}$, and by \res{E8.julia.ratio} times less at half that $c$ (\cref{fig:julia}). Read over the polar angle
+of the point instead, the error is \res{E8.julia.polar}. For $z^{5/2}+c$ on the cover the error is
+$\res{E8.julia.cover}\,c^{2}$.
+\end{observation}
+
+\subsection{Three ways of treating one integer}
+
+The constructions of this section and the maps of the earlier ones can now be set side by side.
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & The integer part is & Consequence\\
+\midrule
+hash, $\fract(K\sin x)$ & discarded & a cut without ends; no structure is wanted\\
+rotation $\fract(n\alpha)$, circle map & counted, never used & discrepancy $1/N$; a rotation number\\
+$\exp$, tetration & produced, never used & an entire lift; nothing to choose\\
+$z^{p}$, $p\in\ZZ$ & multiplied by an integer & invisible in $z$\\
+$z^{a/b}$ & fed back, one base-$b$ digit per level & branch points, seams, a precision horizon\\
+$z^{p}$, $p$ a Pisot number & fed back, forgotten geometrically & the principal body on every sheet\\
+\bottomrule
+\end{tabularx}
+\end{center}
+A fourth use of the same decomposition is the opposite of discarding: a sample position inside a pixel and a dither
+value are fractional parts put to work, numbers in $[0,1)$ added before a step function. In its integer form the
+sequence $R_1$ is $x\leftarrow x+A\bmod2^{B}$ with $A$ the integer nearest $2^{B}/\gold$, an exact rotation that never
+forms an integer part; it is the remedy of \cref{sec:horizon} in its simplest shape, and for $B=32$ the constant is
+$A=\res{E9.rob.A32}$, that of Fibonacci hashing \cite{knuth3}.

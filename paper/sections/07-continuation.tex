@@ -1,0 +1,235 @@
+\section{Continuation over a region}\label{sec:continuation}
+
+By \cref{thm:impossible} a branch can be continued along any path that avoids the centres. Two natural ways of
+turning this into a picture are to propagate a branch from pixel to pixel, and to tie every pixel to one reference
+orbit. This section asks what each of them draws.
+
+\subsection{A branch is an itinerary}
+
+Every branched orbit satisfies $w_{n+1}=p\,w_n+L_n$, where $L_n$ is a logarithm of $1+X_n$. Relative to the lift,
+\begin{equation}\label{eq:itinerary}
+  L_n=\Log(1+X_n)+2\pi\ii\,j_n,\qquad j_n\in\ZZ,
+\end{equation}
+and the sequence $(j_n)$, the \emph{itinerary}, determines the branch: the lift is the itinerary of zeros. To continue
+a branch along a path one keeps a quantity continuous, and the choice of the quantity matters. The orbit itself is
+unsuitable, because after escape $\partial w_n/\partial\gamma$ grows like $p^{\,n}$ (\cref{sec:lift}): keeping $w_{40}$
+continuous would need steps of the order of $10^{-15}$. The increment $L_n$ hardly moves once $\abs{X_n}$ is small, and it
+is the only part of the step that can jump. Continuation therefore proceeds by steps that keep every $L_n$
+continuous, with a step $h$ accepted when $h\,\abs{\partial L_n/\partial\gamma}$ is below a tolerance for all $n$.
+
+\begin{proposition}[the cost of passing a centre]\label{prop:cost}
+Near a centre $\gamma_*$ of level $m$ at which $z_m$ has a simple zero,
+$\partial L_m/\partial\gamma=-p/(\gamma-\gamma_*)+O(1)$. Hence a path of length $h$ that passes the centre at the
+distance $\delta$ needs of the order of $(2p/\mathrm{tol})\ln(h/\delta)$ steps of continuation, and not $h/\delta$.
+\end{proposition}
+
+\begin{proof}
+$w_m=\log z_m$ has derivative $1/(\gamma-\gamma_*)+O(1)$, while $w_{m+1}$ is a logarithm of $z_{m+1}\approx c$ and has a
+bounded derivative; $L_m=w_{m+1}-p\,w_m$. The number of steps is $\int\abs{\partial L_m/\partial\gamma}\,\dd s/\mathrm{tol}$.
+\end{proof}
+
+All the rules of this paper fit one description: \emph{keep one quantity nearest an anchor}, where ``nearest'' means
+that the imaginary part of the difference lies in $(-\pi,\pi]$.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Rule & Quantity & Anchor\\
+\midrule
+principal & $w_n$ & $0$\\
+$c$-anchored & $w_n$ & $\gamma$\\
+lift & $L_n$ & $0$\\
+propagated along a tree & $L_n$ & $L_n$ of the parent pixel\\
+reference, $z$-form & $w_n$ & $w_n^{\mathrm{ref}}$, the reference orbit\\
+reference, log-form & $L_n$ & $L_n^{\mathrm{ref}}=w_{n+1}^{\mathrm{ref}}-p\,w_n^{\mathrm{ref}}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Propagation from pixel to pixel}
+
+A way of propagating a branch over a grid of pixels is a spanning tree of the grid, a seed whose branch is given,
+and a rule for the step from a parent to its child. With the sub-stepped continuation above as the step, the result
+is the seed's branch continued along the tree. An edge of the grid is then a \emph{seam edge} if the branch stored at
+one end, continued along the edge, is not the branch stored at the other.
+
+\begin{proposition}\label{prop:forest}
+For a branch propagated along a spanning tree with exact continuation, every seam edge is a non-tree edge, and every
+closed loop of grid edges around a single centre of the branch with $p\,\nu\notin\ZZ$ contains a seam edge. In
+particular no tree is free of seams on a grid that surrounds such a centre.
+\end{proposition}
+
+\begin{proof}
+Tree edges are continued across by construction. If no edge of the loop were a seam edge, the branch would return to
+itself along the loop, against \cref{thm:monodromy}.
+\end{proof}
+
+The seam edges thus form a system of slits that reaches every centre, and the tree decides where the slits go.
+Which points are centres, however, depends on the branch beyond its first seam, and so the tree decides more than the
+position of the slits.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig-propagated}
+\caption{One window, four branches of $z^{5/2}+c$ (scene W, smooth count). \emph{From left:} the pointwise lift;
+continuation along horizontal rays from infinity, which leaves a slit behind every centre of the continued branch;
+continuation outward from a parameter deep inside the lifted set (lower left corner), which carries the branch of
+the body and combs the exterior along the order of visit; the straight upper edge of the black body at
+$\Im\gamma=2\pi/3$ is where the pointwise lift takes over after the $28$ continued levels and cannot hold an orbit
+outside the band; fast marching from the right edge, each pixel taking the branch on which it escapes soonest, which
+has the fewest seams and has lost the decorations.}
+\label{fig:propagated}
+\end{figure}
+
+\begin{observation}[propagated branches]\label{obs:propagation}
+Scene W, $p=5/2$, with \res{E4.levels} levels decided by continuation and the pointwise lift beyond; every edge
+resolved (\cref{fig:propagated,tab:window}).
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{No order is free of seams.} Among \res{E4.trees} orders of visit the seam edges in use number between
+      \res{E4.seam.min} (fast marching) and \res{E4.seam.max} (rays from infinity); the lift has \res{E4.seam.lift}.
+\item \emph{Rays from infinity.} A row marched from large $\Re\gamma$ carries the lift on all \res{E4.rows.before}
+      pixels before the row's first seam of the lift, and another branch on all \res{E4.rows.after} pixels behind it.
+      Between neighbouring rows a slit starts at \res{E4.slits.start} places and ends at \res{E4.slits.end}; the heads
+      of the slits are zeros of $z_m$ of the continued branch.
+\item \emph{The picture depends on the order.} The share of the window that escapes is \res{E4.esc.principal} under the
+      principal rule, \res{E4.esc.inside} for the branch continued from inside, \res{E4.esc.lift} under the lift,
+      \res{E4.esc.rays} along rays from infinity and \res{E4.esc.fmm} under fast marching.
+\item \emph{Bounded orbits outside the band.} On the branch continued from inside, \res{E4.inside.bounded} pixels do not
+      escape, all with $A=0$; on \res{E4.inside.offband} of them the angle leaves the band and returns. \Cref{prop:band}
+      is a property of the lift, whose increments have $\abs{\Im L_n}\le\pi$; a continued branch is not bound by it.
+\item \emph{Cost.} \res{E4.cost.onestep} of the edges need one step; the whole propagation takes \res{E4.cost.min} to
+      \res{E4.cost.max} orbit evaluations per pixel; the number of steps on an edge of length $h$ is
+      \res{E4.cost.factor} times $h\max_n\abs{\partial L_n/\partial\gamma}/\mathrm{tol}$ in the median, and
+      $r\,\max_n\abs{\partial L_n/\partial\gamma}\to p$ at the distance $r$ from a centre, as in \cref{prop:cost}.
+\item \emph{Missing data.} A child escapes later than its parent on \res{E4.missing.up} of \res{E4.missing.edges}
+      edges, so that the parent has no branch to offer for the last levels; the increment of the lift,
+      $\Log(1+X_n)$, is the correct continuation on \res{E4.missing.right} of them.
+\item \emph{One evaluation per pixel does not suffice.} Copying each sheet from the parent without sub-steps is wrong
+      on \res{E4.naive.wrong} edges (\res{E4.naive.share}), and since every error is inherited, only
+      \res{E4.naive.pixels} of the pixels end on the continued branch. Keeping $w_n$ instead of $L_n$ nearest the
+      parent's is wrong on \res{E4.naivew.wrong} edges.
+\item \emph{Integer control.} For $p=2$ and $p=3$ every order reproduces the classical escape level on
+      \res{E4.int.same} of \res{E4.int.pixels} pixels, with thousands of seams in $w$ and none in $z$.
+\end{enumerate}
+\end{observation}
+
+Propagation, then, is feasible and cheap, and it does not do what was hoped of it. It places a slit behind every
+centre in the direction from which the propagation came; the order that produces the fewest seams does so by
+choosing, wherever two fronts offer two branches, the one on which nothing happens. In the $c$-plane one further seam
+is forced by \cref{thm:impossible}(b): a branch that is continuous along a tree around the origin must be cut once
+between the origin and infinity. A mirror-symmetric order places that cut on the negative real axis, where an even
+colouring does not show it.
+
+\subsection{Reference orbits}\label{sec:perturbation}
+
+Perturbation methods compute an orbit as a small difference from a reference orbit
+\cite{martin-perturbation}. Let $\gamma_{\mathrm{ref}}$ be a reference parameter with a branched orbit
+$(w_n^{\mathrm{ref}})$ and projection $z_n^{\mathrm{ref}}$, and write $w_n=w_n^{\mathrm{ref}}+\varepsilon_n$ for the orbit
+of $\gamma$. Then
+\begin{equation}\label{eq:perturbation}
+  \varepsilon_{n+1}=p\,\varepsilon_n+L_n-L_n^{\mathrm{ref}},\qquad
+  X_n=X_n^{\mathrm{ref}}\,\ee^{\varepsilon_1-p\,\varepsilon_n},
+\end{equation}
+with $L_n$ a logarithm of $1+X_n$, and the method is defined by how that logarithm is chosen.
+\begin{itemize}
+\item The \emph{$z$-form} keeps $\Im\varepsilon_{n+1}\in(-\pi,\pi]$. It is the recursion usually written for
+      $\delta_n=z_n-z_n^{\mathrm{ref}}$, namely
+      $\delta_{n+1}=(z_n^{\mathrm{ref}})^{p}\bigl((1+\delta_n/z_n^{\mathrm{ref}})^{p}-1\bigr)+\delta_1$ with the principal
+      power, because $\varepsilon_n=\Log(1+\delta_n/z_n^{\mathrm{ref}})$. Its seams are the curves
+      $z_n/z_n^{\mathrm{ref}}\in\Rneg$.
+\item The \emph{log-form} keeps $\Im(L_n-L_n^{\mathrm{ref}})\in(-\pi,\pi]$. Its seams are the curves
+      $(1+X_n)/(1+X_n^{\mathrm{ref}})\in\Rneg$.
+\end{itemize}
+Both are pointwise rules: the orbit of a parameter is a function of the parameter and of the reference.
+
+\begin{proposition}\label{prop:reference}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If the reference orbit is real, $w_n^{\mathrm{ref}}\in\RR$ for all $n$ $($for instance
+      $0<c_{\mathrm{ref}}\le\cstar$ with its principal orbit$)$, then for parameters $\gamma$ on sheet $0$ the $z$-form is
+      the principal rule, and for parameters on every sheet the log-form is the lift.
+\item If the straight segment from $\gamma_{\mathrm{ref}}$ to $\gamma$ crosses no seam of a form of level at most $N$,
+      then up to level $N$ the form gives, at $\gamma$ and at every point of the segment, the reference's branch
+      continued along the segment. Conversely, if the form gives the continued branch at every point of the segment,
+      the segment crosses no such seam.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $w_n^{\mathrm{ref}}$ and $L_n^{\mathrm{ref}}$ are real. For the $z$-form, $\Im\varepsilon_n=\Im w_n\in(-\pi,\pi]$
+means $w_n=\Log z_n$ for $n\ge2$, and $w_1=\gamma=\Log c$ on sheet $0$. For the log-form,
+$\Im(L_n-L_n^{\mathrm{ref}})=\Im L_n\in(-\pi,\pi]$ means $L_n=\Log(1+X_n)$. (b) At the reference $\varepsilon_n=0$.
+Restricted to the segment the form is a family of branched orbits which is continuous exactly where no seam is
+crossed, and a continuous family of branched orbits with a given start is unique (\cref{thm:impossible}(a)).
+\end{proof}
+
+The converse in (b) concerns the whole segment: a segment may cross a seam twice with jumps that cancel and arrive at
+$\gamma$ on the continued branch after all, and this happens, rarely (\cref{obs:reference}). For the $z$-form the
+size of the region in (b) can be estimated. A seam of level $n$ is reached when $\Im\varepsilon_n=\pm\pi$, and
+$\varepsilon_n\approx(\gamma-\gamma_{\mathrm{ref}})\,\partial w_n/\partial\gamma$, so to first order the nearest seam lies at
+the distance
+\begin{equation}\label{eq:zform-radius}
+  \frac{\pi}{\max_n\abs{\partial w_n/\partial\gamma}}
+\end{equation}
+from the reference, the maximum being taken over the levels at which the reference orbit is still iterated.
+
+By (a) the two classical pointwise rules are the two forms of perturbation from one and the same reference on the
+positive real axis. By (b) the popular statement that perturbation ``assumes continuity'' is true on the part of
+the plane that the reference \emph{sees along straight lines} without a seam in between, and there is no reason for
+it to hold beyond: a seam tree is a system of slits, the plane around it is connected, and a segment that crosses a
+slit arrives, as a rule, on another branch. By \eqref{eq:zform-radius} that part is small for the $z$-form whenever
+the reference escapes, because $\partial w_n/\partial\gamma$ grows like $p^{\,n}$ until it does.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig-reference}
+\caption{Scene W under the principal rule and under three reference forms (smooth count; the star is the reference).
+\emph{From left:} the principal rule; the $z$-form from a bounded reference inside the window, a picture of the
+principal type in which the cut that sliced the lower decorations has turned away from the reference; the $z$-form
+from a reference that escapes at level $7$, a picture of its own; the log-form from the same reference, which is
+the lift (\cref{fig:propagated}, left) with its seam tree slightly turned.}
+\label{fig:reference}
+\end{figure}
+
+\begin{observation}[reference forms]\label{obs:reference}
+Scene W, $p=5/2$ (\cref{fig:reference,tab:window}); the exterior reference is $\gamma_{\mathrm{ref}}=0.5012+2.1978\,\ii$, which escapes
+at level $7$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item From the exterior reference the $z$-form equals the continuation along the segment on \res{E5.z.in} of
+      \res{E5.z.in.all} sampled pixels whose segment crosses none of its seams and on \res{E5.z.out} of
+      \res{E5.z.out.all} others; the log-form on \res{E5.log.in} of \res{E5.log.in.all} and on \res{E5.log.out} of
+      \res{E5.log.out.all}. These regions are \res{E5.z.share} and \res{E5.log.share} of the window. The classical
+      criterion $\abs{\delta_n}<\abs{z_n^{\mathrm{ref}}}$ for all $n$ holds on \res{E5.crit.share} of it.
+\item Over \res{E5.radius.z.refs} references the nearest seam of the $z$-form lies at \res{E5.radius.z} times
+      the distance \eqref{eq:zform-radius} (median), which is \res{E5.radius.z.de} of the distance estimate. The
+      nearest seam of the log-form lies at \res{E5.radius.log} of the distance to the nearest centre of the lift.
+\item From a bounded reference inside the window the $z$-form draws a picture of the principal type, with the seam
+      of each level turned away from the reference: \res{E5.W.cut.trapped} and \res{E5.W.cut.body} cut edges against
+      \res{E5.W.cut.principal} for the principal rule, with \res{E5.W.seam.trapped} and \res{E5.W.seam.body} seam edges
+      against \res{E5.W.seam.principal}. On the zoom of scene B, \res{E5.B.cut.principal} cut edges become
+      \res{E5.B.cut.zform}, and the decorations beyond the old cut are not on this branch: \res{E5.B.esc.zform} of
+      the window escapes instead of \res{E5.B.esc.principal}. From a reference that escapes, the $z$-form draws a
+      different picture for every reference.
+\item Among ten combinations of reference and form the seam edges in use number between \res{E5.seam.min} and
+      \res{E5.seam.max}.
+\item \emph{Rebasing}, the usual remedy when $\abs{z_n}<\abs{\delta_n}$ (restart the difference from the beginning of
+      the reference orbit), takes the principal power once and returns the principal rule: afterwards the escape
+      level is the principal rule's on \res{E5.rebase.min} to \res{E5.rebase.max} of the pixels.
+\item Continuation along the segment itself costs \res{E5.segment.evals} orbit evaluations per pixel on average; a
+      form costs one.
+\end{enumerate}
+\end{observation}
+
+\begin{table}[p]
+\centering\small
+\input{generated/tables/window}
+\caption{Every way of choosing the branch that was scored on scene W ($z^{5/2}+c$, $600\times785$ pixels, $200$
+levels). Seam edges are counted in use: the level of the seam is below the escape level of one of its two pixels.
+The escaping share shows that the rules do not draw the same set. No rule is low on both counts
+(\cref{fig:seams-cuts}). Data: \repofile{results/F1.json}, compiled from the files of the individual experiments.}
+\label{tab:window}
+\end{table}
+
+The answer to the fourth question of the introduction is therefore: perturbation from a reference is consistent
+next to the reference and nowhere else; over a picture it is one more pointwise rule, and the reference chooses
+which. As a device for \emph{selecting} a branch it is useful, since the $z$-form in logarithmic variables has no
+precision horizon (its angle difference stays wrapped) and costs what the principal rule costs: from a bounded
+reference in a zoom it draws the branch of the body. It is not a repair.

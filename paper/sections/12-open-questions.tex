@@ -1,0 +1,60 @@
+\section{Limits, conjectures and open questions}\label{sec:open}
+
+\subsection{What the results do not give}
+
+\begin{itemize}
+\item \emph{No rule removes the seams.} This is \cref{thm:impossible}, and it holds for every pointwise rule, every
+      order of propagation, every reference orbit and every twist profile. Branch consistency is the wish to choose
+      an integer in the same way for neighbouring parameters; the integer is a winding number around the zeros of
+      $z_n$, each level has more of them, and so the wish can be granted along a path and not over a region.
+\item \emph{The lift is not a repair of the familiar picture.} It draws another set, whose boundary consists of
+      limits of seams (\cref{thm:dichotomy}); decorations of the principal picture may be absent from it altogether (scene B is
+      empty under the lift); and for a complex exponent it is not a usable picture.
+\item \emph{The band belongs to the pointwise lift.} A continued branch holds bounded orbits outside it
+      (\cref{obs:propagation}); for a Pisot exponent the angle runs away while $z_n$ converges; for a complex
+      exponent a runaway angle ends in escape or with $z_n\to c$.
+\item \emph{The cuts of the principal rule are hidden, not gone.} An odd colouring shows all of them, out to the
+      escape radius, and in the $c$-plane every rule has the edge of the chart on the negative real axis.
+\item \emph{The scores are lower bounds.} The cut-edge metric does not count tears where the picture is unresolved or
+      where the jump is below its threshold, and through the smooth count it sees the modulus only. Counts under
+      different colourings cannot be compared with each other.
+\item \emph{Finite depth.} The frontier of the winding region moves with the depth (\cref{obs:frontier}); none of the
+      pictures is converged there. Continuation over a grid decides its sheets in double precision, which on a winding
+      orbit is good for $24$ to $27$ levels.
+\end{itemize}
+
+\subsection{Supported, not established}
+
+Three statements rest on computation alone: that the centres accumulate on the boundary
+(\cref{conj:dense}, measured to level $7$); that almost every winding parameter outside $\Mall$ eventually escapes
+(\cref{conj:frontier}, measured to $2000$ levels); and that the zeros of $z_m$ are simple for non-integer $p$
+($\nu=1$ in every loop of \cref{obs:monodromy}). \Cref{thm:no-seam} shows that the lift is the continuation from
+infinity on $\abs c>\rout$; that it remains so on the whole seam-free region connected to infinity is true by the
+identity theorem, but whether that region is all of the escaping set was not examined.
+
+\subsection{Open questions}
+
+\begin{enumerate}
+\item \emph{The sets $\Mall$ and $\Msome$ for rational exponents.} For irrational $p$ they are discs, the second up
+      to its boundary circle (\cref{prop:irrational-sets}). For $p=a/b$ they were computed by exhausting the tree of branches, for $5/2$
+      only. Do they have a description that needs no tree? Is $\Mall$ for $5/2$ the rounded triangle it appears to be,
+      and how does it depend on $a$ and $b$?
+\item \emph{Sharpness of the outer radius.} For $p=5/2$ the outermost seam of the lift lies at
+      $\abs c=\res{E3.reach.max}$ and $\Msome$ reaches \res{E8.Msome.radius}, both short of $\rout=\res{c.rout.52}$; for
+      $\gold$ there is no seam at $0.9\,\rout$. What are the true radii?
+\item \emph{The depth $2m$.} \Cref{prop:fibonacci} explains why a Fibonacci sheet of the golden exponent matches the
+      principal sheet deeper than the size of its twists suggests. The measured law, depth about $2m$ for sheet $F_m$,
+      and the law of half that slope for the plastic number at Perrin numbers, are not derived.
+\item \emph{Winding orbits of Pisot exponents.} \Cref{prop:pisot-winding} is a necessary condition. Is the share of
+      winding parameters with convergent $z_n$ equal to one in the limit of infinite depth, for every sheet?
+\item \emph{A continuation step with an exact sheet index}, which would allow branches to be propagated beyond the
+      precision horizon of winding orbits, and the cost of propagation at large depth, where the number of centres
+      grows like $p^{\,n}$ while the cost of passing one does not.
+\item \emph{Complex exponents.} Twist sequences with a modulus; a reference-anchored rule; the structure of the class
+      of orbits that converge to $c$.
+\item \emph{Other maps.} $z\mapsto z^{z}+c$, whose lift is $w\mapsto w\,\ee^{w}+\Log(1+c\,\exp(-w\ee^{w}))$ and feeds the
+      sheet index back through a multiplication by $\ee^{w}$; Julia sets of the families considered here; the
+      trigonometric families beyond the circle map.
+\item \emph{The frontier as a set.} Its box dimension was estimated at about \res{E8.fr.dim} for $p=5/2$. Is it the boundary of
+      $\Mall$ in the limit, and what is the dimension of that boundary?
+\end{enumerate}

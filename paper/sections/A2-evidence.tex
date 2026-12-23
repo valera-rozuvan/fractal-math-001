@@ -1,0 +1,54 @@
+\section{Where each observation comes from}\label{app:evidence}
+
+Every number in an Observation is read from a results file of the repository by \code{paper/scripts/gen_numbers.py};
+the generated file \code{paper/generated/numbers.tex} lists each value with the file it came from. The table gives,
+for each Observation, the file in \repofile{results/}, the blocks of that file that are used, and the entry of the notebook
+\repofile{sheet_dynamics.ipynb} that produced them, where the method is described in full.
+
+\begin{center}\footnotesize
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.09\textwidth}@{}}
+\toprule
+Obs. & File & Blocks & Entry\\
+\midrule
+\ref{obs:integer} & \code{E3.json} & \code{c2_integer_p}, \code{boettcher_p2} & E3\\
+\ref{obs:Mall} & \code{E8.json} & \code{M_all_boundary}, \code{branch_sets} & E8\\
+\ref{obs:classes} & \code{E3.json} & \code{band}, \code{horizon}, \code{b_by_class}, \code{c2_integer_p} & E3\\
+\ref{obs:seam-reach} & \code{E3.json} & \code{seam_reach}, \code{rays} & E3\\
+\ref{obs:de} & \code{E9.json} & \code{de} & E9\\
+\ref{obs:monodromy} & \code{E2.json} & \code{loops_one_turn}, \code{orders}, \code{moved_cut} & E2\\
+\ref{obs:circles} & \code{E2.json} & \code{circles}, \code{phi_circles}, \code{staircases} & E2\\
+\ref{obs:centres} & \code{E2.json} & \code{centres_scene_A}, \code{rules_in_common}, \code{growth}, \code{accumulation} & E2\\
+\ref{obs:centre-lift} & \code{E2.json} & \code{lift_centre_neighbourhoods}, \code{centres_scene_A} & E2\\
+\ref{obs:principal-loci} & \code{E1.json}, \code{E2.json}, \code{E6.json} & \code{scenes}, \code{validation}, \code{far_field}; \code{seams_on_circles}; \code{beta_map} & E1, E2, E6\\
+\ref{obs:mirror} & \code{E1.json}, \code{E3.json}, \code{E9.json} & \code{far_field}, \code{symmetry}; \code{metric}; \code{scene_A} & E1, E3, E9\\
+\ref{obs:complex-principal} & \code{E7.json}, \code{F2.json} & \code{complex}; \code{facts.scales}, \code{count_check} & E7, F2\\
+\ref{obs:trees} & \code{E3.json} & \code{ring_census} & E3\\
+\ref{obs:lift-picture} & \code{E3.json} & \code{scene_A_view}, \code{metric}, \code{winding_region} & E3\\
+\ref{obs:horizon} & \code{E3.json}, \code{E8.json} & \code{horizon}, \code{backends_against_mpmath}, \code{c2_integer_p}, \code{winding_region}, \code{seconds_1200px_200_levels}; \code{hidden_integer} & E3, E8\\
+\ref{obs:c-anchored} & \code{E3.json} & \code{c_anchored_lambda_family}, \code{metric} & E3\\
+\ref{obs:propagation} & \code{E4.json} & \code{scoreboard}, \code{rows}, \code{naive}, \code{inside_out}, \code{depth}, \code{cost}, \code{checks} & E4\\
+\ref{obs:reference} & \code{E5.json} & \code{one_reference}, \code{validity_radius}, \code{test_window}, \code{scenes}, \code{data_and_rebasing} & E5\\
+\ref{obs:periods} & \code{E6.json} & \code{identity}, \code{sheet_periods}, \code{autocorrelation_full_depth} & E6\\
+\ref{obs:pisot} & \code{E6.json} & \code{twists}, \code{z_convergence}, \code{positive_real_axis_threshold}, \code{similarity} & E6\\
+\ref{obs:returns} & \code{E6.json} & \code{best_returns} & E6\\
+\ref{obs:hidden} & \code{E8.json} & \code{hidden_integer} & E8\\
+\ref{obs:tetration} & \code{E7.json} & \code{against_E1}, \code{against_mpmath}, \code{precision}, \code{capture}, \code{branches_c_plane} & E7\\
+\ref{obs:kappa} & \code{E7.json} & \code{kappa_chart}, \code{side_by_side} & E7\\
+\ref{obs:strips} & \code{E7.json} & \code{shell_thron}, \code{strips_alike} & E7\\
+\ref{obs:complex-lift} & \code{E7.json} & \code{complex}, \code{seam_spirals} & E7\\
+\ref{obs:sinhash} & \code{E8.json} & \code{sin_hash_identity}, \code{distribution}, \code{echoes}, \code{spectrum_long}, \code{float32} & E8\\
+\ref{obs:circle-real} & \code{E8.json} & \code{circle_discrepancy} & E8\\
+\ref{obs:circle-complex} & \code{E8.json} & \code{circle_complex}, \code{circle_components_K05}, \code{circle_copy_K2} & E8\\
+\ref{obs:frontier} & \code{E8.json} & \code{frontier}, \code{rays}, \code{white} & E8\\
+\ref{obs:profiles} & \code{E8.json}, \code{E9.json} & \code{profiles}, \code{fade}; \code{fields} & E8, E9\\
+\ref{obs:julia} & \code{E8.json} & \code{julia}, \code{julia_cover} & E8\\
+\ref{obs:listing} & \code{F1.json} & \code{listing} & F1\\
+\ref{obs:sampling} & \code{E9.json} & \code{sampling}, \code{dither}, \code{roberts_int} & E9\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent Tables~\ref{tab:three-rules}, \ref{tab:window}, \ref{tab:parity} and \ref{tab:echoes} are generated from
+\code{E3.json}, \code{F1.json} (block \code{table_B}), \code{E9.json} (blocks \code{scene_A},
+\code{window}) and \code{E8.json} (block \code{echoes}). Three values are stated in the prose of the notebook and
+are not held by a results file; \code{gen_numbers.py} lists them in its last block with their source.

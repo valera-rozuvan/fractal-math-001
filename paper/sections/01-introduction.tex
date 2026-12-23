@@ -1,0 +1,151 @@
+\section{Introduction}\label{sec:intro}
+
+\subsection{The problem}
+
+The Mandelbrot set is the set of parameters $c$ for which the orbit $z_1=c$, $z_{n+1}=z_n^{2}+c$ stays bounded, and
+the same recipe with an integer exponent $d$ gives its relatives of higher degree. With a non-integer exponent $p$
+the recipe still runs, since every programming language has a power function for complex numbers, and the pictures
+it gives are familiar from fractal software: recognisable sets, sliced by sharp curves across which the colour
+jumps and decorations stop for no visible reason. The curves are branch cuts. The power $z^{p}=\exp(p\log z)$ has
+many values, the program takes the principal one, and the parameter plane is torn wherever some $z_n$ crosses the
+negative real axis. Tetration, the iteration of $z\mapsto c^{z}$, involves a logarithm as well and raises the same
+suspicion.
+
+This paper asks what such pictures are pictures \emph{of}, and whether the tears can be avoided. Six questions
+organise it.
+
+\begin{question}[branch consistency]\label{q:consistency}
+Can the branches be chosen so that every parameter is on the same branch as its neighbours and the cuts disappear?
+\end{question}
+
+\begin{question}[where the cuts end]\label{q:ends}
+The cuts end at points where some $z_n$ vanishes. Are these genuine branch points? Do they accumulate on the
+boundary of the set, as the centres of hyperbolic components do for the Mandelbrot set? Can a cut be removed, or
+only moved?
+\end{question}
+
+\begin{question}[propagation]\label{q:propagation}
+Does it work to fix the branch at one reference parameter and to propagate it outward from pixel to pixel, keeping
+track of the branches at every level? In which order should the pixels be visited: from inside the set, guided
+perhaps by a distance estimate, or from outside? Is this feasible where the structure is dense, and what is to be
+done where a pixel iterates longer than the neighbour it inherits from?
+\end{question}
+
+\begin{question}[perturbation]\label{q:perturbation}
+Perturbation methods compute each pixel as a small difference from one reference orbit, and thereby assume
+continuity. Do they give a consistent branch for free?
+\end{question}
+
+\begin{question}[tetration]\label{q:tetration}
+Pictures of tetration and of the exponential family $z\mapsto\ee^{z}+\kappa$ are hard to tell apart. Why? What are the
+other branches of tetration, and do they need a remedy?
+\end{question}
+
+\begin{question}[hashes and noise]\label{q:noise}
+The function $\fract(K\sin x)$ with a large constant $K$ is widely used as a hash. Is it one? How are a hash, a
+low-discrepancy sequence such as $\fract(n\alpha)$, interpolated noise, and a noise made of sine waves with no hash at
+all related to one another, and to branch cuts?
+\end{question}
+
+\subsection{The idea}
+
+The punctured plane is covered by the plane of $w=\log z$. A point $z$ has the logarithms
+$w=\ln\abs z+\ii(\Arg z+2\pi k)$, and the integer $k$, the \emph{sheet index}, says which one is meant. A program that
+stores $z$ as a complex number has discarded $k$ and invents it again, as $k=0$, whenever it evaluates a power. That
+invention is the branch cut. If the state of the iteration is $w$ itself, the power is the single-valued
+$\ee^{pw}$, and the only logarithm left in a step of $z\mapsto z^{p}+c$ is that of $1+c/z^{p}$, which is harmless
+far from the set.
+
+The thesis of the paper is that a branch cut, a hash and a low-discrepancy sequence are three ways of handling this
+one integer: $\Arg$, $\Log$ and $\fract$ discard it, while $\floor{\cdot}$ and the winding number keep it. Three
+clauses make the thesis precise.
+\begin{enumerate}[label=\textup{(\Roman*)}]
+\item \emph{The integer does harm only where a map feeds it back through a multiplication by a non-integer.} The
+      power $z^{p}$ does: $pk$ has a fractional part, which is what a branch cut loses. The exponential and the circle
+      map produce or count the integer and never use it.
+\item \emph{A hash discards the integer, a rotation only counts it, and the lift of a rational power feeds it back
+      one digit at a time.}
+\item \emph{The fractional part, in turn, can be put to work}: a sample position and a dither value are numbers in
+      $[0,1)$ added before a step function.
+\end{enumerate}
+
+\subsection{Results}
+
+\emph{The lifted iteration} (\cref{sec:lift}). On the cover the map is $w\mapsto pw+\Log(1+c\,\ee^{-pw})$. Every orbit
+has a potential $G$ and a winding rate $A$, and falls into one of three classes: radial escape, winding (bounded
+modulus, sheet index growing like $p^{\,n}$), or trapped (\cref{thm:classes}). Two radii bound everything:
+inside $\abs c\le(p-1)p^{-p/(p-1)}$ every branch is bounded, outside $\abs c=2^{1/(p-1)}$ every branch escapes and the
+lift has no seam at any depth (\cref{lem:radii,thm:no-seam}). For irrational $p$ the sets of parameters at which all,
+respectively some, branches stay bounded are the two discs, the second up to its boundary circle
+(\cref{prop:irrational-sets}).
+
+\emph{\Cref{q:consistency,q:ends}} (\cref{sec:branch-points}). No. The zeros of $z_m$ are branch points: one turn
+around one of them changes $z_{m+1}$ by $(\ee^{2\pi\ii p}-1)\,z_m^{\,p}$ (\cref{thm:monodromy}). The first of them are
+explicit, and so is the conclusion: a branch can be made continuous along any path and on no punctured
+neighbourhood of a centre (\cref{thm:impossible}). A cut can be moved; that it reaches each centre cannot be
+changed. That the centres accumulate on the boundary is supported numerically and left as a conjecture.
+
+\emph{The two classical rules} (\cref{sec:principal,sec:lift-structure}). The cut of the principal branch is a
+mirror, $z^{-}=\conj{z^{+}}+2\ii\Im c$ (\cref{prop:mirror}). This explains a fact that is otherwise puzzling: the cuts
+run to infinity, yet a picture coloured by the escape count shows them only near the set. A colouring that is odd in
+the angle shows all of them (\cref{rem:parity}). The lift has few seams, arranged in trees between the centres, and
+it draws another set: on a region without seams either everything escapes or nothing does
+(\cref{thm:dichotomy}), so the boundary of the lifted set consists of limits of seams; in the computations it is a
+cliff of the potential, where the classical sets have a coast. Its numerical price is a
+precision horizon, removed by exact integer arithmetic for the sheet index.
+
+\emph{\Cref{q:propagation,q:perturbation}} (\cref{sec:continuation}). Propagation is feasible and cheap, since
+passing a centre costs a logarithm (\cref{prop:cost}); the worry about missing data is unfounded; and starting
+inside is the worst order. But every order leaves a slit behind every centre, and the picture depends on the order.
+Perturbation from a reference is consistent on the region that the reference sees along straight lines
+without a seam in between (\cref{prop:reference}); beyond that it is one more pointwise rule, and the classical
+rules are its two forms from a reference on the positive real axis.
+
+\emph{The sheets} (\cref{sec:sheets}). Sheet $k$ of the parameter plane is the principal sheet with $c$ turned by
+$\fract(p^{\,n}k)$ at level $n$ (\cref{thm:sheet-shift}). Rational exponents $a/b$ are limit-periodic, with the
+periods $b^{\,n-1}$ of $z_n$ and $b^{\,n-1}/(a-b)$ of $\abs{z_n}$; irrational ones have no period from level $3$. For the
+golden ratio and the plastic number the sheets are indexed by the low-discrepancy sequences $R_1$ and $R_2$ of
+Roberts (\cref{prop:roberts}). What shows in the pictures, though, is not low discrepancy but the Pisot property:
+among algebraic exponents only the Pisot numbers allow a winding orbit to converge in $z$
+(\cref{prop:pisot-winding}).
+
+\emph{\Cref{q:tetration}} (\cref{sec:tetration}). On the cover tetration is $w\mapsto\gamma\ee^{w}$, entire: there is
+nothing to choose after the logarithm of $c$, no seam, no winding orbit and no precision horizon
+(\cref{prop:tetration}). In the coordinate $\kappa=\log\log c$ it is the exponential family
+(\cref{prop:kappa}); the two kinds of picture are two conformal charts of one object. The other branches are the
+other strips of $\log c$, and the convergent power tower lives on the principal one alone
+(\cref{prop:shell-thron}).
+
+\emph{\Cref{q:noise}} (\cref{sec:noise}). The function $\fract(K\sin x)$ is the argument of an entire function,
+namely $\exp(2\pi\ii K\sin z)$. Its distribution, correlations and spectrum are therefore Bessel functions of $K$, with
+echoes at the lags $355$ and $710$ (\cref{prop:sinhash}); it is not a hash. The rotation $\fract(n\alpha)$ is the
+member $K=0$ of the circle-map family, and the hash is one step at its far end. Interpolating a hashed sheet index
+across the sheet, as value noise does, removes a cut at the price of conformality (\cref{prop:beltrami}). And the
+boundary of a Julia set near the circle is, to first order, a sum of octaves with no hash in it
+(\cref{prop:julia}).
+
+\Cref{sec:algorithm} turns the results into an algorithm and a table of choices, and shows five pictures;
+\cref{sec:open} lists limits, conjectures and open questions.
+
+\subsection{Method, and what kind of paper this is}
+
+The paper mixes two kinds of statement and keeps them apart. \emph{Theorems, propositions, lemmas and corollaries}
+are proved in the text. \emph{Observations} report computations: every number in them is read by the build script of
+this paper from the result files of the accompanying repository~\cite{repo}, which holds the library, a notebook
+that documents each experiment with its predictions written down beforehand, the results, and the pictures.
+\emph{Conjectures} and \emph{questions} mark what the computations suggest and do not establish. Several hypotheses
+that the computations refuted are mentioned where they are instructive, among them the expectation that iterating on
+the cover would repair the familiar picture.
+
+\subsection{Related work}
+
+For integer exponents the objects of \cref{sec:lift} are classical: the B\"ottcher coordinate, the Green function
+and external rays of the Mandelbrot set \cite{douady-hubbard-orsay,milnor}, and the distance estimate
+\cite{milnor,peitgen-saupe}. The coordinate $B$ of this paper reduces to the logarithm of the B\"ottcher coordinate
+there. The dynamics of the exponential family and the convergence of infinite exponentials are treated in
+\cite{baker-rippon-exp,baker-rippon-convergence,devaney,shell}. Perturbation techniques for deep zooms go back to
+\cite{martin-perturbation}. The angle dynamics of the principal branch far from the set is a linear mod one
+transformation \cite{renyi,parry}; Pisot numbers are the subject of \cite{bertin}. The sequences $R_d$ are described
+in \cite{roberts}, uniform distribution and discrepancy in \cite{kuipers-niederreiter}, the circle map in
+\cite{arnold}, and gradient and value noise in \cite{perlin}. Pictures of $z^{p}+c$ with non-integer $p$ and their
+cuts are common knowledge among users of fractal software; we are not aware of a treatment of them on the cover.

@@ -1,0 +1,40 @@
+\section{The two scores}\label{app:metrics}
+
+\paragraph{Cut edges.} A picture is computed at two resolutions, $600$ and $1200$ pixels wide, and $\mu$ denotes the
+smooth count \eqref{eq:mu}. For a pair of $4$-neighbouring pixels of the coarse picture that both escape, let
+$J=\abs{\mu_a-\mu_b}$. The pair is a \emph{cut edge} if
+\begin{enumerate}
+\item both pixels are \emph{eligible}: the \emph{roughness} at each is below $0.25$, where the roughness is the share
+      of escaped fine pixels in a window of $12\times12$ fine pixels whose jump to the right or upper neighbour exceeds
+      $J_{\min}/2$ (or whose neighbour did not escape). A single cut through the window marks about a tenth of it;
+      unresolved detail or a steep gradient marks nearly all of it;
+\item $J>J_{\min}=0.25$;
+\item the largest jump between adjacent fine pixels in the block of $2\times4$ fine pixels under the two coarse
+      pixels exceeds $0.7\,J$: a discontinuity keeps its size under refinement, a resolved gradient halves.
+\end{enumerate}
+For a rendered picture the same definition is applied with the largest difference of a colour channel as the jump
+and $8/255$ as the threshold.
+
+The metric is calibrated on integer exponents, for which every reported cut edge is false. On twelve such fields
+($p=2$ and $p=3$, the full view and five zooms each) it reports \res{E1.controls} cut edges; an earlier variant that
+excluded pixels above a percentile of the escape count reported \res{E1.controls.pct}, and no eligibility rule at all
+\res{E1.controls.none}. A planted step is recovered on \res{E1.planted.found} of \res{E1.planted.all} edges with none
+elsewhere. Between \res{E1.inelig.lo} and \res{E1.inelig.hi} of the exterior edges of scenes A to C are not
+eligible. The metric is thus a lower bound on the visible damage with no false positive on any control. It sees the
+modulus only: a seam that turns the angle and hardly changes the modulus is invisible to it, which is the content of
+\cref{rem:parity}.
+
+\paragraph{Seam edges.} A seam edge is a pair of neighbouring pixels separated by a seam of the rule. Two ways of
+finding them were used. \emph{Side codes} record, per pixel and level, on which side of its cut the relevant
+logarithm lies ($\Log z_n$ for the principal rule, $\Log(1+X_n)$ for the lift); two neighbours on opposite sides are
+separated by a seam, and the first such level is the level of the seam. This is cheap and misses a seam unless both
+logarithms lie within $\pi/2$ of the cut. \emph{Continuation} continues the branch stored at one pixel along the edge
+to the other pixel and compares; it finds every seam and is the method of \cref{tab:window}. A seam is \emph{in use}
+if its level is below the escape level of at least one of its two pixels, so that it changes something that is
+computed. Counted by continuation the lift has \res{E4.seam.lift} seam edges in use on scene W where side codes give
+\res{E4.seam.lift.codes}.
+
+\paragraph{The two scores disagree, and both are needed.} On scene A the rules rank $c$-anchored, principal, lift by
+increasing cut edges and in the opposite order by seam edges (\cref{tab:three-rules}). A rule with few seams whose
+seams all tear the count scores worse on the first than a rule with many seams that the count does not see. The
+escaping share must be reported beside both, because the rules do not draw the same set.

@@ -1,0 +1,36 @@
+% The cover of the punctured plane, and one step of the lift.
+\begin{tikzpicture}[>=Stealth, font=\footnotesize]
+% ---- the w-plane: sheets
+\begin{scope}
+  \fill[cblue!7] (-2.6,-0.55) rectangle (2.6,0.55);
+  \foreach \k/\y in {-1/-1.1,0/0,1/1.1,2/2.2} {
+    \draw[cgrey!70, densely dashed] (-2.6,\y+0.55) -- (2.6,\y+0.55);
+    \node[anchor=east, cgrey] at (-2.65,\y) {$k=\k$};
+  }
+  \draw[cgrey!70, densely dashed] (-2.6,-1.65) -- (2.6,-1.65);
+  \draw[->, cink] (-2.6,0) -- (2.85,0) node[anchor=west] {$\rho$};
+  \draw[->, cink] (0,-1.75) -- (0,3.05) node[anchor=south] {$\Theta$};
+  \node[anchor=south east, cgrey] at (2.6,-1.63) {the plane of $w=\rho+\ii\Theta$};
+  \fill[cblue] (-0.9,0.3) circle (1.4pt) node[anchor=north, cblue] {$w_n$};
+  \fill[cblue] (-1.6,1.45) circle (1.4pt) node[anchor=east, cblue] {$p\,w_n$};
+  \draw[->, cblue, thick] (-0.93,0.35) -- (-1.57,1.40);
+  \fill[corange] (0.95,2.3) circle (1.4pt) node[anchor=west, corange] {$w_{n+1}$};
+  \draw[->, corange, thick] (-1.55,1.49) to[bend left=10] (0.89,2.29);
+  \node[corange, anchor=north west] at (0.2,1.62) {$+\,\Log(1+X_n)$};
+  \draw[cgrey, <->] (2.35,-0.55) -- (2.35,0.55);
+  \node[anchor=west, cgrey] at (2.38,0.25) {$2\pi$};
+\end{scope}
+% ---- exp
+\draw[->, thick, cink] (3.55,0.7) -- (5.05,0.7) node[midway, above] {$\exp$};
+% ---- the z-plane
+\begin{scope}[xshift=7.7cm, yshift=0.7cm]
+  \draw[->, cink] (-2.1,0) -- (2.2,0);
+  \draw[->, cink] (0,-1.9) -- (0,2.0);
+  \draw[corange, very thick] (-2.05,0) -- (0,0);
+  \node[anchor=north, corange] at (-1.3,-0.04) {cut of $\Log$};
+  \draw[cgrey!60] (0,0) circle (1.25);
+  \fill[cink] (0,0) circle (1.2pt);
+  \fill[cblue] (1.07,0.64) circle (1.4pt) node[anchor=west, cblue] {$z=\ee^{w}$};
+  \node[anchor=north, cgrey] at (0.1,-1.95) {the plane of $z=\ee^{\rho}\ee^{2\pi\ii t}$: $k$ is forgotten};
+\end{scope}
+\end{tikzpicture}

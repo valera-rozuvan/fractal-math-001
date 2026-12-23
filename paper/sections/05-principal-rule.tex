@@ -1,0 +1,154 @@
+\section{The principal rule: cuts as mirrors}\label{sec:principal}
+
+The principal rule $z_{n+1}=\Pow(z_n,p)+c$ is the iteration that produces the familiar torn pictures. Its seams are
+known in advance: $w_m=\Log z_m$ jumps exactly where $z_m$ crosses the negative real axis, so the seams of level
+$m$ are the curves
+\begin{equation}\label{eq:principal-loci}
+  \{\,c:\ z_m(c)\in\Rneg\,\}.
+\end{equation}
+
+\subsection{The cuts run to infinity}
+
+Far out, $z_{n+1}=\Pow(z_n,p)\,(1+X_n)$ with $\abs{X_n}\le\abs c^{1-p}$ (\cref{lem:radii}), so
+\begin{equation}\label{eq:beta-map}
+  \theta_{n+1}=\wrap\bigl(p\,\theta_n\bigr)+O\bigl(\abs c^{1-p}\bigr),\qquad \theta_n=\Arg z_n .
+\end{equation}
+The angle of the principal orbit is thus driven by the map $\theta\mapsto\wrap(p\,\theta)$ of the circle, a linear
+mod one transformation with slope $p$, of the kind studied by R\'enyi and Parry \cite{renyi,parry}. To this order
+the seams \eqref{eq:principal-loci} of level $m$ are the rays $\arg c=\theta_1$ with $T^{\,m-1}(\theta_1)=\pi$,
+$T=\wrap(p\,\cdot)$: their number on a large circle is of the order of $p^{\,m-1}$, and they extend outward for as long as
+$z_m$ is still iterated. The seams of level $2$ leave towards $\arg c=\pm\pi/p$ (and, for $p>3$, also towards
+$\pm3\pi/p,\dots$). On every one of them the orbit jumps by the fixed
+relative amount $\abs{1-\ee^{2\pi\ii p}}$ of \cref{prop:seam-jump}, at any distance from the set.
+
+\begin{observation}\label{obs:principal-loci}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Of the \res{E1.loci.all} cut edges of scenes A, B and C under the principal rule, \res{E1.loci.on} lie on a pixel
+      edge on which some $z_n$ crosses the negative real axis before either pixel escapes. For the integer exponents
+      $2$ and $3$ the metric reports \res{E1.controls} cut edges on \res{E1.controls.fields} fields.
+\item One turn around the circles $\abs c=2$, $3$ and $10$ meets \res{E2.soc.principal} seams of the principal rule of
+      level at most $8$ for $p=5/2$, and none of the lift. On the circle $\abs c=100$ the numbers of crossings of the negative
+      real axis by $z_m$, $m=1,\dots,8$, are \res{E6.beta.52}, which are the numbers of solutions of $T^{\,m-1}\theta=\pi$ for
+      the map of \eqref{eq:beta-map}; on $\abs c=2$ they are \res{E6.beta.52.near}.
+\item For $p=5/2$ the seam of level $2$ has the direction \res{E1.far.dir100} at $\abs c=100$ and \res{E1.far.dir1e4} at
+      $\abs c=10^{4}$; the asymptote is $72^{\circ}$.
+\end{enumerate}
+\end{observation}
+
+\subsection{The mirror}
+
+Yet most of these seams cannot be seen in a picture coloured by the escape count. The reason is an exact symmetry.
+
+\begin{proposition}[the cut is a mirror]\label{prop:mirror}
+Let $p$ be real and $f_c(z)=\Pow(z,p)+c$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $f_c(\conj z)=\conj{f_c(z)}+2\ii\,\Im c$ for $z\notin(-\infty,0]$.
+\item At a point $-s$, $s>0$, of the cut the two one-sided values of $f_c$ are
+      $z^{\pm}=s^{p}\ee^{\pm\ii\pi p}+c$, and
+      \[
+        z^{-}=\conj{z^{+}}+2\ii\,\Im c,\qquad \abs{z^{+}-z^{-}}=2\abs{\sin\pi p}\,s^{p}.
+      \]
+\item If $s^{p}\ge2\abs c$, the logarithms of the moduli differ by
+      \[
+        \ln\abs{z^{+}}-\ln\abs{z^{-}}=\frac{2\sin(\pi p)\,\Im c}{s^{p}}+O\!\left(\frac{\abs c^{2}}{s^{2p}}\right).
+      \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $\Pow(\conj z,p)=\conj{\Pow(z,p)}$ off the cut, for real $p$. (b) $\Arg z\to\pm\pi$ on the two sides. (c)
+$\ln\abs{z^{\pm}}=p\ln s+\ln\abs{1+c\,\ee^{\mp\ii\pi p}s^{-p}}$, and
+$\Re\bigl(c\,\ee^{-\ii\pi p}-c\,\ee^{\ii\pi p}\bigr)=2\sin(\pi p)\,\Im c$.
+\end{proof}
+
+Across a seam of level $m$ the two continuations of the orbit therefore start, at level $m+1$, as mirror images of
+each other up to the translation $2\ii\Im c$, which is small compared with $\abs{z_{m+1}}$ once the power dominates. By
+(a) the later levels preserve this: if $z_n^{-}=\conj{z_n^{+}}+\varepsilon_n$ then
+$\varepsilon_{n+1}=2\ii\Im c+p\,\Pow(\conj{z_n^{+}},p-1)\,\varepsilon_n+O(\varepsilon_n^{2})$, so the relative
+deviation $\abs{\varepsilon_n}/\abs{z_n}$ is multiplied by about $p$ per level, like $\rho_n$ itself. Two consequences
+follow: one for the escape count, which can be made exact, and one for colourings in general.
+
+\begin{corollary}[the visible jump]\label{cor:mu-jump}
+Let $z^{\pm}$ be the two one-sided values of $z_{m+1}$ at a point of a seam of level $m$ of the principal rule, where
+$z_m=-s$, and put $\rho^{\pm}=\ln\abs{z^{\pm}}$. If $\abs{z^{\pm}}>\max(\abs c,\rout)$, both continuations escape, and
+their smooth counts $\mu^{\pm}$ satisfy
+\[
+  \mu^{+}-\mu^{-}=-\frac{1}{\ln p}\,\ln\frac{\rho^{+}}{\rho^{-}}+O\!\left(\frac{\abs c}{\rho\,\abs z^{p}}\right),
+\]
+where $\rho$ and $\abs z$ denote the smaller of the two values. With \cref{prop:mirror}(c) this is, to first order in
+$\abs c/s^{p}$,
+\[
+  \mu^{+}-\mu^{-}\approx-\frac{2\sin(\pi p)\,\Im c}{s^{p}\,\rho\,\ln p}.
+\]
+Far out, where $s=\abs{z_m}\approx\abs c^{\,p^{\,m-1}}$, the jump decays like $\abs c^{\,1-p^{\,m}}/\ln\abs c$.
+\end{corollary}
+
+\begin{proof}
+For every branched orbit $\rho_{n+1}=p\,\rho_n+\ln\abs{1+X_n}$ with $\abs{X_n}=\abs c/\abs{z_n}^{p}$. By
+\cref{lem:radii}(c) the moduli increase from level $m+1$ on and $\abs{X_n}\le\abs{X_{m+1}}<\tfrac12$ on both sides, so
+the potential of \cref{prop:B}, which is defined by the moduli alone, exists for both continuations and
+$p^{\,m}G^{\pm}=\rho^{\pm}+\sum_{n>m}p^{\,m-n}\ln\abs{1+X_n^{\pm}}=\rho^{\pm}+O(\abs{X_{m+1}^{\pm}})$. By \cref{prop:B}(c),
+$\mu^{\pm}=1-\ln(G^{\pm}/\rho_{\mathrm{esc}})/\ln p$ up to the negligible term stated there. Subtract.
+\end{proof}
+
+\begin{remark}[parity principle]\label{rem:parity}
+Let a colouring be a function $\Psi$ of the orbit at escape. By the recursion for $\varepsilon_n$ above, the two
+continuations across a seam of the principal rule are, at escape, mirror images of each other up to a relative
+deviation of the order of $(\rho_{\mathrm{esc}}/\rho_{m+1})\,\abs{\Im c}/\abs{z_{m+1}}$. If $\Psi$ is \emph{even}, that is
+invariant under complex conjugation of the orbit (the escape count, the potential, the modulus, $\cos$ of a multiple
+of the angle, a trap that is symmetric about the real axis), its values on the two sides therefore differ by a
+quantity of that order only, which is small as soon as the power dominates; for the count it is the difference of
+\cref{cor:mu-jump}. If $\Psi$ is \emph{odd} $(\Psi\mapsto-\Psi$ under conjugation, as $\sin$ of a multiple of the
+angle$)$ or depends on the sheet, the two values differ by about $2\abs\Psi$, at any distance from the set. This is
+a first-order estimate and not a bound; \cref{obs:mirror} measures it.
+\end{remark}
+
+So the cuts of the principal rule do run to infinity, in the orbit; in a picture they do so only under a
+colouring that is odd in the angle. The same symmetry acts on the real axis: for real $p$ every pointwise rule of this
+paper satisfies $z_n(\conj c)=\conj{z_n(c)}$, which hides the edge of the chart $\gamma=\Log c$ from an even colouring.
+
+\begin{observation}[the mirror, measured]\label{obs:mirror}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item On scene A the identity $z^{-}=\conj{z^{+}}+2\ii\Im c$ holds across the seams of the principal rule to
+      \res{E9.mirror.err}.
+\item For $p=5/2$ the jump of $\mu$ across the seam of level $2$ is \res{E1.far.jump.near} at $\abs c=1.5$ and
+      \res{E1.far.jump.far} at $\abs c=100$, and \cref{cor:mu-jump} with no free parameter agrees with the measurement
+      to two digits over these eleven orders of magnitude. For $p=\gold$ the exponent $1-p^{2}$ is only $-1.62$, and the
+      seam of level $2$ stays visible to the edge of a window of width $4$.
+\item Scene A under the principal rule has \res{E3.A.principal.seam} seam edges between escaping pixels, of which
+      \res{E3.A.principal.resolved} lie in the resolved part of the picture, and the escape count shows
+      \res{E3.A.principal.seen} of those.
+\item Cut edges of scene A under the principal rule, by colouring: escape count \res{E9.A.count.principal}, relief
+      shading \res{E9.A.relief.principal}, even stripes \res{E9.A.evenstripes.principal}, even sheet colouring
+      \res{E9.A.evensheet.principal}, symmetric bounded trap \res{E9.A.trap.principal}; odd stripes
+      \res{E9.A.oddstripes.principal}, signed sheet colouring \res{E9.A.sheet.principal}.
+\item Of the exterior pixel edges across the negative real axis, \res{E1.axis.52.cut} of \res{E1.axis.52.all} are
+      cut edges for $p=5/2$, and \res{E1.axis.cx.cut} of \res{E1.axis.cx.all} for $p=2+0.3\,\ii$, which has no mirror.
+\end{enumerate}
+\end{observation}
+
+\subsection{Complex exponents}\label{sec:complex-principal}
+
+For $p=p_1+\ii p_2$ with $p_2\ne0$,
+\[
+  \abs{\ee^{pw}}=\ee^{p_1\rho-p_2\Theta},
+\]
+so the sheet index enters the modulus. Under the principal rule $\Theta=\Arg z$ jumps by $2\pi$ across the cut and
+the modulus of the power jumps by the factor $\ee^{2\pi p_2}$: about $6.6$ for $p=2+0.3\,\ii$ and $535$ for $p=2+\ii$.
+\Cref{prop:mirror}(a) fails, because $\Pow(\conj z,p)=\conj{\Pow(z,\conj p)}$, and every seam shows in the escape count.
+Where the power is the larger term, $z_m$ is close to a value of $c^{\,q}$ with $q=p^{\,m-1}$, and a seam of level $m$
+follows $\Im(q\Log c)\equiv\pi\pmod{2\pi}$: a logarithmic spiral about the origin,
+\begin{equation}\label{eq:spiral-slope}
+  \frac{\dd\arg c}{\dd\ln\abs c}=-\frac{\Im q}{\Re q}.
+\end{equation}
+The growth of $\rho_n$ per level is $\Re p\cdot\rho-\Im p\cdot\theta$ with the wrapped angle, close to $\Re p$ and not
+$\abs p$; the count \eqref{eq:mu} with $\ln\abs p$ then has a step at the edge of every escape band, and the count
+$n-\ln(\rho_n/\rho_{\mathrm{esc}})/\ln(\rho_n/\rho_{n-1})$ has none.
+
+\begin{observation}\label{obs:complex-principal}
+On the $c$-plane window of width $4$ the principal rule has \res{E7.cx03.principal} cut edges for
+$p=2+0.3\,\ii$ and \res{E7.cx1.principal} for $p=2+\ii$, against \res{E3.A.principal.cut} for $p=5/2$. For $p=2+\ii$
+the slopes \eqref{eq:spiral-slope} at the levels $3$ and $4$ are $-4/3$ and $-11/2$; fits on a window near the set give
+\res{F2.slope3} and \res{F2.slope4}. The step of the count at a band edge is \res{F2.step.before} with $\ln\abs p$
+and \res{F2.step.after} with the ratio form $(\abs c=10)$.
+\end{observation}

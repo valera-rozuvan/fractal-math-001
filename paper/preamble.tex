@@ -1,0 +1,110 @@
+% Packages, theorem environments and macros of the paper.
+% Compiles under pdfLaTeX (the engine the paper is checked with) and under XeTeX (tectonic).
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[a4paper,left=27mm,right=27mm,top=27mm,bottom=30mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs,array,tabularx,multirow}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.markings,patterns,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,
+            pdftitle={Sheet dynamics},pdfauthor={Valera Rozuvan}]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\definecolor{linkblue}{HTML}{1757AC}
+\definecolor{cblue}{HTML}{257DE0}
+\definecolor{corange}{HTML}{F47230}
+\definecolor{caqua}{HTML}{00B894}
+\definecolor{cink}{HTML}{191919}
+\definecolor{cgrey}{HTML}{666666}
+\definecolor{cgrid}{HTML}{E6E6E6}
+
+\graphicspath{{figures/}}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\numberwithin{equation}{section}
+\allowdisplaybreaks[1]
+\emergencystretch=1.5em
+
+% ---------------------------------------------------------------- statements
+% Theorem, Proposition, Lemma, Corollary: proved in the text.
+% Observation: a numerical result of the accompanying notebook.
+% Conjecture, Question: supported but not established, or open.
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{observation}{Observation}{Observations}
+\crefname{question}{Question}{Questions}
+\crefname{conjecture}{Conjecture}{Conjectures}
+
+% ---------------------------------------------------------------- results
+% Every measured number of the paper is \res{key}; the keys are defined in
+% generated/numbers.tex, which scripts/gen_numbers.py writes from ../results/*.json.
+\makeatletter
+\newcommand{\resdef}[2]{\expandafter\gdef\csname res@#1\endcsname{#2}}
+\newcommand{\res}[1]{%
+  \ifcsname res@#1\endcsname\csname res@#1\endcsname
+  \else\PackageError{paper}{Unknown result key '#1'}{Add it to scripts/gen_numbers.py}\textbf{[#1?]}\fi}
+\makeatother
+
+% ---------------------------------------------------------------- notation
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\Cstar}{\mathbb{C}^{*}}
+\newcommand{\Rneg}{\mathbb{R}^{-}}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\DeclareMathOperator{\Log}{Log}
+\DeclareMathOperator{\Arg}{Arg}
+\DeclareMathOperator{\Pow}{Pow}
+\DeclareMathOperator{\fract}{fract}
+\DeclareMathOperator{\wrap}{wrap}
+\DeclareMathOperator{\round}{round}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\DE}{DE}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\conj}[1]{\overline{#1}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\bigabs}[1]{\bigl\lvert #1\bigr\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\cstar}{c^{*}}
+\newcommand{\rout}{R_{p}}
+\newcommand{\Mall}{M_{\mathrm{all}}}
+\newcommand{\Msome}{M_{\mathrm{some}}}
+\newcommand{\gold}{\varphi}
+\newcommand{\plastic}{\varrho}
+\newcommand{\code}[1]{\nolinkurl{#1}}

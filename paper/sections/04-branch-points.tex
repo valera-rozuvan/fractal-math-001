@@ -1,0 +1,264 @@
+\section{Branch points}\label{sec:branch-points}
+
+\Cref{thm:no-seam} disposes of the seams far out. This section shows why they cannot be disposed of altogether: the
+zeros of the functions $z_n$ are branch points of the orbit, the first of them are explicit, and a branch point is
+not a matter of how a branch is chosen.
+
+\subsection{The first centres}
+
+On the unrolled plane the first two levels are entire functions of $\gamma$:
+\[
+  z_1=\ee^{\gamma},\qquad z_2=\ee^{p\gamma}+\ee^{\gamma}.
+\]
+From level $3$ on, $z_n$ involves a logarithm of $z_{n-1}$ and is no longer single valued.
+
+\begin{proposition}[centres of level $2$]\label{prop:level2}
+The zeros of $z_2$ are the points
+\[
+  \gamma_j=\frac{(2j+1)\pi\ii}{p-1}\qquad(j\in\ZZ),
+\]
+all on the line $\Re\gamma=0$, and each of them is simple. Sheet $0$ contains those with $-(p-1)<2j+1\le p-1$: none
+for $1<p<2$, the single point $\gamma=\pi\ii$, $c=-1$, for $p=2$, and at least the pair $c=\ee^{\pm\ii\pi/(p-1)}$ for
+$p>2$.
+\end{proposition}
+
+\begin{proof}
+$z_2=\ee^{\gamma}(\ee^{(p-1)\gamma}+1)$ vanishes where $\ee^{(p-1)\gamma}=-1$, and there
+$z_2'=\ee^{\gamma}(p\,\ee^{(p-1)\gamma}+1)=(1-p)\ee^{\gamma}\ne0$.
+\end{proof}
+
+For $p=5/2$ the principal sheet holds the two centres $c=\ee^{\pm2\pi\ii/3}$. For $p=\gold$ the first centres are
+at $\arg c=\pm291^{\circ}$, on the neighbouring sheets; under the principal rule the principal sheet was found to
+have no centre at the levels $3$ and $4$ either.
+
+\subsection{Monodromy}
+
+\begin{theorem}[monodromy of a centre]\label{thm:monodromy}
+Let $U$ be a disc in the $\gamma$-plane and $w_1,\dots,w_{m-1}$ holomorphic functions on $U$ that satisfy
+\eqref{eq:branched-orbit}. Suppose that $z_m=\ee^{pw_{m-1}}+\ee^{\gamma}$ has a zero of order $\nu\ge1$ at
+$\gamma_*\in U$ and no other zero in $U$ $($for $m=2$ this is \cref{prop:level2} with $\nu=1)$. Continue the branched
+orbit along a loop in $U\setminus\{\gamma_*\}$ that winds once around $\gamma_*$. Then
+\begin{equation}\label{eq:monodromy}
+  \Delta w_j=0\ \ (j<m),\qquad \Delta w_m=2\pi\ii\,\nu,\qquad
+  \Delta z_{m+1}=\bigl(\ee^{2\pi\ii p\nu}-1\bigr)\,z_m^{\,p},
+\end{equation}
+where $z_m^{\,p}=\ee^{pw_m}$ is the power at the start of the loop. After $k$ turns the change of $z_{m+1}$ is
+$(\ee^{2\pi\ii p\nu k}-1)\,z_m^{\,p}$.
+\end{theorem}
+
+\begin{proof}
+The functions $w_j$, $j<m$, are single valued on $U$. A continuous logarithm $w_m$ of $z_m$ along the loop changes
+by $2\pi\ii$ times the winding number of $z_m$ about $0$, which is $\nu$ by the argument principle. Then
+$\ee^{pw_m}$ is multiplied by $\ee^{2\pi\ii p\nu}$ and $z_{m+1}=\ee^{pw_m}+c$ changes as stated.
+\end{proof}
+
+A centre is thus a branch point of $\log z_m$ for every exponent, and it becomes a branch point of the orbit
+exactly when $\ee^{2\pi\ii p\nu}\ne1$. For $p=a/b$ in lowest terms and $\nu=1$ the orbit returns after $b$ turns; for
+irrational $p$ it never returns, and it comes closest after the numbers of turns $k$ for which $pk$ is nearly an
+integer, the denominators of the convergents of $p$.
+
+\begin{theorem}[no branch-consistent picture]\label{thm:impossible}
+Let $p>1$ be real and not an integer.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \emph{Along a path.} Let $\sigma\colon[0,1]\to\CC$ be a path of parameters $\gamma$ and $(w_n^{0})_{n\le N}$ a
+      branched orbit of $\sigma(0)$ up to level $N$. There is at most one continuous family $(w_n(t))_{n\le N}$ of branched
+      orbits of $\sigma(t)$ that starts with it, and it exists on $[0,1]$ unless some $z_n(t)$, $n\le N$, reaches zero.
+\item \emph{Around the origin of the $c$-plane.} On no punctured neighbourhood of $c=0$ is there a continuous
+      function $Z_2$ such that $Z_2(c)-c$ is a value of $c^{p}$ for every $c$.
+\item \emph{Around a centre of level $2$.} On no punctured neighbourhood of a point $\gamma_j$ of
+      \cref{prop:level2} is there a continuous function $Z_3$ such that $Z_3(\gamma)-\ee^{\gamma}$ is a value of
+      $z_2(\gamma)^{p}$ for every $\gamma$.
+\end{enumerate}
+Consequently no branch rule for $z\mapsto z^{p}+c$ is continuous on a punctured neighbourhood of $c=0$, and none with
+$w_1=\gamma$ is continuous on a punctured neighbourhood of a point $\gamma_j$: its $z_2$, respectively $z_3$, is
+discontinuous somewhere on every small circle around the point.
+\end{theorem}
+
+\begin{proof}
+(a) Given $w_n(t)$, the function $w_{n+1}(t)$ must be a continuous logarithm of the continuous path
+$\ee^{pw_n(t)}+\ee^{\sigma(t)}$ with a prescribed initial value; such a logarithm is unique, and it exists as long as
+the path avoids zero.
+
+(b) Suppose $Z_2$ exists and put $h(c)=Z_2(c)-c$, so that $\abs{h(c)}=\abs c^{p}$. Along the circle
+$c=r\ee^{\ii\theta}$, $0\le\theta\le2\pi$, let $\phi(\theta)$ be a continuous argument of $h$. Every value of
+$c^{p}$ has an argument in $p\,\theta+2\pi(p\ZZ+\ZZ)$, so $\phi(\theta)-p\,\theta$ is a continuous function with
+values in a countable set and is constant. Hence $\phi(2\pi)-\phi(0)=2\pi p$, while $h$ returns to its value, which
+requires $\phi(2\pi)-\phi(0)\in2\pi\ZZ$.
+
+(c) The same argument on a small circle around $\gamma_j$: $z_2$ has a simple zero there, so a continuous argument
+$\Theta_2$ of $z_2$ gains $2\pi$, the arguments of the values of $z_2^{\,p}$ lie in $p\,\Theta_2+2\pi(p\ZZ+\ZZ)$, and a
+continuous choice gains $2\pi p\notin2\pi\ZZ$.
+\end{proof}
+
+Parts (b) and (c) are instances of \cref{thm:monodromy}; they are stated separately because their hypotheses are
+verified, not assumed. The theorem answers the first question of the introduction in the negative, and it shows
+what the freedom of a rule consists of: a branch can be made continuous along any one path, and on any simply
+connected region that contains no centre; where its discontinuities lie is a choice; that they reach each of these
+points is not. Where they form curves, as they do for every rule considered here, a seam ends at the point.
+
+\begin{proposition}[the jump across a seam]\label{prop:seam-jump}
+Across a seam of level $m$ on which $w_m$ jumps by $2\pi\ii j$,
+\[
+  \abs{\Delta z_{m+1}}=\bigabs{1-\ee^{2\pi\ii pj}}\;\abs{z_m}^{p}.
+\]
+If the seam ends at a centre of level $m$ at which $z_m$ has a simple zero, the jump decreases towards the centre
+like the $p$-th power of the distance.
+\end{proposition}
+
+\begin{proof}
+$z_m$ is continuous across the seam and $z_{m+1}=\ee^{pw_m}+c$. Near a simple zero, $\abs{z_m}$ is comparable to the
+distance.
+\end{proof}
+
+\begin{observation}[monodromy, measured]\label{obs:monodromy}
+A branched orbit was continued along closed loops with a step control that keeps every
+$L_n=w_{n+1}-p\,w_n$ continuous (\cref{sec:continuation}), and checked against a twin in $60$-digit arithmetic.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item On \res{E2.loops.turn} loops around centres of the levels $2$, $3$ and $5$ of $p=5/2$, the levels below $m$ return
+      unchanged, $w_m$ gains $2\pi\ii$ (so $\nu=1$), and $\Delta z_{m+1}$ equals \eqref{eq:monodromy} to
+      \res{E2.loops.err} of $\abs{z_m}^{p}$. On \res{E2.loops.none} loops that enclose no centre the largest relative
+      change of any $z_n$ is \res{E2.loops.none.err}.
+\item The orbit returns after \res{E2.order.52} turns for $p=5/2$ and after \res{E2.order.73} for $p=7/3$. For $p=\gold$
+      it has not returned after \res{E2.order.phi} turns and comes closest at \res{E2.phi.closest} turns, which are
+      Fibonacci numbers (\cref{fig:monodromy}, left).
+\item For the integer exponents $2$ and $3$ the same loops give $\Delta w_m=2\pi\ii$ and return every $z_n$ to rounding.
+\item A branch continued on a disc of radius $0.12$ around the centre $\gamma_0=2\pi\ii/3$ of $p=5/2$, slit along a
+      chosen direction, has its only seam along the slit; turning the slit moves the seam with it. Across the seam
+      $\abs{\Delta z_3}=\abs{1-\ee^{2\pi\ii p}}\abs{z_2}^{p}$ to \res{E2.moved.err} on \res{E2.moved.rings} circles, with a decay
+      exponent between \res{E2.moved.exp.lo} and \res{E2.moved.exp.hi} against the predicted $5/2$. The jump of the
+      smooth count across it is at most \res{E2.moved.mu}, below the threshold of the cut-edge metric: a seam near its
+      centre is invisible in the escape count.
+\end{enumerate}
+\end{observation}
+
+\begin{figure}[t]
+\centering
+\input{tikz/chart-monodromy}
+\caption{Monodromy. \emph{Left:} the change of $z_3$ after $k$ whole turns around a centre of level $2$, in units of
+$\abs{z_2}^{p}$; it is $\abs{\ee^{2\pi\ii pk}-1}$, which vanishes at multiples of $b$ for $p=a/b$ and never for
+$p=\gold$. \emph{Right:} the number of turns of the circle $\abs c=r$ after which the continued $z_n$ is back at its
+starting value, for $p=5/2$. Far out it is $2^{\,n-1}$ (\cref{prop:circles}); near zero it is $2$ at every level. Data:
+\repofile{results/E2.json}.}
+\label{fig:monodromy}
+\end{figure}
+
+\subsection{Around zero and around infinity}
+
+The two ends of the parameter plane see different monodromy, and the centres are what lies between them.
+
+\begin{proposition}\label{prop:circles}
+Let $p=a/b$ in lowest terms and follow a branched orbit continuously along the circle $\abs c=r$, that is along a
+vertical line of the $\gamma$-plane.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $r<2^{-p/(p-1)}$, then on every branch $\abs{z_n-c}<\abs c$ for all $n\ge2$. Every $z_n$ winds once around zero per
+      turn and is back at its starting value after $b$ turns; $z_2$ is back after no fewer.
+\item If $r>\rout$ and the orbit is the lift, then $z_n$ is back at its starting value after $b^{\,n-1}$ turns, having wound
+      $a^{\,n-1}$ times around zero.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) If $\abs{z_n}<2r$ then $\abs{z_{n+1}-c}=\abs{z_n}^{p}<(2r)^{p}\le r$, and $\abs{z_1}=r$. So $z_n=c\,(1+u_n)$ with
+$\abs{u_n}<1$, a continuous logarithm of $z_n$ along the circle is $\gamma+\Log(1+u_n)$, and it gains $2\pi\ii$ per
+turn plus the change of $\Log(1+u_n)$. Now $u_2=\ee^{(p-1)\gamma}$ and $u_{n+1}=\ee^{pw_n-\gamma}$. After $k$ turns $u_2$
+is multiplied by $\ee^{2\pi\ii pk}$, and if $u_2,\dots,u_n$ have returned then $w_n$ has gained exactly $2\pi\ii k$ and
+$u_{n+1}$ is multiplied by $\ee^{2\pi\ii(p-1)k}=\ee^{2\pi\ii pk}$. Hence all of them have returned when $pk\in\ZZ$, and
+$u_2\ne0$ has returned only then.
+
+(b) By \cref{thm:no-seam} the lift is continuous on the line, so it is the continued orbit. By \cref{thm:sheet-shift}
+below, $w_n(\gamma+2\pi\ii k)=w_n(\gamma)+2\pi\ii\,p^{\,n-1}k$ whenever $p^{\,j}k\in\ZZ$ for $j=1,\dots,n-1$; take
+$k=b^{\,n-1}$.
+\end{proof}
+
+At level $2$ the difference is accounted for exactly: per $b$ turns $z_2$ winds $a$ times on a large circle and $b$
+times on a small one, and the strip between them contains the $a-b$ simple zeros $\gamma_j$ of \cref{prop:level2}.
+At deeper levels the winding numbers $a^{\,n-1}$ and $b^{\,n-1}$ differ by a quantity that grows like $p^{\,n-1}$ per turn,
+and the continued $z_n$ must acquire that many zeros on the way in; but which points they are now depends on the path
+of continuation, because the lower centres are branch points.
+
+\begin{observation}\label{obs:circles}
+For $p=5/2$ on $\abs c=10$ the continued $z_n$ returns after \res{E2.circ.52.far.turns} turns for $n=2,\dots,7$, having
+wound \res{E2.circ.52.far.wind} times; on $\abs c=0.2$ after \res{E2.circ.52.near.turns} turns at every level. For $p=7/3$
+and $n=2,\dots,5$: \res{E2.circ.73.far.turns} turns with the windings \res{E2.circ.73.far.wind} on the large circle, and
+\res{E2.circ.73.near.turns} turns on the small one. For $p=\gold$ there is no return within
+\res{E2.phi.circle.turns} turns. Between the two ends the number of turns changes only at radii where the circle
+passes a centre (\cref{fig:monodromy}, right): for $5/2$ almost only at $\abs c=1$, and every level has the period
+$b$ for $r<\res{E2.near0.52}$ (six levels), well beyond the bound $2^{-5/3}=0.315$ of \cref{prop:circles}(a).
+\end{observation}
+
+\subsection{How many centres, and where}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig-principal-loci}
+\caption{$z^{5/2}+c$ under the principal rule, smooth count, with the loci $z_n\in\Rneg$ of the levels $2$ to $5$
+(red, yellow, green, magenta) drawn where neither neighbouring pixel has escaped by that level. \emph{Left:} the
+window of scene A; dots are the centres of the levels up to $5$. Every locus leaves a centre of its own level; the
+locus of level $2$ leaves $c=\ee^{2\pi\ii/3}$ and runs out towards $72^{\circ}$. \emph{Right:} the same for
+$z^{\gold}+c$, whose level-$2$ centres are not on this sheet: the locus of level $2$ runs into the origin.}
+\label{fig:principal-loci}
+\end{figure}
+
+Beyond level $2$ the centres depend on the rule, since each rule is a different branch of $z_n$.
+
+\begin{observation}[census of centres]\label{obs:centres}
+Centres were located by Newton iteration for $p=5/2$ on the window of scene A, up to level $7$. The method returns
+exactly $2^{\,n-1}$ and $3^{\,n-1}$ zeros of $z_n$ for the integer exponents $2$ and $3$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The principal rule has \res{E2.A.centres} centres there. On a circle of radius $10^{-7}$ around each of them
+      $z_m$ of the centre's own level crosses the negative real axis (\res{E2.A.own} of \res{E2.A.centres}): a cut
+      of the principal rule leaves every centre (\cref{fig:principal-loci}).
+\item The two rules share the two centres of level $2$ and one mirror pair at each further level. At level
+      \res{E2.common.level} the principal rule has \res{E2.common.principal} centres, the lift \res{E2.common.lift}, and
+      \res{E2.common.both} are common to both.
+\item From one level to the next the number of centres grows by a factor of about \res{E2.growth.principal}
+      (principal rule) and \res{E2.growth.lift} (lift) for $p=5/2$, about \res{E2.growth.phi} for $p=\gold$, and
+      \res{E2.growth.two} for the control $p=2$: close to $p$.
+\item The median distance from a boundary pixel of the principal picture to the nearest centre of level at most
+      $n$ falls from \res{E2.acc.first} at $n=\res{E2.acc.first.level}$ to \res{E2.acc.last} at
+      $n=\res{E2.acc.last.level}$, a factor of about $0.6$ per level.
+\end{enumerate}
+\end{observation}
+
+\begin{conjecture}\label{conj:dense}
+For real non-integer $p>1$ and each of the pointwise rules, the centres accumulate at every boundary point of the
+non-escaping set.
+\end{conjecture}
+
+For integer exponents this is classical: the centres of hyperbolic components accumulate on the whole boundary of the
+connectedness locus \cite{douady-hubbard-orsay}. For non-integer exponents the measurements support it to level $7$
+and no further.
+
+\subsection{What a centre is under each rule}
+
+At a centre $z_m=0$ and $z_{m+1}=c$, whatever the rule. What happens next depends on the logarithm that the rule
+assigns to $z_{m+1}$.
+
+\begin{proposition}\label{prop:centre-principal}
+Let $c_*$ be a centre of level $m$ of the principal rule whose orbit $z_1,\dots,z_{m-1}$ avoids the negative real axis.
+Then the orbit of $c_*$ is periodic with period $m$, and a neighbourhood of $c_*$ belongs to the non-escaping set of
+the principal rule.
+\end{proposition}
+
+\begin{proof}
+$z_{m+1}=\Pow(0,p)+c_*=c_*=z_1$. Let $f_c(z)=\Pow(z,p)+c$. For $(c,z)$ near $(c_*,0)$ the first step satisfies
+$\abs{f_c(z)-c}=\abs z^{p}$, and the following $m-1$ steps are holomorphic near the orbit of $c_*$, so
+$\abs{f_c^{\,m}(z)-f_c^{\,m}(0)}\le C\abs z^{p}$. If $\varepsilon$ is so small that $C\varepsilon^{p-1}<\tfrac12$ and $c$ so close
+to $c_*$ that $\abs{f_c^{\,m}(0)}<\varepsilon/2$, the disc $\abs z<\varepsilon$ is mapped into itself by $f_c^{\,m}$, and it
+contains $z_m(c)=f_c^{\,m-1}(c)$ for $c$ close to $c_*$.
+\end{proof}
+
+Under the lift there is no such statement. Near a centre $\gamma_*$ of level $m$, $\abs{X_m}$ is large and
+$w_{m+1}=p\,w_m+\Log(1+X_m)$ is close to $\gamma_0+2\pi\ii k$ with
+$k=-\round\bigl((\Im\gamma_0-p\,\Theta_m)/2\pi\bigr)$. As the direction of approach turns once around the centre,
+$\Theta_m$ sweeps an interval of length $2\pi$ and $k$ takes $\floor p+1$ or $\ceil p+1$ successive values, one in
+each of the sectors into which the seam of level $m$ and the $\floor p$ or $\ceil p$ seams of level $m+1$ divide a
+neighbourhood of the centre. In each sector the orbit continues as the orbit of $c$ on sheet $k$. Unless
+$pk$ is an integer this is not the orbit that returned to the centre.
+
+\begin{observation}\label{obs:centre-lift}
+The lift has \res{E2.lift.centres} centres up to level $7$ on the window of scene A. Around
+\res{E2.lift.escape} of them a circle of radius $10^{-4}$ escapes completely within $28$ levels, and around
+\res{E2.lift.bounded} it stays completely bounded. Under the principal rule a disc around each centre is bounded; its
+radius falls from \res{E2.disc.first} at level $2$ to \res{E2.disc.last} at level $7$.
+\end{observation}

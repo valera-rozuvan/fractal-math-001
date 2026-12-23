@@ -1,0 +1,23 @@
+% Seams against tears on scene W. Points and labels: generated/chart_seams_cuts.tex (from results/F1.json).
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.68\textwidth, height=0.44\textwidth,
+  xmode=log, ymode=log,
+  xmin=5000, xmax=420000, ymin=60, ymax=16000,
+  xtick={10000,30000,100000,300000}, xticklabels={{10{,}000},{30{,}000},{100{,}000},{300{,}000}},
+  ytick={100,300,1000,3000,10000}, yticklabels={100,300,{1{,}000},{3{,}000},{10{,}000}},
+  minor tick style={draw=none},
+  grid=major, grid style={cgrid},
+  axis line style={cgrey}, tick style={cgrey},
+  xlabel={seam edges in use}, ylabel={cut edges},
+  label style={font=\small}, tick label style={font=\footnotesize},
+  legend style={at={(1.03,0.5)}, anchor=west, draw=none, font=\footnotesize, cells={anchor=west}},
+  legend image post style={mark size=2.6pt},
+  clip=false,
+]
+\addlegendimage{only marks, mark=*, draw=cblue, fill=cblue}\addlegendentry{pointwise rule}
+\addlegendimage{only marks, mark=square*, draw=corange, fill=corange}\addlegendentry{propagated over the grid}
+\addlegendimage{only marks, mark=triangle*, draw=caqua, fill=caqua}\addlegendentry{anchored to a reference}
+\input{generated/chart_seams_cuts}
+\end{axis}
+\end{tikzpicture}

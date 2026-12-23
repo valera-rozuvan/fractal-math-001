@@ -1,0 +1,195 @@
+\section{Tetration and the exponential family}\label{sec:tetration}
+
+Tetration, the iteration of $z\mapsto c^{z}$ from $z_0=1$, contains a branch choice as well: $c^{z}=\ee^{\gamma z}$
+requires a logarithm $\gamma$ of $c$. It is nevertheless a different kind of object from $z^{p}+c$, and the difference
+is exactly the one this paper is about.
+
+\subsection{The lift is entire}
+
+\begin{proposition}[tetration on the cover]\label{prop:tetration}
+Let $c=\ee^{\gamma}$, $z_0=1$ and $z_{n+1}=\ee^{\gamma z_n}$. Then
+\begin{equation}\label{eq:tetration-lift}
+  w_1=\gamma,\qquad w_{n+1}=\gamma\,\ee^{w_n}
+\end{equation}
+satisfies $\ee^{w_n}=z_n$ for all $n\ge1$. The map $w\mapsto\gamma\ee^{w}$ is entire, and $w_{n+1}$ depends on $w_n$
+through $z_n=\ee^{w_n}$ alone. Consequently:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item after the choice of $\gamma$ there is no further branch to choose, the lifted orbit is a holomorphic function
+      of $\gamma$ on the whole plane, and there is no seam and no centre;
+\item replacing $\gamma$ by $\gamma+2\pi\ii k$ leaves $z_1=c$ unchanged and multiplies $z_2$ by $\ee^{2\pi\ii kc}$: the strip
+      $k$ of the $\gamma$-plane is the branch $k$ of $c^{z}$, a different parameter of the same family;
+\item if $(z_n)$ is bounded then $(w_n)$ is bounded, $\abs{w_{n+1}}=\abs\gamma\abs{z_n}$: there are no winding orbits.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+$\ee^{w_{n+1}}=\ee^{\gamma z_n}=z_{n+1}$, and $w_1=\gamma$ is a logarithm of $z_1=\ee^{\gamma}$. The rest is read off
+from \eqref{eq:tetration-lift}.
+\end{proof}
+
+Compare the power map, $w_{n+1}=p\,w_n+\Log(1+X_n)$. There a whole turn of $z_n$ becomes $p$ turns of the power, and
+for non-integer $p$ a fraction of a turn is left over. Here a whole turn of $z_n$ changes nothing: the sheet index
+$\round(\Im w_n/2\pi)$ can be read off at every level (in exponential dynamics the resulting sequence is the
+external address of the orbit) and it may be astronomically large, but it is never used. This is the first of the
+three clauses announced in the introduction: \emph{the sheet index does harm only where the map feeds it back
+through a multiplication by a non-integer}. Tetration does not, so the first three questions of the introduction do
+not arise for it. The negative real axis of a $c$-plane picture of tetration is the edge of the chart $c=\ee^{\gamma}$,
+not a cut of the dynamics.
+
+Since $w_{n+1}=\gamma z_n$, a large negative $\Re w_n$ means $z_n\approx0$ and then $z_{n+1}\approx1=z_0$: the orbit
+starts again. An orbit that swings far out is thus either gone $(\Re w_n\gg0)$ or \emph{captured} in a cycle of
+period $n+1$.
+
+\begin{observation}\label{obs:tetration}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The kernel \eqref{eq:tetration-lift} with $\gamma=\Log c$ gives the escape level of the usual principal-branch
+      iteration $z\mapsto\exp(z\Log c)$ on all but \res{E7.e1.diff} of \res{E7.e1.pixels} pixels of scene D, and of a
+      reference with multiple precision at \res{E7.mp.same} of \res{E7.mp.points} points on five strips.
+\item On \res{E7.prec.strips} strips and \res{E7.prec.pixels} pixels, at $400$ levels in double precision,
+      \res{E7.prec.flagged} pixels need the phase of a $w_n$ whose imaginary part has outgrown the mantissa, although
+      the sheet index reaches \res{E7.prec.maxk}.
+\item Of the \res{E7.capture.all} pixels captured before level $64$, \res{E7.capture.ok} have a cycle of period $n+1$.
+\item Across the negative real axis of the $c$-plane the class of the two neighbouring pixels differs on
+      \res{E7.seam.k1} of \res{E7.seam.pairs} pairs for the branches $k=\pm1$ and on \res{E7.seam.k0} for $k=0$: the
+      principal branch is mirror symmetric, the others are not.
+\end{enumerate}
+\end{observation}
+
+\subsection{The same family in a third chart}
+
+\begin{proposition}\label{prop:kappa}
+Let $\kappa$ be a logarithm of $\gamma$ and $E_\kappa(v)=\ee^{v}+\kappa$. Then the lifted orbit of tetration is
+\[
+  w_n=E_\kappa^{\,n}(\kappa)-\kappa\qquad(n\ge1),
+\]
+the orbit of the singular value $\kappa$ of $E_\kappa$, shifted by $\kappa$. Tetration escapes at level $n$
+$(\Re w_n>\rho_{\mathrm{esc}})$ if and only if $\Re E_\kappa^{\,n}(\kappa)>\rho_{\mathrm{esc}}+\Re\kappa$.
+\end{proposition}
+
+\begin{proof}
+With $v_n=w_n+\kappa$: $v_1=\gamma+\kappa=\ee^{\kappa}+\kappa=E_\kappa(\kappa)$ and
+$v_{n+1}=\gamma\,\ee^{w_n}+\kappa=\ee^{w_n+\kappa}+\kappa=E_\kappa(v_n)$.
+\end{proof}
+
+So the parameter plane of tetration \emph{is} the parameter plane of the exponential family
+$v\mapsto\ee^{v}+\kappa$ \cite{baker-rippon-exp,devaney}, seen through the charts
+\[
+  \kappa\ \longmapsto\ \gamma=\ee^{\kappa}\ \longmapsto\ c=\ee^{\gamma}=\exp(\exp\kappa).
+\]
+One period $-\pi<\Im\kappa\le\pi$ of the $\kappa$-plane is the whole $\gamma$-plane, and the curves
+$\Im\ee^{\kappa}=(2k+1)\pi$ divide it into the branches of $c^{z}$; the $c$-plane picture of the principal branch is
+the image of the region $\abs{\Im\ee^{\kappa}}<\pi$. This answers the fifth question of the introduction. A picture of
+tetration in the $c$-plane and a picture of the exponential family in the $\kappa$-plane are two conformal charts of
+one object. A conformal map preserves shapes and changes sizes and directions, with the local factor
+$\dd c/\dd\kappa=c\gamma$; any small window of one chart therefore has a twin in the other, turned and scaled, and
+the two cannot be told apart by eye. As wholes they differ, because the $c$-plane shows one band of the
+$\kappa$-plane folded twice.
+
+\begin{observation}\label{obs:kappa}
+A kernel that iterates $v\mapsto\ee^{v}+\kappa$ from $\kappa$ and knows nothing of tetration returns the escape
+level of \eqref{eq:tetration-lift} on all but \res{E7.kappa.diff} of \res{E7.kappa.pixels} pixels, with the matched
+test of \cref{prop:kappa}. The principal-branch tetration kernel evaluated at $c=\exp(\exp\kappa)$ returns the
+$\kappa$-picture on all but \res{E7.kappa.in.diff} of the \res{E7.kappa.in.pixels} pixels with
+$\abs{\Im\ee^{\kappa}}<\pi$, and on \res{E7.kappa.out} of the others. For a square window of the $\kappa$-plane about
+$\kappa_0=0.66+1.46\,\ii$ and its linear image in the $c$-plane, the share of pixels in calm neighbourhoods whose
+class differs falls from \res{E7.side.large} at a side of $1.6$ to \res{E7.side.small} at a side of $0.0125$.
+\end{observation}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig-tetration}
+\caption{Tetration in three charts. Colours inside: the period of the attracting cycle (cream $1$, plum $2$, blue
+$3$, teal $4$), darker where it attracts more strongly; grey: no cycle found; yellow to brown: escape. \emph{Top:}
+the $\gamma$-plane, strips $k=-2,\dots,2$, with $\Im\gamma$ running to the right; dotted lines separate the strips. The
+region of period $1$, $\gamma=t\ee^{-t}$ with $\abs t<1$, lies in the principal strip. \emph{Bottom left:} one period
+of the $\kappa$-plane, $\kappa=\log\gamma$, the parameter plane of $\ee^{v}+\kappa$; the white curves
+$\Im\ee^{\kappa}=(2k+1)\pi$ separate the branches of $c^{z}$. \emph{Bottom right:} the $c$-plane of the principal branch
+$($scene D$)$.}
+\label{fig:tetration}
+\end{figure}
+
+\subsection{The convergent tower lives on one branch}
+
+\begin{proposition}\label{prop:shell-thron}
+The map $z\mapsto\ee^{\gamma z}$ has an attracting fixed point if and only if $\gamma=t\,\ee^{-t}$ with $\abs t<1$, and
+$t$ is its multiplier \cite{shell,baker-rippon-convergence}. On this region $\abs{\Im\gamma}\le\abs\gamma<\ee<\pi$; the
+exact bound is $\max\abs{\Im\gamma}=\res{c.shell.max}$. Hence the region lies inside the principal strip: no branch
+of $c^{z}$ other than the principal one has an attracting fixed point.
+\end{proposition}
+
+\begin{proof}
+A fixed point $z_*=\ee^{\gamma z_*}$ has the multiplier $t=\gamma z_*$, so $z_*=\ee^{t}$ and $\gamma=t\,\ee^{-t}$;
+conversely this $\gamma$ has the fixed point $\ee^{t}$. Then $\abs\gamma=\abs t\,\ee^{-\Re t}<\ee$. The maximum of the
+harmonic function $\Im(t\,\ee^{-t})$ over the closed disc is attained on the circle, where it is
+$\ee^{-\cos\theta}\sin(\theta-\sin\theta)$.
+\end{proof}
+
+\begin{observation}\label{obs:strips}
+On the strips $k=-2,\dots,2$ the numbers of pixels with an attracting fixed point are
+\res{E7.period1}; the largest $\abs{\Im\gamma}$ of one is \res{E7.period1.maxim}. Neighbouring strips are alike and
+never equal: the vertical autocorrelation of the escaping set is \res{E7.strips.ac} at a lag of one sheet (compare
+\cref{obs:periods}), while the escape level differs between the strips $k$ and $k+1$ on \res{E7.strips.diff0} of the
+pixels at $k=0$ and still on \res{E7.strips.diff39} at $k=39$.
+\end{observation}
+
+\subsection{Complex exponents under the lift}\label{sec:complex-lift}
+
+The power map with a complex exponent lies between the two cases. Its lift feeds the sheet index back through a
+multiplication by $p=p_1+\ii p_2$, and the index now reaches the modulus:
+$\Re(p\,w)=p_1\rho-p_2\Theta$. The definitions, \cref{prop:lift-basic} and \cref{thm:monodromy} hold verbatim, and the
+zeros of $z_2$ are still the simple zeros $\gamma_j=(2j+1)\pi\ii/(p-1)$, which no longer lie on a vertical line. The
+results that used real $p$ change as follows.
+
+\begin{proposition}\label{prop:complex-lift}
+Let $p_2>0$ and consider the lift.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $p_2\Theta_n-p_1\rho_n\to+\infty$ along an orbit, then $z_n\to c$ while $\Theta_n\to+\infty$, with
+      $\Theta_{n+1}=p_1\Theta_n+p_2\rho_n+O(1)$. If $p_2\Theta_n-p_1\rho_n\to-\infty$, the orbit escapes.
+\item Put $\Lambda=(p-1)\gamma$, a logarithm of $c^{\,p-1}$. The centres of level $2$ are $\Lambda=(2j+1)\pi\ii$, and the
+      seams of level $2$ are the half-lines $\Im\Lambda=(2j+1)\pi$, $\Re\Lambda<0$.
+\item Near a centre of level $m$ at which $z_m$ has a simple zero, the seams of level $m+1$ are asymptotic to the
+      logarithmic spirals
+      $p_1\phi+p_2\ln r=\mathrm{const}$ in polar coordinates $(r,\phi)$ about the centre, with the slope
+      $\dd\phi/\dd\ln r=-p_2/p_1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $\abs{\ee^{pw_n}}=\ee^{p_1\rho_n-p_2\Theta_n}\to0$, so $z_{n+1}=\ee^{pw_n}+c\to c$, and
+$\Theta_{n+1}=\Im(p\,w_n)+\Im\Log(1+X_n)$ with the last term in $(-\pi,\pi]$. In the other case
+$\abs{z_{n+1}}\ge\abs{\ee^{pw_n}}-\abs c\to\infty$. (b) $X_1=\ee^{-\Lambda}$; compare \eqref{eq:level2-seam}. (c) Near a
+simple zero of $z_m$, $w_m=\ln r+\ii\phi+C+o(1)$ with a constant $C$, so
+$\arg X_m=-p_1\phi-p_2\ln r+C'+o(1)$; a seam is where this is $\pi$ modulo $2\pi$.
+\end{proof}
+
+By (a) a complex exponent has, in place of the winding class, a class of orbits whose projection converges to the
+point $c$ while their sheet index grows like $p_1^{\,n}$. By (b) the trapped band of \cref{prop:small-c} is tilted: for
+$\Re\Lambda\ll0$ the orbit is trapped for $\abs{\Im\Lambda}<\pi$, converges to $c$ above the band and escapes below it.
+Since $\Im\Lambda=(p_1-1)\arg c+p_2\ln\abs c$, the escaping region is a spiral arm that reaches the origin of the
+$c$-plane: for $p_1=2$ a share $p_2\abs{\ln r}/2\pi$ of the circle $\abs c=r$ escapes, and the whole circle once
+$r<\ee^{-2\pi/p_2}$. On the sheets of $\gamma$ the factor $\ee^{-2\pi p_2k}$ in $\abs{c^{\,p}}$ grades the picture from
+all escape (sheets below $0$) to all stuck (sheets above).
+
+\begin{observation}[complex exponents]\label{obs:complex-lift}
+For $p=2+0.3\,\ii$ and $p=2+\ii$ on the $c$-plane window of width $4$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item under the lift \res{E7.cx03.stuck} and \res{E7.cx1.stuck} of the window is the class of
+      \cref{prop:complex-lift}(a); of the \res{E7.cx03.runaway} pixels of the first exponent that do not escape and
+      whose angle has run away, \res{E7.cx03.atc} have $z_N=c$ to $10^{-9}$;
+\item for $\Re\Lambda<-2$ the class read from $\Im\Lambda$ alone is wrong on \res{E7.cx03.band.wrong} of
+      \res{E7.cx03.band.pixels} pixels $(2+0.3\,\ii)$;
+\item the escaping share is \res{E7.cx03.esc.principal}, \res{E7.cx03.esc.lift}, \res{E7.cx03.esc.c} under the principal
+      rule, the lift and the $c$-anchored rule for $2+0.3\,\ii$, and \res{E7.cx1.esc.principal}, \res{E7.cx1.esc.lift},
+      \res{E7.cx1.esc.c} for $2+\ii$;
+\item the slopes of the seams of level $3$ around the centre of level $2$, fitted over ten $\ee$-folds of the radius,
+      are within \res{E7.spiral.dev} of $-p_2/p_1$ for \res{E7.spiral.cases} complex exponents and for $p=5/2$, where
+      the slope is $0$.
+\end{enumerate}
+\end{observation}
+
+For a picture of a complex exponent the lift is therefore the wrong rule: two fifths of the usual window is one flat
+class. The principal rule and the $c$-anchored rule keep the angle bounded and draw a torn relative of the Multibrot
+set, with cuts that \cref{thm:impossible} does not allow to be removed and that no mirror hides
+(\cref{sec:complex-principal}; \cref{fig:gallery}, fourth panel). The $c$-anchored rule retains its structure: the
+orbit of $z/c$ is periodic in $\gamma$ with the complex period $2\pi\ii/(p-1)$, but the escape test is on
+$\abs z=\abs c\abs{z/c}$, and since the period has a real part the picture itself is not periodic.

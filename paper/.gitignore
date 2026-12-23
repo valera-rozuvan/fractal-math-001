@@ -1,0 +1,16 @@
+# derived by build.sh; everything here can be deleted and rebuilt
+build/
+generated/
+.venv/
+.cache/
+.tools/
+__pycache__/
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz

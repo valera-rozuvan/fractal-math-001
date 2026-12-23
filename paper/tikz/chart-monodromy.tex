@@ -1,0 +1,40 @@
+% Monodromy. Data: generated/data/monodromy_turns.dat, monodromy_stairs.dat (from results/E2.json).
+\begin{tikzpicture}
+\begin{axis}[
+  name=left, width=0.52\textwidth, height=0.36\textwidth,
+  xmin=0, xmax=35, ymin=-0.1, ymax=2.25,
+  xlabel={whole turns $k$ around a centre of level $2$}, ylabel={$\abs{\Delta z_3}/\abs{z_2}^{p}$},
+  label style={font=\small}, tick label style={font=\footnotesize},
+  grid=major, grid style={cgrid}, axis line style={cgrey}, tick style={cgrey},
+  legend style={at={(0.98,0.5)}, anchor=east, draw=none, fill=white, fill opacity=0.85, text opacity=1, font=\footnotesize},
+  unbounded coords=jump,
+]
+\addplot[cblue, mark=*, mark size=1.4pt] table[x=k, y=v52]{generated/data/monodromy_turns.dat};
+\addlegendentry{$p=5/2$}
+\addplot[corange, mark=square*, mark size=1.4pt] table[x=k, y=v73]{generated/data/monodromy_turns.dat};
+\addlegendentry{$p=7/3$}
+\addplot[caqua, mark=triangle*, mark size=1.6pt] table[x=k, y=vphi]{generated/data/monodromy_turns.dat};
+\addlegendentry{$p=\gold$}
+\end{axis}
+\begin{axis}[
+  at={(left.east)}, anchor=west, xshift=1.55cm,
+  width=0.46\textwidth, height=0.36\textwidth,
+  xmode=log, ymode=log, log basis y=2,
+  xmin=0.2, xmax=4, ymin=1.6, ymax=45,
+  xtick={0.2,0.5,1,2,4}, xticklabels={0.2,0.5,1,2,4},
+  ytick={2,4,8,16,32}, yticklabels={2,4,8,16,32},
+  xlabel={radius $\abs c$ of the circle}, ylabel={turns until $z_n$ is back},
+  label style={font=\small}, tick label style={font=\footnotesize},
+  grid=major, grid style={cgrid}, axis line style={cgrey}, tick style={cgrey},
+  legend style={at={(0.03,0.97)}, anchor=north west, draw=none, fill=white, fill opacity=0.85, text opacity=1, font=\footnotesize},
+]
+\addplot[const plot, cblue, line width=0.9pt] table[x=r, y=z3]{generated/data/monodromy_stairs.dat};
+\addlegendentry{$z_3$}
+\addplot[const plot, corange, line width=0.9pt] table[x=r, y=z4]{generated/data/monodromy_stairs.dat};
+\addlegendentry{$z_4$}
+\addplot[const plot, caqua, line width=0.9pt] table[x=r, y=z5]{generated/data/monodromy_stairs.dat};
+\addlegendentry{$z_5$}
+\addplot[const plot, cink, line width=0.9pt] table[x=r, y=z6]{generated/data/monodromy_stairs.dat};
+\addlegendentry{$z_6$}
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,173 @@
+\section{Algorithm and pictures}\label{sec:algorithm}
+
+The preceding sections say what cannot be had (\cref{thm:impossible}) and what the available rules draw. This
+section turns them into a procedure: how to iterate, which rule to take, how to colour, and what the result looks
+like.
+
+\subsection{Iterating on the cover}
+
+The state of an orbit is the triple $(\rho,k,t)$ of \cref{sec:horizon}, with $k$ an exact integer.
+\Cref{alg:lift} is one orbit of $z\mapsto z^{a/b}+c$ under each of the three pointwise rules; the rules differ in
+one line.
+
+\begin{algorithm}[t]
+\caption{$z\mapsto z^{a/b}+c$ on the cover, $c=\ee^{\gamma}$, $p=a/b$. Here $\round(x)=\ceil{x-\frac12}$.}
+\label{alg:lift}
+\begin{algorithmic}[1]
+\Require $\gamma$ on any sheet; integers $a>b\ge1$; a rule (lift, principal, or $c$-anchored); a depth $N$
+\State $k_0\gets\round(\Im\gamma/2\pi)$;\quad $t_0\gets\Im\gamma/2\pi-k_0$ \Comment{$\gamma$ lies on sheet $k_0$}
+\State $(\rho,k,t)\gets(\Re\gamma,\;k_0,\;t_0)$;\quad \textbf{if} principal \textbf{then} $k\gets0$ \Comment{$w_1=\gamma$}
+\For{$n=1,2,\dots,N$}
+  \If{$\rho>\rho_{\mathrm{esc}}$} \Return escaped at level $n$, $\mu=n-\ln(\rho/\rho_{\mathrm{esc}})/\ln p$ \EndIf
+  \State $\sigma\gets\operatorname{sign}(k)$;\quad $(q,r)\gets\operatorname{divmod}(a\abs k,\,b)$ \Comment{exact: $p\abs k=q+r/b$}
+  \State $\vartheta\gets\sigma\,r/b+p\,t$ \Comment{the angle of $z^{p}$ in turns, less the integer $\sigma q$}
+  \State $d\gets(\Re\gamma-p\,\rho)+2\pi\ii\,\bigl(t_0-\vartheta-\round(t_0-\vartheta)\bigr)$ \Comment{$d=\log X_n$; $q$ has dropped out}
+  \State $\ell\gets\Log(1+\ee^{d})$ \Comment{$\ell\gets d$ if $\Re d>36$;\ \ $\ell\gets\ee^{d}$ if $\Re d<-36$}
+  \State $\rho\gets p\,\rho+\Re\ell$;\quad $s\gets\vartheta+\Im\ell/2\pi$;\quad $m\gets\round(s)$;\quad $t\gets s-m$
+  \State $k\gets\sigma q+m$ \Comment{the lift keeps the index}
+  \State \textbf{if} principal \textbf{then} $k\gets0$;\quad \textbf{if} $c$-anchored \textbf{then} $k\gets k_0-\round(t-t_0)$
+\EndFor
+\State \Return not escaped
+\end{algorithmic}
+\end{algorithm}
+
+The only logarithm of a step is the principal one in line 8, of a number that is not large. The integer $q$ of
+line 5 may be as large as it likes: it does not enter $d$. For an irrational real exponent line 5 is a fixed-point
+product of $k$ with a multi-limb constant, and for a complex exponent the power is $p\,w$ in full, with
+$\Re(pw)=p_1\rho-p_2\Theta$. A branch that is not pointwise (\cref{sec:continuation}) adds its itinerary
+\eqref{eq:itinerary} in line 10. For tetration the whole procedure is the single line $w\gets\gamma\,\ee^{w}$ in
+double precision (\cref{prop:tetration}).
+
+From the same pass one obtains the fields that a picture needs: the coordinate $B=w_n/p^{\,n-1}$, hence the potential
+and the smooth count (\cref{prop:B}); the derivative \eqref{eq:derivative} and the distance estimate; the angle $t$
+and the sheet index at the last two levels. A texture $g$ of the angle must be continuous where the orbit is, and at
+the edge of an escape band the level $n$ changes by one. We therefore draw it as
+\[
+  (1-\beta)\,g(\Theta_n)+\beta\,g(\Theta_{n-1}),\qquad \beta=n-\mu\in[0,1),
+\]
+which is continuous across band edges because $B$ is.
+
+\begin{observation}[the procedure, checked]\label{obs:listing}
+A plain implementation of \cref{alg:lift} with arbitrary-precision integers, and of \eqref{eq:tetration-lift}, was run
+against the compiled kernels that produced the results of this paper, on random parameters at $200$ levels. The
+escape level agrees on \res{F1.list.same} of \res{F1.list.points} parameters, and the sheet index at the last level,
+compared modulo $2^{60}$, on \res{F1.list.ksame} of \res{F1.list.kpoints}; the largest index has \res{F1.list.digits}
+decimal digits. The largest differences of the smooth count sit on orbits of the principal rule, the $c$-anchored
+rule and tetration that escape after level $90$, where one unit in the last place of the input moves the result as
+much.
+\end{observation}
+
+\subsection{Which rule, which colouring}
+
+No rule is free of seams, and none is low on both counts of \cref{sec:setting}: \cref{fig:seams-cuts} has no point
+in its lower left corner. The rule nearest to that corner gets there by erasing the decorations
+(\cref{obs:propagation}). What can be chosen is where the seams go, which set is drawn, and whether the colouring
+shows the seams. The last is governed by \cref{rem:parity}, and \cref{tab:parity} shows the three cases.
+
+\begin{figure}[t]
+\centering
+\input{tikz/chart-seams-cuts}
+\caption{Seams against tears: every rule scored on scene W, one point per rule (\cref{tab:window}). Horizontal: seam
+edges in use, where the branch changes sheet. Vertical: cut edges, where the smooth count is torn. Filled: more than
+$80\,\%$ of the window escapes; hollow: less. No rule is low on both counts.}
+\label{fig:seams-cuts}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\input{generated/tables/parity}
+\caption{Cut edges of a rendered picture, by colouring and by rule. The colourings of the upper block are even in
+the angle of $z$; those of the lower block are odd, or live on the cover. Compare within a row only: the set of
+eligible edges differs from colouring to colouring. Data: \repofile{results/E9.json}.}
+\label{tab:parity}
+\end{table}
+
+\begin{enumerate}
+\item A colouring that is even in the angle (the count, a relief shading of the potential, stripes $\cos m\theta$, a
+      symmetric bounded orbit trap) hides the cuts of the principal rule, which are mirrors. The seams of the lift
+      and of a continued branch tear the modulus, and the count shows them.
+\item A colouring that is odd in the angle or that lives on the cover (stripes $\sin m\theta$, a colouring by sheet
+      index) shows every cut of every rule. Under it the lift is by far the cleanest picture, and its remaining cut
+      edges lie on the negative real axis, the edge of the chart.
+\item The $c$-anchored rule and the $z$-form of a reference are clean under the count and under a bounded trap, and
+      under nothing else.
+\end{enumerate}
+
+This gives the following choices.
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}X@{}}
+\toprule
+Wanted & Rule & Colouring, and what it shows of the branch\\
+\midrule
+the function continued from infinity & lift, exact index & any; an even one if the negative real axis is not to show.
+   Seam trees inside $\abs c=\rout$, nothing outside\\
+the classical-looking set, without visible tears & principal & even only. Its cuts show next to the set and nowhere
+   else\\
+one picture without sheets & $c$-anchored, in $\lambda=c^{\,p-1}$ & the count, or a bounded trap\\
+a zoom on the body & $z$-form from a bounded reference inside the window & the count. Other decorations: those beyond
+   the old cut are not on this branch\\
+every sheet at once & lift, unrolled or spiral chart & by sheet index\\
+tetration, exponential, circle map & none & interior by the period of the cycle\\
+complex exponent & principal or $c$-anchored & every cut shows; none can be hidden\\
+\bottomrule
+\end{tabularx}
+\end{center}
+An order of propagation is not a default (the picture depends on it), and a twist profile is not a parameter
+(\cref{prop:beltrami}). All pointwise rules and reference forms cost one orbit evaluation per pixel, under a second
+for $1200^{2}$ pixels at $200$ levels on a twelve-core machine; a propagated branch costs five to nine evaluations and
+is sequential.
+
+\subsection{Samples and dither}
+
+Drawing a picture uses the fractional part twice more: as the position of a sample inside a pixel, and as the
+threshold that is added before a colour is rounded to eight bits. The measurements, which are not the subject of
+this paper, are summarised for completeness.
+
+\begin{observation}\label{obs:sampling}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Samples.} On scene A under the lift, against a reference of $256$ samples per pixel, the root mean square
+      error at $16$ samples is \res{E9.samp.grid} for a regular grid, \res{E9.samp.r2} for $R_2$ with a hashed shift
+      per pixel and \res{E9.samp.white} for white jitter; a rank-$1$ lattice of $13$ points has \res{E9.samp.lattice}.
+      On a picture whose branch is drawn by a hash all samplers are equal. A low-discrepancy sequence is not the best
+      choice for a few samples in a pixel: the first $16$ points of $R_2$ occupy fewer than six distinct columns.
+\item \emph{Dither.} For a smooth ramp quantised to eight bits and then blurred over two pixels, the error in units
+      of the last bit is \res{E9.dith.none} without dither, \res{E9.dith.white} with white noise, \res{E9.dith.r2} with
+      a mask made of $R_2$ and \res{E9.dith.blue} with a blue-noise mask.
+\item \emph{Integer add.} The $64$-bit form of $R_1$ is within \res{E9.rob.u64} of the exact sequence at $n=10^{6}$,
+      double precision within \res{E9.rob.f64}, and single precision is off by \res{E9.rob.f32}.
+\end{enumerate}
+\end{observation}
+
+The pictures of this paper use a rank-$1$ lattice with a Fibonacci number of samples, the same pattern in every
+pixel, averaged in linear light, and an $R_2$ dither.
+
+\subsection{Five pictures}
+
+\Cref{fig:gallery} shows five renders, one for each kind of object met in this paper. A caption names the map, the
+rule and the parity of the colouring, because these three decide which seams a picture shows. Interior colours:
+black, trapped; brown, winding; teal, winding with periodic $z_n$; for the entire maps, the colour of the period of
+the cycle.
+
+\begin{figure}[p]
+\centering
+\begin{subfigure}{0.495\textwidth}\includegraphics[width=\linewidth]{gallery-1-silk}\caption{}\end{subfigure}\hfill
+\begin{subfigure}{0.495\textwidth}\includegraphics[width=\linewidth]{gallery-2-nautilus}\caption{}\end{subfigure}\\[4pt]
+\begin{subfigure}{0.495\textwidth}\includegraphics[width=\linewidth]{gallery-3-tower}\caption{}\end{subfigure}\hfill
+\begin{subfigure}{0.495\textwidth}\includegraphics[width=\linewidth]{gallery-4-scales}\caption{}\end{subfigure}\\[4pt]
+\begin{subfigure}{0.495\textwidth}\includegraphics[width=\linewidth]{gallery-5-necklace}\caption{}\end{subfigure}
+\caption{Five renders (full size $3840\times2400$ in the repository, \repofile{renders/}).
+\textbf{(a)} $z^{5/2}+c$, $c$-plane, lift, a colouring by sheet index made even: beyond $\abs c=\rout$ the bands are the
+sheets of $z$ at escape and are continuous; inside, the hard edges are the seams of the lift; the body ends at seams,
+and near the origin the rays $\arg c=\pm120^{\circ}$ divide trapped from winding.
+\textbf{(b)} $z^{\gold}+c$, spiral chart, lift, even stripes: one turn inward is one sheet up; the coast returns on
+every turn, the decorations never; the long smooth arc is the edge of the chart.
+\textbf{(c)} Tetration $c^{z}$, spiral chart over three strips of $\gamma$: no rule and no parity, since nothing is
+chosen; cream is the convergent tower, on the principal branch only.
+\textbf{(d)} $z^{2+\ii}+c$, principal rule, the count: a complex exponent has no mirror, and every arc is a cut,
+bent into a logarithmic spiral; the straight edge is the negative real axis, across which $\abs{c^{\,p}}$ jumps by
+the factor $\ee^{2\pi}$.
+\textbf{(e)} The circle map \eqref{eq:circle} at $K=1$ over two periods of complex $\Omega$: cream is the tongue
+$0/1$, plum the tongue $1/2$; each tongue of the real axis is a pair of discs; the fans are the two ends of the
+cylinder.}
+\label{fig:gallery}
+\end{figure}

@@ -1,0 +1,229 @@
+\section{The structure of the lift}\label{sec:lift-structure}
+
+Outside the circle $\abs c=\rout$ the lift is seam-free (\cref{thm:no-seam}). This section describes what it does
+inside, what its non-escaping set is, and what it costs to compute.
+
+\subsection{Seam trees}
+
+By \eqref{eq:lift-seam} a seam of level $n+1$ is an arc on which $X_n$ is real and below $-1$. Such an arc can end at
+a zero of $z_{n+1}$ $(X_n=-1)$, at a zero of $z_n$ $(X_n=-\infty)$, or on a seam of lower level, across which $X_n$ is
+discontinuous. Read from the centres: at a centre of level $m$ that lies on no seam of lower level and at which
+$z_m$ has a simple zero, one seam of level $m$ arrives; and since $\arg X_m=\Im\gamma-p\,\Theta_m$ turns $p$ times while
+the parameter turns once around the centre, where $\abs{X_m}$ is large, $\floor p$ or $\ceil p$ seams of level $m+1$
+depart. In the computations their far ends are centres of level $m+1$, and so on (\cref{obs:trees}): the seams form
+trees rooted at $c=0$, with the half-lines \eqref{eq:level2-seam} as trunks. Branches also attach to a seam of lower
+level at points that are no centres. The first instance is explicit: just below the trunk
+$\Im\gamma=\pi/(p-1)$ one finds $\arg X_2=-\pi+\eta\,(p-1)(p+1-pR)+O(\eta^{2})$ at the distance $\eta$ from it, with
+$R=\abs{X_1}/(\abs{X_1}-1)$, so a seam of level $3$ leaves the trunk at the point $\Re\gamma=-\ln(p+1)/(p-1)$, where
+$\abs{X_1}=p+1$ and $X_2=-(p+1)^{p+1}/p^{\,p}$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig-seam-tree}
+\caption{One seam tree of the lift of $z^{5/2}+c$ in the unrolled plane (scene W). \emph{Left:} smooth count of the
+lift; brown marks winding parameters. \emph{Middle:} the seams by level ($2$ red, $3$ yellow, $4$ green, $5$ magenta,
+$6$ cyan, deeper white) and the centres of the lift (dots, same colours). The trunk $\Im\gamma=2\pi/3$, $\Re\gamma<0$
+ends at the centre $\gamma_0=2\pi\ii/3$ of level $2$; two seams of level $3$ leave it. \emph{Right:} phase of $z_4$;
+a seam is a jump of hue, a centre a point where all hues meet.}
+\label{fig:seam-tree}
+\end{figure}
+
+\begin{observation}[the trees]\label{obs:trees}
+For $p=5/2$, on a ring around each of the \res{E3.ring.centres} centres of the lift up to level $7$ on the window of
+scene A, exactly one seam of the centre's own level is met at \res{E3.ring.own} centres, and two or three of the next
+level at \res{E3.ring.next} (\cref{fig:seam-tree}). A centre can also be a zero of a deeper level in some of its
+sectors: at $\gamma_0=2\pi\ii/3$ the lift has $w_3=\gamma_0+2\pi\ii k$ with \res{E2.sectors} in the three sectors
+between its seams of the levels $2$ and $3$, and $z_4=c\,(1-\ee^{2\pi\ii pk})$ vanishes where $k$ is even, so that seams
+of level $5$ end there as well.
+\end{observation}
+
+\subsection{The boundary of the lifted set}
+
+\begin{theorem}[dichotomy]\label{thm:dichotomy}
+Let $N$ be a connected open subset of the $\gamma$-plane that meets no seam of the lift at any level, that is
+$X_n(\gamma)\notin(-\infty,-1]$ for all $\gamma\in N$ and all $n\ge1$. Then either every parameter of $N$ escapes or
+none does. In the second case the winding rate $A$ is constant on $N$.
+\end{theorem}
+
+\begin{proof}
+By induction every $w_n$ is holomorphic on $N$. Put $f_n=w_n/p^{\,n-1}$ and $u_n=\Re f_n=\rho_n/p^{\,n-1}$. By
+\cref{prop:B}(a) the harmonic functions $\Im f_n$ converge to $A$ uniformly on $N$. Hence their gradients converge
+locally uniformly, and by the Cauchy--Riemann equations so do the derivatives $f_n'$, to a holomorphic function
+$\Phi$. Fix $\gamma_1\in N$. Integrating along paths in $N$, $f_n(\gamma)-f_n(\gamma_1)$ converges for every
+$\gamma\in N$ to a limit $F(\gamma)$, which is holomorphic with $F'=\Phi$ and $F(\gamma_1)=0$; it does not depend on the
+path because each $f_n$ is single valued. Let $h=\Re F$, so that
+\begin{equation}\label{eq:dichotomy}
+  u_n(\gamma)=u_n(\gamma_1)+h(\gamma)+o(1)\qquad(n\to\infty).
+\end{equation}
+
+For a parameter that escapes, $u_n\to G>0$. For one that does not, $\limsup u_n=0$: on the one hand $\rho_n$ is
+bounded above; on the other hand, if $\abs{z_n}^{p}\le\abs c/2$ then $\abs{z_{n+1}}\ge\abs c/2$, so $\rho_n$ is bounded
+below along a subsequence.
+
+Suppose $\gamma_1$ does not escape. Taking the upper limit in \eqref{eq:dichotomy} gives
+$\limsup u_n(\gamma)=h(\gamma)$ for all $\gamma\in N$, so $h\ge0$ on $N$ and $h(\gamma_1)=0$. By the minimum principle
+$h\equiv0$, and no parameter of $N$ escapes, since one that did would have $h=G>0$. Finally $F$ is holomorphic with
+vanishing real part, hence constant, and $A(\gamma)-A(\gamma_1)=\Im F(\gamma)=0$.
+\end{proof}
+
+\begin{corollary}\label{cor:boundary-seams}
+Every boundary point of the non-escaping set of the lift is a limit of seams. On each seam-free component of the
+interior of that set $B=\ii A$ is constant: zero where the orbits are trapped, a non-zero imaginary constant where
+they wind.
+\end{corollary}
+
+The theorem and its corollary hold for every real $p>1$. For an integer exponent they say that the seams of the
+pointwise lift, which are invisible in $z$, accumulate on the whole boundary of the connectedness locus; there the
+potential tends to zero, and the set ends at a coast. For a non-integer exponent the computations show a boundary of
+another kind. Wherever it was examined, the boundary of the lifted set is itself a seam arc, and the potential does
+not tend to zero towards it (\cref{obs:de}: every edge between a trapped and an escaping pixel is a seam edge). The
+lifted set then ends at a \emph{cliff}, an arc across which $G$ jumps from zero to a positive value. A plausible
+reason is that the potential on the escaping side continues across the arc as the potential of the branch that is
+continued across it, and that branch has no cause to stop escaping there. This is also why the distance estimate of
+\cref{prop:de} outlines the decorations of the lifted set and not its body. That the lifted set ends at cliffs is an
+observation, not a consequence of \cref{thm:dichotomy}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig-three-rules}
+\caption{$z^{5/2}+c$ on the window of scene A under the three pointwise rules, coloured by the smooth count (an even
+colouring). \emph{From left:} the principal rule; the lift, with trapped parameters black and winding ones brown;
+the $c$-anchored rule; and the classes of the lift (black trapped, brown winding, blue radial escape) with its seams
+of the levels $2$ to $5$. The principal rule shows two tears where its seams of level $2$ leave the set; the lift has
+no seam outside $\abs c=\rout$ (dashed circle) and ends at straight seams inside; the $c$-anchored rule looks clean
+under this colouring and under no other.}
+\label{fig:three-rules}
+\end{figure}
+
+\begin{observation}[the lift is another picture]\label{obs:lift-picture}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Of scene A, \res{E3.A.lift.esc} escapes under the lift and \res{E3.A.principal.esc} under the principal rule. The
+      lifted set is a trapped part (\res{E3.A.trapped} of the picture) and a winding part (\res{E3.A.winding}), bounded
+      by seams (\cref{fig:three-rules}). Scene B, a zoom on decorations of the principal picture, escapes
+      entirely under the lift.
+\item The lift has \res{E3.A.lift.seam} seam edges between escaping pixels on scene A, nine times fewer than the
+      principal rule (\res{E3.A.principal.seam}). But of its \res{E3.A.lift.resolved} resolved seam edges the escape count
+      shows \res{E3.A.lift.seen}, with a median jump of \res{E3.A.lift.jump}; of the principal rule's
+      \res{E3.A.principal.resolved} it shows \res{E3.A.principal.seen}. \Cref{tab:three-rules} gives the resulting cut
+      edges: the two counts rank the rules in opposite order.
+\item On the winding pixels of scene A the orbit is coherent between neighbouring pixels at every depth: the
+      correlation of the angle of $z_N$ between neighbours is \res{E3.coh.first} at $N=\res{E3.coh.first.level}$ and
+      \res{E3.coh.last} at $N=\res{E3.coh.last.level}$, although the sheet index there has about $79$ decimal digits. The
+      index is one and the same integer on a whole patch and changes only across a seam.
+\end{enumerate}
+\end{observation}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Cut edges of the smooth count} & \multicolumn{3}{c}{Scene A: seams and escaping share}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Rule & A & B & C & seam edges & resolved, seen & escaping\\
+\midrule
+principal & \res{E3.A.principal.cut} & \res{E3.B.principal.cut} & \res{E3.C.principal.cut}
+          & \res{E3.A.principal.seam} & \res{E3.A.principal.seen} of \res{E3.A.principal.resolved} & \res{E3.A.principal.esc}\\
+lift      & \res{E3.A.lift.cut} & \res{E3.B.lift.cut} & \res{E3.C.lift.cut}
+          & \res{E3.A.lift.seam} & \res{E3.A.lift.seen} of \res{E3.A.lift.resolved} & \res{E3.A.lift.esc}\\
+$c$-anchored & \res{E3.A.c.cut} & \res{E3.B.c.cut} & \res{E3.C.c.cut}
+          & \res{E3.A.c.seam} & \res{E3.A.c.seen} of \res{E3.A.c.resolved} & \res{E3.A.c.esc}\\
+\bottomrule
+\end{tabular}
+\caption{The three pointwise rules. Seam edges are counted between escaping pixels, up to level $40$; ``resolved,
+seen'' is the number of seam edges in the resolved part of the picture that the escape count shows as cut edges. Data:
+\repofile{results/E3.json}.}
+\label{tab:three-rules}
+\end{table}
+
+\subsection{The precision horizon and exact sheet arithmetic}\label{sec:horizon}
+
+The lift needs the phase of $X_n=c\,\ee^{-pw_n}$, that is $p\,\Theta_n$ modulo $2\pi$. On a winding orbit
+$\abs{\Theta_n}$ grows like $p^{\,n}$ (\cref{prop:band}), and a floating-point number with a mantissa of $M$ bits holds
+$\Theta_n$ to an absolute accuracy of about $2^{-M}\abs{\Theta_n}$. The phase is therefore lost, to a tolerance
+$\tau$, about
+\begin{equation}\label{eq:horizon}
+  \frac{\ln(\tau\,2^{M})}{\ln p}
+\end{equation}
+levels after the orbit has left the band: $30/\ln p$ levels for double precision and $\tau=10^{-3}$. Orbits that stay
+in the band, and orbits that escape radially before that, are not affected. Past this \emph{horizon} the computed
+orbit is not a blurred version of the true one. It is another orbit, and the picture it gives is as sharp as the
+true one and different from it.
+
+The remedy is to keep the integer of \eqref{eq:sheet-index} as an integer. The state of the orbit is the triple
+\[
+  (\rho_n,\,k_n,\,t_n),\qquad w_n=\rho_n+2\pi\ii\,(k_n+t_n),\qquad k_n\in\ZZ\ \text{exact},\quad t_n\in\bigl(-\tfrac12,\tfrac12\bigr],
+\]
+and the unwrapped angle is never formed as one number. For $p=a/b$ the product $p\,k_n$ is split by integer division,
+\begin{equation}\label{eq:divmod}
+  a\,\abs{k_n}=q\,b+r,\qquad 0\le r<b,
+\end{equation}
+and only $r/b$ enters the phase of $X_n$; the integer $q$ drops out of $\ee^{-pw_n}$ and is carried into $k_{n+1}$
+(\cref{alg:lift}). For an irrational real exponent the product is formed in fixed-point arithmetic with as many bits as
+the depth requires. The index grows by $\log_2p$ bits per level, so the cost is that of a few machine words per pixel.
+
+\begin{observation}[the horizon]\label{obs:horizon}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Against a reference with $60$ digits, the double-precision lift has a phase error above $10^{-3}$ at
+      \res{E3.hor.52.points} of \res{E3.hor.52.grid} grid points for $p=5/2$ and at \res{E3.hor.phi.points} of
+      \res{E3.hor.phi.grid} for $p=\gold$, every one of them a winding orbit. The error appears a median of
+      \res{E3.hor.52.median} levels after the orbit leaves the band for $5/2$ and \res{E3.hor.phi.median} levels for
+      $\gold$; \eqref{eq:horizon} gives $32.7$ and $62.3$ (\cref{fig:horizon}).
+\item With an exact index (rational $p$) or a fixed-point index (irrational $p$) the escape level agrees with an
+      $80$-digit reference at \res{E3.backend.same} of \res{E3.backend.points} points at depths of $70$ to $120$ levels.
+\item For the integer exponents $2$ and $3$, double precision at $200$ levels lets \res{E3.c2.false2} and
+      \res{E3.c2.false3} interior pixels escape; the exact index, none.
+\item On the pixels of scene A that are still winding at $200$ levels, the double-precision orbit equals the exact
+      one on \res{E3.f64.20} of them at level $20$, on \res{E3.f64.30} at level $30$ and on \res{E3.f64.40} at level
+      $40$.
+\item The exact index costs \res{E3.sec.exact}~s for $1200^{2}$ pixels at $200$ levels, against \res{E3.sec.principal}~s
+      for the principal rule in double precision. At level $4000$ the index of $p=5/2$ has \res{E8.kbits} bits.
+\end{enumerate}
+\end{observation}
+
+\begin{figure}[t]
+\centering
+\input{tikz/chart-horizon}
+\caption{The precision horizon of the lift in double precision. Dots with bars: the number of levels between
+leaving the band and the loss of the phase to $10^{-3}$ (median, smallest and largest) for $p=5/2$ and $p=\gold$,
+against \eqref{eq:horizon}, which is $30/\ln p$. Squares: the depth to which double precision can be run blindly for
+any starting angle on the principal sheet, for seven exponents; the dashed curve $28/\ln p$ is the estimate with the
+tolerance at which a pixel is flagged. Data: \repofile{results/E3.json}.}
+\label{fig:horizon}
+\end{figure}
+
+\subsection{The \texorpdfstring{$c$}{c}-anchored rule}\label{sec:c-anchored}
+
+The lift anchors the new logarithm to the power. The alternative is to anchor it to the parameter:
+\begin{equation}\label{eq:c-anchored}
+  w_{n+1}=\gamma+\Log\bigl(1+\ee^{pw_n-\gamma}\bigr),\qquad w_1=\gamma,
+\end{equation}
+the logarithm of $z_{n+1}$ nearest $\gamma$.
+
+\begin{proposition}\label{prop:c-anchored}
+Under the $c$-anchored rule $\zeta_n=z_n/c$ satisfies
+\[
+  \zeta_1=1,\qquad \zeta_{n+1}=\lambda\,\Pow(\zeta_n,p)+1,\qquad \lambda=\ee^{(p-1)\gamma}.
+\]
+Hence the rule depends on $\gamma$ through $\lambda$ only: it is periodic in $\gamma$ with the period $2\pi\ii/(p-1)$, its
+angle satisfies $\abs{\Theta_n-\Im\gamma}\le\pi$ for all $n$, it has no winding orbits and no precision horizon, and its
+seams are the curves $\zeta_n\in\Rneg$.
+\end{proposition}
+
+\begin{proof}
+Put $\omega_n=w_n-\gamma$. Then $\omega_1=0$ and $\omega_{n+1}=\Log(1+\ee^{p\omega_n+(p-1)\gamma})$, a principal
+logarithm, so $\omega_n=\Log\zeta_n$ and $\ee^{p\omega_n}=\Pow(\zeta_n,p)$.
+\end{proof}
+
+The $c$-anchored rule is thus the principal rule of another family, $\zeta\mapsto\lambda\zeta^{p}+1$, in the single
+parameter $\lambda=c^{\,p-1}$; for $p=2$ it is the Mandelbrot set with $\lambda=c$. It has no sheets. Its seams reach
+infinity like those of the principal rule, and across one of them the two values of $\zeta_{n+1}-1$ are reflections
+of each other in the line through the origin with direction $\lambda$, a symmetry that the next step does not
+respect. The escape count nevertheless hides them, by distance, and the picture is symmetric under
+$\lambda\mapsto\conj\lambda$.
+
+\begin{observation}\label{obs:c-anchored}
+At \res{E3.lam.points} random parameters on five sheets, for $p=5/2$, $\gold$ and $7/3$, the shift of $\gamma$ by
+$2\pi\ii/(p-1)$ changes no escape level and changes $\mu$ by at most \res{E3.lam.dmu}. On scene A the rule has
+\res{E3.A.c.cut} cut edges, the fewest of the three rules, and \res{E3.A.c.seam} seam edges between escaping pixels,
+the most (\cref{tab:three-rules}).
+\end{observation}

@@ -1,0 +1,122 @@
+\section{Setting and notation}\label{sec:setting}
+
+\subsection{The cover}
+
+Throughout, $p$ is the exponent. Unless stated otherwise $p$ is real and $p>1$; complex exponents appear in
+\cref{sec:complex-principal,sec:complex-lift}. We write $\Log$ and $\Arg$ for the principal logarithm and argument,
+with $\Arg z\in(-\pi,\pi]$, and
+\[
+  \Pow(z,p)=\exp(p\Log z)
+\]
+for the principal power. The functions $\fract x=x-\floor{x}$, $\round(x)=\ceil{x-\tfrac12}$ and
+$\wrap(\theta)=\theta-2\pi\round(\theta/2\pi)\in(-\pi,\pi]$ will be used freely.
+
+The exponential $\exp\colon\CC\to\Cstar=\CC\setminus\{0\}$ is the universal cover of the punctured plane. A point
+$w\in\CC$ lies over $z=\ee^{w}$, and we write
+\[
+  w=\rho+\ii\Theta,\qquad \rho=\ln\abs z,\qquad \Theta\in\RR .
+\]
+The real number $\Theta$ is an argument of $z$ that is \emph{not} reduced modulo $2\pi$. We split it as
+\begin{equation}\label{eq:sheet-index}
+  \frac{\Theta}{2\pi}=k+t,\qquad k=\round\!\Bigl(\frac{\Theta}{2\pi}\Bigr)\in\ZZ,\qquad t\in\bigl(-\tfrac12,\tfrac12\bigr],
+\end{equation}
+and call $k$ the \emph{sheet index} of $w$. A complex number $z$ stored in the usual way is the pair $(\rho,t)$: the
+integer $k$ has been discarded. For an integer exponent this loses nothing, because $\ee^{pw}$ depends on $\ee^{w}$
+only. For a non-integer exponent
+\begin{equation}\label{eq:power-on-sheet}
+  \ee^{pw}=\Pow(z,p)\,\ee^{2\pi\ii pk},
+\end{equation}
+and the factor $\ee^{2\pi\ii pk}$ depends on $k$ through the fractional part of $pk$. Every result of this paper is
+about that factor.
+
+\begin{figure}[t]
+\centering
+\input{tikz/cover}
+\caption{The cover. \emph{Left:} the plane of $w=\log z$, divided into sheets of height $2\pi$; the band of sheet $0$ is
+shaded. One step of the lifted iteration (\cref{def:lift}) multiplies $w_n$ by $p$, which is exact on the cover, and
+adds one principal logarithm. \emph{Right:} the plane of $z$, where the sheet index is lost and a power needs a cut.}
+\label{fig:cover}
+\end{figure}
+
+The parameter is treated in the same way: $c=\ee^{\gamma}$ with $\gamma\in\CC$. The plane of $\gamma$ is the
+\emph{unrolled parameter plane}; the horizontal strip $(2k-1)\pi<\Im\gamma\le(2k+1)\pi$ is \emph{sheet $k$} of it, and
+$\gamma_0=\Log c$ is the representative of $\gamma$ on sheet $0$. A circle $\abs c=r$ is the vertical line
+$\Re\gamma=\ln r$, climbing one sheet per turn, and $c\to0$ is $\Re\gamma\to-\infty$.
+
+\subsection{Branched orbits and branch rules}
+
+For non-integer $p$ the map $z\mapsto z^{p}+c$ is multivalued, with the values $\ee^{pw}+c$ for the logarithms $w$ of
+$z$. The origin is its branch point, and it is mapped to $c$ on every branch. We therefore study, as for the
+Mandelbrot set, the orbit that starts at $z_1=c$.
+
+\begin{definition}[branched orbit]\label{def:branched-orbit}
+A \emph{branched orbit} of $c\in\Cstar$ is a sequence $(w_n)_{n\ge1}$ in $\CC$ with
+\begin{equation}\label{eq:branched-orbit}
+  \ee^{w_1}=c,\qquad \ee^{w_{n+1}}=\ee^{pw_n}+c\qquad(n\ge1).
+\end{equation}
+Its projection is $z_n=\ee^{w_n}$, and we write $w_n=\rho_n+\ii\Theta_n$ and $\Theta_n/2\pi=k_n+t_n$ as in
+\eqref{eq:sheet-index}. The index $n$ is the \emph{level}.
+\end{definition}
+
+The branched orbits of one parameter form a tree: $w_{n+1}$ may be any logarithm of $z_{n+1}$, and two choices that
+differ by $2\pi\ii j$ lead to values of $z_{n+2}$ that differ by the factor $\ee^{2\pi\ii pj}$ in the power. For
+$p=a/b$ in lowest terms a node has $b$ distinguishable children; for irrational $p$ it has infinitely many, with the
+power dense on a circle. A branched orbit is finite as long as no $z_n$ vanishes; if $z_n=0$ then $z_{n+1}=c$ and
+$w_n$ does not exist.
+
+\begin{definition}[branch rule, seam, centre]\label{def:rule}
+A \emph{branch rule} assigns to each parameter of a region one branched orbit. It is \emph{pointwise} if the orbit
+is a function of the parameter alone, with no reference to neighbouring parameters. A \emph{seam of level $m$} of a
+rule is a curve in the parameter region across which $w_1,\dots,w_{m-1}$ are continuous and $w_m$ jumps by a non-zero
+multiple of $2\pi\ii$. A \emph{centre of level $m$} is a parameter at which $z_m=0$ and $z_j\ne0$ for $j<m$.
+\end{definition}
+
+Across a seam of level $m$ the value $z_m$ itself is continuous; what jumps, by \eqref{eq:power-on-sheet}, is
+$z_{m+1}$. Three pointwise rules recur throughout.
+\begin{itemize}
+\item The \emph{principal rule} is the iteration that every program performs when it stores $z$ as a complex number:
+$z_{n+1}=\Pow(z_n,p)+c$. On the cover, $w_{n+1}=\Log(\ee^{pw_n}+c)$: the sheet index is reset to $0$ at every level.
+\item The \emph{lift} (\cref{sec:lift}) keeps the sheet index and takes every power on the sheet the orbit is on.
+\item The \emph{$c$-anchored rule} (\cref{sec:c-anchored}) chooses for $w_n$ the logarithm nearest $\gamma$.
+\end{itemize}
+Rules that are not pointwise, in which a branch is continued from one parameter to the next, are the subject of
+\cref{sec:continuation}.
+
+\subsection{Escape, pictures and scores}
+
+An orbit has \emph{escaped at level $n$} when $\rho_n>\rho_{\mathrm{esc}}=46$, that is $\abs{z_n}>\ee^{46}\approx10^{20}$,
+for the first time. The \emph{smooth count} is
+\begin{equation}\label{eq:mu}
+  \mu=n-\frac{\ln(\rho_n/\rho_{\mathrm{esc}})}{\ln p}.
+\end{equation}
+\Cref{lem:radii} shows that an orbit is unbounded if and only if it escapes in this sense, on every branch, as soon
+as $\ee^{\rho_{\mathrm{esc}}}$ exceeds the radius $\rout$ defined there, that is for $p\ge1.016$.
+
+A picture is a rule evaluated on a grid of parameters, in one of several charts: the \emph{$c$-plane} (with
+$\gamma=\Log c$, so that one sheet is seen and the negative real axis is the edge of the chart), the unrolled
+$\gamma$-plane, and the charts of \cref{sec:spiral,sec:c-anchored,sec:tetration}. Numerical statements in this paper
+are \emph{Observations}; they refer to the computations of the accompanying repository~\cite{repo}, and most of them
+are made on a small set of fixed scenes:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Scene & Map and chart & Window, depth\\
+\midrule
+A & $z^{5/2}+c$, $c$-plane & centre $0$, width $4$; $200$ levels\\
+B & $z^{5/2}+c$, $c$-plane & centre $-0.15+1.10\,\ii$, width $0.5$; $300$ levels\\
+C & $z^{\gold}+c$, unrolled & $\Re\gamma\in[-2.5,1.5]$, $\Im\gamma\in[-\pi,7\pi]$; $200$ levels\\
+D & tetration $c^{z}$, $c$-plane & centre $0$, width $8$; $200$ levels\\
+W & $z^{5/2}+c$, unrolled & $\Re\gamma\in[-0.75,0.55]$, $\Im\gamma\in[1.35,3.05]$; $200$ levels\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $\gold=(1+\sqrt5)/2$ is the golden ratio. Scenes A to D are $600$ pixels wide; W, a window that holds one seam
+tree of the lift (\cref{fig:seam-tree}), is $600\times785$ pixels.
+
+Two numbers score a picture, and they must be read together. A \emph{seam edge} is a pair of neighbouring pixels
+separated by a seam of the rule; it counts where the branch changes sheet, whether or not the picture shows it. A
+\emph{cut edge} is a pair of neighbouring pixels across which the smooth count is visibly torn: both pixels escape,
+$\mu$ jumps by more than $0.25$, the neighbourhood is otherwise resolved, and the jump persists at twice the
+resolution. The precise definitions and the validation of the cut-edge metric (no false positive on twelve fields
+with integer exponent, a planted step recovered completely) are in \cref{app:metrics}. The cut-edge count is a lower
+bound on the visible damage; it sees the modulus only.
