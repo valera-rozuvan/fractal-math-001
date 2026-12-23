@@ -1,0 +1,9 @@
+# Everything below is generated and comes back with ./setup.sh and ./build.sh.
+# The built site is NOT kept on this branch: deploy.sh commits it to the branch gh-pages.
+book/
+src/notebook/
+src/paper/
+.build/
+.venv/
+__pycache__/
+.DS_Store

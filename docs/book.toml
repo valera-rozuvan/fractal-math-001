@@ -1,0 +1,59 @@
+# mdBook configuration of the docs site. Based on the template in my-book.
+# Reference: https://rust-lang.github.io/mdBook/format/configuration/index.html
+
+[book]
+title = "Sheet dynamics"
+authors = ["Valera Rozuvan"]
+description = "Escape-time fractals of multivalued maps on the universal cover: the notebook, page by page."
+language = "en"
+src = "src"
+
+[build]
+# The built site is ignored by git on this branch. deploy.sh commits it to the branch gh-pages,
+# which GitHub Pages serves ("Settings → Pages → Deploy from a branch → gh-pages → / (root)").
+build-dir = "book"
+# The chapters under src/notebook/ are written by nb2book.py. A chapter that is listed in SUMMARY.md
+# and missing must stop the build, not be replaced by an empty stub.
+create-missing = false
+# No {{#include …}} and no README → index renaming: the chapters are generated, and Python code in
+# them (f-strings, dictionaries) must never be read as an mdBook directive.
+use-default-preprocessors = false
+
+[output.html]
+git-repository-url = "https://github.com/valera-rozuvan/fractal-math-001"
+git-repository-icon = "fab-github"
+
+# GitHub project pages are served under /<repository>/. The 404 page needs this, and serve.mjs
+# takes its URL prefix from it.
+site-url = "/fractal-math-001/"
+
+default-theme = "light"
+preferred-dark-theme = "navy"
+
+# Keep quotes, "--" and "..." as the notebook shows them.
+smart-punctuation = false
+# The notebook has its own numbering (Part 0 to 4, E1 to E9).
+no-section-label = true
+
+# Formulas, collapsed code cells and the layout of outputs. KaTeX itself is loaded by theme/head.hbs.
+additional-css = ["theme/notebook.css"]
+additional-js = ["theme/notebook.js"]
+
+[output.html.print]
+enable = true            # generates print.html, the "Print this book" icon
+
+[output.html.fold]
+enable = false           # sixteen entries: the sidebar shows all of them
+
+[output.html.search]
+enable = true
+limit-results = 30
+use-boolean-and = true
+boost-title = 2
+boost-hierarchy = 1
+boost-paragraph = 1
+expand = true
+heading-split-level = 3
+
+[output.html.playground]
+runnable = false

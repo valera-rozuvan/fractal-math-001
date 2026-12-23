@@ -1,0 +1,3 @@
+# What nb2book.py needs besides the standard library: Pillow, for the image previews.
+# The version is the one that ../jupyter-notebook/requirements.txt pins. setup.sh installs it into .venv.
+pillow==11.3.0

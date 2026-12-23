@@ -1,0 +1,139 @@
+/* Layout of the notebook pages. Loaded through additional-css in book.toml.
+   The class names are the ones nb2book.py writes: nb-math, nb-code, nb-stream, nb-figure, nb-output. */
+
+:root {
+    /* mdBook's text column is 750px. The figures of the notebook are about 1300 pixels wide
+       and many of its tables have six or more columns. */
+    --content-max-width: 980px;
+}
+
+/* --- Formulas ---------------------------------------------------------------------------- */
+
+/* A formula is TeX source until notebook.js has rendered it. Keep the source out of sight
+   meanwhile, but only where scripts run (mdBook sets the class "js" on <html>). */
+html.js .nb-math:not(.nb-done) {
+    visibility: hidden;
+}
+
+/* KaTeX did not load: show the source after all. */
+html.nb-no-katex .nb-math {
+    visibility: visible;
+    font-family: var(--mono-font);
+    font-size: var(--code-font-size);
+}
+
+.nb-math .katex {
+    font-size: 1.1em;
+}
+
+.nb-math.nb-display {
+    display: block;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+/* --- Code cells and library listings: collapsed ------------------------------------------ */
+
+details.nb-code {
+    margin: 0.9em 0;
+}
+
+details.nb-code > summary {
+    padding: 0.3em 0.8em;
+    border-inline-start: 3px solid var(--quote-border);
+    background: var(--quote-bg);
+    font-size: 0.85em;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+details.nb-code > summary:hover {
+    border-inline-start-color: var(--links);
+}
+
+details.nb-code > summary .nb-hint {
+    margin-inline-start: 0.6em;
+    opacity: 0.75;
+    font-style: italic;
+}
+
+details.nb-code > pre {
+    margin-block: 0;
+}
+
+/* The button that notebook.js puts under the page title. */
+.nb-tools {
+    margin: -0.6em 0 1.2em;
+    font-size: 0.85em;
+}
+
+.nb-tools button {
+    padding: 0.25em 0.8em;
+    border: 1px solid var(--quote-border);
+    border-radius: 4px;
+    background: var(--quote-bg);
+    color: var(--fg);
+    font: inherit;
+    cursor: pointer;
+}
+
+.nb-tools button:hover {
+    border-color: var(--links);
+}
+
+/* --- Outputs ----------------------------------------------------------------------------- */
+
+pre.nb-stream {
+    margin: 0.9em 0;
+    padding: 0.7em 0.9em;
+    border-inline-start: 3px solid var(--quote-border);
+    overflow-x: auto;
+    font-family: var(--mono-font);
+    font-size: 0.8em;
+    line-height: 1.4;
+}
+
+pre.nb-stream.nb-stderr,
+pre.nb-stream.nb-error {
+    border-inline-start-color: var(--warning-border);
+}
+
+.nb-figure {
+    margin: 1.3em 0;
+    text-align: center;
+}
+
+.nb-figure a {
+    display: inline-block;
+    line-height: 0;
+}
+
+/* width and height are set on every <img>, so the browser keeps the space free before the
+   picture arrives; these two lines let it shrink with the column. */
+.nb-figure img {
+    max-width: 100%;
+    height: auto;
+}
+
+.nb-output.nb-md {
+    margin: 0.9em 0;
+}
+
+/* The tables of the notebook are dense: many columns, formulas in the cells. */
+.content table {
+    font-size: 0.9em;
+}
+
+.content table td,
+.content table th {
+    padding: 4px 10px;
+}
+
+@media print {
+    .nb-tools {
+        display: none;
+    }
+}
