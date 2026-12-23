@@ -28,7 +28,7 @@ RENDERS = ROOT / "renders"
 
 ORDER = ["P0"] + ["E%d" % i for i in range(1, 10)] + ["F1", "F2"]
 SETUP_TAG = "setup"
-MAX_MB = 40.0
+MAX_MB = 100.0             # raised from 40 on 2026-12-23 (session E9, at the user's request)
 CELL_TIMEOUT = 1800          # seconds per cell
 KERNEL_NAME = "python3"      # resolves to the interpreter that runs this script
 

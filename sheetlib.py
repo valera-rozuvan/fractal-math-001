@@ -5281,3 +5281,1314 @@ def branch_reach(c, p, max_iter=400, n_grid=1024, cap=None):
     branch_reach_kernel(c2, float(fr), int(fr.denominator), int(fr.numerator), int(max_iter), n_grid, cap,
                         out["first_out"], out["all_out"], out["cells"], out["closed"])
     return {key: val.reshape(shape) for key, val in out.items()}
+
+
+# --------------------------------------------------------------------------
+# colour fields of the lift (session E9)
+# --------------------------------------------------------------------------
+# One kernel for everything a picture of z <- z^p + c can be coloured with. It is
+# the exact-index lift of session E3 with
+#   * a RULE for the sheet on which the next power is taken (profile_escape's
+#     index rules): "lift" (the sheet the orbit is on), "principal" (sheet 0),
+#     "c" (the sheet nearest gamma: the c-anchored rule of E3), and optionally an
+#     itinerary on top of the lift (a marched branch of E4, a form of E5);
+#   * the derivative W'_n = dw_n / dgamma, W'_(n+1) = (p W'_n + X_n) / (1 + X_n),
+#     kept as a mantissa and a logarithmic scale so that it cannot overflow;
+#   * the angle one level before the last (tp), because a texture g of the angle
+#     is continuous across the edge of an escape band only as the blend
+#     (1 - f) g(Theta_n) + f g(Theta_(n-1)),  f = n - mu;
+#   * the low 60 bits of the sheet index at the last two levels (klo, kp);
+#   * an orbit trap, and the period of z_n after max_iter (session E6's class of
+#     winding orbits whose z converges).
+
+FIELD_RULES = {"lift": 0, "principal": 1, "c": 2}
+FIELD_TRAPS = {"none": 0, "point": 1, "cross": 2, "circle": 3}
+FIELD_DD_BIG = 1.0e150
+
+
+@njit(cache=True)
+def _limbs_low(mag, n, sign):
+    """sign * mag[0:n] mod 2^60 as a signed int64 (the two lowest limbs)."""
+    v = 0
+    if n >= 1:
+        v = mag[0]
+    if n >= 2:
+        v += mag[1] << LIMB_BITS
+    return sign * v
+
+
+@njit(parallel=True, cache=True, error_model="numpy")
+def lift_fields_kernel(gamma, rule, itin, mode, a, b, pc, n_frac, p_re, p_im, max_iter, q_max, per_tol, n_limbs,
+                       band, trap_mode, trap_re, trap_im,
+                       mu, n_out, nw_out, nu_out, per_out, b_out, db_out, lde_out, ga_out, rho_out, t_out, tp_out,
+                       klo_out, kp_out, trap_out):
+    """The exact-index lift with a rule, an itinerary, the derivative and the colour fields (see lift_fields)."""
+    ny, nx = gamma.shape
+    n_itin = itin.shape[2]
+    lnp = np.log(np.hypot(p_re, p_im))
+    argp = np.arctan2(p_im, p_re)
+    p_c = complex(p_re, p_im)
+    n_total = max_iter + q_max
+    ln_big = np.log(FIELD_DD_BIG)
+    for j in prange(ny):
+        mag = np.zeros(n_limbs, dtype=np.int64)
+        work = np.zeros(n_limbs + pc.shape[0] + 2, dtype=np.int64)
+        for i in range(nx):
+            g = gamma[j, i]
+            mu[j, i] = np.nan
+            n_out[j, i] = 0
+            nw_out[j, i] = 0
+            nu_out[j, i] = 0
+            per_out[j, i] = 0
+            b_out[j, i] = complex(np.nan, np.nan)
+            db_out[j, i] = complex(np.nan, np.nan)
+            lde_out[j, i] = np.nan
+            ga_out[j, i] = np.nan
+            rho_out[j, i] = np.nan
+            t_out[j, i] = np.nan
+            tp_out[j, i] = np.nan
+            klo_out[j, i] = 0
+            kp_out[j, i] = 0
+            trap_out[j, i] = np.nan
+            if not (np.isfinite(g.real) and np.isfinite(g.imag)):
+                continue                      # c = 0: interior by definition
+            x = g.imag / TWO_PI
+            k0 = np.ceil(x - 0.5)
+            t = x - k0                        # Im gamma = 2 pi (k0 + t)
+            t0 = t                            # Log c = Re gamma + 2 pi i t0
+            rho = g.real
+            n_k = 0
+            sign = 1
+            if rule != 1 and k0 != 0.0:       # the principal rule starts on the principal sheet
+                mag[0] = np.int64(np.abs(k0))
+                n_k = 1
+                if k0 < 0.0:
+                    sign = -1
+            nw = 0
+            nu = 0
+            scale = 1.0 + 0.0j                # p^(n-1), as lifted_escape keeps it (for b)
+            dd = 1.0 + 0.0j                   # W'_n = dd exp(ex)
+            ex = 0.0
+            tprev = t
+            klo = _limbs_low(mag, n_k, sign)
+            kprev = klo
+            tr = np.inf
+            written = False                   # the state of the last level has been stored
+            rho_n = 0.0
+            t_n = 0.0
+            n_last = 1
+            for n in range(1, n_total + 1):
+                n_last = n
+                if not np.isfinite(rho):
+                    break
+                if not written:
+                    if rho > ESCAPE_RHO:
+                        mu[j, i] = n - np.log(min(rho, 1e300) / ESCAPE_RHO) / lnp
+                        n_out[j, i] = n
+                        break
+                    if nw == 0:
+                        if n_k > 1:
+                            nw = n
+                        elif n_k == 1:
+                            if TWO_PI * np.abs(sign * mag[0] + t) > band:
+                                nw = n
+                        elif TWO_PI * np.abs(t) > band:
+                            nw = n
+                    if trap_mode != 0 and n >= 2:
+                        az = np.exp(rho)
+                        if trap_mode == 3:
+                            dist = np.abs(az - trap_re)
+                        else:
+                            zr = az * np.cos(TWO_PI * t)
+                            zi = az * np.sin(TWO_PI * t)
+                            if trap_mode == 1:
+                                dist = np.hypot(zr - trap_re, zi - trap_im)
+                            else:             # a cross with arms of length trap_re: two segments
+                                dist = min(np.hypot(max(np.abs(zr) - trap_re, 0.0), zi),
+                                           np.hypot(max(np.abs(zi) - trap_re, 0.0), zr))
+                        if dist < tr:
+                            tr = dist
+                    if n == max_iter:         # store the state of level max_iter, then look for a period of z
+                        written = True
+                        kf = 0.0
+                        if n_k > 0:
+                            kf = sign * _limbs_to_float(mag, n_k)
+                        b_out[j, i] = complex(rho, TWO_PI * (kf + t)) / scale
+                        db_out[j, i] = dd * np.exp(ex - (n - 1) * lnp) * np.exp(complex(0.0, -(n - 1) * argp))
+                        ga_out[j, i] = np.arctan2(dd.imag, dd.real) - (n - 1) * argp
+                        rho_out[j, i] = rho
+                        t_out[j, i] = t
+                        tp_out[j, i] = tprev
+                        klo_out[j, i] = klo
+                        kp_out[j, i] = kprev
+                        trap_out[j, i] = tr
+                        rho_n = rho
+                        t_n = t
+                        if q_max == 0:
+                            break
+                else:
+                    if rho > ESCAPE_RHO:
+                        break
+                    dt = t - t_n
+                    dt = dt - np.ceil(dt - 0.5)
+                    if np.hypot(rho - rho_n, TWO_PI * dt) < per_tol:
+                        per_out[j, i] = n - max_iter
+                        break
+                    if n == n_total:
+                        break
+                # ---- one step: w_(n+1) from w_n
+                rho_u = p_re * rho
+                if p_im != 0.0:
+                    rho_u -= p_im * TWO_PI * (sign * _limbs_to_float(mag, n_k) + t)
+                if mode == 0:
+                    n_k = _limbs_mul_small(mag, n_k, a)
+                    if n_k < 0:
+                        nu = n
+                        break
+                    n_k, rem = _limbs_divmod_small(mag, n_k, b)
+                    frac = rem / b
+                else:
+                    n_k, frac = _limbs_mul_fixed(mag, n_k, pc, n_frac, work)
+                    if n_k < 0:
+                        nu = n
+                        break
+                f = sign * frac + p_re * t + p_im * rho / TWO_PI
+                d_re = g.real - rho_u
+                fr = t0 - f
+                d_im = TWO_PI * (fr - np.ceil(fr - 0.5))
+                small = np.exp(-ex)           # the X term of W' in the units of dd (0 once the scale is large)
+                if d_re > 36.0:               # |X| huge: Log(1 + X) = Log X to rounding
+                    xi = np.exp(complex(-d_re, -d_im))
+                    dd = (p_c * dd * xi + small) / (xi + 1.0)
+                    rho_new = g.real
+                    l_im = d_im
+                elif d_re < -36.0:            # |X| tiny: Log(1 + X) = X to rounding
+                    e = np.exp(d_re)
+                    xx = complex(e * np.cos(d_im), e * np.sin(d_im))
+                    dd = p_c * dd + xx * (small - p_c * dd)
+                    rho_new = rho_u + e * np.cos(d_im)
+                    l_im = e * np.sin(d_im)
+                else:
+                    xx = np.exp(complex(d_re, d_im))
+                    one = 1.0 + xx
+                    dd = (p_c * dd + xx * small) / one
+                    ell = np.log(one)
+                    rho_new = rho_u + ell.real
+                    l_im = ell.imag
+                ad = np.abs(dd)
+                if ad > FIELD_DD_BIG:
+                    dd = dd / FIELD_DD_BIG
+                    ex += ln_big
+                elif ad < 1.0 / FIELD_DD_BIG and ad > 0.0:
+                    dd = dd * FIELD_DD_BIG
+                    ex -= ln_big
+                s = f + l_im / TWO_PI
+                m = np.ceil(s - 0.5)
+                tprev = t
+                kprev = klo
+                t = s - m
+                rho = rho_new
+                if rule == 0 and n - 1 < n_itin:
+                    m += itin[j, i, n - 1]    # the branch: this many sheets above the pointwise rule
+                n_k, sign = _limbs_add_small(mag, n_k, sign, np.int64(m))
+                if n_k < 0:
+                    nu = n
+                    break
+                if rule != 0:                 # put w_(n+1) on the sheet the rule names
+                    jv = 0
+                    if rule == 2:
+                        jv = np.int64(k0 + np.floor(t0 - t + 0.5))
+                    n_k = 0
+                    sign = 1
+                    if jv != 0:
+                        mag[0] = abs(jv)
+                        n_k = 1
+                        if jv < 0:
+                            sign = -1
+                klo = _limbs_low(mag, n_k, sign)
+                scale = scale * p_c
+            nw_out[j, i] = nw
+            nu_out[j, i] = nu
+            if not written:                   # escaped, ran out of limbs, or not finite
+                n = n_last
+                kf = 0.0
+                if n_k > 0:
+                    kf = sign * _limbs_to_float(mag, n_k)
+                b_out[j, i] = complex(rho, TWO_PI * (kf + t)) / scale
+                db_out[j, i] = dd * np.exp(ex - (n - 1) * lnp) * np.exp(complex(0.0, -(n - 1) * argp))
+                ga_out[j, i] = np.arctan2(dd.imag, dd.real) - (n - 1) * argp
+                rho_out[j, i] = rho
+                t_out[j, i] = t
+                tp_out[j, i] = tprev
+                klo_out[j, i] = klo
+                kp_out[j, i] = kprev
+                trap_out[j, i] = tr
+                if n_out[j, i] > 0:
+                    ad = np.abs(dd)
+                    if ad > 0.0 and np.isfinite(ad) and rho > 0.0:
+                        lde_out[j, i] = np.log(min(rho, 1e300)) - np.log(ad) - ex
+
+
+def lift_fields(gamma, p, max_iter, rule="lift", backend="exact", exact_p=None, itin=None, trap=None,
+                q_max=6, per_tol=1e-8):
+    """Everything a picture of z <- z^p + c is coloured with, from one pass of the exact-index lift.
+
+    gamma: complex array of log c on any sheet (for a c-plane grid pass np.log(c)); a non-finite
+    gamma (c = 0) is interior. p: exponent, real or complex.
+    rule: the sheet on which each power is taken.
+      "lift"       the sheet the orbit is on: lifted_escape(gamma, p, N, backend=...) field by field
+      "principal"  sheet 0: the picture of principal_escape (w_1 = Log c whatever the sheet of gamma)
+      "c"          the sheet nearest gamma: lifted_escape(gamma, p, N, anchor="c")
+    backend "exact" (Re p rational) or "fixed", exact_p as in lifted_escape.
+    itin: optional int8 (ny, nx, L), an itinerary in the sense of march_branch, added to the lift
+      (rule "lift" only): with it this is branch_escape plus the extra fields.
+    trap: None, ("point", z0), ("cross", arm) or ("circle", r): the orbit trap whose smallest
+      distance to z_2 .. z_n is returned. The cross is the two segments [-arm, arm] on the axes
+      (arm defaults to 1): a trap must be bounded, or orbit points far out draw lines thinner
+      than any pixel across the whole exterior.
+    q_max, per_tol: a pixel that has not escaped is iterated q_max levels on; `per` is the smallest
+      q with |log z_(N+q) - log z_N| < per_tol (mod 2 pi i), N = max_iter.
+
+    Returns a dict of arrays shaped like gamma. As lifted_escape: mu, n, nw, nu, b, rho, t (nw is
+    the band test of the lift: it means "winding" under rule "lift" only). New:
+      tp      Theta / 2 pi mod 1 one level before the last one (equal to t at level 1)
+      db      W'_n / p^(n-1), the approximation of dB / dgamma (it underflows with B at great depth)
+      lde     ln of the distance estimate rho_n / |W'_n| in the gamma-plane (NaN if not escaped);
+              times |c| it is the distance estimate in the c-plane
+      ga      arg of W'_n / p^(n-1): the gradient of Re B points along exp(-i ga)
+      klo,kp  the sheet index round(Theta / 2 pi) at the last level and one level earlier, mod 2^60,
+              signed (int64). Under "principal" it is 0, under "c" the sheet of gamma or a neighbour.
+      trap    the smallest trap distance (inf if the orbit never came near, NaN without a trap)
+      per     the period of z after max_iter (0: escaped, or none up to q_max)
+    """
+    from fractions import Fraction
+
+    gamma = np.asarray(gamma, dtype=np.complex128)
+    shape = gamma.shape
+    g2 = np.ascontiguousarray(gamma.reshape(-1, shape[-1]) if gamma.ndim >= 2 else gamma.reshape(1, -1))
+    p = complex(p)
+    if rule not in FIELD_RULES:
+        raise ValueError("unknown rule %r" % (rule,))
+    if backend not in ("exact", "fixed"):
+        raise ValueError("unknown backend %r" % (backend,))
+    if p.real <= 0.0:
+        raise ValueError("the exact backends need Re p > 0")
+    if int(max_iter) < 1 or int(q_max) < 0:
+        raise ValueError("need max_iter >= 1 and q_max >= 0")
+    finite = g2.imag[np.isfinite(g2.imag)]
+    if finite.size and np.abs(finite).max() > 1e8:
+        raise ValueError("Im gamma is too large for the sheet index of the start value")
+    if itin is None:
+        it = np.zeros(g2.shape + (0,), dtype=np.int8)
+    else:
+        if rule != "lift":
+            raise ValueError("an itinerary goes with rule='lift'")
+        it = np.ascontiguousarray(np.asarray(itin, dtype=np.int8))
+        if it.ndim != 3 or it.shape[:2] != g2.shape:
+            raise ValueError("itin must have the shape (ny, nx, L) of the grid")
+    trap_mode, trap_re, trap_im = 0, 0.0, 0.0
+    if trap is not None:
+        kind = trap[0] if isinstance(trap, (tuple, list)) else trap
+        if kind not in FIELD_TRAPS or kind == "none":
+            raise ValueError("unknown trap %r" % (trap,))
+        trap_mode = FIELD_TRAPS[kind]
+        if kind == "point":
+            z0 = complex(trap[1])
+            trap_re, trap_im = z0.real, z0.imag
+        elif kind == "circle":
+            trap_re = float(trap[1])
+        elif kind == "cross":
+            trap_re = float(trap[1]) if isinstance(trap, (tuple, list)) and len(trap) > 1 else 1.0
+    n_limbs = int((int(max_iter) * max(0.0, math.log2(p.real)) + 64.0) / LIMB_BITS) + 4      # as lifted_escape
+    if backend == "exact":
+        fr = Fraction(p.real if exact_p is None else exact_p)
+        if fr.denominator >= 2 ** 31 or fr.numerator >= 2 ** 31:
+            raise ValueError("Re p is not a small fraction: pass exact_p=Fraction(a, b)")
+        if abs(float(fr) - p.real) > 1e-12 * abs(p.real):
+            raise ValueError("exact_p does not match p")
+        a, b, p_re = int(fr.numerator), int(fr.denominator), float(fr)
+        pc, n_frac, mode = np.zeros(1, dtype=np.int64), 0, 0
+    else:
+        n_frac = n_limbs + 3
+        big_p = _exact_real(p.real if exact_p is None else exact_p, LIMB_BITS * n_frac)
+        if abs(big_p / float(2 ** (LIMB_BITS * n_frac)) - p.real) > 1e-12 * abs(p.real):
+            raise ValueError("exact_p does not match p")
+        limbs = []
+        while big_p:
+            limbs.append(big_p & LIMB_MASK)
+            big_p >>= LIMB_BITS
+        pc = np.array(limbs + [0] * max(0, n_frac + 1 - len(limbs)), dtype=np.int64)
+        a, b, p_re, mode = 1, 1, p.real, 1
+    out = {
+        "mu": np.empty(g2.shape, dtype=np.float64), "n": np.empty(g2.shape, dtype=np.int32),
+        "nw": np.empty(g2.shape, dtype=np.int32), "nu": np.empty(g2.shape, dtype=np.int32),
+        "per": np.empty(g2.shape, dtype=np.int32),
+        "b": np.empty(g2.shape, dtype=np.complex128), "db": np.empty(g2.shape, dtype=np.complex128),
+        "lde": np.empty(g2.shape, dtype=np.float64), "ga": np.empty(g2.shape, dtype=np.float64),
+        "rho": np.empty(g2.shape, dtype=np.float64), "t": np.empty(g2.shape, dtype=np.float64),
+        "tp": np.empty(g2.shape, dtype=np.float64),
+        "klo": np.empty(g2.shape, dtype=np.int64), "kp": np.empty(g2.shape, dtype=np.int64),
+        "trap": np.empty(g2.shape, dtype=np.float64),
+    }
+    lift_fields_kernel(g2, FIELD_RULES[rule], it, mode, a, b, pc, int(n_frac), p_re, p.imag, int(max_iter),
+                       int(q_max), float(per_tol), n_limbs, band_half_width(p), trap_mode, trap_re, trap_im,
+                       out["mu"], out["n"], out["nw"], out["nu"], out["per"], out["b"], out["db"], out["lde"],
+                       out["ga"], out["rho"], out["t"], out["tp"], out["klo"], out["kp"], out["trap"])
+    if trap_mode == 0:
+        out["trap"][:] = np.nan
+    return {key: val.reshape(shape) for key, val in out.items()}
+
+
+# --------------------------------------------------------------------------
+# colour (session E9)
+# --------------------------------------------------------------------------
+# Colours are sRGB-coded floats in [0, 1] (what `palette` returns). Samples of
+# one pixel are averaged in LINEAR light (srgb_to_linear, linear_to_srgb): a
+# pixel that is half black and half white is 188 of 255, not 128.
+
+BROWN = (0.35, 0.18, 0.05)                 # not escaped, the angle has left the band (winding)
+TEAL = (0.05, 0.40, 0.42)                  # winding, and z_n periodic (Pisot exponents, session E6)
+GREY = (0.16, 0.16, 0.18)                  # no cycle found (tetration, circle map)
+STUCK = (0.42, 0.40, 0.36)                 # complex exponent: z_n = c for ever
+UNRESOLVED = (1.0, 0.0, 1.0)               # nu > 0, or a class that should be empty
+PERIOD_COLOURS = np.array([                # colour of a cycle by its period, 1 .. 12, then cycling (entries E7, E8)
+    (0.93, 0.90, 0.80), (0.55, 0.20, 0.45), (0.12, 0.35, 0.60), (0.10, 0.55, 0.50), (0.45, 0.65, 0.25),
+    (0.80, 0.70, 0.20), (0.85, 0.45, 0.15), (0.75, 0.22, 0.20), (0.60, 0.40, 0.70), (0.35, 0.60, 0.80),
+    (0.60, 0.75, 0.60), (0.85, 0.60, 0.60)])
+CLS_TRAPPED, CLS_ESCAPED, CLS_WINDING, CLS_UNRESOLVED, CLS_PERIODIC, CLS_STUCK = 0, 1, 2, 3, 4, 5
+CLASS_COLOURS = {CLS_TRAPPED: (0.0, 0.0, 0.0), CLS_WINDING: BROWN, CLS_UNRESOLVED: UNRESOLVED,
+                 CLS_PERIODIC: TEAL, CLS_STUCK: STUCK}
+
+
+def srgb_to_linear(v):
+    """sRGB-coded values in [0, 1] to linear light."""
+    v = np.clip(np.asarray(v, dtype=np.float64), 0.0, 1.0)
+    return np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
+
+
+def linear_to_srgb(v):
+    """Linear light in [0, 1] to sRGB-coded values."""
+    v = np.clip(np.asarray(v, dtype=np.float64), 0.0, 1.0)
+    return np.where(v <= 0.0031308, 12.92 * v, 1.055 * v ** (1.0 / 2.4) - 0.055)
+
+
+def band_weight(mu, n, smooth=True):
+    """f = n - mu in [0, 1]: where a pixel sits in its escape band (0 at the inner edge, 1 at the outer).
+
+    A texture g of the angle is continuous across band edges as (1 - f) g(Theta_n) + f g(Theta_(n-1)):
+    at the inner edge the neighbour escapes one level later with f = 1, and its previous level
+    is this pixel's escape level. smooth=True returns f^2 (3 - 2 f), which also has no kink there.
+    Zero where the pixel has not escaped.
+    """
+    mu = np.asarray(mu, dtype=np.float64)
+    f = np.clip(np.where(np.isfinite(mu), np.asarray(n) - mu, 0.0), 0.0, 1.0)
+    return f * f * (3.0 - 2.0 * f) if smooth else f
+
+
+def atlas_rgb(res, period=8.0, name="ember"):
+    """Picture of exp_escape output (entry E7): escaping pixels by the smooth count, the others by the
+    period of their cycle (darker where it attracts more strongly), dark grey where none was found."""
+    img = palette(res["mu"], period=period, name=name)
+    ne, per = np.asarray(res["n"]) == 0, np.asarray(res["per"])
+    col = PERIOD_COLOURS[(np.maximum(per, 1) - 1) % len(PERIOD_COLOURS)]
+    lam = np.where(np.isfinite(res["lam"]), res["lam"], -60.0)
+    col = col * (0.55 + 0.45 * np.exp(np.clip(lam, -60.0, 0.0) / 6.0))[..., None]
+    img[ne & (per > 0)] = col[ne & (per > 0)]
+    img[ne & (per == 0)] = GREY
+    return img
+
+
+def circle_rgb(res, period=6.0):
+    """Picture of circle_escape output (entry E8): escaping pixels by the smooth count, one palette per end
+    of the cylinder; the others by the period of their cycle, shaded by the multiplier; grey: none found."""
+    up = palette(res["mu"], period=period, name="ember")
+    dn = palette(res["mu"], period=period, name="dusk", phase=0.3)
+    img = np.where((np.asarray(res["end"]) > 0)[..., None], up, dn)
+    ne, per = np.asarray(res["n"]) == 0, np.asarray(res["per"])
+    col = PERIOD_COLOURS[(np.maximum(per, 1) - 1) % len(PERIOD_COLOURS)]
+    lam = np.where(np.isfinite(res["lam"]), res["lam"], -60.0)
+    col = col * (0.55 + 0.45 * np.exp(np.clip(lam, -60.0, 0.0) / 6.0))[..., None]
+    img[ne & (per > 0)] = col[ne & (per > 0)]
+    img[ne & (per == 0)] = GREY
+    return img
+
+
+def count_rgb(n, period=24.0, inside=BROWN):
+    """Picture of an escape index (entry E8): escaped pixels by the index, the others in one colour."""
+    n = np.asarray(n)
+    img = np.zeros(n.shape + (3,))
+    img[n > 0] = palette(n[n > 0].astype(np.float64), period=period)
+    img[n == 0] = inside
+    return img
+
+
+def complex_classes(res, gamma, p, n_levels):
+    """Classes of the lift for a complex exponent, from the last state (entry E7).
+
+    0 body (not escaping, angle bounded), 1 radial escape, 2 stuck at c (z_N = c and |w_N| > 10^6:
+    the angle ran away and z^p went to zero), 3 angle run away but z_N not c (found empty in E7).
+    res: lifted_escape or lift_fields at n_levels; b underflows for n_levels far above 200.
+    """
+    with np.errstate(divide="ignore", invalid="ignore"):
+        lnw = np.log(np.abs(res["b"])) + (int(n_levels) - 1) * math.log(abs(complex(p)))
+    away = lnw > math.log(1e6)
+    at_c = np.abs(res["rho"] - np.asarray(gamma).real) < 1e-9
+    return np.where(np.asarray(res["n"]) > 0, 1, np.where(away & at_c, 2, np.where(away, 3, 0))).astype(np.uint8)
+
+
+def picture_fields(res, p, rule="lift", dgamma=1.0, pixel=1.0, gamma=None, max_iter=None):
+    """The fields a picture is coloured from, out of lift_fields output and the view.
+
+    dgamma: d gamma / d zeta, the derivative of the kernel's coordinate by the image coordinate
+    (1 for an unrolled picture, 1 / c for the c-plane; scalar or array), pixel: the pixel size in
+    the image coordinate. Returns a dict (kind "power"):
+      mu, n, t, tp, klo, kp, trap   as lift_fields gives them (for a complex p under the lift mu is
+                                    lift_mu_modulus, the count without band cliffs)
+      de_px   the distance estimate in pixels of the picture
+      gang    the direction (radians, in the picture) in which the potential Re B rises
+      cls     0 trapped, 1 escaped, 2 winding, 3 unresolved, 4 winding with z periodic, 5 stuck
+              at c (complex exponent; needs gamma and max_iter). Winding is told from trapped
+              under rule "lift" only.
+      lnp     ln|p|
+    """
+    pcx = complex(p)
+    n = np.asarray(res["n"])
+    esc = n > 0
+    mu = np.asarray(res["mu"])
+    cls = np.where(esc, CLS_ESCAPED, CLS_TRAPPED).astype(np.uint8)
+    if rule == "lift":
+        if pcx.imag != 0.0:
+            mu = lift_mu_modulus(res, pcx)
+            if gamma is not None and max_iter is not None:
+                cc = complex_classes(res, gamma, pcx, max_iter)
+                cls[cc == 2] = CLS_STUCK
+                cls[cc == 3] = CLS_UNRESOLVED
+        else:
+            wind = ~esc & (np.asarray(res["nw"]) > 0)
+            cls[wind] = CLS_WINDING
+            cls[wind & (np.asarray(res["per"]) > 0)] = CLS_PERIODIC
+    cls[np.asarray(res["nu"]) > 0] = CLS_UNRESOLVED
+    dg = np.asarray(dgamma, dtype=np.complex128)
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        de_px = np.exp(np.minimum(res["lde"], 700.0)) / (np.abs(dg) * float(pixel))
+        gang = -(np.asarray(res["ga"]) + np.angle(dg))
+    return {"kind": "power", "mu": mu, "n": n, "t": res["t"], "tp": res["tp"], "klo": res["klo"], "kp": res["kp"],
+            "trap": res["trap"], "de_px": de_px, "gang": gang, "cls": cls, "lnp": math.log(abs(pcx))}
+
+
+COLOUR_DEFAULTS = {
+    "base": "count",                       # count | stripes | phase | sheet | trap
+    "palette": "dusk", "period": 16.0, "phase": 0.0,
+    "mult": 1, "odd": False, "sharp": 0.0, "depth": 0.6,          # stripes
+    "seed": 0, "even": False, "span": 0.8, "bands": 0.2,          # sheet (bands also for phase)
+    "trap_scale": 0.25, "trap_span": 1.5,                         # trap
+    "shade": None,                         # None | de | relief
+    "glow": 1.5, "dark": 0.0,                                     # de
+    "height": 1.0, "azimuth": 135.0, "elevation": 40.0, "ambient": 0.25,     # relief
+}
+
+
+def _sheet_value(k, t, seed, even):
+    """Value noise of the unrolled angle k + t (turns): hash01 of the sheet index, blended by the fade."""
+    k = np.asarray(k, dtype=np.int64)
+    t = np.where(np.isfinite(t), t, 0.0)
+    if even:
+        t = np.where(k > 0, t, np.where(k < 0, -t, np.abs(t)))
+        k = np.abs(k)
+    u = fade(np.clip(t + 0.5, 0.0, 1.0))
+    return (1.0 - u) * hash01(k, seed) + u * hash01(k + 1, seed)
+
+
+def colour_fields(pf, spec=None, interior="class"):
+    """Colour a picture from its fields. Returns sRGB-coded floats, shape + (3,).
+
+    pf: picture_fields output, or the dict of exp_escape with kind "tetration" (atlas_rgb), or
+    of circle_escape with kind "circle" (circle_rgb). spec: a dict over COLOUR_DEFAULTS.
+    base, for escaped pixels of the power map (every one is continuous wherever the orbit is):
+      "count"    palette(mu): the potential Re B, since mu = 1 - ln(Re B / 46) / ln p
+      "stripes"  palette(mu) darkened by a wave of the angle of z at escape, cos (or sin with
+                 odd=True) of mult times the angle, band-blended; sharp > 0 squares the wave
+                 (odd=True, sharp=6 is the binary decomposition)
+      "phase"    hue = angle of z at escape, band-blended, with a soft band rhythm
+      "sheet"    value noise of the unrolled angle: a hashed colour per sheet of z at escape,
+                 blended by Perlin's fade inside the sheet (even=True: of |angle|)
+      "trap"     palette of 1 / (1 + d / trap_scale), d the trap distance: bounded, so that it has
+                 no pole on the trap (a palette of -ln d cycles without end there)
+    shade: "de" darkens within `glow` pixels of the set; "relief" lights the surface of height
+      `height` * mu from `azimuth`, `elevation` (degrees).
+    interior: "class" (black trapped, brown winding, teal winding with periodic z, grey stuck,
+      magenta unresolved) or None (NaN, for picture_cut_metric).
+    """
+    opt = dict(COLOUR_DEFAULTS)
+    if spec:
+        unknown = set(spec) - set(opt)
+        if unknown:
+            raise ValueError("unknown colour options %s" % sorted(unknown))
+        opt.update(spec)
+    kind = pf.get("kind", "power")
+    if kind == "tetration":
+        return atlas_rgb(pf, period=opt["period"] if spec and "period" in spec else 8.0,
+                         name=opt["palette"] if spec and "palette" in spec else "ember")
+    if kind == "circle":
+        return circle_rgb(pf, period=opt["period"] if spec and "period" in spec else 6.0)
+    if kind != "power":
+        raise ValueError("unknown kind %r" % (kind,))
+    mu = np.asarray(pf["mu"], dtype=np.float64)
+    n = np.asarray(pf["n"])
+    esc = n > 0
+    base = opt["base"]
+    f = band_weight(mu, n)
+
+    def pal(x, **kw):
+        return palette(x, period=kw.get("period", opt["period"]), phase=opt["phase"], name=opt["palette"])
+
+    def clean(a):
+        return np.where(np.isfinite(a), a, 0.0)
+
+    rhythm = (1.0 - float(opt["bands"]) * (0.5 - 0.5 * np.cos(TWO_PI * clean(mu))))[..., None]
+    if base == "count":
+        rgb = pal(mu)
+    elif base == "stripes":
+        m = int(opt["mult"])
+        wave = np.sin if opt["odd"] else np.cos
+
+        def g(x):
+            s = wave(TWO_PI * m * clean(np.asarray(x, dtype=np.float64)))
+            if opt["sharp"] > 0.0:
+                s = np.tanh(opt["sharp"] * s) / math.tanh(opt["sharp"])
+            return s
+
+        s = (1.0 - f) * g(pf["t"]) + f * g(pf["tp"])
+        rgb = pal(mu) * (1.0 - float(opt["depth"]) * (0.5 - 0.5 * s))[..., None]
+    elif base == "phase":
+        from matplotlib.colors import hsv_to_rgb
+
+        def hue(x):
+            h = clean(np.asarray(x, dtype=np.float64)) % 1.0
+            return hsv_to_rgb(np.stack([h, np.full(h.shape, 0.85), np.ones(h.shape)], axis=-1))
+
+        rgb = ((1.0 - f)[..., None] * hue(pf["t"]) + f[..., None] * hue(pf["tp"])) * rhythm
+    elif base == "sheet":
+        v = (1.0 - f) * _sheet_value(pf["klo"], pf["t"], opt["seed"], opt["even"]) \
+            + f * _sheet_value(pf["kp"], pf["tp"], opt["seed"], opt["even"])
+        rgb = pal(v, period=1.0 / float(opt["span"])) * rhythm
+    elif base == "trap":
+        d = np.asarray(pf["trap"], dtype=np.float64)
+        v = 1.0 / (1.0 + np.where(np.isfinite(d), d, np.inf) / float(opt["trap_scale"]))
+        rgb = pal(v * float(opt["trap_span"]), period=1.0)
+    else:
+        raise ValueError("unknown base colouring %r" % (base,))
+    shade = opt["shade"]
+    if shade == "de":
+        fac = np.sqrt(np.clip(clean(pf["de_px"]) / float(opt["glow"]), 0.0, 1.0))
+        rgb = rgb * (opt["dark"] + (1.0 - opt["dark"]) * fac)[..., None]
+    elif shade == "relief":
+        with np.errstate(divide="ignore", invalid="ignore"):
+            s = float(opt["height"]) / (np.asarray(pf["de_px"], dtype=np.float64) * float(pf["lnp"]))
+        s = np.where(np.isfinite(s), s, 0.0)
+        az, el = math.radians(opt["azimuth"]), math.radians(opt["elevation"])
+        lam = (s * np.cos(clean(pf["gang"]) - az) * math.cos(el) + math.sin(el)) / np.sqrt(1.0 + s * s)
+        fac = opt["ambient"] + (1.0 - opt["ambient"]) * np.maximum(lam, 0.0) / math.sin(el)
+        rgb = rgb * fac[..., None]
+    elif shade is not None:
+        raise ValueError("unknown shade %r" % (shade,))
+    rgb = np.clip(np.where(np.isfinite(rgb), rgb, 0.0), 0.0, 1.0)
+    if interior is None:
+        rgb[~esc] = np.nan
+    elif interior == "class":
+        cls = np.asarray(pf["cls"])
+        for code, colour in CLASS_COLOURS.items():
+            rgb[~esc & (cls == code)] = colour
+    else:
+        raise ValueError("unknown interior %r" % (interior,))
+    return rgb
+
+
+# --------------------------------------------------------------------------
+# the cut metric of a picture (session E9)
+# --------------------------------------------------------------------------
+
+def _img_jumps(img):
+    """Jumps of an image across 4-neighbour edges: the largest channel difference. NaN if either pixel is NaN."""
+    a = np.asarray(img, dtype=np.float64)
+    if a.ndim == 2:
+        a = a[..., None]
+    return np.abs(np.diff(a, axis=1)).max(axis=2), np.abs(np.diff(a, axis=0)).max(axis=2)
+
+
+def _block_max(fh, fv, nx):
+    """_fine_block_max from the jumps of the fine field: the largest in the 2 x 4 block under a horizontal edge."""
+    m = nx - 1
+    parts = [fh[r::2, k:k + 2 * m:2][:, :m] for r in (0, 1) for k in (0, 1, 2)]
+    parts += [fv[0::2, k:k + 2 * m:2][:, :m] for k in (0, 1, 2, 3)]
+    with np.errstate(invalid="ignore"):
+        return np.fmax.reduce(parts)
+
+
+def picture_cut_metric(img_lo, img_hi, j_min=8.0 / 255.0, persist=0.7, rough_max=0.25, rough_win=12):
+    """The cut metric of plan section 7.2 applied to a PICTURE: what a colouring shows of the seams.
+
+    img_lo: (ny, nx, 3) colours (or a 2-D field), img_hi: the same window and colouring at
+    exactly twice the resolution; NaN = not escaped (colour_fields(..., interior=None)).
+    The jump of an edge is the largest channel difference. An edge is a CUT EDGE when both pixels
+    escaped, both are eligible (the share of fine pixels with a jump above j_min / 2 in a
+    rough_win window is below rough_max), the jump exceeds j_min (default 8 of 255 levels) and
+    the largest fine jump in the 2 x 4 block under it exceeds persist times the jump. For a 2-D
+    field and j_min = 0.25 this is cut_metric. A colouring must be continuous where the orbit
+    is, or its own steps are counted: check it on an integer exponent first.
+
+    Returns the dict of cut_metric (cut_edges, exterior_edges, eligible_edges, candidate_edges,
+    cut_fraction, the masks cut_h, cut_v, elig_h, elig_v, rough).
+    """
+    from scipy.ndimage import uniform_filter
+
+    lo = np.asarray(img_lo, dtype=np.float64)
+    hi = np.asarray(img_hi, dtype=np.float64)
+    if lo.ndim == 2:
+        lo = lo[..., None]
+    if hi.ndim == 2:
+        hi = hi[..., None]
+    ny, nx = lo.shape[:2]
+    if hi.shape[:2] != (2 * ny, 2 * nx) or hi.shape[2] != lo.shape[2]:
+        raise ValueError("img_hi must have exactly twice the resolution of img_lo")
+    jh, jv = _img_jumps(lo)
+    fh, fv = _img_jumps(hi)
+    esc = np.isfinite(hi).all(axis=2)
+    tau = 0.5 * j_min
+    jr = np.zeros(esc.shape)
+    ju = np.zeros(esc.shape)
+    jr[:, :-1] = np.where(np.isnan(fh), np.inf, fh)
+    jr[:, -1] = jr[:, -2]
+    ju[:-1, :] = np.where(np.isnan(fv), np.inf, fv)
+    ju[-1, :] = ju[-2, :]
+    rough_px = esc & ((jr > tau) | (ju > tau))
+    num = uniform_filter(rough_px.astype(np.float64), size=int(rough_win), mode="nearest")
+    den = uniform_filter(esc.astype(np.float64), size=int(rough_win), mode="nearest")
+    with np.errstate(invalid="ignore", divide="ignore"):
+        fr = np.where(den > 1e-12, num / den, 1.0)
+    rough = 0.25 * (fr[0::2, 0::2] + fr[1::2, 0::2] + fr[0::2, 1::2] + fr[1::2, 1::2])
+    ok = rough < rough_max
+    cuts, eligs = [], []
+    counts = np.zeros(4, dtype=np.int64)
+    for jump, bm, good in ((jh, _block_max(fh, fv, nx), ok), (jv.T, _block_max(fv.T, fh.T, ny), ok.T)):
+        with np.errstate(invalid="ignore"):
+            ext = np.isfinite(jump)
+            elig = ext & good[:, :-1] & good[:, 1:]
+            cand = elig & (jump > j_min)
+            cut = cand & (bm > persist * jump)
+        counts += (cut.sum(), ext.sum(), elig.sum(), cand.sum())
+        cuts.append(cut)
+        eligs.append(elig)
+    return {
+        "cut_edges": int(counts[0]), "exterior_edges": int(counts[1]),
+        "eligible_edges": int(counts[2]), "candidate_edges": int(counts[3]),
+        "cut_fraction": float(counts[0]) / max(1, int(counts[1])),
+        "j_min": float(j_min), "persist": float(persist), "rough_max": float(rough_max), "rough_win": int(rough_win),
+        "cut_h": cuts[0], "cut_v": cuts[1].T, "elig_h": eligs[0], "elig_v": eligs[1].T, "rough": rough,
+    }
+
+
+# --------------------------------------------------------------------------
+# sampling and dither (session E9)
+# --------------------------------------------------------------------------
+# A sample position inside a pixel and a dither value under a quantiser are the
+# same thing: a number in [0, 1) added before a step function. Three sources:
+#   hash01          white noise;
+#   roberts / R2    a rotation of the torus, as a sequence (sub-pixel samples) or
+#                   as a mask over the pixels, fract(alpha_1 x + alpha_2 y);
+#   blue noise      a void-and-cluster mask: white noise with its low frequencies
+#                   moved up.
+# roberts_int is the sequence in integers: x <- x + A mod 2^bits, the "integer
+# add" of the chat. It is exact; the float form rounds n * alpha.
+
+def roberts_constants(d=2, bits=64):
+    """round(alpha_j 2^bits) for Roberts' constants alpha_j = g^-(j+1), g the root of x^(d+1) = x + 1.
+
+    Python integers. d = 1, bits = 32 gives 0x9E3779B9, the constant of multiplicative
+    (Fibonacci) hashing: HASH_GOLD.
+    """
+    import mpmath as mp
+
+    with mp.workdps(max(40, int(bits * 0.31) + 30)):
+        g = mp.findroot(lambda x: x ** (d + 1) - x - 1, mp.mpf("1.5"))
+        return [int(mp.nint(g ** -(j + 1) * mp.mpf(2) ** int(bits))) for j in range(int(d))]
+
+
+def roberts_int(n, d=2, bits=64, start=1):
+    """The Roberts sequence by integer addition: point i is (2^(bits-1) + i A) mod 2^bits, i = start, ...
+
+    A = roberts_constants(d, bits). Returns unsigned integers, shape (n, d), dtype uint64
+    (bits = 64) or uint32 (bits = 32); divide by 2^bits for the point in [0, 1). The arithmetic
+    is exact: this is the rotation by A / 2^bits, with no rounding at any n.
+    """
+    if bits not in (32, 64):
+        raise ValueError("bits must be 32 or 64")
+    consts = roberts_constants(d, bits)
+    i = np.arange(int(start), int(start) + int(n), dtype=np.uint64)[:, None]
+    a = np.array([c % (1 << 64) for c in consts], dtype=np.uint64)[None, :]
+    with np.errstate(over="ignore"):
+        x = i * a + np.uint64(1 << (bits - 1))
+    if bits == 32:
+        return (x & np.uint64(0xFFFFFFFF)).astype(np.uint32)
+    return x
+
+
+def lattice_generator(s):
+    """The generator g of the rank-1 lattice (i / s, i g / s mod 1), i = 0 .. s - 1, whose points are farthest apart.
+
+    g is coprime to s, so that the s points have s different columns and s different rows.
+    For a Fibonacci number s = F_k this is F_(k-2) (or its mirror image F_(k-1)): the Fibonacci
+    lattice, which is Roberts' R1 sequence fract(i / phi) drawn against its index, with the
+    rotation number rounded to the fraction F_(k-1) / F_k.
+    """
+    s = int(s)
+    if s < 1:
+        raise ValueError("need at least one sample")
+    if s < 3:
+        return 1 if s == 2 else 0
+    i = np.arange(1, s)
+    dx = np.minimum(i, s - i).astype(np.float64)
+    best, best_d = 1, -1.0
+    for g in range(1, s // 2 + 1):
+        if math.gcd(g, s) != 1:
+            continue
+        y = (i * g) % s
+        dy = np.minimum(y, s - y)
+        d = float(np.min(dx * dx + dy * dy))
+        if d > best_d:
+            best, best_d = g, d
+    return best
+
+
+def sample_offsets(s, sampler="r2"):
+    """The pattern of s sub-pixel positions, offsets from the pixel centre in [-1/2, 1/2), shape (s, 2).
+
+    "grid": the regular sqrt(s) x sqrt(s) grid (s a square). "lattice": the rank-1 lattice
+    ((i + 1/2) / s, (i g mod s + 1/2) / s) with g = lattice_generator(s), centred on the pixel:
+    s different columns and rows; made for s = 5, 8, 13, 21, 34 (the Fibonacci lattice).
+    "r2": the first s points of Roberts' R2, starting at the pixel centre, so that s = 1 is the
+    plain picture and a longer prefix keeps the shorter one. "white" has no pattern (None): see
+    pixel_offsets.
+    """
+    s = int(s)
+    if s < 1:
+        raise ValueError("need at least one sample")
+    if sampler == "lattice":
+        i = np.arange(s)
+        return np.stack([(i + 0.5) / s - 0.5, ((i * lattice_generator(s)) % s + 0.5) / s - 0.5], axis=1)
+    if sampler == "grid":
+        m = int(round(math.sqrt(s)))
+        if m * m != s:
+            raise ValueError("the regular grid needs a square number of samples")
+        q = (np.arange(m) + 0.5) / m - 0.5
+        return np.stack([np.tile(q, m), np.repeat(q, m)], axis=1)
+    if sampler == "r2":
+        return roberts(s, 2, start=0) - 0.5
+    if sampler == "white":
+        return None
+    raise ValueError("unknown sampler %r" % (sampler,))
+
+
+_BLUE_CACHE = {}
+
+
+def blue_noise_mask(n=64, seed=0, sigma=1.5):
+    """A blue-noise threshold mask by void and cluster (Ulichney): (n, n) floats (rank + 1/2) / n^2, on a torus.
+
+    Every value occurs once, so the mask is uniform; thresholded at any level it gives a
+    pattern without low frequencies. sigma: the width of the Gaussian that measures voids and
+    clusters. Deterministic for a seed; about 0.2 s for n = 64 (cached).
+    """
+    key = (int(n), int(seed), float(sigma))
+    if key in _BLUE_CACHE:
+        return _BLUE_CACHE[key].copy()
+    n = int(n)
+    if n < 4:
+        raise ValueError("need n >= 4")
+    nn = n * n
+    rng = np.random.default_rng(int(seed))
+    d = np.minimum(np.arange(n), n - np.arange(n)).astype(np.float64)
+    ker = np.exp(-(d[:, None] ** 2 + d[None, :] ** 2) / (2.0 * float(sigma) ** 2))      # centred at (0, 0)
+
+    def add(energy, idx, sgn):
+        jj, ii = divmod(idx, n)
+        energy += sgn * np.roll(np.roll(ker, jj, axis=0), ii, axis=1)
+
+    n_ones = max(1, nn // 10)
+    pat = np.zeros(nn, dtype=bool)
+    pat[rng.choice(nn, n_ones, replace=False)] = True
+    energy = np.real(np.fft.ifft2(np.fft.fft2(pat.reshape(n, n).astype(np.float64)) * np.fft.fft2(ker)))
+    for _ in range(10 * nn):                 # move the tightest cluster into the largest void until it stays
+        i1 = int(np.argmax(np.where(pat, energy.ravel(), -np.inf)))
+        pat[i1] = False
+        add(energy, i1, -1.0)
+        i0 = int(np.argmin(np.where(pat, np.inf, energy.ravel())))
+        pat[i0] = True
+        add(energy, i0, 1.0)
+        if i0 == i1:
+            break
+    rank = np.zeros(nn, dtype=np.int64)
+    p1, e1 = pat.copy(), energy.copy()
+    for r in range(n_ones - 1, -1, -1):      # the initial points, tightest cluster first
+        idx = int(np.argmax(np.where(p1, e1.ravel(), -np.inf)))
+        p1[idx] = False
+        add(e1, idx, -1.0)
+        rank[idx] = r
+    for r in range(n_ones, nn // 2):         # fill the largest voids
+        idx = int(np.argmin(np.where(pat, np.inf, energy.ravel())))
+        pat[idx] = True
+        add(energy, idx, 1.0)
+        rank[idx] = r
+    ez = ker.sum() - energy                  # from half on the zeros are the minority: remove their clusters
+    for r in range(nn // 2, nn):
+        idx = int(np.argmax(np.where(pat, -np.inf, ez.ravel())))
+        pat[idx] = True
+        add(ez, idx, -1.0)
+        rank[idx] = r
+    mask = ((rank + 0.5) / nn).reshape(n, n)
+    _BLUE_CACHE[key] = mask
+    return mask.copy()
+
+
+def r2_mask(shape, phase=0.0, triangle=False):
+    """Roberts' R2 as a mask over the pixels: fract(phase + alpha_1 x + alpha_2 y), x the column, y the row.
+
+    Uniform in [0, 1) and a rigid rotation along both axes: its spectrum is a set of lines at
+    the multiples of (alpha_1, alpha_2) mod 1. triangle=True folds it (2 v or 2 - 2 v), which
+    removes the jump of the sawtooth and keeps the values uniform.
+    """
+    ny, nx = int(shape[0]), int(shape[1])
+    a1, a2 = roberts_alpha(2)
+    v = (float(phase) + a1 * np.arange(nx)[None, :] + a2 * np.arange(ny)[:, None]) % 1.0
+    if triangle:
+        v = np.where(v < 0.5, 2.0 * v, 2.0 - 2.0 * v)
+        v = np.minimum(v, np.nextafter(1.0, 0.0))
+    return v
+
+
+def _tile(mask, shape, oy=0, ox=0):
+    """A mask tiled over shape, shifted by (oy, ox) pixels."""
+    n = mask.shape[0]
+    jj = (np.arange(int(shape[0])) + int(oy)) % n
+    ii = (np.arange(int(shape[1])) + int(ox)) % mask.shape[1]
+    return mask[jj[:, None], ii[None, :]]
+
+
+def pixel_shift(shape, kind="hash", seed=0):
+    """A shift in [0, 1)^2 for every pixel, to decorrelate the sample pattern between pixels.
+
+    None: no shift (every pixel has the same pattern); "hash": white, from hash01 of the pixel
+    index; "blue": two reads of a blue-noise mask, so that the errors of neighbouring pixels
+    are anticorrelated. Returns (sx, sy), arrays of the shape or two zeros.
+    """
+    ny, nx = int(shape[0]), int(shape[1])
+    if kind is None or kind == "none":
+        return 0.0, 0.0
+    if kind == "hash":
+        pix = np.arange(ny * nx, dtype=np.int64).reshape(ny, nx)
+        return hash01(pix, int(seed) + 101), hash01(pix + ny * nx, int(seed) + 101)
+    if kind == "blue":
+        m = blue_noise_mask(64, int(seed))
+        return _tile(m, (ny, nx)), _tile(m, (ny, nx), 37, 19)
+    raise ValueError("unknown shift %r" % (kind,))
+
+
+def pixel_offsets(shape, i, s, sampler="r2", shift="hash", seed=0):
+    """Where sample i of s sits in every pixel: (dx, dy), offsets from the centre in [-1/2, 1/2).
+
+    sampler "grid", "lattice" or "r2": the pattern of sample_offsets, moved in each pixel by pixel_shift
+    (wrapped inside the pixel). sampler "white": independent uniform positions for every pixel
+    and sample, from hash01 (shift is ignored). Scalars when no pixel differs from another.
+    """
+    ny, nx = int(shape[0]), int(shape[1])
+    if not 0 <= int(i) < int(s):
+        raise ValueError("sample index out of range")
+    if sampler == "white":
+        pix = np.arange(ny * nx, dtype=np.int64).reshape(ny, nx)
+        return (hash01(pix + ny * nx * (2 * int(i)), seed) - 0.5,
+                hash01(pix + ny * nx * (2 * int(i) + 1), seed) - 0.5)
+    bx, by = sample_offsets(s, sampler)[int(i)]
+    sx, sy = pixel_shift(shape, shift, seed)
+    if isinstance(sx, float):
+        return float(bx), float(by)
+    return (bx + 0.5 + sx) % 1.0 - 0.5, (by + 0.5 + sy) % 1.0 - 0.5
+
+
+def quantise(img, dither="none", bits=8, seed=0):
+    """Float image in [0, 1] to integers: floor(v (2^bits - 1) + d), d the dither. Returns uint8.
+
+    img: (ny, nx) or (ny, nx, channels). dither: "none" (d = 1/2, rounding), "white" (hash01 of
+    pixel and channel), "r2" (r2_mask, channels a third of a turn apart), "blue" (the
+    void-and-cluster mask, shifted per channel). Every dither is uniform in [0, 1), so the
+    expectation of the output is the input; they differ in where the error goes. bits < 8
+    quantises coarser (to show a dither at work) and scales the result back to 0 .. 255.
+    """
+    a = np.asarray(img, dtype=np.float64)
+    flat = a.ndim == 2
+    if flat:
+        a = a[..., None]
+    ny, nx, nc = a.shape
+    levels = (1 << int(bits)) - 1
+    v = np.clip(np.where(np.isfinite(a), a, 0.0), 0.0, 1.0) * levels
+    if dither == "none":
+        d = 0.5
+    elif dither == "white":
+        pix = np.arange(ny * nx, dtype=np.int64).reshape(ny, nx)
+        d = np.stack([hash01(pix + ny * nx * c, seed) for c in range(nc)], axis=2)
+    elif dither == "r2":
+        d = np.stack([r2_mask((ny, nx), phase=c / 3.0) for c in range(nc)], axis=2)
+    elif dither == "blue":
+        m = blue_noise_mask(64, int(seed))
+        d = np.stack([_tile(m, (ny, nx), 23 * c, 41 * c) for c in range(nc)], axis=2)
+    else:
+        raise ValueError("unknown dither %r" % (dither,))
+    q = np.clip(np.floor(v + d), 0, levels)
+    if levels != 255:
+        q = np.floor(q * (255.0 / levels) + 0.5)
+    q = q.astype(np.uint8)
+    return q[..., 0] if flat else q
+
+
+def _pil_image(img, scale=1):
+    from PIL import Image as _PI
+
+    a = np.asarray(img)
+    if a.dtype != np.uint8:
+        a = quantise(a, "none")
+    im = _PI.fromarray(np.ascontiguousarray(a[::-1]))
+    if int(scale) != 1:
+        im = im.resize((a.shape[1] * int(scale), a.shape[0] * int(scale)), _PI.NEAREST)
+    return im
+
+
+def png_bytes(img, scale=1):
+    """An image (row 0 at the bottom; uint8, or floats that are rounded) as PNG bytes, pixel for pixel."""
+    import io
+
+    buf = io.BytesIO()
+    _pil_image(img, scale).save(buf, format="png", optimize=True)
+    return buf.getvalue()
+
+
+def show_image(img, name=None, scale=1):
+    """Show an image at exact pixels (PNG, no resampling), row 0 at the bottom; scale repeats each pixel.
+
+    matplotlib resamples and JPEG smooths: both remove what a dither or a sampling pattern
+    looks like. name: also write results/fig/<name>.png. Returns nothing.
+    """
+    data = png_bytes(img, scale)
+    if name:
+        FIG.mkdir(parents=True, exist_ok=True)
+        with open(str(FIG / (name + ".png")), "wb") as fh:
+            fh.write(data)
+    try:
+        from IPython.display import Image as _Image
+        _display(_Image(data=data, format="png"))
+    except ImportError:
+        pass
+
+
+# --------------------------------------------------------------------------
+# the render pipeline (session E9)
+# --------------------------------------------------------------------------
+# render(params) = for every sample: a grid of positions (view_grid, moved by
+# pixel_offsets) -> fields (render_fields: one of the kernels) -> colours
+# (colour_fields) -> linear light; then the mean over the samples, back to sRGB,
+# dither and 8 bits (quantise). The fields are the expensive half and do not
+# depend on the colouring: they are cached in results/gallery/<name>-<key>.npz,
+# the key being a hash of the parameters that reach the kernels. The cache is
+# only a cache: a missing file is computed again.
+
+GALLERY = RESULTS / "gallery"
+RENDER_VERSION = 1                          # part of the cache key: raise it when a kernel changes its output
+RENDER_CACHE_MAX = 768 * 1024 * 1024        # bytes of fields above which a render is not cached
+RENDER_DEFAULTS = {
+    "name": "render",
+    "map": "power",                         # power | tetration | circle
+    "p": 2.5,                               # power: a number, "a/b", "phi", "plastic", "sqrt3", "2+0.3i"
+    "rule": "lift",                         # power: lift | principal | c | zform | logform
+    "ref": None,                            # zform, logform: {"gamma": [re, im], "orbit": "lift" | "principal"}
+    "trap": None,                           # power: None | ["point", [re, im]] | ["cross", arm] | ["circle", r]
+    "K": 1.0, "crit": 1,                    # circle map
+    "max_iter": 200, "tol": None, "max_period": 64,
+    "view": {"kind": "c", "center": [0.0, 0.0], "width": 4.0},
+    "size": [600, 600],                     # [nx, ny]; ny None: square pixels; view "sheets": rows per sheet
+    "samples": 1, "sampler": "lattice", "shift": None, "seed": 0,
+    "colour": None, "interior": "class", "dither": "r2",
+}
+RENDER_COMPUTE_KEYS = ("map", "p", "rule", "ref", "trap", "K", "crit", "max_iter", "tol", "max_period", "view",
+                       "size", "samples", "sampler", "shift", "seed")
+VIEW_KINDS = ("c", "gamma", "sheets", "spiral", "lambda", "kappa", "omega")
+
+
+def _cx(v):
+    """A complex number from a number or a pair [re, im]."""
+    if isinstance(v, (list, tuple)):
+        return complex(float(v[0]), float(v[1]))
+    return complex(v)
+
+
+def exponent(p):
+    """An exponent given as a number or a name -> (value, backend, exact_p) for the exact kernels.
+
+    Names: "phi", "plastic", "sqrt3", a fraction "a/b", a complex number "2+0.3i". A float with
+    a small denominator (2.5) takes the exact rational backend, any other the fixed-point one.
+    """
+    from fractions import Fraction
+
+    if isinstance(p, str):
+        s = p.strip().replace(" ", "")
+        if s == "phi":
+            return PHI, "fixed", "phi"
+        if s == "plastic":
+            return PLASTIC, "fixed", "plastic"
+        if s == "sqrt3":
+            import mpmath as mp
+
+            return math.sqrt(3.0), "fixed", (lambda: mp.sqrt(3))
+        if "/" in s and "i" not in s and "j" not in s:
+            fr = Fraction(s)
+            return float(fr), "exact", fr
+        p = complex(s.replace("i", "j"))
+    if isinstance(p, Fraction):
+        return float(p), "exact", p
+    z = complex(p)
+    fr = Fraction(z.real).limit_denominator(64)
+    value = z if z.imag != 0.0 else z.real
+    if float(fr) == z.real:
+        return value, "exact", fr
+    return value, "fixed", z.real
+
+
+def view_grid(view, size, offset=(0.0, 0.0), p=None):
+    """The image plane of a view and the coordinate that the kernels take.
+
+    view: a dict with "kind" and
+      "c"       center, width [, sheet]: the c-plane; the kernels get log c + 2 pi i sheet
+      "gamma"   re, im: a window of the unrolled plane
+      "sheets"  re, sheets (k_lo, k_hi): sheet_grid; size[1] is the number of rows per sheet
+      "spiral"  center, width (of zeta), x0, dx, gamma_a: spiral_gamma
+      "lambda"  center, width: lambda = c^(p-1), the plane of the c-anchored rule (needs p)
+      "kappa"   re, im: kappa = log gamma, the chart of exp(v) + kappa (tetration)
+      "omega"   center, width: the parameter of the circle map
+    size: [nx, ny]; offset: (dx, dy) in pixels, scalars or arrays of the grid's shape, added to
+    the pixel centres (sub-pixel samples).
+    Returns a dict: zeta (the image coordinate, complex (ny, nx)), gamma (the kernel's
+    coordinate), dgamma (d gamma / d zeta), pixel (size of a pixel in zeta), extent, shape,
+    and turn for a spiral.
+    """
+    kind = view.get("kind")
+    if kind not in VIEW_KINDS:
+        raise ValueError("unknown view %r" % (kind,))
+    nx = int(size[0])
+    ny = None if size[1] is None else int(size[1])
+    if kind in ("c", "spiral", "lambda", "omega"):
+        grid, extent = grid_c(_cx(view["center"]), float(view["width"]), nx, ny)
+        hx = hy = float(view["width"]) / nx
+    elif kind in ("gamma", "kappa"):
+        grid, extent = grid_gamma(view["re"], view["im"], nx, ny)
+        hx = (extent[1] - extent[0]) / grid.shape[1]
+        hy = (extent[3] - extent[2]) / grid.shape[0]
+    else:
+        grid, extent = sheet_grid(view["re"], view["sheets"], nx, ny)
+        hx = (extent[1] - extent[0]) / grid.shape[1]
+        hy = (extent[3] - extent[2]) / grid.shape[0]
+    dx, dy = offset
+    zeta = grid + (np.asarray(dx, dtype=np.float64) * hx + 1j * np.asarray(dy, dtype=np.float64) * hy)
+    out = {"zeta": zeta, "pixel": math.sqrt(hx * hy), "extent": extent, "shape": grid.shape}
+    with np.errstate(divide="ignore", invalid="ignore"):
+        if kind == "c":
+            out["gamma"] = np.log(zeta) + 2j * math.pi * int(view.get("sheet", 0))
+            out["dgamma"] = 1.0 / zeta
+        elif kind in ("gamma", "sheets", "omega"):
+            out["gamma"] = zeta
+            out["dgamma"] = 1.0
+        elif kind == "spiral":
+            ddx = float(view["dx"])
+            out["gamma"], out["turn"] = spiral_gamma(zeta, _cx(view["gamma_a"]), float(view["x0"]), ddx)
+            out["dgamma"] = (1.0 - 1j * ddx / TWO_PI) / zeta
+        elif kind == "lambda":
+            if p is None:
+                raise ValueError("the lambda view needs the exponent")
+            out["gamma"] = np.log(zeta) / (complex(p) - 1.0)
+            out["dgamma"] = 1.0 / ((complex(p) - 1.0) * zeta)
+        else:                               # kappa
+            out["gamma"] = np.exp(zeta)
+            out["dgamma"] = out["gamma"]
+    return out
+
+
+def render_params(params):
+    """params over RENDER_DEFAULTS, checked."""
+    unknown = set(params) - set(RENDER_DEFAULTS) - {"fields_id"}
+    if unknown:
+        raise ValueError("unknown render parameters %s" % sorted(unknown))
+    prm = dict(RENDER_DEFAULTS)
+    prm.update(params)
+    if prm["map"] not in ("power", "tetration", "circle"):
+        raise ValueError("unknown map %r" % (prm["map"],))
+    if int(prm["samples"]) < 1:
+        raise ValueError("need at least one sample")
+    return prm
+
+
+def render_key(params):
+    """The cache key of a render: a hash of the parameters that reach the kernels (not of the colouring)."""
+    import hashlib
+
+    prm = render_params(params)
+    doc = {k: prm[k] for k in RENDER_COMPUTE_KEYS}
+    doc["version"] = RENDER_VERSION
+    doc["fields_id"] = prm.get("fields_id")
+    text = json.dumps(doc, sort_keys=True, default=str)
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
+
+
+def render_fields(params, offset=(0.0, 0.0)):
+    """The fields of one sample of a render: the grid of the view moved by `offset`, through its kernel.
+
+    Returns (pf, grid): pf is what colour_fields takes (picture_fields for the power map; mu, n,
+    per, lam with kind "tetration"; mu, n, end, per, lam with kind "circle"), grid the dict of
+    view_grid. Rules "zform" and "logform" (a reference orbit, session E5) give mu, n and the
+    class only: they take the count colouring.
+    """
+    prm = render_params(params)
+    n_it = int(prm["max_iter"])
+    if prm["map"] == "power":
+        pv, backend, ex = exponent(prm["p"])
+        grid = view_grid(prm["view"], prm["size"], offset, p=pv)
+        rule = prm["rule"]
+        if rule in FIELD_RULES:
+            trap = prm["trap"]
+            if trap is not None:
+                trap = tuple(trap) if isinstance(trap, (list, tuple)) else (trap,)
+                if trap[0] == "point":
+                    trap = ("point", _cx(trap[1]))
+            res = lift_fields(grid["gamma"], pv, n_it, rule=rule, backend=backend, exact_p=ex, trap=trap)
+            pf = picture_fields(res, pv, rule, grid["dgamma"], grid["pixel"], gamma=grid["gamma"], max_iter=n_it)
+        elif rule in ("zform", "logform"):
+            spec = prm["ref"]
+            if not spec:
+                raise ValueError("rule %r needs a reference: ref={'gamma': [re, im], 'orbit': 'lift'}" % (rule,))
+            if complex(pv).imag != 0.0:
+                raise ValueError("a reference form takes a real exponent")
+            ref = ref_orbit(_cx(spec["gamma"]), pv, n_it, rule=spec.get("orbit", "lift"), exact_p=ex)
+            wrap = prm["view"]["kind"] in ("c", "lambda")
+            if rule == "zform":
+                r = perturb_escape(grid["gamma"], pv, n_it, ref, form="eps", rule="z", wrap_gamma=wrap)
+            else:
+                r = perturb_escape(grid["gamma"], pv, n_it, ref, form="exact", rule="log", wrap_gamma=wrap,
+                                   exact_p=ex)
+            esc = np.asarray(r["n"]) > 0
+            cls = np.where(esc, CLS_ESCAPED, CLS_TRAPPED).astype(np.uint8)
+            cls[np.asarray(r["nu"]) > 0] = CLS_UNRESOLVED
+            pf = {"kind": "power", "mu": r["mu"], "n": r["n"], "cls": cls, "lnp": math.log(abs(pv))}
+        else:
+            raise ValueError("unknown rule %r" % (rule,))
+    elif prm["map"] == "tetration":
+        grid = view_grid(prm["view"], prm["size"], offset)
+        r = exp_escape(grid["gamma"], n_it, max_period=int(prm["max_period"]),
+                       tol=1e-8 if prm["tol"] is None else float(prm["tol"]))
+        pf = {"kind": "tetration", "mu": r["mu"], "n": r["n"], "per": r["per"], "lam": r["lam"]}
+    else:
+        grid = view_grid(prm["view"], prm["size"], offset)
+        r = circle_escape(grid["gamma"], float(prm["K"]), n_it, crit=int(prm["crit"]),
+                          max_period=int(prm["max_period"]), tol=1e-9 if prm["tol"] is None else float(prm["tol"]))
+        pf = {"kind": "circle", "mu": r["mu"], "n": r["n"], "end": r["end"], "per": r["per"], "lam": r["lam"]}
+    return pf, grid
+
+
+def _pack_fields(pf):
+    """Fields in the types the cache keeps: float32, the smallest integers; klo and kp stay int64."""
+    out = {}
+    for key, val in pf.items():
+        if isinstance(val, str) or np.isscalar(val):
+            out[key] = val
+            continue
+        a = np.asarray(val)
+        if key in ("klo", "kp"):
+            out[key] = a.astype(np.int64)
+        elif a.dtype.kind == "f":
+            out[key] = a.astype(np.float32)
+        elif a.dtype.kind in "iu":
+            big = int(np.abs(a).max()) if a.size else 0
+            out[key] = a.astype(np.int16 if big < 32000 else np.int32) if key != "cls" else a.astype(np.uint8)
+        else:
+            out[key] = a
+    return out
+
+
+def render(params, cache=True, fields=None):
+    """A picture from its parameters: fields per sample (cached), colour, mean in linear light, dither, 8 bits.
+
+    params: a dict over RENDER_DEFAULTS (name, map, p, rule, view, size, max_iter, samples,
+    sampler, shift, seed, colour, interior, dither, ...). colour is a spec of colour_fields.
+    samples: sub-pixel samples per pixel, placed by pixel_offsets(sampler, shift).
+    cache: read and write results/gallery/<name>-<key>.npz (key: render_key, the compute
+      parameters only, so a new colouring or dither reuses the file). A render whose fields
+      exceed RENDER_CACHE_MAX bytes is computed sample by sample and not cached.
+    fields: optional function (params, offset, i) -> pf, in place of render_fields: the hook
+      for a marched branch (continue each sample from its pixel with refine_branch and give
+      lift_fields its itinerary). It is cached only if params carries a "fields_id".
+
+    Returns a dict: image (uint8 (ny, nx, 3), row 0 at the bottom), linear (the mean in linear
+    light, float), extent, and info (key, cache: "hit" | "miss" | "off", seconds for the fields
+    and for the colour, samples, shape).
+    """
+    import time as _time
+
+    prm = render_params(params)
+    s = int(prm["samples"])
+    key = render_key(prm)
+    path = GALLERY / ("%s-%s.npz" % (prm["name"], key))
+    pv = exponent(prm["p"])[0] if prm["map"] == "power" else None
+    g0 = view_grid(prm["view"], prm["size"], (0.0, 0.0), p=pv)
+    shape = g0["shape"]
+    use_cache = bool(cache) and (fields is None or prm.get("fields_id") is not None) \
+        and shape[0] * shape[1] * s * 48 <= RENDER_CACHE_MAX
+    data, status = None, "off"
+    if use_cache:
+        status = "miss"
+        if path.exists():
+            try:
+                data = np.load(str(path), allow_pickle=False)
+                status = "hit" if int(data["samples"]) == s else "miss"
+            except Exception:
+                data, status = None, "miss"
+    acc = np.zeros(shape + (3,), dtype=np.float64)
+    store = {"samples": np.array(s)}
+    t_fields = t_colour = 0.0
+    for i in range(s):
+        t0 = _time.time()
+        if status == "hit":
+            pre = "s%d_" % i
+            pf = {name[len(pre):]: data[name] for name in data.files if name.startswith(pre)}
+            for name in ("kind", "lnp"):
+                if name in pf:
+                    pf[name] = pf[name].item()
+        else:
+            off = pixel_offsets(shape, i, s, prm["sampler"], prm["shift"], int(prm["seed"]))
+            pf = fields(prm, off, i) if fields is not None else render_fields(prm, off)[0]
+            pf = _pack_fields(pf)
+            if use_cache:
+                for name, val in pf.items():
+                    store["s%d_%s" % (i, name)] = np.asarray(val)
+        t1 = _time.time()
+        acc += srgb_to_linear(colour_fields(pf, prm["colour"], prm["interior"]))
+        t_fields += t1 - t0
+        t_colour += _time.time() - t1
+    if data is not None:
+        data.close()
+    if use_cache and status == "miss":
+        GALLERY.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.stem + ".tmp.npz")
+        np.savez(str(tmp), **store)
+        os.replace(str(tmp), str(path))
+    lin = acc / s
+    t0 = _time.time()
+    image = quantise(linear_to_srgb(lin), prm["dither"], seed=int(prm["seed"]))
+    t_colour += _time.time() - t0
+    return {"image": image, "linear": lin, "extent": g0["extent"],
+            "info": {"key": key, "cache": status, "file": "results/gallery/" + path.name if use_cache else None,
+                     "seconds_fields": t_fields, "seconds_colour": t_colour, "samples": s,
+                     "shape": [int(shape[0]), int(shape[1])]}}

@@ -2386,3 +2386,429 @@ def test_branch_reach_bounds_every_branch_rule():
     assert sl.branch_reach(np.array([0.2, 2.0]), p, n_grid=64)["first_out"].shape == (2,)
     with pytest.raises(ValueError):
         sl.branch_reach(cs, Fraction(1, 2))
+
+
+# ---------------------------------------------------------------- session E9: colour fields, sampling, dither, render
+def test_lift_fields_is_the_three_old_kernels():
+    c, _ = sl.grid_c(0j, 4.0, 96)
+    g = np.log(c)
+    for p, kw in ((2.5, {}), (sl.PHI, {"backend": "fixed", "exact_p": "phi"}), (2 + 0.3j, {})):
+        a = sl.lifted_escape(g, p, 120, backend=kw.get("backend", "exact"), exact_p=kw.get("exact_p"))
+        b = sl.lift_fields(g, p, 120, **kw)
+        for key in ("mu", "n", "nw", "nu", "rho", "t", "b"):
+            assert np.array_equal(a[key], b[key], equal_nan=True), (p, key)
+    mu_p, n_p = sl.principal_escape(c, 2.5, 120)
+    f = sl.lift_fields(g, 2.5, 120, rule="principal")
+    assert (f["n"] == n_p).mean() > 0.998 and (f["klo"] == 0).all()
+    same = f["n"] == n_p
+    assert np.nanmedian(np.abs(f["mu"] - mu_p)[same & (n_p > 0)]) < 1e-9
+    # the principal rule does not know the sheet of gamma; the lift does
+    up = sl.lift_fields(g + 2j * np.pi, 2.5, 120, rule="principal")
+    assert np.array_equal(up["n"], f["n"])
+    assert (sl.lift_fields(g + 2j * np.pi, 2.5, 120)["n"] != sl.lift_fields(g, 2.5, 120)["n"]).mean() > 0.1
+    fc = sl.lift_fields(g, 2.5, 120, rule="c")
+    oc = sl.lifted_escape(g, 2.5, 120, anchor="c")
+    assert (fc["n"] == oc["n"]).mean() > 0.998
+    assert np.abs(fc["klo"]).max() <= 1                             # the sheet of gamma or a neighbour
+    # an itinerary on top of the lift: branch_escape plus the new fields
+    pr = sl.profile_escape(g, 2.5, 120, index="principal", n_itin=119)
+    br = sl.branch_escape(pr["gamma"], 2.5, pr["itin"], 120)
+    fi = sl.lift_fields(pr["gamma"], 2.5, 120, itin=pr["itin"])
+    for key in ("mu", "n", "rho", "t"):
+        assert np.array_equal(br[key], fi[key], equal_nan=True), key
+    zero = sl.lift_fields(g, 2.5, 120, itin=np.zeros(g.shape + (5,), dtype=np.int8))
+    assert np.array_equal(zero["n"], sl.lift_fields(g, 2.5, 120)["n"])
+    row = sl.lift_fields(g[40], 2.5, 60)
+    assert row["n"].shape == (96,) and np.array_equal(row["n"], sl.lift_fields(g, 2.5, 60)["n"][40])
+    for bad in ({"rule": "nope"}, {"backend": "float"}, {"rule": "c", "itin": np.zeros(g.shape + (3,), dtype=np.int8)},
+                {"trap": ("square",)}, {"q_max": -1}):
+        with pytest.raises(ValueError):
+            sl.lift_fields(g, 2.5, 50, **bad)
+
+
+def test_lift_fields_potential_and_derivative():
+    rng = np.random.default_rng(9)
+    for p, kw in ((2.5, {}), (2.0, {}), (sl.PHI, {"backend": "fixed", "exact_p": "phi"})):
+        r_min = 2.0 ** (1.0 / (p - 1.0)) + 0.2                      # outside this radius the lift has no seam
+        g = np.log(rng.uniform(r_min, r_min + 3.0, 400)) + 1j * rng.uniform(-3.0, 3.0, 400)
+        f = sl.lift_fields(g, p, 200, **kw)
+        assert (f["n"] > 0).all()
+        # the smooth count is the potential
+        assert np.abs(f["mu"] - (1.0 - np.log(f["b"].real / sl.ESCAPE_RHO) / math.log(p))).max() < 1e-11
+        # db is dB / dgamma
+        h = 1e-6
+        d = (sl.lift_fields(g + h, p, 200, **kw)["b"] - sl.lift_fields(g - h, p, 200, **kw)["b"]) / (2.0 * h)
+        assert np.abs(f["db"] / d - 1.0).max() < 1e-6
+        assert np.abs(np.exp(f["lde"]) - f["b"].real / np.abs(f["db"])).max() < 1e-9 * np.exp(f["lde"]).max()
+        assert np.abs(np.exp(1j * f["ga"]) - f["db"] / np.abs(f["db"])).max() < 1e-9
+    inside = sl.lift_fields(np.array([np.log(0.2 + 0j)]), 2.5, 100)
+    assert inside["n"][0] == 0 and np.isnan(inside["lde"][0]) and np.isnan(inside["mu"][0])
+    # the derivative survives a depth at which p^n overflows
+    deep = sl.lift_fields(np.array([np.log(0.33 + 0.02j)]), 2.5, 1500)
+    assert np.isfinite(deep["ga"][0])
+
+
+def test_lift_fields_previous_level_sheet_index_trap_and_period():
+    c, _ = sl.grid_c(0j, 40.0, 16)
+    g = np.log(c)
+    f = sl.lift_fields(g, 2.5, 50)
+    n = f["n"]
+    assert n.min() >= 3 and n.max() <= 8              # the far field: escape after a few levels
+    # the sheet index is round(Theta / 2 pi), Theta = Im b p^(n-1)
+    k = np.round(f["b"].imag * 2.5 ** (n - 1) / (2.0 * np.pi) - f["t"]).astype(np.int64)
+    assert np.array_equal(k, f["klo"])
+    # tp and kp are the angle and the sheet index one level earlier
+    for j, i in ((0, 0), (5, 11), (9, 3)):
+        prev = sl.lift_fields(g[j, i:i + 1], 2.5, int(n[j, i]) - 1)
+        assert prev["n"][0] == 0 and prev["t"][0] == f["tp"][j, i] and prev["klo"][0] == f["kp"][j, i]
+    # mirror law: conjugating c negates the angle and the sheet index
+    assert np.array_equal(f["klo"][::-1], -f["klo"]) and np.allclose(f["t"][::-1], -f["t"], atol=1e-12)
+    # orbit traps against the classic iteration (integer p: the lift is the classic orbit)
+    pts = np.array([0.3 + 0.5j, -0.6 + 0.2j, 0.26 + 0.01j, -1.3 + 0.05j])
+    z0 = 0.1 - 0.2j
+    tp_ = sl.lift_fields(np.log(pts), 2.0, 60, trap=("point", z0), q_max=0)
+    tc_ = sl.lift_fields(np.log(pts), 2.0, 60, trap=("cross",), q_max=0)
+    tr_ = sl.lift_fields(np.log(pts), 2.0, 60, trap=("circle", 0.5), q_max=0)
+    for q, cc in enumerate(pts):
+        z, best = cc, [np.inf, np.inf, np.inf]
+        n_esc = int(tp_["n"][q]) or 61
+        for m in range(2, min(n_esc, 61)):
+            z = z * z + cc
+            cross = min(math.hypot(max(abs(z.real) - 1.0, 0.0), z.imag), math.hypot(max(abs(z.imag) - 1.0, 0.0), z.real))
+            best = [min(best[0], abs(z - z0)), min(best[1], cross), min(best[2], abs(abs(z) - 0.5))]
+        for got, want in zip((tp_["trap"][q], tc_["trap"][q], tr_["trap"][q]), best):
+            assert abs(got - want) < 1e-9 * max(1.0, want)
+    assert np.isnan(sl.lift_fields(np.log(pts), 2.0, 60)["trap"]).all()
+    # the period of z after max_iter
+    per = sl.lift_fields(np.log(np.array([0.2 + 0j, -1.1 + 0j, -0.11 + 0.76j, 0.3 + 0.6j])), 2.0, 300)
+    assert per["per"].tolist() == [1, 2, 3, 0] and per["n"][3] > 0
+    assert (sl.lift_fields(np.log(np.array([0.2 + 0j])), 2.0, 300, q_max=0)["per"] == 0).all()
+
+
+def test_srgb_band_weight_and_class_pictures():
+    v = np.linspace(0.0, 1.0, 101)
+    assert np.abs(sl.linear_to_srgb(sl.srgb_to_linear(v)) - v).max() < 1e-12
+    assert abs(255.0 * float(sl.linear_to_srgb(0.5)) - 187.5) < 0.1          # half black, half white is 188
+    assert float(sl.srgb_to_linear(0.0)) == 0.0 and abs(float(sl.srgb_to_linear(1.0)) - 1.0) < 1e-12
+    mu = np.array([np.nan, 4.0, 4.5, 5.0])
+    n = np.array([0, 5, 5, 5])
+    assert sl.band_weight(mu, n, smooth=False).tolist() == [0.0, 1.0, 0.5, 0.0]
+    assert sl.band_weight(mu, n).tolist() == [0.0, 1.0, 0.5, 0.0]
+    g, _ = sl.sheet_grid((-3.0, 2.0), (0, 0), 40, 32)
+    t = sl.exp_escape(g, 200)
+    img = sl.atlas_rgb(t)
+    assert img.shape == g.shape + (3,) and img.min() >= 0.0 and img.max() <= 1.0
+    om, _ = sl.grid_c(0j, 1.0, 32)
+    assert sl.circle_rgb(sl.circle_escape(om, 1.0, 200)).shape == (32, 32, 3)
+    cr = sl.count_rgb(np.array([[0, 3], [7, 0]]))
+    assert np.allclose(cr[0, 0], sl.BROWN) and np.allclose(cr[1, 1], sl.BROWN)
+    c, _ = sl.grid_c(0j, 4.0, 48)
+    res = sl.lift_fields(np.log(c), 2 + 0.3j, 200)
+    cc = sl.complex_classes(res, np.log(c), 2 + 0.3j, 200)
+    assert (cc == 2).mean() > 0.2 and (cc == 3).sum() == 0 and ((cc == 1) == (res["n"] > 0)).all()
+
+
+def test_colourings_are_continuous_where_the_orbit_is():
+    nx = 150
+    c, _ = sl.grid_c(0j, 4.0, nx)
+    c2, _ = sl.grid_c(0j, 4.0, 2 * nx)
+    specs = ({"base": "count"}, {"base": "stripes"}, {"base": "stripes", "odd": True}, {"base": "sheet"},
+             {"base": "trap"}, {"base": "count", "shade": "relief"}, {"base": "count", "shade": "de"})
+
+    def scores(p, rule):
+        lo = sl.lift_fields(np.log(c), p, 120, rule=rule, trap=("cross",))
+        hi = sl.lift_fields(np.log(c2), p, 120, rule=rule, trap=("cross",))
+        pl = sl.picture_fields(lo, p, rule, 1.0 / c, 4.0 / nx)
+        ph = sl.picture_fields(hi, p, rule, 1.0 / c2, 2.0 / nx)
+        return [sl.picture_cut_metric(sl.colour_fields(pl, s, None), sl.colour_fields(ph, s, None)) for s in specs]
+
+    for p in (2.0, 3.0):                      # an integer exponent has no seam in z: no colouring may show one
+        got = [m["cut_edges"] for m in scores(p, "lift")]
+        assert got[:4] == [0, 0, 0, 0] and got[5:] == [0, 0]
+        assert got[4] <= 3                     # an orbit trap draws lines that get thinner than a pixel near the set
+    lift, prin = scores(2.5, "lift"), scores(2.5, "principal")
+    assert lift[0]["cut_edges"] > prin[0]["cut_edges"]              # the count shows the lift's seams ...
+    assert prin[2]["cut_edges"] > 100 and lift[2]["cut_edges"] < 10  # ... an odd angle colouring the principal rule's
+    assert prin[1]["cut_edges"] < 10                                # across its cuts the orbit is mirrored: cos hides them
+    # shapes, classes, options
+    f = sl.lift_fields(np.log(c), 2.5, 120)
+    pf = sl.picture_fields(f, 2.5, "lift", 1.0 / c, 4.0 / nx)
+    assert set(np.unique(pf["cls"])) <= {0, 1, 2, 4} and (pf["cls"] == sl.CLS_WINDING).any()
+    img = sl.colour_fields(pf, {"base": "phase", "shade": "relief"})
+    assert img.shape == c.shape + (3,) and np.isfinite(img).all() and img.min() >= 0.0 and img.max() <= 1.0
+    assert np.allclose(img[pf["cls"] == sl.CLS_WINDING], sl.BROWN)
+    assert np.isnan(sl.colour_fields(pf, None, None)[f["n"] == 0]).all()
+    assert np.allclose(sl.colour_fields(pf)[f["n"] > 0], sl.palette(f["mu"])[f["n"] > 0])
+    for bad in ({"base": "nope"}, {"shade": "nope"}, {"colour": 1}):
+        with pytest.raises(ValueError):
+            sl.colour_fields(pf, bad)
+    with pytest.raises(ValueError):
+        sl.colour_fields(pf, None, "nope")
+    # the even sheet colouring is mirror symmetric, the signed one is not
+    ev = sl.colour_fields(pf, {"base": "sheet", "even": True}, None)
+    od = sl.colour_fields(pf, {"base": "sheet"}, None)
+    far = np.abs(c) > 1.7
+    assert np.nanmax(np.abs(ev - ev[::-1])[far]) < 1e-9 and np.nanmax(np.abs(od - od[::-1])[far]) > 0.1
+
+
+def test_picture_cut_metric_is_cut_metric_for_a_field():
+    mu_lo, _, _ = sl.scene_principal("A", 100)
+    mu_hi, _, _ = sl.scene_principal("A", 200)
+    a = sl.cut_metric(mu_lo, mu_hi)
+    b = sl.picture_cut_metric(mu_lo, mu_hi, j_min=0.25)
+    for key in ("cut_edges", "exterior_edges", "eligible_edges", "candidate_edges"):
+        assert a[key] == b[key], key
+    assert np.array_equal(a["cut_h"], b["cut_h"]) and np.array_equal(a["cut_v"], b["cut_v"])
+    # a planted step in one channel of a smooth picture is found, and nothing else
+    y, x = np.mgrid[0:60, 0:80] / 80.0
+    y2, x2 = np.mgrid[0:120, 0:160] / 160.0
+    lo = np.stack([0.3 + 0.2 * x, 0.5 * y, 0.4 + 0.1 * (x > 0.5)], axis=2)
+    hi = np.stack([0.3 + 0.2 * x2, 0.5 * y2, 0.4 + 0.1 * (x2 > 0.5)], axis=2)
+    m = sl.picture_cut_metric(lo, hi)
+    assert m["cut_edges"] == 60 and m["cut_h"].sum() == 60 and m["cut_v"].sum() == 0
+    assert sl.picture_cut_metric(lo[..., :2], hi[..., :2])["cut_edges"] == 0
+    with pytest.raises(ValueError):
+        sl.picture_cut_metric(lo, hi[:, :100])
+
+
+def test_roberts_int_is_the_rotation_without_rounding():
+    import mpmath as mp
+
+    assert sl.roberts_constants(1, 32) == [sl.HASH_GOLD]                    # Fibonacci hashing
+    assert len(sl.roberts_constants(2, 64)) == 2
+    with mp.workdps(60):
+        g = mp.findroot(lambda x: x ** 3 - x - 1, mp.mpf("1.3"))
+        for bits in (32, 64):
+            a = sl.roberts_constants(2, bits)
+            assert abs(mp.mpf(a[0]) / mp.mpf(2) ** bits - 1 / g) <= mp.mpf(2) ** (-bits - 1)
+            assert abs(mp.mpf(a[1]) / mp.mpf(2) ** bits - 1 / g ** 2) <= mp.mpf(2) ** (-bits - 1)
+        # the integer sequence is the exact rotation by A / 2^bits
+        x = sl.roberts_int(5, 2, 64, start=10 ** 6)
+        a = sl.roberts_constants(2, 64)
+        for q in range(5):
+            for d in range(2):
+                assert int(x[q, d]) == ((1 << 63) + (10 ** 6 + q) * a[d]) % (1 << 64)
+        exact = float(mp.frac(mp.mpf("0.5") + 10 ** 6 / g))
+    assert abs(float(x[0, 0]) / 2.0 ** 64 - exact) < 1e-13
+    # adding A again and again is the same sequence
+    x64 = sl.roberts_int(1000, 2, 64)
+    a64 = np.array(sl.roberts_constants(2, 64), dtype=np.uint64)
+    with np.errstate(over="ignore"):
+        run = np.uint64(1 << 63) + np.cumsum(np.tile(a64, (1000, 1)), axis=0, dtype=np.uint64)
+    assert x64.dtype == np.uint64 and np.array_equal(x64, run)
+    assert np.abs(x64 / 2.0 ** 64 - sl.roberts(1000, 2)).max() < 1e-12
+    x32 = sl.roberts_int(1000, 2, 32)
+    assert x32.dtype == np.uint32 and x32.shape == (1000, 2)
+    d32 = np.abs(x32 / 2.0 ** 32 - sl.roberts(1000, 2))
+    assert 1e-9 < d32.max() < 1000 * 2.0 ** -33 + 1e-9                       # it drifts by n |A / 2^32 - alpha|
+    assert sl.roberts_int(4, 1, 64).shape == (4, 1)
+    with pytest.raises(ValueError):
+        sl.roberts_int(4, 2, 16)
+
+
+def test_sample_patterns_and_pixel_offsets():
+    g = sl.sample_offsets(16, "grid")
+    assert g.shape == (16, 2) and np.allclose(g.mean(axis=0), 0.0) and len(np.unique(g[:, 0])) == 4
+    assert np.allclose(sorted(np.unique(g[:, 0])), [-0.375, -0.125, 0.125, 0.375])
+    r = sl.sample_offsets(7, "r2")
+    assert r.shape == (7, 2) and np.allclose(r[0], 0.0) and r.min() >= -0.5 and r.max() < 0.5
+    assert np.allclose(r, sl.roberts(7, 2, start=0) - 0.5)
+    assert sl.sample_offsets(3, "white") is None
+    for bad in ((5, "grid"), (0, "r2"), (4, "nope")):
+        with pytest.raises(ValueError):
+            sl.sample_offsets(*bad)
+    shape = (40, 50)
+    assert sl.pixel_offsets(shape, 2, 4, "r2", None) == tuple(float(v) for v in sl.sample_offsets(4, "r2")[2])
+    for sampler, shift in (("r2", "hash"), ("r2", "blue"), ("grid", "hash"), ("white", None)):
+        dx, dy = sl.pixel_offsets(shape, 1, 4, sampler, shift, seed=3)
+        assert dx.shape == shape and dx.min() >= -0.5 and dx.max() < 0.5 and dy.min() >= -0.5 and dy.max() < 0.5
+        assert abs(dx.mean()) < 0.03 and abs(dy.mean()) < 0.03 and abs(np.corrcoef(dx.ravel(), dy.ravel())[0, 1]) < 0.1
+    # a shift moves the whole pattern of a pixel: differences between samples are kept (mod 1)
+    a = sl.pixel_offsets(shape, 0, 4, "r2", "hash")
+    b = sl.pixel_offsets(shape, 3, 4, "r2", "hash")
+    want = sl.sample_offsets(4, "r2")[3] - sl.sample_offsets(4, "r2")[0]
+    assert np.allclose((b[0] - a[0] - want[0] + 0.5) % 1.0, 0.5) and np.allclose((b[1] - a[1] - want[1] + 0.5) % 1.0, 0.5)
+    w0, w1 = sl.pixel_offsets(shape, 0, 4, "white"), sl.pixel_offsets(shape, 1, 4, "white")
+    assert abs(np.corrcoef(w0[0].ravel(), w1[0].ravel())[0, 1]) < 0.1
+    sx, sy = sl.pixel_shift(shape, "blue")
+    assert sx.shape == shape and not np.array_equal(sx, sy)
+    assert sl.pixel_shift(shape, None) == (0.0, 0.0)
+    with pytest.raises(ValueError):
+        sl.pixel_shift(shape, "nope")
+    with pytest.raises(ValueError):
+        sl.pixel_offsets(shape, 4, 4)
+
+
+def test_blue_noise_and_r2_masks():
+    m = sl.blue_noise_mask(32, seed=1)
+    assert m.shape == (32, 32) and np.allclose(np.sort(m.ravel()), (np.arange(1024) + 0.5) / 1024.0)
+    assert np.array_equal(m, sl.blue_noise_mask(32, seed=1)) and not np.array_equal(m, sl.blue_noise_mask(32, seed=2))
+    fy, fx = np.meshgrid(np.fft.fftfreq(32), np.fft.fftfreq(32), indexing="ij")
+    low = np.hypot(fx, fy) < 0.15
+
+    def low_share(mask):
+        power = np.abs(np.fft.fft2(mask - mask.mean())) ** 2
+        return power[low].sum() / power.sum()
+
+    white = sl.hash01(np.arange(1024).reshape(32, 32))
+    assert low_share(m) < 0.01 < 0.03 < low_share(white)            # blue: no low frequencies
+    r = sl.r2_mask((32, 32))
+    assert r.min() >= 0.0 and r.max() < 1.0 and low_share(r) < 0.01
+    assert sl.star_discrepancy_1d(r.ravel()) < 0.01 and sl.star_discrepancy_1d(sl.r2_mask((32, 32), triangle=True).ravel()) < 0.02
+    a1, a2 = sl.roberts_alpha(2)
+    assert abs(r[3, 5] - (5 * a1 + 3 * a2) % 1.0) < 1e-12 and abs(sl.r2_mask((4, 4), phase=0.25)[0, 0] - 0.25) < 1e-12
+    with pytest.raises(ValueError):
+        sl.blue_noise_mask(2)
+
+
+def test_quantise_is_unbiased_with_any_dither():
+    v = 100.37 / 255.0
+    flat = np.full((96, 96), v)
+    assert (sl.quantise(flat) == 100).all() and sl.quantise(flat).dtype == np.uint8
+    for d in ("white", "r2", "blue"):
+        q = sl.quantise(flat, d)
+        assert set(np.unique(q)) == {100, 101}
+        assert abs(q.mean() - 100.37) < (0.03 if d == "white" else 0.01), d
+    ramp = np.linspace(0.2, 0.3, 256)[None, :] * np.ones((64, 1))
+    err = {d: (sl.quantise(ramp, d).astype(float) - 255.0 * ramp) for d in ("none", "white", "r2", "blue")}
+    assert abs(np.sqrt((err["none"] ** 2).mean()) - 12 ** -0.5) < 0.02          # rounding: 1 / sqrt(12) of a level
+    for d in ("white", "r2", "blue"):
+        assert abs(np.sqrt((err[d] ** 2).mean()) - 6 ** -0.5) < 0.03             # a uniform dither: 1 / sqrt(6)
+        assert abs(err[d].mean()) < 0.02
+    rgb = np.stack([ramp, ramp, ramp], axis=2)
+    q3 = sl.quantise(rgb, "r2")
+    assert q3.shape == rgb.shape and not np.array_equal(q3[..., 0], q3[..., 1])  # the channels are a third of a turn apart
+    assert abs(q3.astype(float).mean(axis=2) - 255.0 * ramp).mean() < 0.2        # so their sum is finer than one channel
+    q4 = sl.quantise(ramp, "blue", bits=4)
+    assert set(np.unique(q4)) <= {0, 17, 34, 51, 68, 85, 102} and abs(q4.mean() / 255.0 - 0.25) < 0.005
+    assert sl.quantise(np.array([[np.nan, 2.0, -1.0]])).tolist() == [[0, 255, 0]]
+    with pytest.raises(ValueError):
+        sl.quantise(flat, "nope")
+
+
+def test_png_bytes_and_show_image_keep_every_pixel():
+    import io
+
+    from PIL import Image
+
+    img = (np.arange(6 * 8 * 3) % 251).astype(np.uint8).reshape(6, 8, 3)
+    back = np.asarray(Image.open(io.BytesIO(sl.png_bytes(img))))
+    assert np.array_equal(back[::-1], img)                                       # row 0 is the bottom row
+    big = np.asarray(Image.open(io.BytesIO(sl.png_bytes(img, scale=3))))
+    assert big.shape == (18, 24, 3) and np.array_equal(big[::3, ::3][::-1], img)
+    grey = np.asarray(Image.open(io.BytesIO(sl.png_bytes(np.full((4, 4), 0.5)))))
+    assert grey.shape == (4, 4) and (grey == 128).all()
+    assert sl.show_image(img) is None
+
+
+def test_exponent_and_view_grid():
+    from fractions import Fraction
+
+    assert sl.exponent(2.5) == (2.5, "exact", Fraction(5, 2))
+    assert sl.exponent("7/3")[1:] == ("exact", Fraction(7, 3))
+    assert sl.exponent("phi") == (sl.PHI, "fixed", "phi") and sl.exponent("plastic")[2] == "plastic"
+    assert sl.exponent("2+0.3i")[0] == 2 + 0.3j and sl.exponent("2+i")[:2] == (2 + 1j, "exact")
+    assert sl.exponent(math.sqrt(3.0))[1] == "fixed" and sl.exponent("sqrt3")[1] == "fixed"
+    v = sl.view_grid({"kind": "c", "center": [0.5, -0.25], "width": 2.0}, [40, 30])
+    c, ext = sl.grid_c(0.5 - 0.25j, 2.0, 40, 30)
+    assert np.array_equal(v["zeta"], c) and v["extent"] == ext and v["shape"] == (30, 40) and abs(v["pixel"] - 0.05) < 1e-15
+    assert np.allclose(v["gamma"], np.log(c)) and np.allclose(v["dgamma"], 1.0 / c)
+    up = sl.view_grid({"kind": "c", "center": [0.5, -0.25], "width": 2.0, "sheet": 2}, [40, 30])
+    assert np.allclose(up["gamma"], np.log(c) + 4j * np.pi)
+    moved = sl.view_grid({"kind": "c", "center": [0.5, -0.25], "width": 2.0}, [40, 30], (0.5, -0.25))
+    assert np.allclose(moved["zeta"] - c, 0.05 * (0.5 - 0.25j))
+    arr = sl.view_grid({"kind": "gamma", "re": [-1, 1], "im": [0, 1]}, [20, None], (np.full((10, 20), 0.25), 0.0))
+    g, _ = sl.grid_gamma((-1, 1), (0, 1), 20)
+    assert arr["shape"] == (10, 20) and np.allclose(arr["zeta"] - g, 0.025) and arr["dgamma"] == 1.0
+    sh = sl.view_grid({"kind": "sheets", "re": [-1.4, 0.8], "sheets": [0, 2]}, [30, 16])
+    assert sh["shape"] == (48, 30) and np.array_equal(sh["gamma"], sl.sheet_grid((-1.4, 0.8), (0, 2), 30, 16)[0])
+    sp = sl.view_grid({"kind": "spiral", "center": [0, 0], "width": 2.0, "x0": -1.25, "dx": 2.0, "gamma_a": 0.75}, [24, 24])
+    gs, turn = sl.spiral_gamma(sp["zeta"], 0.75, -1.25, 2.0)
+    assert np.array_equal(sp["gamma"], gs, equal_nan=True) and np.array_equal(sp["turn"], turn)
+    lam = sl.view_grid({"kind": "lambda", "center": [-0.4, 0.2], "width": 5.0}, [16, 16], p=2.5)
+    assert np.allclose(np.exp(1.5 * lam["gamma"]), lam["zeta"])
+    ka = sl.view_grid({"kind": "kappa", "re": [-1, 1], "im": [-1, 1]}, [8, 8])
+    assert np.allclose(ka["gamma"], np.exp(ka["zeta"])) and np.allclose(ka["dgamma"], ka["gamma"])
+    with pytest.raises(ValueError):
+        sl.view_grid({"kind": "nope"}, [8, 8])
+    with pytest.raises(ValueError):
+        sl.view_grid({"kind": "lambda", "center": [0, 0], "width": 1.0}, [8, 8])
+
+
+def test_render_cache_recolour_and_maps(tmp_path, monkeypatch):
+    monkeypatch.setattr(sl, "GALLERY", tmp_path / "gallery")
+    prm = {"name": "t", "p": "5/2", "rule": "lift", "size": [48, 40], "samples": 3, "max_iter": 80,
+           "colour": {"base": "stripes", "odd": True}}
+    a = sl.render(prm)
+    b = sl.render(prm)
+    assert a["info"]["cache"] == "miss" and b["info"]["cache"] == "hit" and a["info"]["key"] == b["info"]["key"]
+    assert a["image"].shape == (40, 48, 3) and a["image"].dtype == np.uint8 and np.array_equal(a["image"], b["image"])
+    assert len(list((tmp_path / "gallery").glob("t-*.npz"))) == 1
+    # another colouring or dither reads the same fields; another view does not
+    c = sl.render(dict(prm, colour={"base": "sheet", "shade": "relief"}, dither="blue"))
+    assert c["info"]["cache"] == "hit" and not np.array_equal(c["image"], a["image"])
+    assert sl.render_key(dict(prm, colour=None, dither="none", interior="class", name="x")) == a["info"]["key"]
+    assert sl.render_key(dict(prm, max_iter=81)) != a["info"]["key"] and sl.render_key(dict(prm, samples=4)) != a["info"]["key"]
+    off = sl.render(prm, cache=False)
+    assert off["info"]["cache"] == "off" and np.array_equal(off["image"], a["image"])
+    # one sample, no shift, no dither: the plain picture of the pixel centres
+    one = sl.render(dict(prm, samples=1, shift=None, dither="none", colour=None), cache=False)
+    cg, _ = sl.grid_c(0j, 4.0, 48, 40)
+    f = sl.lift_fields(np.log(cg), 2.5, 80)
+    plain = sl.quantise(sl.colour_fields(sl.picture_fields(f, 2.5, "lift", 1.0 / cg, 4.0 / 48)))
+    assert (np.abs(one["image"].astype(int) - plain.astype(int)) <= 1).all() and (one["image"] == plain).mean() > 0.99
+    # averaging is in linear light: more samples change a boundary pixel, not a flat one
+    assert np.abs(a["linear"] - sl.srgb_to_linear(a["image"] / 255.0)).max() < 0.02
+    # the other rules, maps and the hook
+    for extra in ({"rule": "principal"}, {"rule": "c", "view": {"kind": "lambda", "center": [-0.4, 0], "width": 5.0}},
+                  {"rule": "zform", "ref": {"gamma": [-0.699, 1.501], "orbit": "lift"}, "colour": None},
+                  {"p": "phi", "view": {"kind": "sheets", "re": [-2.5, 1.5], "sheets": [0, 1]}, "size": [24, 16]},
+                  {"p": "2+0.3i", "colour": None},
+                  {"map": "tetration", "view": {"kind": "kappa", "re": [-3, 3.6], "im": [-3.1, 3.1]}, "colour": None},
+                  {"map": "circle", "K": 1.0, "view": {"kind": "omega", "center": [0, 0], "width": 1.0}, "colour": None}):
+        r = sl.render(dict(prm, samples=1, **extra), cache=False)
+        assert r["image"].ndim == 3 and r["image"].shape[2] == 3 and r["image"].std() > 1.0, extra
+    calls = []
+
+    def hook(p_, offset, i):
+        calls.append(i)
+        return sl.render_fields(p_, offset)[0]
+
+    h = sl.render(prm, fields=hook)
+    assert calls == [0, 1, 2] and h["info"]["cache"] == "off" and np.array_equal(h["image"], a["image"])
+    assert sl.render(dict(prm, fields_id="mine"), fields=hook)["info"]["cache"] == "miss"
+    for bad in ({"map": "nope"}, {"samples": 0}, {"colour_spec": 1}, {"rule": "zform"}, {"rule": "nope"}):
+        with pytest.raises(ValueError):
+            sl.render(dict(prm, **bad), cache=False)
+
+
+def test_lattice_sampler_has_as_many_columns_and_rows_as_points():
+    def min_dist(p):
+        d = np.abs(p[:, None, :] - p[None, :, :])
+        d = np.minimum(d, 1.0 - d)
+        r = np.hypot(d[..., 0], d[..., 1])
+        return r[~np.eye(len(p), dtype=bool)].min()
+
+    for s in (5, 8, 13, 21, 34):
+        lat = sl.sample_offsets(s, "lattice")
+        assert lat.shape == (s, 2) and np.allclose(lat.mean(axis=0), 0.0) and lat.min() >= -0.5 and lat.max() < 0.5
+        assert len(np.unique(np.round(lat[:, 0], 12))) == s and len(np.unique(np.round(lat[:, 1], 12))) == s
+        assert min_dist(lat) > min_dist(sl.sample_offsets(s, "r2"))             # farther apart than the R2 prefix
+    # Fibonacci numbers of points: the Fibonacci lattice (generator F_(k-2), or its mirror image F_(k-1))
+    assert sl.lattice_generator(13) in (5, 8) and sl.lattice_generator(21) in (8, 13) and sl.lattice_generator(34) in (13, 21)
+    assert [sl.lattice_generator(s) for s in (1, 2, 3)] == [0, 1, 1] and math.gcd(sl.lattice_generator(16), 16) == 1
+    assert np.allclose(sl.sample_offsets(1, "lattice"), 0.0)
+    dx, dy = sl.pixel_offsets((8, 9), 3, 13, "lattice", None)
+    assert (dx, dy) == tuple(float(v) for v in sl.sample_offsets(13, "lattice")[3])
+    assert sl.RENDER_DEFAULTS["sampler"] == "lattice" and sl.RENDER_DEFAULTS["shift"] is None
+    # an edge along an axis: 13 columns against the 4 of a 4 x 4 grid
+    rng = np.random.default_rng(0)
+    a = rng.random(20000)
+
+    def edge_rmse(xs):
+        covered = ((xs[None, :] + 0.5) < a[:, None]).mean(axis=1)                # the estimate of the coverage a
+        return float(np.sqrt(((covered - a) ** 2).mean()))
+
+    assert edge_rmse(sl.sample_offsets(13, "lattice")[:, 0]) < 0.4 * edge_rmse(sl.sample_offsets(16, "grid")[:, 0])
+    with pytest.raises(ValueError):
+        sl.lattice_generator(0)

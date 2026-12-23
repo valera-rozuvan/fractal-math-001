@@ -528,5 +528,138 @@
   },
   "thumb": "results/fig/E8_cand_frontier_shards.png",
   "note": "The frontier of the winding region again (candidate E3_winding_frontier), now with its explanation: the lift dithers a survival probability with the digits of its own sheet index."
+ },
+ {
+  "id": "E9_silk",
+  "session": "E9",
+  "params": {
+   "p": "5/2",
+   "rule": "lift",
+   "view": {
+    "kind": "c",
+    "center": [
+     -0.25,
+     0.0
+    ],
+    "width": 3.4
+   },
+   "size": [
+    800,
+    640
+   ],
+   "samples": 8,
+   "colour": {
+    "base": "sheet",
+    "shade": "relief",
+    "height": 3.0,
+    "bands": 0.25
+   },
+   "name": "E9_silk",
+   "kernel": "sl.render(params)"
+  },
+  "thumb": "results/fig/E9_cand_silk.png",
+  "note": "z^2.5 + c under the lift, coloured by the value noise of the unrolled angle of z at escape: a colour hashed from every sheet, blended by Perlin's fade. The level-1 seam on the negative real axis is the edge between two sheets of gamma."
+ },
+ {
+  "id": "E9_cliffs",
+  "session": "E9",
+  "params": {
+   "p": "5/2",
+   "rule": "lift",
+   "view": {
+    "kind": "gamma",
+    "re": [
+     -0.9,
+     -0.1
+    ],
+    "im": [
+     0.5,
+     1.3
+    ]
+   },
+   "size": [
+    640,
+    640
+   ],
+   "samples": 8,
+   "colour": {
+    "base": "count",
+    "shade": "relief",
+    "height": 8.0,
+    "phase": 0.3
+   },
+   "name": "E9_cliffs",
+   "kernel": "sl.render(params)"
+  },
+  "thumb": "results/fig/E9_cand_cliffs.png",
+  "note": "The body of the lifted set in the unrolled plane, with relief: it ends at seams, where the potential has a cliff, not at a coast."
+ },
+ {
+  "id": "E9_trap_rings",
+  "session": "E9",
+  "params": {
+   "p": "5/2",
+   "rule": "lift",
+   "trap": [
+    "circle",
+    1.0
+   ],
+   "view": {
+    "kind": "c",
+    "center": [
+     -0.25,
+     0.0
+    ],
+    "width": 3.4
+   },
+   "size": [
+    800,
+    640
+   ],
+   "samples": 8,
+   "colour": {
+    "base": "trap",
+    "trap_scale": 0.4,
+    "trap_span": 1.2,
+    "palette": "ember"
+   },
+   "name": "E9_trap_rings",
+   "kernel": "sl.render(params)"
+  },
+  "thumb": "results/fig/E9_cand_trap_rings.png",
+  "note": "An orbit trap (the unit circle) on the lifted orbit: glowing curves where some z_n has modulus one."
+ },
+ {
+  "id": "E9_phi_spiral",
+  "session": "E9",
+  "params": {
+   "p": "phi",
+   "rule": "lift",
+   "view": {
+    "kind": "spiral",
+    "center": [
+     0.0,
+     0.0
+    ],
+    "width": 2.0,
+    "x0": -0.9,
+    "dx": 1.6,
+    "gamma_a": 0.7
+   },
+   "size": [
+    640,
+    640
+   ],
+   "samples": 8,
+   "colour": {
+    "base": "sheet",
+    "shade": "relief",
+    "height": 3.0
+   },
+   "name": "E9_phi_spiral",
+   "kernel": "sl.render(params)"
+  },
+  "thumb": "results/fig/E9_cand_phi_spiral.png",
+  "note": "The spiral view of z^phi + c with the sheet colouring; teal: winding orbits whose z converges (the Pisot class of E6)."
  }
 ]

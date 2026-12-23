@@ -4,3 +4,4 @@ __pycache__/
 .ipynb_checkpoints/
 scratch/
 .DS_Store
+results/gallery/*.npz
