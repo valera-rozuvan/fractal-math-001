@@ -103,7 +103,7 @@ If the notebook directory is renamed or moved, these are the places to change:
 The paper refers to the repository at the address in `paper.conf`:
 
 ```
-REPO_URL=https://github.com/valera-rozuvan/fractal-math
+REPO_URL=https://github.com/valera-rozuvan/fractal-math-001
 REPO_BRANCH=main
 ```
 
