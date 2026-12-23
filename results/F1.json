@@ -1,0 +1,1684 @@
+{
+ "session": "F1",
+ "date": "2026-12-23",
+ "scoreboard": [
+  {
+   "claim": "C1",
+   "tested_in": "E8",
+   "verdict": "confirmed in every clause",
+   "evidence": "identity to $8.5\\times10^{-12}$ on 2,000,000 samples; on 999,999,840 integers the characteristic function is $J_0(2\\pi jK)$ to $1.5\\times10^{-6}$; echoes -0.1954 at the lag 710 and +0.0992 at 355 (Bessel values -0.1954, +0.0992); 550,687 spectral lines hold 99.98 % of the power; in float32 the hash is a multiple of 1/256 on 46.0 % of the inputs. Circle map: star discrepancy of 3,000 points 0.00071 at $K = 0$ (Roberts) and 0.0150 at the hash end (random numbers 0.0153). Value noise: $w_2$ jumps by $3.9\\times10^{-7}$ across a sheet edge, the plain hash by 0.199",
+   "how_to_read_it_now": "Because the sin-hash is the phase of a smooth function it is not a hash: a Bessel distribution, echoes at the numerators of the convergents of $\\pi$, a line spectrum. As a twist its two versions cannot be told apart."
+  },
+  {
+   "claim": "C2",
+   "tested_in": "S0, E3",
+   "verdict": "confirmed",
+   "evidence": "S0, inside the safe depth: 2,000 of 2,000 random points ($p = 2$, 23 levels) and 2,000 of 2,000 ($p = 3$, 14 levels). E3, exact sheet index, 200 levels: 360,000 of 360,000 pixels for $p = 2$ and 360,000 of 360,000 for $p = 3$, the same escape index on the sheets $-2$ to 4: yes. Float64 lets 18,022 and 20,600 interior pixels escape, 18,022 and 20,600 of them flagged. $\\operatorname{Re}B$ equals the potential to $4.4\\times10^{-16}$",
+   "how_to_read_it_now": "$B$ is the B\u00f6ttcher coordinate where the lift has no seam; across a seam of level $m$ its imaginary part is off by exactly $2\\pi/2^{m-1}$. Float64 is not the lift beyond the horizon."
+  },
+  {
+   "claim": "C3",
+   "tested_in": "E1, E3, E9",
+   "verdict": "confirmed with three corrections",
+   "evidence": "Principal rule: 11,451 of 11,464 cut edges of scenes A to C lie on a predicted locus $z_n \\in \\mathbb{R}^-$, and 0 on 12 integer-$p$ fields. Lift: no seam beyond $\\lvert c\\rvert = 1.5525$ (bound $2^{1/(p-1)} = 1.5874$); equal to the continuation from infinity to $1.9\\times10^{-15}$ on 360 of 360 rays up to the first seam (74.9 % of the escaping pixels of scene A); one seam of its own level into 444 of 444 centres, 2 or 3 of the next level out of 442. Cut edges A / B / C: principal 159 / 1,753 / 9,552, lift 813 / 307 / 1,893. The principal cut is a mirror, $z^- = \\overline{z^+} + 2i\\operatorname{Im}c$, to $4.8\\times10^{-11}$",
+   "how_to_read_it_now": "(1) \"Short arcs\": the seams of the lift form trees that join the centres to each other and to $c = 0$, all inside $\\lvert c\\rvert = 2^{1/(p-1)}$. (2) \"Run to infinity\": in the orbit, as a reflection; in a picture only under a colouring that is odd in the angle. (3) \"The true analytic continuation\": shown up to the first seam on each ray, not beyond."
+  },
+  {
+   "claim": "C4",
+   "tested_in": "E2, E4, E5",
+   "verdict": "confirmed; \"accumulate on the boundary\" supported, not established",
+   "evidence": "One turn around a centre of level $m$ changes $z_{m+1}$ by $(e^{2\\pi ip} - 1)\\,z_m^p$ to $2.1\\times10^{-13}$ (4 loops); 2 loops around no centre return with a largest change of 0; the order is 2 turns for 5/2, 3 for 7/3, and none in 34 turns for $\\varphi$. A cut of its own level leaves each of 498 of 498 principal-rule centres. Propagated over the grid, a branch has 7,710 to 150,214 seam edges on the test window (8 orders of visit), anchored to a reference 16,916 to 149,544 (10 pictures); along rays from infinity 740 slits start and 0 end. The median distance from the boundary to the nearest centre falls from 0.559 (level 2) to 0.047 (level 7)",
+   "how_to_read_it_now": "Which points are centres depends on the branch rule beyond level 2 (level 7: 316 under the principal rule, 276 under the lift, 2 in common), so moving a cut changes the picture and not only the place of the seam. Density at the boundary is measured to level 7 only."
+  },
+  {
+   "claim": "C5",
+   "tested_in": "E3 (E4, E6, E7)",
+   "verdict": "confirmed for the pointwise lift, with three readings",
+   "evidence": "On 4 circles inside $c^*$: 9,600 of 9,600 samples inside the band are trapped and 4,800 of 4,800 outside it wind. Of 14,526 steps outside the band 0 shrink the angle (median growth 2.5 $= p$). At 200 levels $\\lvert B\\rvert \\le$ $3.5\\times10^{-79}$ on the trapped set and $\\lvert\\operatorname{Re}B\\rvert \\le$ $1.2\\times10^{-78}$ on the winding set",
+   "how_to_read_it_now": "(1) A continued branch holds bounded orbits outside the band (25,666 pixels of the inside-out branch, E4). (2) For a Pisot exponent the angle runs away and $z_n$ still converges: on 88 % to 92 % of the winding pixels of $\\varphi$ and 79 % to 90 % for the plastic number on the sheets 1 to 20, on 0 % for 5/2, 3/2, 7/3 and $\\sqrt3$ (E6). (3) For a complex exponent a runaway angle ends in escape or at the fixed point $z = c$: 140,642 of 140,642 pixels (E7)."
+  },
+  {
+   "claim": "C6",
+   "tested_in": "E6",
+   "verdict": "confirmed with two corrections and one addition",
+   "evidence": "$z_2 = e^{2\\pi ipk}c^p + c$ to $4.1\\times10^{-13}$. Sheet $k$ is the principal sheet with $c$ turned by $\\operatorname{fract}(p^nk)$ at level $n$: 1 pixel differs in 48 comparisons of 40,960. Period of $z_n$ equal to $b^{n-1}$ sheets in 14 of 14 cases; the picture of $\\lvert z_n\\rvert$ repeats after $b^{n-1}/(a-b)$ sheets in 12 of 12. Roberts: R1 to $2.8\\times10^{-13}$, R2 through $M = [[0, 1], [1, -1]]$ to $3.3\\times10^{-13}$. Depth to which a best-return sheet matches sheet 0, slope against $\\log_p k$: 2.03 ($\\varphi$), 0.99 ($\\sqrt3$), 0.49 (plastic)",
+   "how_to_read_it_now": "Corrections: the period $b^{n-1}$ is that of $z_n$, an escape picture repeats $a - b$ times as often; sheet $F_m$ matches sheet 0 to a depth of about $2m$, not $m$. Addition: the Pisot property, not the low discrepancy, is what a picture shows ($\\sqrt3$ has the discrepancy without it). The lift multiplies the angle by $p$ without a wrap; the \u03b2-map is the principal rule's angle far out."
+  },
+  {
+   "claim": "C7",
+   "tested_in": "E7",
+   "verdict": "confirmed in every clause; the last one supported",
+   "evidence": "The lifted kernel against E1's principal-branch tetration: 62 of 360,000 pixels differ. The chart $\\kappa$: 113 of 770,400 against $e^v + \\kappa$ with the matched bailout; `tetration_escape(exp(exp \u03ba))` differs on 37 of 558,312 pixels inside $\\lvert\\operatorname{Im}e^\\kappa\\rvert < \\pi$ and agrees on 78.6 % outside. Period-1 pixels on the strips $-2$ to 2: 0, 0, 16,496, 0, 0; across $c \\in \\mathbb{R}^-$ the class of branch 1 differs on 186 of 210 pixel pairs, of branch 0 on 0. Precision: 0 of 1,180,800 pixels flagged on the strips -20 to 20",
+   "how_to_read_it_now": "\"Identical\" means up to the rounding of $\\exp(\\log c)$ and, for $\\kappa$, with the bailout $\\operatorname{Re}v > 46 + \\operatorname{Re}\\kappa$. \"Why the pictures of the chat look alike\" rests on matched windows; the posted pictures are cut off in the screenshot and were not compared."
+  },
+  {
+   "claim": "C8",
+   "tested_in": "E3, E8",
+   "verdict": "confirmed with one correction; the sentence on hash noise refuted",
+   "evidence": "Winding region of scene A: neighbour coherence of the angle 0.987 at 200 levels (E3). Its frontier: neighbour correlation of the escaped mask 0.79 / 0.88 / 0.93 at 600 / 1,200 / 2,400 px, against 0.004 for a walk drawn by a pixel hash. Hidden integer for 5/2: $\\operatorname{bit}_0(k_{n+1}) = \\operatorname{bit}_1(k_n) \\oplus \\operatorname{bit}_0(m_n)$ on 3,999 of 3,999 levels; 38 different symbol sequences on 40 fringe pixels. One kernel draws every rule (813 and 159 cut edges on scene A for the lift and the principal rule); the Beltrami coefficient of the fade matches its formula to $4.1\\times10^{-10}$",
+   "how_to_read_it_now": "\"Phases like $\\operatorname{fract}(p^nx)$\" has three cases: a rational exponent reads one base-$b$ digit of the sheet index per level (a hash along $n$, shared by patches across the picture); $\\sqrt3$ and $\\varphi$ have a closed symbol map, chaotic and contracting. The frontier is a resolved fractal, not noise. Twist profiles unify the rules in one kernel and repair nothing."
+  },
+  {
+   "claim": "C9",
+   "tested_in": "E8",
+   "verdict": "confirmed, with $\\theta$ the external angle",
+   "evidence": "First-order error 0.00279 $= 1.115\\,c^2$ at $c = 0.05$ and 4.23 times smaller at half of it; with the second term $2.29\\,c^3$. Read over the polar angle: 0.00522. For 5/2 on the cover, lacunarity $p$: $0.85\\,c^2$",
+   "how_to_read_it_now": "$\\theta$ is the external angle, not the polar one. The octaves come from the dynamics: gain $1/p$, lacunarity $p$, and no hash."
+  }
+ ],
+ "chat": [
+  {
+   "who": "Rychveldir",
+   "statement": "force each pixel onto the same branch as its neighbours, starting from a reference orbit and propagating outward",
+   "verdict": "possible along any one path, impossible over a region",
+   "evidence": "8 orders of propagation, 7,710 to 150,214 seam edges, none without; the picture depends on the order (escaping share 86.2 % to 99.97 %)",
+   "entry": "E4"
+  },
+  {
+   "who": "Rychveldir",
+   "statement": "in dense regions even that might not be feasible",
+   "verdict": "not the obstacle at 28 levels",
+   "evidence": "5.4 to 8.8 orbit evaluations per pixel resolve every edge; 93.0 % of the edges take one step; the largest number of steps on one edge is 5,353",
+   "entry": "E4"
+  },
+  {
+   "who": "Rychveldir",
+   "statement": "data is missing when the iteration count jumps",
+   "verdict": "true, and small",
+   "evidence": "the count jumps up on 22,673 of 470,215 edges; the z-anchored formula is the right substitute on 19,088 of them",
+   "entry": "E4"
+  },
+  {
+   "who": "Rychveldir",
+   "statement": "compute a distance estimate first and start inside",
+   "verdict": "the worst order",
+   "evidence": "inside-out: 111,363 and 51,446 seam edges (the lift: 23,448), 86.2 % escaping against 98.6 %; and the body of the lifted set ends at seams, where the distance estimate does not vanish (415 of 415 and 2,546 of 2,546 edges)",
+   "entry": "E4, E9"
+  },
+  {
+   "who": "claude",
+   "statement": "cuts end at critical points whose preimages are probably dense in the boundary",
+   "verdict": "branch points: yes; dense: supported",
+   "evidence": "see C4: monodromy to $2.1\\times10^{-13}$; nearest-centre distance down to 0.047 at level 7",
+   "entry": "E2"
+  },
+  {
+   "who": "claude",
+   "statement": "naive perturbation would give continuity for free",
+   "verdict": "next to the reference only",
+   "evidence": "a form is the continuation along the segment from its reference where that segment crosses none of its seams: 0.4 % (z form) and 24.4 % (log form) of the test window; radius 0.88 of $\\pi/\\max\\lvert dw_n/d\\gamma\\rvert$ and 0.90 of the distance to the nearest centre",
+   "entry": "E5"
+  },
+  {
+   "who": "Calibas",
+   "statement": "the tetration and the exponential fractal look alike",
+   "verdict": "they are one family in two charts",
+   "evidence": "see C7",
+   "entry": "E7"
+  },
+  {
+   "who": "Calibas",
+   "statement": "smoothed escape time for the exponential, orbit traps for the tetration",
+   "verdict": "both carry over to the cover",
+   "evidence": "the smooth count is the potential (to $2.8\\times10^{-14}$); a bounded trap shows 0, 0 and 0 cut edges on scene A under the three pointwise rules, and in the deep zooms of the integer control it draws 1,529 edges of its own",
+   "entry": "E9"
+  },
+  {
+   "who": "lycium",
+   "statement": "`sin(nonsense)` is not a hash",
+   "verdict": "right, and measurably",
+   "evidence": "see C1",
+   "entry": "E8"
+  },
+  {
+   "who": "lycium",
+   "statement": "Perlin noise is interpolated hash functions",
+   "verdict": "a hash of the sheet index, blended inside the sheet",
+   "evidence": "the blend removes the jump ($3.9\\times10^{-7}$ against 0.199) and costs conformality (Beltrami coefficient to $4.1\\times10^{-10}$)",
+   "entry": "E8"
+  },
+  {
+   "who": "TEttinger",
+   "statement": "another noise uses many sine waves and no hashes",
+   "verdict": "the B\u00f6ttcher series is one",
+   "evidence": "see C9",
+   "entry": "E8"
+  },
+  {
+   "who": "#maths, 24 Nov",
+   "statement": "the Roberts sequence is hard to beat",
+   "verdict": "as a dither yes, as 16 samples in a pixel no",
+   "evidence": "dither after a blur of 2 px: R2 0.0132 LSB, white 0.0575, none 0.271; scene A at 16 samples: grid 0.00588, R2 with a hashed shift 0.00745, white 0.01136; a lattice of 13 points 0.00734",
+   "entry": "E9"
+  },
+  {
+   "who": "#maths, 24 Nov",
+   "statement": "floating point against fixed-point \"integer add\"",
+   "verdict": "integer add is exact; it is another rotation",
+   "evidence": "error at $n = 10^6$: float64 $1.1\\times10^{-10}$, 64-bit integers $2.7\\times10^{-15}$, 32-bit $1.2\\times10^{-4}$, float32 0.047; `A32 = 0x9e3779b9`",
+   "entry": "E9"
+  },
+  {
+   "who": "#maths, 24 Nov",
+   "statement": "transmuting white noise into red or blue noise; rejection sampling in 16 dimensions; the 4-D Roberts sequence",
+   "verdict": "not tested",
+   "evidence": "\u2014 (a void-and-cluster mask was built for the dither test; this project has no integrand of four dimensions)",
+   "entry": "E9"
+  }
+ ],
+ "table_A": [
+  {
+   "rule": "principal",
+   "kind": "pointwise",
+   "cut_edges": 159,
+   "seam_edges_in_use": 85253,
+   "seam_edges_side_codes": 56363,
+   "escaping": 0.8810805555555555,
+   "evaluations": 1,
+   "note": " \u00b9"
+  },
+  {
+   "rule": "lift (z-anchored)",
+   "kind": "pointwise",
+   "cut_edges": 813,
+   "seam_edges_in_use": 12370,
+   "seam_edges_side_codes": 6277,
+   "escaping": 0.9502388888888889,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "c-anchored",
+   "kind": "pointwise",
+   "cut_edges": 17,
+   "seam_edges_in_use": null,
+   "seam_edges_side_codes": 101801,
+   "escaping": 0.8796444444444445,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "flood in the order of the lift's count",
+   "kind": "propagated",
+   "cut_edges": 796,
+   "seam_edges_in_use": 13883,
+   "seam_edges_side_codes": null,
+   "escaping": 0.9612222222222222,
+   "evaluations": 8.405402777777777,
+   "note": ""
+  },
+  {
+   "rule": "fast marching, key = own count",
+   "kind": "propagated",
+   "cut_edges": 761,
+   "seam_edges_in_use": 19199,
+   "seam_edges_side_codes": null,
+   "escaping": 0.9622111111111111,
+   "evaluations": 13.654872222222222,
+   "note": ""
+  },
+  {
+   "rule": "z form from $c = 0.3i$ (bounded)",
+   "kind": "reference",
+   "cut_edges": 473,
+   "seam_edges_in_use": 78805,
+   "seam_edges_side_codes": null,
+   "escaping": 0.9136833333333333,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "z form from $c = 1.9 + 1.9i$ (escapes)",
+   "kind": "reference",
+   "cut_edges": 756,
+   "seam_edges_in_use": 82765,
+   "seam_edges_side_codes": null,
+   "escaping": 0.9529222222222222,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "log form from $c = 0.3i$",
+   "kind": "reference",
+   "cut_edges": 1062,
+   "seam_edges_in_use": 14739,
+   "seam_edges_side_codes": null,
+   "escaping": 0.9296527777777778,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "log form from $c = 1.9 + 1.9i$",
+   "kind": "reference",
+   "cut_edges": 1586,
+   "seam_edges_in_use": 14193,
+   "seam_edges_side_codes": null,
+   "escaping": 0.9608833333333333,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "index rule: hash of the sheet",
+   "kind": "profile",
+   "cut_edges": 487,
+   "seam_edges_in_use": null,
+   "seam_edges_side_codes": null,
+   "escaping": 0.9055083333333334,
+   "evaluations": 1,
+   "eligible_edges": 612602
+  },
+  {
+   "rule": "twist: hash of the sheet",
+   "kind": "profile",
+   "cut_edges": 1136,
+   "seam_edges_in_use": null,
+   "seam_edges_side_codes": null,
+   "escaping": 0.9508,
+   "evaluations": 1,
+   "eligible_edges": 642019
+  },
+  {
+   "rule": "twist: value noise",
+   "kind": "profile",
+   "cut_edges": 738,
+   "seam_edges_in_use": null,
+   "seam_edges_side_codes": null,
+   "escaping": 0.9513416666666666,
+   "evaluations": 1,
+   "eligible_edges": 643525
+  },
+  {
+   "rule": "twist: sine, $K = 1$",
+   "kind": "profile",
+   "cut_edges": 663,
+   "seam_edges_in_use": null,
+   "seam_edges_side_codes": null,
+   "escaping": 0.9557166666666667,
+   "evaluations": 1,
+   "eligible_edges": 644059
+  },
+  {
+   "rule": "twist: sine, $K = 4$",
+   "kind": "profile",
+   "cut_edges": 222,
+   "seam_edges_in_use": null,
+   "seam_edges_side_codes": null,
+   "escaping": 0.9354472222222222,
+   "evaluations": 1,
+   "eligible_edges": 632653
+  },
+  {
+   "rule": "index rule: hash of pixel and level \u00b2",
+   "kind": "profile",
+   "cut_edges": 0,
+   "seam_edges_in_use": null,
+   "seam_edges_side_codes": null,
+   "escaping": 0.9609527777777778,
+   "evaluations": 1,
+   "eligible_edges": 85532
+  },
+  {
+   "rule": "twist: sine, $K = 274{,}943$ \u00b2",
+   "kind": "profile",
+   "cut_edges": 0,
+   "seam_edges_in_use": null,
+   "seam_edges_side_codes": null,
+   "escaping": 0.9621305555555556,
+   "evaluations": 1,
+   "eligible_edges": 252
+  },
+  {
+   "rule": "twist: uniform phases \u00b2",
+   "kind": "profile",
+   "cut_edges": 0,
+   "seam_edges_in_use": null,
+   "seam_edges_side_codes": null,
+   "escaping": 0.9620805555555556,
+   "evaluations": 1,
+   "eligible_edges": 27
+  }
+ ],
+ "table_B": [
+  {
+   "rule": "principal",
+   "kind": "pointwise",
+   "cut_edges": 607,
+   "seam_edges_in_use": 146951,
+   "escaping": 0.5453588110403397,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "c-anchored",
+   "kind": "pointwise",
+   "cut_edges": 87,
+   "seam_edges_in_use": 145765,
+   "escaping": 0.5533566878980891,
+   "evaluations": 1,
+   "note": " \u00b3"
+  },
+  {
+   "rule": "lift (z-anchored)",
+   "kind": "pointwise",
+   "cut_edges": 3857,
+   "seam_edges_in_use": 23448,
+   "escaping": 0.9862335456475584,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "rays from infinity (rows)",
+   "kind": "propagated",
+   "cut_edges": 3243,
+   "seam_edges_in_use": 150214,
+   "escaping": 0.9976942675159236,
+   "evaluations": 6.621002123142251,
+   "note": ""
+  },
+  {
+   "rule": "columns from below",
+   "kind": "propagated",
+   "cut_edges": 3105,
+   "seam_edges_in_use": 87063,
+   "escaping": 0.9349108280254778,
+   "evaluations": 5.440515923566879,
+   "note": ""
+  },
+  {
+   "rule": "rows, one evaluation (naive)",
+   "kind": "propagated",
+   "cut_edges": 3549,
+   "seam_edges_in_use": 136196,
+   "escaping": 0.9974288747346072,
+   "evaluations": 1.9983333333333333,
+   "note": ""
+  },
+  {
+   "rule": "inside-out, breadth first",
+   "kind": "propagated",
+   "cut_edges": 4629,
+   "seam_edges_in_use": 111363,
+   "escaping": 0.8621464968152867,
+   "evaluations": 6.735972399150743,
+   "note": ""
+  },
+  {
+   "rule": "inside-out, distance estimate first",
+   "kind": "propagated",
+   "cut_edges": 3904,
+   "seam_edges_in_use": 51446,
+   "escaping": 0.8621528662420382,
+   "evaluations": 8.8257983014862,
+   "note": ""
+  },
+  {
+   "rule": "flood in the order of the lift's count",
+   "kind": "propagated",
+   "cut_edges": 2607,
+   "seam_edges_in_use": 17115,
+   "escaping": 0.9982186836518047,
+   "evaluations": 6.409229299363058,
+   "note": ""
+  },
+  {
+   "rule": "flood in the order of the lift's distance estimate",
+   "kind": "propagated",
+   "cut_edges": 1407,
+   "seam_edges_in_use": 15167,
+   "escaping": 0.9977303609341825,
+   "evaluations": 5.533715498938429,
+   "note": ""
+  },
+  {
+   "rule": "fast marching, key = own count",
+   "kind": "propagated",
+   "cut_edges": 1059,
+   "seam_edges_in_use": 8310,
+   "escaping": 0.9996581740976646,
+   "evaluations": 8.670297239915074,
+   "note": ""
+  },
+  {
+   "rule": "fast marching, key = own distance estimate",
+   "kind": "propagated",
+   "cut_edges": 925,
+   "seam_edges_in_use": 7710,
+   "escaping": 0.9997367303609341,
+   "evaluations": 6.814036093418259,
+   "note": ""
+  },
+  {
+   "rule": "hybrid, budget 1",
+   "kind": "propagated",
+   "cut_edges": 10401,
+   "seam_edges_in_use": 31516,
+   "escaping": 0.9929087048832271,
+   "evaluations": 2.2147537154989383,
+   "note": ""
+  },
+  {
+   "rule": "hybrid, budget 256",
+   "kind": "propagated",
+   "cut_edges": 5387,
+   "seam_edges_in_use": 132427,
+   "escaping": 0.99747983014862,
+   "evaluations": 4.405946921443737,
+   "note": ""
+  },
+  {
+   "rule": "z form, exterior reference",
+   "kind": "reference",
+   "cut_edges": 1580,
+   "seam_edges_in_use": 149544,
+   "escaping": 0.9990530785562632,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "z form, reference further in",
+   "kind": "reference",
+   "cut_edges": 1158,
+   "seam_edges_in_use": 130618,
+   "escaping": 0.9989129511677283,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "z form, trapped reference",
+   "kind": "reference",
+   "cut_edges": 278,
+   "seam_edges_in_use": 136693,
+   "escaping": 0.5550785562632696,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "z form, reference in the principal body",
+   "kind": "reference",
+   "cut_edges": 173,
+   "seam_edges_in_use": 138689,
+   "escaping": 0.5547749469214437,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "z form from $c = 0.3$",
+   "kind": "reference",
+   "cut_edges": 607,
+   "seam_edges_in_use": 146945,
+   "escaping": 0.5453524416135881,
+   "evaluations": 1,
+   "note": " (= principal)"
+  },
+  {
+   "rule": "log form, exterior reference",
+   "kind": "reference",
+   "cut_edges": 4008,
+   "seam_edges_in_use": 24006,
+   "escaping": 0.9943248407643313,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "log form, reference further in",
+   "kind": "reference",
+   "cut_edges": 6132,
+   "seam_edges_in_use": 27429,
+   "escaping": 0.997864118895966,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "log form, trapped reference",
+   "kind": "reference",
+   "cut_edges": 3574,
+   "seam_edges_in_use": 16916,
+   "escaping": 0.6217006369426752,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "log form, reference in the principal body",
+   "kind": "reference",
+   "cut_edges": 3951,
+   "seam_edges_in_use": 20165,
+   "escaping": 0.6217324840764331,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "log form from $c = 0.3$",
+   "kind": "reference",
+   "cut_edges": 3857,
+   "seam_edges_in_use": 23448,
+   "escaping": 0.9862335456475584,
+   "evaluations": 1,
+   "note": " (= lift)"
+  },
+  {
+   "rule": "index rule: hash of the sheet",
+   "kind": "profile",
+   "cut_edges": 1412,
+   "seam_edges_in_use": 113726,
+   "escaping": 0.5829808917197452,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "twist: hash of the sheet",
+   "kind": "profile",
+   "cut_edges": 3741,
+   "seam_edges_in_use": null,
+   "escaping": 0.9991804670912952,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "twist: value noise",
+   "kind": "profile",
+   "cut_edges": 3687,
+   "seam_edges_in_use": null,
+   "escaping": 0.9982229299363057,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "twist: sine, $K = 1$",
+   "kind": "profile",
+   "cut_edges": 3554,
+   "seam_edges_in_use": null,
+   "escaping": 0.9436963906581741,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "twist: sine, $K = 4$",
+   "kind": "profile",
+   "cut_edges": 719,
+   "seam_edges_in_use": null,
+   "escaping": 0.8226072186836518,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "index rule: hash of pixel and level \u00b2",
+   "kind": "profile",
+   "cut_edges": 0,
+   "seam_edges_in_use": 932919,
+   "escaping": 0.9978386411889597,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "twist: sine, $K = 274{,}943$ \u00b2",
+   "kind": "profile",
+   "cut_edges": 0,
+   "seam_edges_in_use": null,
+   "escaping": 0.9986029723991507,
+   "evaluations": 1,
+   "note": ""
+  },
+  {
+   "rule": "twist: uniform phases \u00b2",
+   "kind": "profile",
+   "cut_edges": 0,
+   "seam_edges_in_use": null,
+   "escaping": 0.9986029723991507,
+   "evaluations": 1,
+   "note": ""
+  }
+ ],
+ "table_C": [
+  [
+   "B: zoom beside the upper antenna, 300 levels",
+   "principal",
+   "1,753",
+   "96.8 %",
+   "103,948"
+  ],
+  [
+   "B: zoom beside the upper antenna, 300 levels",
+   "lift, exact index",
+   "307",
+   "100.0 %",
+   "827"
+  ],
+  [
+   "B: zoom beside the upper antenna, 300 levels",
+   "c-anchored",
+   "200",
+   "90.8 %",
+   "129,495"
+  ],
+  [
+   "B: zoom beside the upper antenna, 300 levels",
+   "z form from the deepest non-escaping pixel",
+   "283",
+   "90.7 %",
+   "87,190 in use"
+  ],
+  [
+   "B: zoom beside the upper antenna, 300 levels",
+   "z form from the window centre (escapes)",
+   "538",
+   "100.0 %",
+   "92,939 in use"
+  ],
+  [
+   "C: $z^\\varphi + c$, four sheets unrolled",
+   "principal",
+   "9,552",
+   "61.8 %",
+   "\u2014"
+  ],
+  [
+   "C: $z^\\varphi + c$, four sheets unrolled",
+   "lift, exact index",
+   "1,893",
+   "55.8 %",
+   "\u2014"
+  ],
+  [
+   "C: $z^\\varphi + c$, four sheets unrolled",
+   "c-anchored",
+   "1,480",
+   "53.3 %",
+   "\u2014"
+  ],
+  [
+   "C: $z^\\varphi + c$, four sheets unrolled",
+   "lift in float64, no mask (732,719 pixels beyond the horizon)",
+   "6,726",
+   "65.5 %",
+   "\u2014"
+  ],
+  [
+   "$p = 2 + 0.3i$, c-plane of width 4",
+   "principal",
+   "4,992",
+   "84.0 %",
+   "\u2014"
+  ],
+  [
+   "$p = 2 + 0.3i$, c-plane of width 4",
+   "c-anchored",
+   "2,692",
+   "81.2 %",
+   "\u2014"
+  ],
+  [
+   "$p = 2 + 0.3i$, c-plane of width 4",
+   "lift (count from $\\lvert w\\rvert$; with the kernel's count 895)",
+   "207",
+   "51.9 %, stuck at $z = c$: 39.1 %",
+   "\u2014"
+  ],
+  [
+   "$p = 2 + i$, c-plane of width 4",
+   "principal",
+   "6,678",
+   "60.7 %",
+   "\u2014"
+  ],
+  [
+   "$p = 2 + i$, c-plane of width 4",
+   "c-anchored",
+   "4,348",
+   "60.4 %",
+   "\u2014"
+  ],
+  [
+   "$p = 2 + i$, c-plane of width 4",
+   "lift (count from $\\lvert w\\rvert$; with the kernel's count 599)",
+   "85",
+   "27.3 %, stuck at $z = c$: 43.0 %",
+   "\u2014"
+  ]
+ ],
+ "table_D": [
+  [
+   "principal rule, float64",
+   "0.80",
+   "1",
+   "none: its angle stays in $(-\\pi, \\pi]$"
+  ],
+  [
+   "lift, float64",
+   "0.49",
+   "1",
+   "wrong 33 (5/2) and 60 ($\\varphi$) levels after the orbit leaves the band; every wrong pixel flagged (40 and 309 flagged, 0 wrong and unflagged)"
+  ],
+  [
+   "lift, exact index (5/2)",
+   "0.70",
+   "1",
+   "none; the limbs grow with the depth"
+  ],
+  [
+   "lift, fixed point ($\\varphi$)",
+   "0.81",
+   "1",
+   "none"
+  ],
+  [
+   "c-anchored, float64",
+   "0.66",
+   "1",
+   "none: its angle stays within $\\pi$ of $\\operatorname{Im}\\gamma$"
+  ],
+  [
+   "`sl.lift_fields` (all rules, derivative, colour fields)",
+   "0.66",
+   "1",
+   "none (exact or fixed index)"
+  ],
+  [
+   "z form of a reference, float64 differences",
+   "0.84",
+   "1 and a reference orbit (0.05 s)",
+   "none"
+  ],
+  [
+   "log form of a reference, exact index",
+   "0.72",
+   "1 and a reference orbit",
+   "none"
+  ],
+  [
+   "tetration on the cover (`sl.exp_escape`)",
+   "1.15",
+   "1",
+   "none: 0 of 1,180,800 pixels flagged"
+  ],
+  [
+   "a branch propagated over the grid",
+   "\u2014 (sequential: 5.3 to 8.8 s for 600 \u00d7 785 px, 28 levels)",
+   "5.4 to 8.8",
+   "decides 24 to 26 levels on a winding orbit, then the pointwise rule"
+  ],
+  [
+   "continuation along the segment from a reference",
+   "\u2014 (36 s for 200 \u00d7 262 px)",
+   "1,281 (median 305, largest 32,802)",
+   "617 of 52,400 segments unresolved"
+  ]
+ ],
+ "figure_points": [
+  {
+   "rule": "principal",
+   "kind": "pointwise",
+   "cut_edges": 607,
+   "seam_edges_in_use": 146951,
+   "escaping": 0.5453588110403397
+  },
+  {
+   "rule": "c-anchored",
+   "kind": "pointwise",
+   "cut_edges": 87,
+   "seam_edges_in_use": 145765,
+   "escaping": 0.5533566878980891
+  },
+  {
+   "rule": "lift (z-anchored)",
+   "kind": "pointwise",
+   "cut_edges": 3857,
+   "seam_edges_in_use": 23448,
+   "escaping": 0.9862335456475584
+  },
+  {
+   "rule": "rays from infinity (rows)",
+   "kind": "propagated",
+   "cut_edges": 3243,
+   "seam_edges_in_use": 150214,
+   "escaping": 0.9976942675159236
+  },
+  {
+   "rule": "columns from below",
+   "kind": "propagated",
+   "cut_edges": 3105,
+   "seam_edges_in_use": 87063,
+   "escaping": 0.9349108280254778
+  },
+  {
+   "rule": "rows, one evaluation (naive)",
+   "kind": "propagated",
+   "cut_edges": 3549,
+   "seam_edges_in_use": 136196,
+   "escaping": 0.9974288747346072
+  },
+  {
+   "rule": "inside-out, breadth first",
+   "kind": "propagated",
+   "cut_edges": 4629,
+   "seam_edges_in_use": 111363,
+   "escaping": 0.8621464968152867
+  },
+  {
+   "rule": "inside-out, distance estimate first",
+   "kind": "propagated",
+   "cut_edges": 3904,
+   "seam_edges_in_use": 51446,
+   "escaping": 0.8621528662420382
+  },
+  {
+   "rule": "flood in the order of the lift's count",
+   "kind": "propagated",
+   "cut_edges": 2607,
+   "seam_edges_in_use": 17115,
+   "escaping": 0.9982186836518047
+  },
+  {
+   "rule": "flood in the order of the lift's distance estimate",
+   "kind": "propagated",
+   "cut_edges": 1407,
+   "seam_edges_in_use": 15167,
+   "escaping": 0.9977303609341825
+  },
+  {
+   "rule": "fast marching, key = own count",
+   "kind": "propagated",
+   "cut_edges": 1059,
+   "seam_edges_in_use": 8310,
+   "escaping": 0.9996581740976646
+  },
+  {
+   "rule": "fast marching, key = own distance estimate",
+   "kind": "propagated",
+   "cut_edges": 925,
+   "seam_edges_in_use": 7710,
+   "escaping": 0.9997367303609341
+  },
+  {
+   "rule": "hybrid, budget 1",
+   "kind": "propagated",
+   "cut_edges": 10401,
+   "seam_edges_in_use": 31516,
+   "escaping": 0.9929087048832271
+  },
+  {
+   "rule": "hybrid, budget 256",
+   "kind": "propagated",
+   "cut_edges": 5387,
+   "seam_edges_in_use": 132427,
+   "escaping": 0.99747983014862
+  },
+  {
+   "rule": "z form, exterior reference",
+   "kind": "reference",
+   "cut_edges": 1580,
+   "seam_edges_in_use": 149544,
+   "escaping": 0.9990530785562632
+  },
+  {
+   "rule": "z form, reference further in",
+   "kind": "reference",
+   "cut_edges": 1158,
+   "seam_edges_in_use": 130618,
+   "escaping": 0.9989129511677283
+  },
+  {
+   "rule": "z form, trapped reference",
+   "kind": "reference",
+   "cut_edges": 278,
+   "seam_edges_in_use": 136693,
+   "escaping": 0.5550785562632696
+  },
+  {
+   "rule": "z form, reference in the principal body",
+   "kind": "reference",
+   "cut_edges": 173,
+   "seam_edges_in_use": 138689,
+   "escaping": 0.5547749469214437
+  },
+  {
+   "rule": "log form, exterior reference",
+   "kind": "reference",
+   "cut_edges": 4008,
+   "seam_edges_in_use": 24006,
+   "escaping": 0.9943248407643313
+  },
+  {
+   "rule": "log form, reference further in",
+   "kind": "reference",
+   "cut_edges": 6132,
+   "seam_edges_in_use": 27429,
+   "escaping": 0.997864118895966
+  },
+  {
+   "rule": "log form, trapped reference",
+   "kind": "reference",
+   "cut_edges": 3574,
+   "seam_edges_in_use": 16916,
+   "escaping": 0.6217006369426752
+  },
+  {
+   "rule": "log form, reference in the principal body",
+   "kind": "reference",
+   "cut_edges": 3951,
+   "seam_edges_in_use": 20165,
+   "escaping": 0.6217324840764331
+  },
+  {
+   "rule": "index rule: hash of the sheet",
+   "kind": "pointwise",
+   "cut_edges": 1412,
+   "seam_edges_in_use": 113726,
+   "escaping": 0.5829808917197452
+  }
+ ],
+ "listing": [
+  {
+   "p": "5/2",
+   "rule": "lift",
+   "sheet": 0,
+   "points": 4000,
+   "same_escape_index": 4000,
+   "max_dmu": 4.085620730620576e-13,
+   "same_sheet_index": 4000,
+   "digits_of_k": 79
+  },
+  {
+   "p": "5/2",
+   "rule": "lift",
+   "sheet": 3,
+   "points": 1000,
+   "same_escape_index": 1000,
+   "max_dmu": 3.3502089991088724e-12,
+   "same_sheet_index": 1000,
+   "digits_of_k": 80
+  },
+  {
+   "p": "5/2",
+   "rule": "principal",
+   "sheet": 0,
+   "points": 4000,
+   "same_escape_index": 3999,
+   "max_dmu": 0.04568723371539818,
+   "same_sheet_index": 4000,
+   "digits_of_k": 1
+  },
+  {
+   "p": "5/2",
+   "rule": "c",
+   "sheet": 0,
+   "points": 4000,
+   "same_escape_index": 4000,
+   "max_dmu": 1.7975893911170715e-06,
+   "same_sheet_index": 4000,
+   "digits_of_k": 1
+  },
+  {
+   "p": "5/2",
+   "rule": "c",
+   "sheet": 3,
+   "points": 1000,
+   "same_escape_index": 1000,
+   "max_dmu": 3.5183305158170697e-09,
+   "same_sheet_index": 1000,
+   "digits_of_k": 1
+  },
+  {
+   "p": "7/3",
+   "rule": "lift",
+   "sheet": 0,
+   "points": 4000,
+   "same_escape_index": 4000,
+   "max_dmu": 4.050093593832571e-13,
+   "same_sheet_index": 4000,
+   "digits_of_k": 74
+  },
+  {
+   "p": "7/3",
+   "rule": "lift",
+   "sheet": 3,
+   "points": 1000,
+   "same_escape_index": 1000,
+   "max_dmu": 2.5011104298755527e-12,
+   "same_sheet_index": 1000,
+   "digits_of_k": 74
+  },
+  {
+   "p": "7/3",
+   "rule": "principal",
+   "sheet": 0,
+   "points": 4000,
+   "same_escape_index": 4000,
+   "max_dmu": 0.04548328029711968,
+   "same_sheet_index": 4000,
+   "digits_of_k": 1
+  },
+  {
+   "p": "7/3",
+   "rule": "c",
+   "sheet": 0,
+   "points": 4000,
+   "same_escape_index": 4000,
+   "max_dmu": 7.886879416219017e-08,
+   "same_sheet_index": 4000,
+   "digits_of_k": 1
+  },
+  {
+   "p": "7/3",
+   "rule": "c",
+   "sheet": 3,
+   "points": 1000,
+   "same_escape_index": 1000,
+   "max_dmu": 1.766409241099609e-11,
+   "same_sheet_index": 1000,
+   "digits_of_k": 1
+  },
+  {
+   "map": "tetration",
+   "strip": 0,
+   "points": 4000,
+   "same_escape_index": 4000,
+   "max_dmu": 0.4176172331250143
+  },
+  {
+   "map": "tetration",
+   "strip": 1,
+   "points": 4000,
+   "same_escape_index": 4000,
+   "max_dmu": 4.758094434009763e-07
+  },
+  {
+   "map": "tetration",
+   "strip": -2,
+   "points": 4000,
+   "same_escape_index": 4000,
+   "max_dmu": 3.438174189795973e-10
+  }
+ ],
+ "listing_worst": {
+  "power": {
+   "case": "z^(5/2) + c, rule principal",
+   "gamma": {
+    "re": -0.08803926680152903,
+    "im": -2.729197409723825
+   },
+   "listing": [
+    143,
+    142.47813379362466
+   ],
+   "kernel": [
+    143,
+    142.43244655990927
+   ],
+   "listing_one_ulp_higher": [
+    143,
+    142.9549365319845
+   ]
+  },
+  "tetration": {
+   "case": "tetration, strip 0",
+   "gamma": {
+    "re": 0.8818375006515111,
+    "im": 3.0263875857871625
+   },
+   "listing": [
+    106,
+    105.546356874059
+   ],
+   "kernel": [
+    106,
+    105.96397410718401
+   ],
+   "listing_one_ulp_higher": [
+    106,
+    105.54141825265988
+   ]
+  }
+ },
+ "presets": {
+  "lift_even": {
+   "params": {
+    "p": "5/2",
+    "rule": "lift",
+    "view": {
+     "kind": "c",
+     "center": [
+      -0.25,
+      0.0
+     ],
+     "width": 3.4
+    },
+    "colour": {
+     "base": "stripes",
+     "depth": 0.7,
+     "shade": "relief",
+     "height": 4.0
+    }
+   },
+   "note": "The default. The lift with an even angle colouring: no seam outside |c| = 1.587, the seam trees inside, and no seam on the negative real axis."
+  },
+  "principal_even": {
+   "params": {
+    "p": "5/2",
+    "rule": "principal",
+    "view": {
+     "kind": "c",
+     "center": [
+      -0.25,
+      0.0
+     ],
+     "width": 3.4
+    },
+    "colour": {
+     "base": "count",
+     "shade": "relief",
+     "height": 4.0
+    }
+   },
+   "note": "The classic set. The principal rule with an even colouring: its cuts are mirrors and do not show."
+  },
+  "c_lambda": {
+   "params": {
+    "p": "5/2",
+    "rule": "c",
+    "view": {
+     "kind": "lambda",
+     "center": [
+      -0.4,
+      0.0
+     ],
+     "width": 5.0
+    },
+    "colour": {
+     "base": "count"
+    }
+   },
+   "note": "The c-anchored rule in its own parameter lambda = c^(p-1): one sheet, no period; under the count only."
+  },
+  "zform_zoom": {
+   "params": {
+    "p": "5/2",
+    "rule": "zform",
+    "ref": {
+     "gamma": [
+      -0.062285628983651795,
+      2.0100488556301603
+     ],
+     "orbit": "principal"
+    },
+    "max_iter": 300,
+    "view": {
+     "kind": "c",
+     "center": [
+      -0.15,
+      1.1
+     ],
+     "width": 0.5
+    },
+    "colour": {
+     "base": "count"
+    }
+   },
+   "note": "A zoom (scene B) on the branch of a bounded reference inside it: the cut that sliced the decorations is gone, and so are the decorations beyond it."
+  },
+  "phi_spiral": {
+   "params": {
+    "p": "phi",
+    "rule": "lift",
+    "view": {
+     "kind": "spiral",
+     "center": [
+      0.0,
+      0.0
+     ],
+     "width": 2.0,
+     "x0": -0.9,
+     "dx": 1.6,
+     "gamma_a": 0.7
+    },
+    "colour": {
+     "base": "sheet",
+     "shade": "relief",
+     "height": 3.0
+    }
+   },
+   "note": "Several sheets at once: the spiral view of z^phi + c with a colouring on the cover; teal: winding orbits whose z converges."
+  },
+  "tetration_kappa": {
+   "params": {
+    "map": "tetration",
+    "view": {
+     "kind": "kappa",
+     "re": [
+      -3.0,
+      3.2831853071795862
+     ],
+     "im": [
+      -3.141592653589793,
+      3.141592653589793
+     ]
+    },
+    "max_iter": 600,
+    "tol": 1e-06
+   },
+   "note": "Tetration: every branch of c^z in the chart kappa = log log c. Nothing to continue."
+  }
+ },
+ "gaps": [
+  {
+   "table": "chat",
+   "row": "white into blue noise, 16 dimensions, 4-D Roberts",
+   "column": "any measurement"
+  },
+  {
+   "table": "A",
+   "row": "c-anchored",
+   "column": "seam edges in use"
+  },
+  {
+   "table": "A",
+   "row": "flood in the order of the lift's count",
+   "column": "seam edges by side codes"
+  },
+  {
+   "table": "A",
+   "row": "flood in the order of the lift's count",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "A",
+   "row": "fast marching, key = own count",
+   "column": "seam edges by side codes"
+  },
+  {
+   "table": "A",
+   "row": "fast marching, key = own count",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "A",
+   "row": "z form from c = 0.3i (bounded)",
+   "column": "seam edges by side codes"
+  },
+  {
+   "table": "A",
+   "row": "z form from c = 0.3i (bounded)",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "A",
+   "row": "z form from c = 1.9 + 1.9i (escapes)",
+   "column": "seam edges by side codes"
+  },
+  {
+   "table": "A",
+   "row": "z form from c = 1.9 + 1.9i (escapes)",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "A",
+   "row": "log form from c = 0.3i",
+   "column": "seam edges by side codes"
+  },
+  {
+   "table": "A",
+   "row": "log form from c = 0.3i",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "A",
+   "row": "log form from c = 1.9 + 1.9i",
+   "column": "seam edges by side codes"
+  },
+  {
+   "table": "A",
+   "row": "log form from c = 1.9 + 1.9i",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "A",
+   "row": "index rule: hash of the sheet",
+   "column": "seam edges in use"
+  },
+  {
+   "table": "A",
+   "row": "index rule: hash of the sheet",
+   "column": "seam edges by side codes"
+  },
+  {
+   "table": "A",
+   "row": "index rule: hash of the sheet",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "A",
+   "row": "twist: hash of the sheet",
+   "column": "seam edges by side codes"
+  },
+  {
+   "table": "A",
+   "row": "twist: hash of the sheet",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "A",
+   "row": "twist: value noise",
+   "column": "seam edges by side codes"
+  },
+  {
+   "table": "A",
+   "row": "twist: value noise",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "A",
+   "row": "twist: sine, K = 1",
+   "column": "seam edges by side codes"
+  },
+  {
+   "table": "A",
+   "row": "twist: sine, K = 1",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "A",
+   "row": "twist: sine, K = 4",
+   "column": "seam edges by side codes"
+  },
+  {
+   "table": "A",
+   "row": "twist: sine, K = 4",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "A",
+   "row": "index rule: hash of pixel and level",
+   "column": "seam edges in use"
+  },
+  {
+   "table": "A",
+   "row": "index rule: hash of pixel and level",
+   "column": "seam edges by side codes"
+  },
+  {
+   "table": "A",
+   "row": "index rule: hash of pixel and level",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "A",
+   "row": "twist: sine, K = 274{,}943",
+   "column": "seam edges by side codes"
+  },
+  {
+   "table": "A",
+   "row": "twist: sine, K = 274{,}943",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "A",
+   "row": "twist: uniform phases",
+   "column": "seam edges by side codes"
+  },
+  {
+   "table": "A",
+   "row": "twist: uniform phases",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "columns from below",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "rows, one evaluation (naive)",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "inside-out, breadth first",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "inside-out, distance estimate first",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "flood in the order of the lift's count",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "flood in the order of the lift's distance estimate",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "fast marching, key = own count",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "fast marching, key = own distance estimate",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "hybrid, budget 1",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "hybrid, budget 256",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "z form, exterior reference",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "z form, reference further in",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "z form, reference in the principal body",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "z form from c = 0.3",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "log form, exterior reference",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "log form, reference further in",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "log form, trapped reference",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "log form, reference in the principal body",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "log form from c = 0.3",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "index rule: hash of the sheet",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "twist: hash of the sheet",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "twist: value noise",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "twist: sine, K = 1",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "twist: sine, K = 4",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "index rule: hash of pixel and level",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "twist: sine, K = 274{,}943",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "B",
+   "row": "twist: uniform phases",
+   "column": "picture cut edges by colouring"
+  },
+  {
+   "table": "C",
+   "row": "C principal",
+   "column": "seam edges"
+  },
+  {
+   "table": "C",
+   "row": "C lift, exact index",
+   "column": "seam edges"
+  },
+  {
+   "table": "C",
+   "row": "C c-anchored",
+   "column": "seam edges"
+  },
+  {
+   "table": "C",
+   "row": "C lift float64",
+   "column": "seam edges"
+  },
+  {
+   "table": "C",
+   "row": "2+0.3i principal",
+   "column": "seam edges"
+  },
+  {
+   "table": "C",
+   "row": "2+0.3i c-anchored",
+   "column": "seam edges"
+  },
+  {
+   "table": "C",
+   "row": "2+0.3i lift",
+   "column": "seam edges"
+  },
+  {
+   "table": "C",
+   "row": "2+i principal",
+   "column": "seam edges"
+  },
+  {
+   "table": "C",
+   "row": "2+i c-anchored",
+   "column": "seam edges"
+  },
+  {
+   "table": "C",
+   "row": "2+i lift",
+   "column": "seam edges"
+  },
+  {
+   "table": "D",
+   "row": "propagated branch",
+   "column": "seconds for 1200\u00b2 px"
+  },
+  {
+   "table": "D",
+   "row": "segment continuation",
+   "column": "seconds for 1200\u00b2 px"
+  }
+ ],
+ "candidates_by_kind": {
+  "an uncut fractional exponent in the c-plane": [
+   "E9_silk",
+   "E9_trap_rings",
+   "E5_sceneB_body_branch",
+   "E3_lambda_plane",
+   "E4_radial_slits",
+   "E1_sceneB"
+  ],
+  "an unrolled or spiral view": [
+   "E9_phi_spiral",
+   "E6_spiral_5_2",
+   "E6_spiral_phi",
+   "E6_frieze_phi",
+   "E9_cliffs",
+   "E3_unrolled_lift",
+   "E2_phase_unrolled"
+  ],
+  "tetration or the exponential": [
+   "E7_tetration_spiral",
+   "E7_exp_atlas",
+   "E7_kappa_chart"
+  ],
+  "a complex exponent or a twist profile": [
+   "E7_complex_arm",
+   "E8_walk_halo",
+   "E5_exterior_anchor"
+  ],
+  "the noise family": [
+   "E8_circle_necklace",
+   "E8_circle_copy",
+   "E8_tongue"
+  ],
+  "others": [
+   "E3_seam_tree",
+   "E3_winding_frontier",
+   "E8_frontier_shards",
+   "E4_inside_out",
+   "E4_erased",
+   "E5_sunburst"
+  ]
+ },
+ "solution": {
+  "state": "w = rho + 2 pi i (k + t): rho = ln|z| a float, k an exact integer, t a float in (-1/2, 1/2]",
+  "default_rule": "lift",
+  "alternatives": {
+   "principal": "with a colouring that is even in the angle",
+   "c": "under the count or a bounded trap",
+   "zform": "from a bounded reference, for a zoom"
+  },
+  "backend": "sl.exponent: exact (rational Re p) or fixed",
+  "tetration": "w -> gamma exp(w): no rule, no backend; the strip of gamma is the branch",
+  "drawing": {
+   "sampler": "lattice (rank-1, sl.lattice_generator), one pattern for all pixels; 5, 8, 13, 21 or 34 samples",
+   "shift": "None; 'hash' only where a fixed pattern shows a moire",
+   "average": "linear light",
+   "dither": "r2 (sl.r2_mask, channels a third of a turn apart); blue is as good and costs more bytes",
+   "file_format": "PNG; JPEG removes the dither",
+   "cache": "results/gallery/<name>-<key>.npz, 43 bytes per pixel and sample, off above 768 MB",
+   "colouring": "continuous in the orbit (band blend); even in the angle for a c-plane picture, or the level-1 seam shows"
+  },
+  "not_parameters": [
+   "twist profile",
+   "an order of propagation as a default"
+  ]
+ }
+}
