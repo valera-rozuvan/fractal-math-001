@@ -3,12 +3,12 @@
  "date": "2026-12-23",
  "fields": {
   "seconds_1200": {
-   "lift_fields": 0.6583380699157715,
-   "lift_fields with a trap": 0.9062929153442383,
-   "lifted_escape, exact": 0.6986000537872314,
-   "principal_escape": 0.8176460266113281
+   "lift_fields": 0.4772312641143799,
+   "lift_fields with a trap": 0.6295418739318848,
+   "lifted_escape, exact": 0.4288778305053711,
+   "principal_escape": 0.48672008514404297
   },
-  "cost_ratio": 0.9423676198517409,
+  "cost_ratio": 1.1127440734160383,
   "identical_to_lifted_escape": {
    "mu": true,
    "n": true,
@@ -1577,15 +1577,15 @@
  },
  "pipeline": {
   "seconds": {
-   "cold": 2.5386829376220703,
-   "hit": 0.6107699871063232,
-   "recolour": 0.856287956237793,
-   "no_cache": 2.5152251720428467,
-   "fields": 2.01145076751709,
-   "colour": 0.48038721084594727
+   "cold": 2.2187020778656006,
+   "hit": 0.48954200744628906,
+   "recolour": 0.526634931564331,
+   "no_cache": 2.1741104125976562,
+   "fields": 1.7172434329986572,
+   "colour": 0.4545722007751465
   },
   "same_bytes": true,
-  "speed_up": 4.156528629787002,
+  "speed_up": 4.532199574536061,
   "cache_mb": 201.278724,
   "bytes_per_pixel_sample": 43.00827435897436,
   "linear_light": {
@@ -1594,8 +1594,8 @@
    "never_brighter": true
   },
   "full_size": {
-   "seconds": 8.428521871566772,
-   "million_samples_per_second": 2.1868603155886084
+   "seconds": 6.519906759262085,
+   "million_samples_per_second": 2.827034293675407
   }
  },
  "renders": {

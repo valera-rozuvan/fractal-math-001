@@ -255,13 +255,13 @@
    "mpmath_same": 4
   },
   "seconds_1200px_200_levels": {
-   "principal rule (E1)": 0.6772627830505371,
-   "pointwise lift, exact sheet index (E3)": 0.6969270706176758,
-   "z form, float64 deltas": 0.8350992202758789,
-   "z form, literal delta recursion": 1.0480108261108398,
-   "log form, float64 deltas": 0.7650201320648193,
-   "log form, exact sheet index": 0.7212429046630859,
-   "one reference orbit, mpmath, 200 levels": 0.0475161075592041
+   "principal rule (E1)": 0.49153590202331543,
+   "pointwise lift, exact sheet index (E3)": 0.42965197563171387,
+   "z form, float64 deltas": 0.4766221046447754,
+   "z form, literal delta recursion": 1.063302993774414,
+   "log form, float64 deltas": 0.4529538154602051,
+   "log form, exact sheet index": 0.5129799842834473,
+   "one reference orbit, mpmath, 200 levels": 0.04633903503417969
   }
  },
  "one_reference": {
@@ -320,7 +320,7 @@
     262,
     200
    ],
-   "seconds": 35.774856090545654,
+   "seconds": 20.635212898254395,
    "evaluations_per_pixel": 1280.9387404580152,
    "evaluations_median": 305.0,
    "evaluations_max": 32802,
@@ -334,7 +334,7 @@
      131,
      100
     ],
-    "seconds": 8.358782052993774,
+    "seconds": 4.745884895324707,
     "evaluations_per_pixel": 1337.328244274809,
     "unresolved_pixels": 5,
     "pixels_compared": 12939,
@@ -370,7 +370,7 @@
     "seam_edges_of_level_1": 0,
     "cut_edges_on_a_seam": 1417,
     "share_on_the_lift": 0.004968152866242038,
-    "seconds": 3.234328031539917,
+    "seconds": 1.956474781036377,
     "segment_crosses_no_seam_share": 0.0044309978768577495,
     "same_escape_index_as_principal": 0.2325371549893843,
     "same_escape_index_as_lift": 0.32861146496815286
@@ -397,7 +397,7 @@
     "seam_edges_of_level_1": 0,
     "cut_edges_on_a_seam": 3796,
     "share_on_the_lift": 0.975343949044586,
-    "seconds": 4.271749973297119,
+    "seconds": 2.464353084564209,
     "segment_crosses_no_seam_share": 0.24414861995753714,
     "same_escape_index_as_principal": 0.2255307855626327,
     "same_escape_index_as_lift": 0.9762653927813163
@@ -424,7 +424,7 @@
     "seam_edges_of_level_1": 0,
     "cut_edges_on_a_seam": 943,
     "share_on_the_lift": 0.00637791932059448,
-    "seconds": 4.51345419883728,
+    "seconds": 2.7010090351104736,
     "segment_crosses_no_seam_share": 0.005363057324840765,
     "same_escape_index_as_principal": 0.2120403397027601,
     "same_escape_index_as_lift": 0.3126687898089172
@@ -451,7 +451,7 @@
     "seam_edges_of_level_1": 0,
     "cut_edges_on_a_seam": 5822,
     "share_on_the_lift": 0.6394946921443737,
-    "seconds": 4.6316328048706055,
+    "seconds": 2.585810899734497,
     "segment_crosses_no_seam_share": 0.09429723991507431,
     "same_escape_index_as_principal": 0.23055414012738853,
     "same_escape_index_as_lift": 0.660615711252654
@@ -478,7 +478,7 @@
     "seam_edges_of_level_1": 0,
     "cut_edges_on_a_seam": 278,
     "share_on_the_lift": 0.012067940552016985,
-    "seconds": 14.46916389465332,
+    "seconds": 8.560849905014038,
     "segment_crosses_no_seam_share": 0.3876157112526539,
     "same_escape_index_as_principal": 0.8088811040339703,
     "same_escape_index_as_lift": 0.2643609341825902
@@ -505,7 +505,7 @@
     "seam_edges_of_level_1": 0,
     "cut_edges_on_a_seam": 3561,
     "share_on_the_lift": 0.21765817409766455,
-    "seconds": 4.626280069351196,
+    "seconds": 2.624664783477783,
     "segment_crosses_no_seam_share": 0.361791932059448,
     "same_escape_index_as_principal": 0.642,
     "same_escape_index_as_lift": 0.382
@@ -532,7 +532,7 @@
     "seam_edges_of_level_1": 0,
     "cut_edges_on_a_seam": 173,
     "share_on_the_lift": 0.012067940552016985,
-    "seconds": 12.214030742645264,
+    "seconds": 7.3019492626190186,
     "segment_crosses_no_seam_share": 0.39484501061571126,
     "same_escape_index_as_principal": 0.7892526539278132,
     "same_escape_index_as_lift": 0.2648365180467091
@@ -559,7 +559,7 @@
     "seam_edges_of_level_1": 0,
     "cut_edges_on_a_seam": 3939,
     "share_on_the_lift": 0.012067940552016985,
-    "seconds": 4.425576210021973,
+    "seconds": 3.038762092590332,
     "segment_crosses_no_seam_share": 0.3665222929936306,
     "same_escape_index_as_principal": 0.693099787685775,
     "same_escape_index_as_lift": 0.21829299363057325
@@ -586,7 +586,7 @@
     "seam_edges_of_level_1": 0,
     "cut_edges_on_a_seam": 606,
     "share_on_the_lift": 0.012067940552016985,
-    "seconds": 16.263373136520386,
+    "seconds": 9.227155923843384,
     "same_escape_index_as_principal": 0.9989554140127389,
     "same_escape_index_as_lift": 0.23368577494692144
    },
@@ -612,7 +612,7 @@
     "seam_edges_of_level_1": 0,
     "cut_edges_on_a_seam": 3684,
     "share_on_the_lift": 1.0,
-    "seconds": 3.550082206726074,
+    "seconds": 2.504394054412842,
     "same_escape_index_as_principal": 0.23368577494692144,
     "same_escape_index_as_lift": 1.0
    }
@@ -696,7 +696,7 @@
      "seam_edges_of_level_1": 300,
      "cut_edges_on_a_seam": 159,
      "share_on_the_lift": 0.05545,
-     "seconds": 9.970555067062378,
+     "seconds": 5.746232986450195,
      "same_escape_index_as_principal": 0.9997833333333334
     },
     {
@@ -721,7 +721,7 @@
      "seam_edges_of_level_1": 300,
      "cut_edges_on_a_seam": 813,
      "share_on_the_lift": 1.0,
-     "seconds": 4.922084093093872,
+     "seconds": 3.017524003982544,
      "same_escape_index_as_principal": 0.7850111111111111
     },
     {
@@ -746,7 +746,7 @@
      "seam_edges_of_level_1": 300,
      "cut_edges_on_a_seam": 473,
      "share_on_the_lift": 0.047330555555555556,
-     "seconds": 9.759391069412231,
+     "seconds": 5.945358991622925,
      "same_escape_index_as_principal": 0.7992444444444444
     },
     {
@@ -771,7 +771,7 @@
      "seam_edges_of_level_1": 300,
      "cut_edges_on_a_seam": 1057,
      "share_on_the_lift": 0.8635583333333333,
-     "seconds": 5.303760051727295,
+     "seconds": 3.312385082244873,
      "same_escape_index_as_principal": 0.7627
     },
     {
@@ -796,7 +796,7 @@
      "seam_edges_of_level_1": 599,
      "cut_edges_on_a_seam": 708,
      "share_on_the_lift": 0.017594444444444444,
-     "seconds": 5.83378005027771,
+     "seconds": 3.458920955657959,
      "same_escape_index_as_principal": 0.8002055555555555
     },
     {
@@ -821,7 +821,7 @@
      "seam_edges_of_level_1": 599,
      "cut_edges_on_a_seam": 1582,
      "share_on_the_lift": 0.0,
-     "seconds": 5.355120897293091,
+     "seconds": 3.335325002670288,
      "same_escape_index_as_principal": 0.7566305555555556
     }
    ]
@@ -855,7 +855,7 @@
      "seam_edges_of_level_1": 0,
      "cut_edges_on_a_seam": 1752,
      "share_on_the_lift": 0.0,
-     "seconds": 6.859990119934082,
+     "seconds": 3.9442129135131836,
      "same_escape_index_as_principal": 0.9999944444444444
     },
     {
@@ -880,7 +880,7 @@
      "seam_edges_of_level_1": 0,
      "cut_edges_on_a_seam": 281,
      "share_on_the_lift": 0.0,
-     "seconds": 6.575321912765503,
+     "seconds": 4.1121909618377686,
      "same_escape_index_as_principal": 0.46731944444444445
     },
     {
@@ -905,7 +905,7 @@
      "seam_edges_of_level_1": 0,
      "cut_edges_on_a_seam": 536,
      "share_on_the_lift": 0.0,
-     "seconds": 2.7243759632110596,
+     "seconds": 1.6715450286865234,
      "same_escape_index_as_principal": 0.347775
     }
    ]

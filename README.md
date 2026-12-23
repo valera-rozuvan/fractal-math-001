@@ -39,7 +39,7 @@ open scratch/sheet_dynamics.html
 | `tests/` | pytest tests for `sheetlib.py` and `tools/nb.py` |
 | `results/` | `<ID>.json` per session, `E2_centres.json`, `E3_classes.npz`, `gallery_candidates.json`, figures in `fig/` |
 | `backups/` | A copy of the notebook after each finished session |
-| `renders/` | Final gallery renders (empty until session F2) |
+| `renders/` | The five gallery renders of Part 4 as 3840 × 2400 PNG (`01_silk.png` … `05_necklace.png`); `tools/nb.py run F2` writes them again |
 | `scratch/` | Throwaway exploration scripts, ignored by git |
 | `Screenshot *.png` | The three source screenshots |
 | `requirements.txt`, `.venv/` | Pinned packages and the Python 3.9 environment |
@@ -54,8 +54,9 @@ Edit the files in `entries/`, not the notebook: `sync` overwrites the notebook s
 |---|---|
 | `.venv/bin/python tools/nb.py sync <ID>` | Rebuild one section from `entries/<ID>.py`; other sections are untouched |
 | `.venv/bin/python tools/nb.py run <ID>` | Fresh kernel: run the `setup` cell, then that section, and store the outputs |
-| `.venv/bin/python tools/nb.py run-all` | Fresh kernel: run the whole notebook |
+| `.venv/bin/python tools/nb.py run-all` | Fresh kernel: run the whole notebook (about half an hour, eleven minutes of it the five renders of Part 4) |
 | `.venv/bin/python tools/nb.py check` | Validate the notebook; a healthy one ends with `check: clean` |
+| `.venv/bin/python tools/nb.py check --gallery` | The same, and that Part 4 holds its five pictures and `renders/` its five files |
 
 **Tests:**
 
@@ -81,3 +82,5 @@ python3 -m venv .venv
 ## Running a session
 
 Open Claude Code in this folder and say `Run session <ID> from session-plan.md`. Sessions run one per conversation, in the order of the status board in `session-plan.md`.
+
+All twelve sessions of the status board (S0, E1 … E9, F1, F2) are done: the notebook is complete, from the source material (Part 0) to the gallery (Part 4).

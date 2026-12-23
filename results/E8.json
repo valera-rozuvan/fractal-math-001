@@ -1228,7 +1228,7 @@
    "px": 150
   },
   "bitmap": 512,
-  "seconds": 4.717562198638916,
+  "seconds": 2.562211036682129,
   "M_all_share": 0.035022222222222225,
   "M_all_smallest_radius_outside": 0.3482068350851259,
   "M_all_largest_radius_inside": 0.3873602973976555,
@@ -1542,7 +1542,7 @@
     "longest_run": 1
    }
   ],
-  "seconds": 104.80377125740051,
+  "seconds": 53.552085876464844,
   "survival": [
    {
     "ring_from": 0.38,

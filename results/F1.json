@@ -738,67 +738,67 @@
  "table_D": [
   [
    "principal rule, float64",
-   "0.80",
+   "0.49",
    "1",
    "none: its angle stays in $(-\\pi, \\pi]$"
   ],
   [
    "lift, float64",
-   "0.49",
+   "0.30",
    "1",
    "wrong 33 (5/2) and 60 ($\\varphi$) levels after the orbit leaves the band; every wrong pixel flagged (40 and 309 flagged, 0 wrong and unflagged)"
   ],
   [
    "lift, exact index (5/2)",
-   "0.70",
+   "0.43",
    "1",
    "none; the limbs grow with the depth"
   ],
   [
    "lift, fixed point ($\\varphi$)",
-   "0.81",
+   "0.46",
    "1",
    "none"
   ],
   [
    "c-anchored, float64",
-   "0.66",
+   "0.40",
    "1",
    "none: its angle stays within $\\pi$ of $\\operatorname{Im}\\gamma$"
   ],
   [
    "`sl.lift_fields` (all rules, derivative, colour fields)",
-   "0.66",
+   "0.48",
    "1",
    "none (exact or fixed index)"
   ],
   [
    "z form of a reference, float64 differences",
-   "0.84",
+   "0.48",
    "1 and a reference orbit (0.05 s)",
    "none"
   ],
   [
    "log form of a reference, exact index",
-   "0.72",
+   "0.51",
    "1 and a reference orbit",
    "none"
   ],
   [
    "tetration on the cover (`sl.exp_escape`)",
-   "1.15",
+   "0.67",
    "1",
    "none: 0 of 1,180,800 pixels flagged"
   ],
   [
    "a branch propagated over the grid",
-   "\u2014 (sequential: 5.3 to 8.8 s for 600 \u00d7 785 px, 28 levels)",
+   "\u2014 (sequential: 3.6 to 6.1 s for 600 \u00d7 785 px, 28 levels)",
    "5.4 to 8.8",
    "decides 24 to 26 levels on a winding orbit, then the pointwise rule"
   ],
   [
    "continuation along the segment from a reference",
-   "\u2014 (36 s for 200 \u00d7 262 px)",
+   "\u2014 (21 s for 200 \u00d7 262 px)",
    "1,281 (median 305, largest 32,802)",
    "617 of 52,400 segments unresolved"
   ]

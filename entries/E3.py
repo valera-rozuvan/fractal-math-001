@@ -738,7 +738,7 @@ axes[2].axvline(sl.band_half_width(sl.PHI) / math.pi, color="c", lw=0.8, ls="--"
 axes[3].set_xlabel(r"Im $\gamma$ / $\pi$   (one sheet per 2 units)")
 fig.suptitle(r"Scene C: $z^{\varphi} + c$, unrolled, four sheets, 200 levels", fontsize=11)
 fig.tight_layout()
-sl.show_as_jpeg(fig, "E3_scene_C")
+_ = sl.show_as_jpeg(fig, "E3_scene_C")
 
 # %% [markdown]
 # Reading the tables and the figure:
@@ -904,7 +904,7 @@ for ax, label in zip(axes, ("2.5", "phi")):
     ax.legend(fontsize=7, loc="upper right")
 axes[1].set_xlabel(r"Im $\gamma$ / $\pi$")
 fig.tight_layout()
-sl.show_as_jpeg(fig, "E3_rays")
+_ = sl.show_as_jpeg(fig, "E3_rays")
 
 # %% [markdown]
 # Reading the figure and the numbers:

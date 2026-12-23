@@ -316,7 +316,7 @@ E5["checks"] = checks
 # - **The literal recursion does not survive the reference's escape.** Without rebasing, and with a reference that escapes, 4,082 to 68,980 pixels run out of reference data, and 3,090 to 37,584 others come out wrong. All but a few dozen of the wrong ones have lost 8 digits or more: $z = Z + \delta$ keeps $16 - \log_{10}\lvert Z/z\rvert$ digits, and with an escape radius of $10^{20}$ a pixel that has not escaped is noise beside a reference that has. Results 6 returns to this.
 # - **The kernels agree with each other and with `mpmath`.** The $\varepsilon$ kernel and the star kernel choose the same sheet on every one of 26.6 million itinerary entries in use (four cases). The escape index equals that of the exact renderer of E4 on every pixel that escapes by level 20, and that of an `mpmath` twin at each of the 155 points, out of 160, that the kernel does not flag. In float64 differences the log-form flags 27,243 pixels of the exterior reference's picture; with an exact sheet index it flags none and equals `mpmath` at 40 of 40 points. The z-form flags nothing in any case.
 # - **`rule="segment"` is the continuation of E2**: the same itinerary at 190 of the 190 pixels that both resolve, out of 200, and on 4 of 4 short segments against the `mpmath` twin.
-# - **Cost.** The last line of the output: one picture of 1200 × 1200 px at 200 levels takes 0.7 to 0.8 s with either form in logarithmic variables, against 0.7 s for the principal kernel and for the exact lift. The literal recursion takes about a second, and a reference orbit 0.05 s. Perturbation costs what any pointwise rule costs.
+# - **Cost.** The last line of the output: one picture of 1200 × 1200 px at 200 levels takes about half a second with either form in logarithmic variables, as the principal kernel and the exact lift do. The literal recursion takes about a second, and a reference orbit 0.05 s. Perturbation costs what any pointwise rule costs.
 #
 # ### Results 2: one reference, three objects
 #
@@ -425,7 +425,7 @@ axes[0, 0].set_ylabel(r"Im $\gamma$")
 axes[1, 0].set_ylabel(r"Im $\gamma$")
 fig.suptitle(r"$z^{2.5} + c$ on the test window, perturbed from one exterior reference (white cross)", fontsize=10)
 fig.tight_layout()
-sl.show_as_jpeg(fig, "E5_one_reference")
+_ = sl.show_as_jpeg(fig, "E5_one_reference")
 
 # %% [markdown]
 # Reading the figure and the table:
@@ -523,7 +523,7 @@ for col, (name, gref, ref_rule) in enumerate(REFS):
         ax.set_yticks([])
 fig.suptitle("Ten pictures of one window: the reference (white cross; the last one lies outside) and the form select the branch", fontsize=10)
 fig.tight_layout(h_pad=2.0)
-sl.show_as_jpeg(fig, "E5_references")
+_ = sl.show_as_jpeg(fig, "E5_references")
 
 # %% [markdown]
 # Reading the figure and the table:
@@ -699,7 +699,7 @@ axes[0, 0].set_ylabel("Im $c$")
 axes[1, 0].set_ylabel("Im $c$")
 fig.suptitle("Scene B: the principal picture, and the z form from a reference deep in the set and from the centre of the window", fontsize=10)
 fig.tight_layout()
-sl.show_as_jpeg(fig, "E5_scene_B")
+_ = sl.show_as_jpeg(fig, "E5_scene_B")
 
 # %% [markdown]
 # Reading the table and the figure:
@@ -808,7 +808,7 @@ axes[0, 0].plot([REF_BODY.real], [REF_BODY.imag], "+", color="white", ms=11, mew
 axes[0, 1].plot([REF_BODY.real], [REF_BODY.imag], "+", color="white", ms=11, mew=1.6)
 fig.suptitle("Top: rebasing takes the principal power and brings the principal picture back. Bottom: more references bring the lift back", fontsize=10)
 fig.tight_layout()
-sl.show_as_jpeg(fig, "E5_rebase_tiles")
+_ = sl.show_as_jpeg(fig, "E5_rebase_tiles")
 
 # %% [markdown]
 # Reading the output and the figure:
@@ -917,7 +917,7 @@ for ax in axes[1]:
     ax.set_xlabel("Re $c$")
 fig.suptitle(r"Top: $\zeta \mapsto \lambda\zeta^{2.5} + 1$, the setting without sheets. Bottom: where float64 deltas reach past the horizon", fontsize=10)
 fig.tight_layout(h_pad=2.2)
-sl.show_as_jpeg(fig, "E5_lambda_precision")
+_ = sl.show_as_jpeg(fig, "E5_lambda_precision")
 
 # %% [markdown]
 # Reading the output and the figure:

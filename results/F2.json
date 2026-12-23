@@ -1,0 +1,417 @@
+{
+ "session": "F2",
+ "date": "2026-12-23",
+ "full_size": [
+  3840,
+  2400
+ ],
+ "gallery": [
+  {
+   "name": "silk",
+   "title": "Silk",
+   "kind": "a fractional exponent in the c-plane",
+   "file": "renders/01_silk.png",
+   "params": {
+    "p": "5/2",
+    "rule": "lift",
+    "view": {
+     "kind": "c",
+     "center": [
+      -0.3,
+      0.0
+     ],
+     "width": 4.4
+    },
+    "samples": 13,
+    "colour": {
+     "base": "sheet",
+     "even": true,
+     "shade": "relief",
+     "height": 12.0,
+     "bands": 0.25
+    },
+    "name": "silk",
+    "size": [
+     3840,
+     2400
+    ]
+   },
+   "hook": null,
+   "pixels": [
+    3840,
+    2400
+   ],
+   "bytes": 9538050,
+   "sha256": "e1c5ffaa2dee2fbbbd919ed55e1e7bb7aaee38932a735947666599e59b735a7c",
+   "seconds": 55.98585510253906,
+   "unresolved_colour_pixels": 0,
+   "thumb": "results/fig/F2_silk.png"
+  },
+  {
+   "name": "nautilus",
+   "title": "Nautilus",
+   "kind": "an unrolled or spiral view",
+   "file": "renders/02_nautilus.png",
+   "params": {
+    "p": "phi",
+    "rule": "lift",
+    "view": {
+     "kind": "spiral",
+     "center": [
+      -0.35,
+      0.05
+     ],
+     "width": 3.2,
+     "x0": -0.9,
+     "dx": 1.6,
+     "gamma_a": 0.7
+    },
+    "samples": 13,
+    "colour": {
+     "base": "stripes",
+     "depth": 0.5,
+     "shade": "relief",
+     "height": 12.0
+    },
+    "name": "nautilus",
+    "size": [
+     3840,
+     2400
+    ]
+   },
+   "hook": null,
+   "pixels": [
+    3840,
+    2400
+   ],
+   "bytes": 9851259,
+   "sha256": "f89548357201e898e570a875163840153e3bafa547112d291a11f656aff3f0ae",
+   "seconds": 97.70350289344788,
+   "unresolved_colour_pixels": 0,
+   "thumb": "results/fig/F2_nautilus.png"
+  },
+  {
+   "name": "tower",
+   "title": "Tower",
+   "kind": "tetration or the exponential",
+   "file": "renders/03_tower.png",
+   "params": {
+    "map": "tetration",
+    "view": {
+     "kind": "spiral",
+     "center": [
+      0.0,
+      0.0
+     ],
+     "width": 3.2,
+     "x0": -2.8,
+     "dx": 5.0,
+     "gamma_a": 2.2
+    },
+    "samples": 8,
+    "max_iter": 1500,
+    "tol": 1e-06,
+    "max_period": 256,
+    "name": "tower",
+    "size": [
+     3840,
+     2400
+    ]
+   },
+   "hook": null,
+   "pixels": [
+    3840,
+    2400
+   ],
+   "bytes": 9100616,
+   "sha256": "a1a42ca997b7d49cd8887692f39336cc2cc396abe5bce92707cf16dfdadc1d9a",
+   "seconds": 209.6870288848877,
+   "unresolved_colour_pixels": 0,
+   "thumb": "results/fig/F2_tower.png"
+  },
+  {
+   "name": "scales",
+   "title": "Scales",
+   "kind": "a complex exponent",
+   "file": "renders/04_scales.png",
+   "params": {
+    "p": "2+i",
+    "rule": "principal",
+    "view": {
+     "kind": "c",
+     "center": [
+      -0.15,
+      -0.42
+     ],
+     "width": 1.9
+    },
+    "samples": 13,
+    "colour": {
+     "base": "count",
+     "shade": "relief",
+     "height": 12.0,
+     "phase": 0.3
+    },
+    "name": "scales",
+    "size": [
+     3840,
+     2400
+    ]
+   },
+   "hook": "principal_fields",
+   "pixels": [
+    3840,
+    2400
+   ],
+   "bytes": 5304271,
+   "sha256": "87adf10c73a45db3ed73c1b3b31ef3ffb0d778d4fc9df0e9928aa3e1288ff86c",
+   "seconds": 109.62540698051453,
+   "unresolved_colour_pixels": 0,
+   "thumb": "results/fig/F2_scales.png"
+  },
+  {
+   "name": "necklace",
+   "title": "Necklace",
+   "kind": "the noise family",
+   "file": "renders/05_necklace.png",
+   "params": {
+    "map": "circle",
+    "K": 1.0,
+    "view": {
+     "kind": "omega",
+     "center": [
+      0.5,
+      0.0
+     ],
+     "width": 1.6
+    },
+    "samples": 8,
+    "max_iter": 1500,
+    "tol": 1e-08,
+    "name": "necklace",
+    "size": [
+     3840,
+     2400
+    ]
+   },
+   "hook": null,
+   "pixels": [
+    3840,
+    2400
+   ],
+   "bytes": 13526471,
+   "sha256": "ecc3495c0a91b0a4cd79c0c4f201dab66871b7f43410b2fead13947499582fcd",
+   "seconds": 138.64088487625122,
+   "unresolved_colour_pixels": 0,
+   "thumb": "results/fig/F2_necklace.png"
+  }
+ ],
+ "facts": {
+  "silk": {
+   "escaping": 0.9341979166666666,
+   "trapped": 0.048253472222222225,
+   "winding": 0.017107638888888888,
+   "winding_z_periodic": 0.0004409722222222222,
+   "unresolved": 0,
+   "seam_edges_in_use": 10839,
+   "seam_edges_by_level": {
+    "2": 334,
+    "3": 606,
+    "4": 574,
+    "5": 778,
+    "6": 834
+   },
+   "largest_abs_c_of_a_seam": 1.4753316776331273,
+   "largest_abs_c_level_3": 1.4456692089843912,
+   "bound": 1.5874010519681994,
+   "level_3_seam_at_im_1_1": [
+    -0.4993750000000002
+   ]
+  },
+  "nautilus": {
+   "escaping": 0.8939375,
+   "trapped": 0.017444444444444443,
+   "winding": 0.06897395833333334,
+   "winding_z_periodic": 0.019644097222222223,
+   "teal_share_of_winding": 0.2216714990988167,
+   "unresolved": 0,
+   "strip_abs_c": [
+    0.4065696597405991,
+    2.0137527074704766
+   ],
+   "factor_per_turn": 4.953032424395115,
+   "sheets_per_turn": 1.0648455575310962,
+   "pixels_by_sheet": {
+    "-1": 0.46712326388888886,
+    "0": 0.49831597222222224,
+    "1": 0.03284895833333333,
+    "2": 0.001625,
+    "3": 8.333333333333333e-05,
+    "4": 3.4722222222222224e-06
+   },
+   "sheet_range": [
+    -1.4782576245328989,
+    3.870211695182767
+   ],
+   "teal_share_of_winding_by_depth": {
+    "400": 0.38509379684777767,
+    "800": 0.5053475935828877
+   }
+  },
+  "tower": {
+   "escaping": 0.25714583333333335,
+   "no_cycle": 0.01802951388888889,
+   "by_period": {
+    "1": 0.07388715277777778,
+    "2": 0.008671875,
+    "3": 0.07265104166666667,
+    "4": 0.20507465277777778,
+    "5": 0.10279513888888889,
+    "6": 0.05007465277777778
+   },
+   "period_above_6": 0.2116701388888889,
+   "period_above_64": 0.013958333333333333,
+   "factor_per_turn": 148.4131591025766,
+   "sheets_per_turn": 1.6332573977646112,
+   "strip_re_gamma": [
+    -2.8,
+    2.2
+   ],
+   "pixels_by_strip": {
+    "-1": 0.5131979166666667,
+    "0": 0.48305555555555557,
+    "1": 0.0037378472222222223,
+    "2": 8.680555555555556e-06
+   },
+   "strip_range": [
+    -1.169113354479759,
+    1.89128654744616
+   ],
+   "no_cycle_by_search": [
+    {
+     "max_iter": 600,
+     "max_period": 64,
+     "no_cycle": 0.05214236111111111
+    },
+    {
+     "max_iter": 1500,
+     "max_period": 64,
+     "no_cycle": 0.03198784722222222
+    },
+    {
+     "max_iter": 1500,
+     "max_period": 256,
+     "no_cycle": 0.01802951388888889
+    }
+   ]
+  },
+  "scales": {
+   "escaping": 0.826203125,
+   "escaping_above_the_axis": 0.24159564393939395,
+   "escaping_below_the_axis": 0.9266825358072917,
+   "factor_across_the_axis": 535.4916555247646,
+   "slope_predicted": -0.5,
+   "unresolved": 0,
+   "cut_edges_by_level": {
+    "1": 452,
+    "2": 404,
+    "3": 1259,
+    "4": 2850
+   },
+   "cut_slope": {
+    "3": {
+     "edges": 1180,
+     "fitted": -1.4619452806706545,
+     "predicted": -1.3333333333333333
+    },
+    "4": {
+     "edges": 2849,
+     "fitted": -5.576472121961691,
+     "predicted": -5.5
+    }
+   }
+  },
+  "necklace": {
+   "escaping_up": 0.3479704861111111,
+   "escaping_down": 0.3479982638888889,
+   "no_cycle": 0.006559027777777778,
+   "by_period": {
+    "1": 0.23384722222222223,
+    "2": 0.034277777777777775,
+    "3": 0.011291666666666667,
+    "4": 0.006472222222222222,
+    "5": 0.0027916666666666667,
+    "6": 0.002451388888888889
+   },
+   "period_above_6": 0.006340277777777778,
+   "half_width_tongue_0_1": 0.15915494309189535,
+   "width_tongue_1_2_first_order": 0.07957747154594767,
+   "upper_end_share_in_the_upper_half": 0.3511111111111111,
+   "upper_end_share_in_the_lower_half": 0.34482986111111114
+  }
+ },
+ "count_check": [
+  {
+   "p": "2+i",
+   "radius": 10.0,
+   "band_edges": 16,
+   "kernel": 0.13286695708158636,
+   "principal_count": 5.490664839591375e-05,
+   "predicted_kernel": 0.138646883853214
+  },
+  {
+   "p": "2+0.3i",
+   "radius": 4.0,
+   "band_edges": 8,
+   "kernel": 0.024758789275530546,
+   "principal_count": 9.436855408750944e-05,
+   "predicted_kernel": 0.015796875078795347
+  }
+ ],
+ "count_check_real": {
+  "p": "5/2",
+  "pixels": 317192,
+  "escaped": 317192,
+  "max_difference": 0.0
+ },
+ "selection": [
+  {
+   "picture": 1,
+   "kind": "a fractional exponent in the c-plane",
+   "chosen": "`silk`: $z^{5/2}+c$, lift, the sheet colouring made even",
+   "not_chosen": "the same on the cover: the seam of level 1 is a line across the left half; even stripes: correct and dark, the body small in a wide field; the orbit trap: one yellow over the whole exterior"
+  },
+  {
+   "picture": 2,
+   "kind": "an unrolled or spiral view",
+   "chosen": "`nautilus`: $z^{\\varphi}+c$, lift, spiral, even stripes",
+   "not_chosen": "sheet colouring: the texture of picture 1 once more, and the spiral is hard to read under it; the count alone: half of the picture is a flat gradient; $5/2$: larger flat areas, no teal class"
+  },
+  {
+   "picture": 3,
+   "kind": "tetration or the exponential",
+   "chosen": "`tower`: every branch of $c^z$ in one spiral",
+   "not_chosen": "the chart $\\kappa$: half of a 16:10 window is the flat region of period 1, and the fans alias at the right edge; the c-plane: one branch only; $dx = 4$: the edge of the spiral cuts the region of period 1"
+  },
+  {
+   "picture": 4,
+   "kind": "a complex exponent",
+   "chosen": "`scales`: $z^{2+i}+c$, principal rule, a zoom below the origin",
+   "not_chosen": "the whole set of $2+i$: the upper left quarter is one black slab; $2+0.3i$: readable as a sliced Mandelbrot set, but its cuts are almost straight; the kernel's count: a second family of arcs that are band edges, not cuts"
+  },
+  {
+   "picture": 5,
+   "kind": "the noise family",
+   "chosen": "`necklace`: the circle map at $K = 1$, two periods of $\\Omega$",
+   "not_chosen": "one period: the same picture without its repeat; the tongue 1/3 and the copy at $K = 2$: most of the window is detail below the pixel, grey static at any number of samples"
+  }
+ ],
+ "selection_not_rendered": [
+  "E4_radial_slits",
+  "E4_inside_out",
+  "E4_erased",
+  "E5_sunburst"
+ ],
+ "seconds_total": 611.6426787376404,
+ "bytes_total": 47320667
+}

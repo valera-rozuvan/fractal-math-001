@@ -89,8 +89,8 @@
   "pixels": 25600
  },
  "seconds_1200px_200_levels": {
-  "exp_escape": 1.1532318592071533,
-  "tetration_escape": 1.128817081451416
+  "exp_escape": 0.6695380210876465,
+  "tetration_escape": 0.5947928428649902
  },
  "strips": {
   "re_gamma": [

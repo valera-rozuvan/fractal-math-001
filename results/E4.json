@@ -279,7 +279,7 @@
   "rows": [
    {
     "variant": "2n naive, neighbour known to |z| = 1e20",
-    "seconds": 1.5788509845733643,
+    "seconds": 1.073495864868164,
     "evaluations_per_pixel": 1.9983333333333333,
     "unresolved_steps": 0,
     "reset_pixels": 0,
@@ -307,7 +307,7 @@
    },
    {
     "variant": "2n naive, neighbour known to |z| = 2",
-    "seconds": 1.4090909957885742,
+    "seconds": 1.0857632160186768,
     "evaluations_per_pixel": 1.9983333333333333,
     "unresolved_steps": 0,
     "reset_pixels": 0,
@@ -327,7 +327,7 @@
    },
    {
     "variant": "2n one step, all of the neighbour's levels",
-    "seconds": 1.613553762435913,
+    "seconds": 1.2193338871002197,
     "evaluations_per_pixel": 1.9983333333333333,
     "unresolved_steps": 32917,
     "reset_pixels": 0,
@@ -347,7 +347,7 @@
    },
    {
     "variant": "2w naive on w itself",
-    "seconds": 1.40982985496521,
+    "seconds": 1.1070232391357422,
     "evaluations_per_pixel": 1.9983333333333333,
     "unresolved_steps": 0,
     "reset_pixels": 0,
@@ -385,7 +385,7 @@
    {
     "tree": "inside-out, breadth first",
     "levels_carried": 28,
-    "seconds": 1.730046272277832,
+    "seconds": 1.2474520206451416,
     "evaluations_per_pixel": 16.284578544061304,
     "unresolved_steps": 0,
     "escaped_share": 0.8625670498084291,
@@ -397,7 +397,7 @@
    {
     "tree": "inside-out, breadth first",
     "levels_carried": 200,
-    "seconds": 28.593860864639282,
+    "seconds": 19.85928702354431,
     "evaluations_per_pixel": 42.038448275862066,
     "unresolved_steps": 40,
     "escaped_share": 0.6864367816091954,
@@ -409,7 +409,7 @@
    {
     "tree": "rows from infinity",
     "levels_carried": 28,
-    "seconds": 1.826141357421875,
+    "seconds": 1.2112441062927246,
     "evaluations_per_pixel": 15.790689655172415,
     "unresolved_steps": 0,
     "escaped_share": 0.9974521072796935,
@@ -421,7 +421,7 @@
    {
     "tree": "rows from infinity",
     "levels_carried": 60,
-    "seconds": 3.6224730014801025,
+    "seconds": 2.53226900100708,
     "evaluations_per_pixel": 15.790689655172415,
     "unresolved_steps": 0,
     "escaped_share": 0.9974521072796935,
@@ -583,7 +583,7 @@
   },
   {
    "variant": "2 rows from infinity",
-   "seconds": 6.594852924346924,
+   "seconds": 4.639419078826904,
    "evaluations_per_pixel": 6.621002123142251,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -610,7 +610,7 @@
   },
   {
    "variant": "2' columns, from below",
-   "seconds": 5.339051961898804,
+   "seconds": 3.64228892326355,
    "evaluations_per_pixel": 5.440515923566879,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -637,7 +637,7 @@
   },
   {
    "variant": "2n naive, neighbour known to |z| = 1e20",
-   "seconds": 1.5788509845733643,
+   "seconds": 1.073495864868164,
    "evaluations_per_pixel": 1.9983333333333333,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -665,7 +665,7 @@
   },
   {
    "variant": "1 inside-out, breadth first",
-   "seconds": 6.655290126800537,
+   "seconds": 4.502301931381226,
    "evaluations_per_pixel": 6.735972399150743,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -692,7 +692,7 @@
   },
   {
    "variant": "1 inside-out, distance estimate first",
-   "seconds": 8.808053016662598,
+   "seconds": 6.071763753890991,
    "evaluations_per_pixel": 8.8257983014862,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -719,7 +719,7 @@
   },
   {
    "variant": "3a flood, order = the lift's count",
-   "seconds": 6.565987825393677,
+   "seconds": 4.284610033035278,
    "evaluations_per_pixel": 6.409229299363058,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -746,7 +746,7 @@
   },
   {
    "variant": "3a flood, order = the lift's distance estimate",
-   "seconds": 5.352917671203613,
+   "seconds": 3.6309571266174316,
    "evaluations_per_pixel": 5.533715498938429,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -773,7 +773,7 @@
   },
   {
    "variant": "3b fast marching, key = own count",
-   "seconds": 8.747767686843872,
+   "seconds": 5.822492837905884,
    "evaluations_per_pixel": 8.670297239915074,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -800,7 +800,7 @@
   },
   {
    "variant": "3b fast marching, key = own distance estimate",
-   "seconds": 6.7187628746032715,
+   "seconds": 4.482450246810913,
    "evaluations_per_pixel": 6.814036093418259,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -827,7 +827,7 @@
   },
   {
    "variant": "4 hybrid, budget 1",
-   "seconds": 1.9303150177001953,
+   "seconds": 1.3547840118408203,
    "evaluations_per_pixel": 2.2147537154989383,
    "unresolved_steps": 0,
    "reset_pixels": 13325,
@@ -854,7 +854,7 @@
   },
   {
    "variant": "4 hybrid, budget 256",
-   "seconds": 4.134522914886475,
+   "seconds": 2.798084020614624,
    "evaluations_per_pixel": 4.405946921443737,
    "unresolved_steps": 0,
    "reset_pixels": 924,
@@ -883,7 +883,7 @@
  "variants": [
   {
    "variant": "2 rows from infinity",
-   "seconds": 6.594852924346924,
+   "seconds": 4.639419078826904,
    "evaluations_per_pixel": 6.621002123142251,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -910,7 +910,7 @@
   },
   {
    "variant": "2' columns, from below",
-   "seconds": 5.339051961898804,
+   "seconds": 3.64228892326355,
    "evaluations_per_pixel": 5.440515923566879,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -937,7 +937,7 @@
   },
   {
    "variant": "2n naive, neighbour known to |z| = 1e20",
-   "seconds": 1.5788509845733643,
+   "seconds": 1.073495864868164,
    "evaluations_per_pixel": 1.9983333333333333,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -965,7 +965,7 @@
   },
   {
    "variant": "2n naive, neighbour known to |z| = 2",
-   "seconds": 1.4090909957885742,
+   "seconds": 1.0857632160186768,
    "evaluations_per_pixel": 1.9983333333333333,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -985,7 +985,7 @@
   },
   {
    "variant": "2n one step, all of the neighbour's levels",
-   "seconds": 1.613553762435913,
+   "seconds": 1.2193338871002197,
    "evaluations_per_pixel": 1.9983333333333333,
    "unresolved_steps": 32917,
    "reset_pixels": 0,
@@ -1005,7 +1005,7 @@
   },
   {
    "variant": "2w naive on w itself",
-   "seconds": 1.40982985496521,
+   "seconds": 1.1070232391357422,
    "evaluations_per_pixel": 1.9983333333333333,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -1025,7 +1025,7 @@
   },
   {
    "variant": "1 inside-out, breadth first",
-   "seconds": 6.655290126800537,
+   "seconds": 4.502301931381226,
    "evaluations_per_pixel": 6.735972399150743,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -1052,7 +1052,7 @@
   },
   {
    "variant": "1 inside-out, distance estimate first",
-   "seconds": 8.808053016662598,
+   "seconds": 6.071763753890991,
    "evaluations_per_pixel": 8.8257983014862,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -1079,7 +1079,7 @@
   },
   {
    "variant": "1n inside-out, breadth first, naive",
-   "seconds": 1.48551607131958,
+   "seconds": 1.1454811096191406,
    "evaluations_per_pixel": 1.9999978768577495,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -1098,7 +1098,7 @@
   },
   {
    "variant": "3a flood, order = the lift's count",
-   "seconds": 6.565987825393677,
+   "seconds": 4.284610033035278,
    "evaluations_per_pixel": 6.409229299363058,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -1125,7 +1125,7 @@
   },
   {
    "variant": "3a flood, order = the lift's distance estimate",
-   "seconds": 5.352917671203613,
+   "seconds": 3.6309571266174316,
    "evaluations_per_pixel": 5.533715498938429,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -1152,7 +1152,7 @@
   },
   {
    "variant": "3b fast marching, key = own count",
-   "seconds": 8.747767686843872,
+   "seconds": 5.822492837905884,
    "evaluations_per_pixel": 8.670297239915074,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -1179,7 +1179,7 @@
   },
   {
    "variant": "3b fast marching, key = own distance estimate",
-   "seconds": 6.7187628746032715,
+   "seconds": 4.482450246810913,
    "evaluations_per_pixel": 6.814036093418259,
    "unresolved_steps": 0,
    "reset_pixels": 0,
@@ -1206,7 +1206,7 @@
   },
   {
    "variant": "4 hybrid, budget 1",
-   "seconds": 1.9303150177001953,
+   "seconds": 1.3547840118408203,
    "evaluations_per_pixel": 2.2147537154989383,
    "unresolved_steps": 0,
    "reset_pixels": 13325,
@@ -1233,7 +1233,7 @@
   },
   {
    "variant": "4 hybrid, budget 4",
-   "seconds": 1.858808994293213,
+   "seconds": 1.3468449115753174,
    "evaluations_per_pixel": 2.3403142250530786,
    "unresolved_steps": 0,
    "reset_pixels": 7341,
@@ -1252,7 +1252,7 @@
   },
   {
    "variant": "4 hybrid, budget 16",
-   "seconds": 2.1278300285339355,
+   "seconds": 1.5209243297576904,
    "evaluations_per_pixel": 2.5981231422505306,
    "unresolved_steps": 0,
    "reset_pixels": 3315,
@@ -1271,7 +1271,7 @@
   },
   {
    "variant": "4 hybrid, budget 64",
-   "seconds": 2.769824981689453,
+   "seconds": 1.9114670753479004,
    "evaluations_per_pixel": 3.1578067940552015,
    "unresolved_steps": 0,
    "reset_pixels": 1931,
@@ -1290,7 +1290,7 @@
   },
   {
    "variant": "4 hybrid, budget 256",
-   "seconds": 4.134522914886475,
+   "seconds": 2.798084020614624,
    "evaluations_per_pixel": 4.405946921443737,
    "unresolved_steps": 0,
    "reset_pixels": 924,
@@ -1324,7 +1324,7 @@
    "handed_down_share": 0.3981252653927813,
    "evaluations_per_pixel": 1.9983333333333333,
    "largest_number_of_steps": 1,
-   "seconds": 1.5747480392456055
+   "seconds": 1.2196600437164307
   },
   {
    "tree": "rows from infinity",
@@ -1333,7 +1333,7 @@
    "handed_down_share": 0.2516220806794055,
    "evaluations_per_pixel": 3.4989830148619956,
    "largest_number_of_steps": 71,
-   "seconds": 3.3478360176086426
+   "seconds": 2.312208890914917
   },
   {
    "tree": "rows from infinity",
@@ -1342,7 +1342,7 @@
    "handed_down_share": 0.0,
    "evaluations_per_pixel": 6.621002123142251,
    "largest_number_of_steps": 5353,
-   "seconds": 6.594852924346924
+   "seconds": 4.639419078826904
   },
   {
    "tree": "flood, order = the lift's count",
@@ -1351,7 +1351,7 @@
    "handed_down_share": 0.24767303609341826,
    "evaluations_per_pixel": 1.9983333333333333,
    "largest_number_of_steps": 1,
-   "seconds": 1.780714988708496
+   "seconds": 1.2237179279327393
   },
   {
    "tree": "flood, order = the lift's count",
@@ -1360,7 +1360,7 @@
    "handed_down_share": 0.056734607218683654,
    "evaluations_per_pixel": 3.430140127388535,
    "largest_number_of_steps": 70,
-   "seconds": 3.28741717338562
+   "seconds": 2.2555298805236816
   },
   {
    "tree": "flood, order = the lift's count",
@@ -1369,7 +1369,7 @@
    "handed_down_share": 0.0,
    "evaluations_per_pixel": 6.409229299363058,
    "largest_number_of_steps": 4097,
-   "seconds": 6.565987825393677
+   "seconds": 4.284610033035278
   },
   {
    "tree": "inside-out, breadth first",
@@ -1378,7 +1378,7 @@
    "handed_down_share": 0.6889426751592357,
    "evaluations_per_pixel": 1.9999978768577495,
    "largest_number_of_steps": 1,
-   "seconds": 1.833954095840454
+   "seconds": 1.2687630653381348
   },
   {
    "tree": "inside-out, breadth first",
@@ -1387,7 +1387,7 @@
    "handed_down_share": 0.6761422505307856,
    "evaluations_per_pixel": 3.049579617834395,
    "largest_number_of_steps": 69,
-   "seconds": 2.90333890914917
+   "seconds": 2.0004289150238037
   },
   {
    "tree": "inside-out, breadth first",
@@ -1396,7 +1396,7 @@
    "handed_down_share": 0.0,
    "evaluations_per_pixel": 6.735972399150743,
    "largest_number_of_steps": 6299,
-   "seconds": 6.655290126800537
+   "seconds": 4.502301931381226
   }
  ],
  "cost": {
@@ -1682,7 +1682,7 @@
    },
    {
     "variant": "3a flood, order = the lift's count",
-    "seconds": 6.327760934829712,
+    "seconds": 4.505638837814331,
     "evaluations_per_pixel": 8.405402777777777,
     "escaped_share": 0.9612222222222222,
     "cut_edges": 796,
@@ -1711,7 +1711,7 @@
    },
    {
     "variant": "3b fast marching, key = own count",
-    "seconds": 10.667634010314941,
+    "seconds": 7.4764533042907715,
     "evaluations_per_pixel": 13.654872222222222,
     "escaped_share": 0.9622111111111111,
     "cut_edges": 761,
@@ -1744,7 +1744,7 @@
     500,
     1440
    ],
-   "seconds": 8.604585886001587,
+   "seconds": 5.694417715072632,
    "budget": 64,
    "unresolved_steps": 5112,
    "seam_edges_on_the_unrolled_grid": 392642,

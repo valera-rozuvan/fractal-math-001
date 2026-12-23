@@ -177,7 +177,7 @@ print("1200 x 1200 px, 200 levels: sl.exp_escape %.2f s (cycle search included),
 # - **No horizon (P1).** On 41 strips, 1,180,800 pixels and 400 levels, not one pixel needs a phase after $\lvert\operatorname{Im}w\rvert$ has passed $e^{28}$. This is not because the angle stays small. Among the orbits that do not escape the largest sheet index met is 21 in the median, above $10^6$ on 10.5 % of them, and $1.6 \times 10^{21}$ at most. Such a $w_n$ has an enormous real part too, so $z_n$ is zero or has escaped, and the phase is not asked for.
 # - **The sheet index is an output.** The three sample orbits read $0, 6, 0, 0, 6, 0, \dots$, then $1, 0, 0, 1, 0, 0, \dots$, then all zeros. The first is captured at level 2 and has the period 3: $z_2 \approx 0$ on sheet 6, $z_3 \approx 1$, $z_4 \approx c$. In exponential dynamics this sequence is called the external address of the orbit. Under the power map with $p = 5/2$ a sheet index near $10^{79}$ decided the next step (E3); here it decides nothing.
 # - **The strip enters once (P3).** $w_2$ on strip $k$ is $w_2$ on strip 0 plus $2\pi i k c$, to $1.6 \times 10^{-14}$: $z_2$ gains the factor $e^{2\pi i k c}$. The picture at $\bar\gamma$ is the picture at $\gamma$ on all 25,600 pixels tested.
-# - **Cost.** About 1.2 s for 1200 × 1200 px at 200 levels, the cycle search included: the same as E1's kernel.
+# - **Cost.** About 0.7 s for 1200 × 1200 px at 200 levels, the cycle search included: nearly the same as E1's kernel (0.6 s).
 #
 # ### Results 2: five strips, five branches
 

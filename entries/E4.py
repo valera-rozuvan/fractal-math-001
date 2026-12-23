@@ -426,7 +426,7 @@ axes[0, 0].set_ylabel(r"Im $\gamma$")
 axes[1, 0].set_ylabel(r"Im $\gamma$")
 fig.suptitle(r"$z^{2.5} + c$, unrolled plane, 200 levels. Seam levels: 2 red, 3 yellow, 4 green, 5 magenta, 6 cyan, 7 white, deeper grey; dark blue: not in use", fontsize=10)
 fig.tight_layout()
-sl.show_as_jpeg(fig, "E4_rows")
+_ = sl.show_as_jpeg(fig, "E4_rows")
 
 # %% [markdown]
 # Reading the figure and the numbers:
@@ -591,7 +591,7 @@ for ax in axes.ravel():
     ax.set_xlim(EXT[0], EXT[1])
     ax.set_ylim(EXT[2], EXT[3])
 fig.tight_layout()
-sl.show_as_jpeg(fig, "E4_inside_out")
+_ = sl.show_as_jpeg(fig, "E4_inside_out")
 
 # %% [markdown]
 # Reading the figure and the numbers:
@@ -653,7 +653,7 @@ for col, (tag, title) in enumerate(zip(flood_tags, ("order fixed beforehand: the
     axes[1, col].set_title("its seams: where the fronts meet (%d edges in use)" % m["row"]["seam_edges"], fontsize=8.5)
 fig.suptitle("Fast marching from the right edge inwards (variant 3). Seam levels coloured as before; dark blue: not in use", fontsize=10)
 fig.tight_layout()
-sl.show_as_jpeg(fig, "E4_floods")
+_ = sl.show_as_jpeg(fig, "E4_floods")
 
 # %% [markdown]
 # Reading the figure and the numbers:
@@ -751,7 +751,7 @@ E4["variants"] = [RUNS[tag]["row"] for tag in RUNS]
 # - **Seam edges and cut edges rank the rules differently, as in E3.** The row march has six times the seam edges of the lift (150,214 against 23,448) and fewer cut edges (3,243 against 3,857): its seams are many and faint (median jump 0.009), the lift's are few and strong (3.5). The principal branch and the c-anchored rule have the fewest cut edges of all (607 and 87) and over 110,000 seam edges each; they also leave 45 % of this window non-escaping, so they are scored on half the area.
 # - **Among the rules that propagate, fast marching with its own key is best on both counts:** 925 and 1,059 cut edges, a quarter of the lift's, and a third of its seam edges.
 # - **Inside-out is not better than the lift on either count**: 4,629 and 3,904 cut edges, 111,363 and 51,446 seam edges. These rows are the 28-level runs, with the pointwise rule beyond; all 200 levels at this resolution would take minutes per tree.
-# - **The cost.** A marched pixel costs 5.4 to 8.8 orbit evaluations against 1 for a pointwise rule. The march is also sequential: 5 to 9 s for this window on one core, where the lift's kernel takes about 0.2 s on twelve.
+# - **The cost.** A marched pixel costs 5.4 to 8.8 orbit evaluations against 1 for a pointwise rule. The march is also sequential: 4 to 6 s for this window on one core in the run shown here, where the lift's kernel takes a fraction of a second on twelve.
 #
 # ### Results 7: what it costs
 #
@@ -990,7 +990,7 @@ for ax in axes.ravel():
     ax.set_ylim(-1.5, 1.5)
 fig.suptitle(r"Scene A: $z^{2.5} + c$ in the c-plane (the part $-1.7 < $ Re $c < 1.3$, $|$Im $c| < 1.5$ of it)", fontsize=10)
 fig.tight_layout()
-sl.show_as_jpeg(fig, "E4_scene_A")
+_ = sl.show_as_jpeg(fig, "E4_scene_A")
 
 # %% [markdown]
 # Reading the figure and the table:
