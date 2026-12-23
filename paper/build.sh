@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the paper: results/*.json -> numbers and chart data -> self-check -> (figures) -> LaTeX -> sheet-dynamics.pdf
+# Build the paper: ../jupyter-notebook/results/*.json -> numbers and chart data -> self-check -> (figures) -> LaTeX -> sheet-dynamics.pdf
 #
 #   ./build.sh              build the PDF (uses the figures already in figures/)
 #   ./build.sh --figures    also regenerate the raster figures through sheetlib (needs .venv, see scripts/setup_env.sh)
@@ -66,7 +66,7 @@ cat > generated/repo.bib <<EOF
 }
 EOF
 
-# ---------------------------------------------------------------- 2. numbers and chart data from ../results
+# ---------------------------------------------------------------- 2. numbers and chart data from ../jupyter-notebook/results
 "$PYTHON" scripts/gen_numbers.py
 
 # ---------------------------------------------------------------- 3. the closed-form statements, checked numerically

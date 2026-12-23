@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The raster figures of the paper, computed through ../sheetlib.py (imported, never modified).
+"""The raster figures of the paper, computed through ../jupyter-notebook/sheetlib.py (imported, never modified).
 
 Run by `./build.sh --figures` with paper/.venv; writes paper/figures/*.jpg and manifest.json.
 Nothing outside paper/ is written: sl.render is called with cache=False, no sheetlib function
@@ -18,14 +18,15 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent          # paper/
-ROOT = HERE.parent
+ROOT = HERE.parent                                     # the repository
+NOTEBOOK = ROOT / "jupyter-notebook"                   # the notebook project: sheetlib.py, results/, renders/
 FIG = HERE / "figures"
 FIG.mkdir(exist_ok=True)
 for var, sub in (("NUMBA_CACHE_DIR", "numba"), ("MPLCONFIGDIR", "mpl"), ("PYTHONPYCACHEPREFIX", "pyc")):
     os.environ.setdefault(var, str(HERE / ".cache" / sub))
 os.environ.setdefault("MPLBACKEND", "Agg")
 sys.pycache_prefix = os.environ["PYTHONPYCACHEPREFIX"]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(NOTEBOOK))
 
 import matplotlib                                      # noqa: E402
 matplotlib.use("Agg")
@@ -49,7 +50,7 @@ MANIFEST = {}
 
 
 def sets():
-    data = json.loads((ROOT / "results" / "E2_centres.json").read_text())
+    data = json.loads((NOTEBOOK / "results" / "E2_centres.json").read_text())
     return {s["id"]: {int(k): np.array([complex(a, b) for a, b in v]) for k, v in s["centres"].items()} for s in data["sets"]}
 
 
@@ -296,12 +297,12 @@ def fig_tetration():
 def fig_gallery():
     names = ("01_silk", "02_nautilus", "03_tower", "04_scales", "05_necklace")
     for i, name in enumerate(names, 1):
-        src = ROOT / "renders" / (name + ".png")
+        src = NOTEBOOK / "renders" / (name + ".png")
         im = Image.open(src).convert("RGB")
         im = im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS)
         out = FIG / ("gallery-%d-%s.jpg" % (i, name.split("_", 1)[1]))
         im.save(out, "JPEG", quality=90, optimize=True)
-        record(out, "renders/%s.png reduced to 1600 px, sha256 of the source %s" % (name, hashlib.sha256(src.read_bytes()).hexdigest()))
+        record(out, "jupyter-notebook/renders/%s.png reduced to 1600 px, sha256 of the source %s" % (name, hashlib.sha256(src.read_bytes()).hexdigest()))
 
 
 FIGURES = {"principal-loci": fig_principal_loci, "seam-tree": fig_seam_tree, "three-rules": fig_three_rules,

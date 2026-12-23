@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Create paper/.venv with what scripts/make_figures.py needs to import ../sheetlib.py.
-# Versions are those pinned in ../requirements.txt (the notebook's environment); only the
+# Create paper/.venv with what scripts/make_figures.py needs to import ../jupyter-notebook/sheetlib.py.
+# Versions are those pinned in ../jupyter-notebook/requirements.txt (the notebook's environment); only the
 # packages that sheetlib uses are installed, not the Jupyter stack.
 #
 # Needs python3 with the venv module (Debian/Ubuntu: apt install python3-venv).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-REQ="$HERE/../requirements.txt"
+REQ="$HERE/../jupyter-notebook/requirements.txt"
 PYTHON="${PYTHON:-python3}"
 WANT="numpy numba llvmlite scipy matplotlib pillow mpmath"
 

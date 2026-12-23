@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Numbers, tables and chart data of the paper, read from ../results/*.json.
+"""Numbers, tables and chart data of the paper, read from ../jupyter-notebook/results/*.json.
 
 Writes (all under paper/generated/):
     numbers.tex        one \\resdef{key}{value} per number that the text uses as \\res{key}
@@ -19,7 +19,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent          # paper/
 ROOT = HERE.parent                                     # the repository
-RESULTS = ROOT / "results"
+NOTEBOOK = ROOT / "jupyter-notebook"                   # the notebook project
+RESULTS = NOTEBOOK / "results"
 OUT = HERE / "generated"
 (OUT / "tables").mkdir(parents=True, exist_ok=True)
 (OUT / "data").mkdir(parents=True, exist_ok=True)
@@ -573,13 +574,13 @@ put("E8.cc.mandel1", F(mr[0], 3))
 put("E8.cc.mandel2", F(mr[1], 3))
 
 # ---------------------------------------------------------------- MANUAL: stated in the notebook's prose, not held by a results file
-# entries/E2.py, "Results 7": the sheet of w_3 in the four sectors around the centre 2 pi i / 3.
-put("E2.sectors", "$k=2$, $3$ and $1$", "entries/E2.py")
-# entries/E1.py, "Results 3": direction of the level-2 locus at |c| = 1e4 for p = 5/2.
-put("E1.far.dir1e4", "\\ensuremath{72.00^{\\circ}}", "entries/E1.py")
-# entries/E2.py, "Results 7": the jump law was checked on 200 rings.
-put("E2.moved.rings", "200", "entries/E2.py")
-# results/E4.json, scoreboard: the lift's seam edges by side codes on scene W.
+# jupyter-notebook/entries/E2.py, "Results 7": the sheet of w_3 in the four sectors around the centre 2 pi i / 3.
+put("E2.sectors", "$k=2$, $3$ and $1$", "jupyter-notebook/entries/E2.py")
+# jupyter-notebook/entries/E1.py, "Results 3": direction of the level-2 locus at |c| = 1e4 for p = 5/2.
+put("E1.far.dir1e4", "\\ensuremath{72.00^{\\circ}}", "jupyter-notebook/entries/E1.py")
+# jupyter-notebook/entries/E2.py, "Results 7": the jump law was checked on 200 rings.
+put("E2.moved.rings", "200", "jupyter-notebook/entries/E2.py")
+# jupyter-notebook/results/E4.json, scoreboard: the lift's seam edges by side codes on scene W.
 put("E4.seam.lift.codes", I(SB["pointwise lift (E3)"]["seam_edges_by_side_codes_40_levels"]), "E4")
 
 # ================================================================ tables
@@ -589,7 +590,7 @@ def write(rel, text):
     return path
 
 
-# ---- scene W: every rule (results/F1.json, table_B) -----------------------------------------------
+# ---- scene W: every rule (jupyter-notebook/results/F1.json, table_B) ------------------------------
 LABEL = {
     "principal": "principal", "c-anchored": "$c$-anchored", "lift (z-anchored)": "lift",
     "rays from infinity (rows)": "rays from infinity (rows)", "columns from below": "columns from below",
@@ -636,7 +637,7 @@ for r in F1["table_B"]:
 lines += ["\\bottomrule", "\\end{tabular}"]
 write("tables/window.tex", "\n".join(lines) + "\n")
 
-# ---- cut edges by colouring and rule (results/E9.json) ---------------------------------------------
+# ---- cut edges by colouring and rule (jupyter-notebook/results/E9.json) ----------------------------
 COLS = (("count", "escape count"), ("relief", "relief of the potential"), ("stripes, even", "stripes, even"),
         ("sheet, even", "sheet index, even"), ("trap", "bounded trap"), None,
         ("stripes, odd", "stripes, odd"), ("sheet", "sheet index, signed"))
@@ -661,7 +662,7 @@ for c in COLS:
 lines += ["\\bottomrule", "\\end{tabular}"]
 write("tables/parity.tex", "\n".join(lines) + "\n")
 
-# ---- the sine hash against its Bessel laws (results/E8.json) --------------------------------------
+# ---- the sine hash against its Bessel laws (jupyter-notebook/results/E8.json) ---------------------
 ech = {r["lag"]: r for r in E8["echoes"]["rows"]}
 lines = ["\\begin{tabular}{@{}rrrrr@{}}", "\\toprule",
          " & \\multicolumn{2}{c}{mean of $\\ee^{2\\pi\\ii(h_{n+\\ell}-h_n)}$} & \\multicolumn{2}{c}{mean of $\\ee^{2\\pi\\ii(h_{n+\\ell}+h_n)}$}\\\\",
@@ -706,7 +707,7 @@ write("data/horizon_safe_depth.dat", "\n".join(rows) + "\n")
 
 # ---- seams against tears: one point per rule on scene W ----------------------------------------------
 STYLE = {"pointwise": ("cblue", "*"), "propagated": ("corange", "square*"), "reference": ("caqua", "triangle*")}
-plots = ["% Written by scripts/gen_numbers.py from results/F1.json (figure_points). Do not edit."]
+plots = ["% Written by scripts/gen_numbers.py from jupyter-notebook/results/F1.json (figure_points). Do not edit."]
 for kind in ("propagated", "reference", "pointwise"):
     colour, mark = STYLE[kind]
     for full in (True, False):
@@ -751,7 +752,7 @@ for i in range(0, 1025):
 write("data/julia_first_order.dat", "\n".join(rows) + "\n")
 
 # ================================================================ numbers.tex
-out = ["% Written by scripts/gen_numbers.py from ../results/*.json. Do not edit."]
+out = ["% Written by scripts/gen_numbers.py from ../jupyter-notebook/results/*.json. Do not edit."]
 for key in sorted(NUM):
     out.append("\\resdef{%s}{%s}%% %s" % (key, NUM[key], SRC[key]))
 write("numbers.tex", "\n".join(out) + "\n")
