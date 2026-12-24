@@ -1,0 +1,445 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Part 1. Theory - Sheet dynamics</title>
+
+
+        <!-- Custom HTML head -->
+        <!-- KaTeX, vendored in src/assets/katex/. theme/notebook.js renders the formulas with it. -->
+        <link rel="stylesheet" href="../assets/katex/katex.min.css">
+        <script defer src="../assets/katex/katex.min.js"></script>
+
+        <meta name="description" content="Escape-time fractals of multivalued maps on the universal cover: the notebook, page by page.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/notebook-2527448a.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-97ab50c4.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-0cb772f8.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Sheet dynamics</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/valera-rozuvan/fractal-math-001" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <!-- Generated by docs/nb2book.py from jupyter-notebook/sheet_dynamics.ipynb. Do not edit. -->
+<h1 id="part-1-theory"><a class="header" href="#part-1-theory">Part 1. Theory</a></h1>
+<p>Everything in this part was derived on paper before any code existed. Each claim is a hypothesis until the experiment listed against it has tested it.</p>
+<h2 id="11-the-idea-in-one-sentence"><a class="header" href="#11-the-idea-in-one-sentence">1.1 The idea in one sentence</a></h2>
+<p>A branch cut, a hash and a low-discrepancy sequence are three ways of handling the same integer: the sheet index of a point on the universal cover of the punctured plane. <code>Arg</code>, <code>Log</code> and <code>fract</code> discard that integer; <code>floor</code> and the winding number keep it.</p>
+<p>In more words: the punctured plane <span class="nb-math">\mathbb{C}\setminus\{0\}</span> is covered by the <span class="nb-math">w</span>-plane through <span class="nb-math">z = e^{w}</span>. A point <span class="nb-math">z</span> has infinitely many logarithms <span class="nb-math">w = \ln\lvert z\rvert + i\,(\operatorname{Arg} z + 2\pi k)</span>, and the integer <span class="nb-math">k</span> says which sheet <span class="nb-math">w</span> is on. A program that stores <span class="nb-math">z</span> as a complex number has thrown <span class="nb-math">k</span> away and has to invent it again, as <span class="nb-math">k = 0</span>, every time it evaluates <span class="nb-math">z^p</span> for a non-integer <span class="nb-math">p</span>. That invention is the branch cut. Store <span class="nb-math">w</span> instead and the integer is never lost.</p>
+<h2 id="12-coordinates"><a class="header" href="#12-coordinates">1.2 Coordinates</a></h2>
+<ul>
+<li>Parameter <span class="nb-math">c = e^{\gamma}</span> and state <span class="nb-math">z = e^{w}</span>, with <span class="nb-math">w = \rho + i\,\Theta</span>, <span class="nb-math">\rho = \ln\lvert z\rvert</span>, and <span class="nb-math">\Theta</span> the unwrapped argument, which may be any real number.</li>
+<li>Sheet index <span class="nb-math">k = \operatorname{round}(\Theta / 2\pi)</span>.</li>
+<li>Three views of the parameter space: the <strong>c-plane</strong> (uses <span class="nb-math">\gamma = \operatorname{Log} c</span> and has one seam on the negative real axis), the <strong>unrolled γ-plane</strong> (all sheets stacked vertically, one per <span class="nb-math">2\pi</span> of <span class="nb-math">\operatorname{Im}\gamma</span>), and the <strong>spiral view</strong> of section 1.7.</li>
+</ul>
+<h2 id="13-the-lifted-iteration-for-z-mapsto-zp--c"><a class="header" href="#13-the-lifted-iteration-for-z-mapsto-zp--c">1.3 The lifted iteration for <span class="nb-math">z \mapsto z^p + c</span></a></h2>
+<p><span class="nb-math nb-display">w_1 = \gamma, \qquad u_n = p\,w_n, \qquad X_n = c\,e^{-u_n} = e^{\gamma_0 - u_n}, \qquad w_{n+1} = u_n + \operatorname{Log}(1 + X_n)</span></p>
+<p>with <span class="nb-math">\gamma_0 = \operatorname{Log} c</span> and <span class="nb-math">\operatorname{Log}</span> the principal logarithm. Because <span class="nb-math">e^{u}(1 + X) = e^{p w} + c</span>, this is the map <span class="nb-math">z \mapsto z^p + c</span> with the power taken as <span class="nb-math">e^{p w}</span>, which is exact on the cover. The exponent <span class="nb-math">p</span> may be complex.</p>
+<p>This is the <strong>z-anchored lift</strong>: of all logarithms of <span class="nb-math">z^p + c</span> it picks the one that is continuous along <span class="nb-math">z^p + t\,c</span> for <span class="nb-math">t \in [0, 1]</span>. It is discontinuous only where <span class="nb-math">X_n \in (-\infty, -1]</span>. For contrast, the usual iteration <span class="nb-math">z_{n+1} = \exp(p \operatorname{Log} z_n) + c</span> is discontinuous wherever some <span class="nb-math">z_n</span> lies on the negative real axis.</p>
+<ul>
+<li><strong>Overflow safety.</strong> With <span class="nb-math">d = \gamma_0 - u</span>: if <span class="nb-math">\operatorname{Re} d &gt; 36</span> use <span class="nb-math">w' = u + \operatorname{Re} d + i\,\operatorname{wrap}(\operatorname{Im} d)</span> with <span class="nb-math">\operatorname{wrap}</span> into <span class="nb-math">(-\pi, \pi]</span>; if <span class="nb-math">\operatorname{Re} d &lt; -36</span> use <span class="nb-math">w' = u + e^{d}</span>.</li>
+<li><strong>Escape</strong> when <span class="nb-math">\operatorname{Re} w_n &gt; 46</span>, which is <span class="nb-math">\lvert z\rvert &gt; 10^{20}</span>. Smooth count <span class="nb-math">\mu = n - \ln(\operatorname{Re} w_n / 46) / \ln\lvert p\rvert</span>.</li>
+<li><strong>c-anchored alternative</strong>, compared in E3: <span class="nb-math">w' = \gamma + \operatorname{Log}(1 + e^{u - \gamma})</span>, with its cut where <span class="nb-math">z^p / c \in (-\infty, -1]</span>.</li>
+<li><strong>Generalised Böttcher coordinate.</strong> <span class="nb-math">B(\gamma) = \lim_n w_n / p^{\,n-1} = \gamma + \sum_{n \ge 1} p^{-n} \operatorname{Log}(1 + X_n)</span>. Its real part is a potential, its imaginary part an unwrapped external angle.</li>
+<li><strong>Distance estimate</strong> in the γ-plane. With <span class="nb-math">W_n = \mathrm{d}w_n / \mathrm{d}\gamma</span>: <span class="nb-math">W_1 = 1</span>, <span class="nb-math">W_{n+1} = (p\,W_n + X_n) / (1 + X_n)</span>, and <span class="nb-math">\mathrm{DE} \approx \operatorname{Re}(w_n) / \lvert W_n\rvert</span>. Multiply by <span class="nb-math">\lvert c\rvert</span> for a distance in the c-plane.</li>
+</ul>
+<h2 id="14-claims"><a class="header" href="#14-claims">1.4 Claims</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>ID</th><th>Claim</th><th>Tested in</th><th>Status</th></tr>
+</thead>
+<tbody>
+<tr><td>C1</td><td><span class="nb-math">\operatorname{fract}(K \sin x) = \operatorname{Arg}\!\big(e^{2\pi i K \sin x}\big) / 2\pi \bmod 1</span>: the sin-hash is the branch cut of an entire function, and its branch-consistent version is the smooth <span class="nb-math">K \sin x</span>. Roberts' <span class="nb-math">\operatorname{fract}(n\alpha)</span> is a rigid rotation of the torus. Perlin noise is <span class="nb-math">\operatorname{hash}(\lfloor x \rfloor)</span> blended by <span class="nb-math">\operatorname{fade}(\operatorname{fract} x)</span>: a hash of the sheet index, interpolated within the sheet.</td><td>E8</td><td>to be tested</td></tr>
+<tr><td>C2</td><td>For integer <span class="nb-math">p</span> the lifted iteration reproduces the classic set exactly and does not depend on the sheet of <span class="nb-math">\gamma</span>; <span class="nb-math">B</span> is the classical Böttcher coordinate.</td><td>section 1.8, E3</td><td>first evidence in 1.8</td></tr>
+<tr><td>C3</td><td>For non-integer <span class="nb-math">p</span> the z-anchored lift is the true analytic continuation on the exterior region connected to <span class="nb-math">\operatorname{Re}\gamma \to +\infty</span>. Its cuts are short arcs from zeros of <span class="nb-math">z_{n+1}</span> to zeros of <span class="nb-math">z_n</span>; none runs to infinity. Principal-branch cuts (<span class="nb-math">z_n \in \mathbb{R}^-</span>) do run to infinity.</td><td>E1, E3</td><td>to be tested</td></tr>
+<tr><td>C4</td><td>Zeros of <span class="nb-math">z_n(\gamma)</span> ("centres") are true branch points with non-trivial monodromy, and they accumulate on the boundary. Cuts can be moved but not removed. Continuation along rays from infinity turns them into radial slits behind each centre.</td><td>E2, E4</td><td>to be tested</td></tr>
+<tr><td>C5</td><td><span class="nb-math">\Theta_{n+1} = p\,\Theta_n + \alpha_n</span> with <span class="nb-math">\lvert\alpha_n\rvert &lt; \pi</span>. Outside the band <span class="nb-math">\lvert\Theta\rvert \le \pi/(p-1)</span> the unwrapped angle grows like <span class="nb-math">p^n</span> ("winding escape") even when <span class="nb-math">\lvert z\rvert</span> stays bounded. Every attracting cycle of the lifted system lies inside the band.</td><td>E3</td><td>to be tested</td></tr>
+<tr><td>C6</td><td>Sheet <span class="nb-math">k</span> of <span class="nb-math">\gamma</span> enters through the phase <span class="nb-math">e^{2\pi i p k}</span>: <span class="nb-math">z_2 = e^{2\pi i p k} c^p + c</span>. For rational <span class="nb-math">p = a/b</span> the depth-<span class="nb-math">n</span> picture has vertical period <span class="nb-math">2\pi b^{\,n-1}</span>; for irrational <span class="nb-math">p</span> it never repeats. The angle dynamics is multiplication by <span class="nb-math">p</span> on the line, a β-transformation. For <span class="nb-math">p = \varphi</span> (golden ratio) the first-level sheet twists <span class="nb-math">\operatorname{fract}(k\varphi)</span> are Roberts' R1 sequence; for the plastic number the pair <span class="nb-math">(\operatorname{fract}(kp), \operatorname{fract}(kp^2))</span> is R2 up to an integer unimodular change of coordinates. Golden and plastic are Pisot numbers: sheet <span class="nb-math">F_m</span> (Fibonacci) should match sheet 0 down to depth about <span class="nb-math">m</span>.</td><td>E6</td><td>to be tested</td></tr>
+<tr><td>C7</td><td>Tetration <span class="nb-math">z \mapsto c^z</span> is <span class="nb-math">z \mapsto e^{\gamma z}</span>, single-valued in <span class="nb-math">\gamma</span>: the c-plane tetration fractal is the image under <span class="nb-math">\exp</span> of one strip of the exponential family's parameter plane, and the other strips are its other branches. With <span class="nb-math">\kappa = \log\gamma</span> it is also <span class="nb-math">z \mapsto e^z + \kappa</span>. This is why the two pictures in the chat look alike.</td><td>E7</td><td>to be tested</td></tr>
+<tr><td>C8</td><td>Winding-escaped orbits receive phases that behave like <span class="nb-math">\operatorname{fract}(p^n x)</span>, the same stretch-and-wrap mechanism as <span class="nb-math">\operatorname{fract}(K \sin x)</span>. The region that is radially bounded but winding-escaped should look like hash noise. Twist profiles unify the options: <span class="nb-math">\arg \leftarrow p\,\Theta + 2\pi\,T(\Theta/2\pi)</span> with <span class="nb-math">T \equiv 0</span> analytic continuation, <span class="nb-math">T(x) = -p \operatorname{round}(x)</span> the principal branch, and <span class="nb-math">T</span> a Perlin value noise a smoothly hashed sheet structure.</td><td>E3, E8</td><td>to be tested</td></tr>
+<tr><td>C9</td><td>The Böttcher series is an fBm whose octave doubling is replaced by the dynamics. To first order in a small real <span class="nb-math">c</span>, the Julia set of <span class="nb-math">z^2 + c</span> is the curve <span class="nb-math">r(\theta) = 1 - c \sum_{n \ge 1} 2^{-n} \cos(2^n \theta)</span>, a Weierstrass-type sum of sines with no hash.</td><td>E8</td><td>to be tested</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="15-known-hazard-the-precision-horizon"><a class="header" href="#15-known-hazard-the-precision-horizon">1.5 Known hazard: the precision horizon</a></h2>
+<p>Because <span class="nb-math">\Theta_n</span> grows like <span class="nb-math">p^n</span>, float64 loses the phase <span class="nb-math">p\,\Theta \bmod 2\pi</span> after roughly <span class="nb-math">N_\text{safe} \approx 28 / \ln\lvert p\rvert</span> iterations: about 30 for <span class="nb-math">p = 2.5</span>, 58 for <span class="nb-math">p = \varphi</span> and 100 for the plastic number. Beyond that the lifted iteration returns noise that can be mistaken for structure. E3 measures this against <code>mpmath</code> and chooses a remedy:</p>
+<ol>
+<li>Rational <span class="nb-math">p = a/b</span>: keep <span class="nb-math">\Theta / 2\pi = k + t</span> with <span class="nb-math">k</span> an exact multi-limb integer and <span class="nb-math">t</span> a float in <span class="nb-math">(-\tfrac12, \tfrac12]</span>. Then <span class="nb-math">p\,k = q + r/b</span> with <span class="nb-math">a\,k = q\,b + r</span>, so the phase needs only <span class="nb-math">r</span>, and <span class="nb-math">q</span> carries forward.</li>
+<li>Irrational <span class="nb-math">p</span>: multi-limb fixed-point <span class="nb-math">\Theta</span> times a multi-limb constant <span class="nb-math">p</span>, or double-double as a cheaper partial fix.</li>
+<li>Always: an "unresolved" mask for pixels that pass the horizon without one of the above.</li>
+</ol>
+<h2 id="16-pre-check-from-the-planning-session-not-yet-trustworthy"><a class="header" href="#16-pre-check-from-the-planning-session-not-yet-trustworthy">1.6 Pre-check from the planning session (not yet trustworthy)</a></h2>
+<p>A pure-Python run (float64, 60 iterations, <span class="nb-math">p = 2.5</span>, 20000 samples per circle) counted jumps larger than 0.05 in the smooth count along circles <span class="nb-math">\lvert c\rvert = \text{const}</span>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Circle</th><th>Principal branch</th><th>z-anchored lift</th></tr>
+</thead>
+<tbody>
+<tr><td><span class="nb-math">\lvert c\rvert = 1.30</span></td><td>790</td><td>78</td></tr>
+<tr><td><span class="nb-math">\lvert c\rvert = 1.45</span></td><td>492</td><td>130</td></tr>
+<tr><td><span class="nb-math">\lvert c\rvert = 1.70</span></td><td>2</td><td>0</td></tr>
+<tr><td><span class="nb-math">\lvert c\rvert \ge 2.2</span></td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+<p>Sheets <span class="nb-math">k = -2 \dots 4</span> at one fixed <span class="nb-math">c</span> gave different escape counts, roughly repeating with period 4. Caveats: the jump counts near the set are upper bounds, because they include legitimate steep variation, and 60 iterations is beyond the float64 horizon for <span class="nb-math">p = 2.5</span>. The inner two rows are therefore not to be trusted until E3 repeats them.</p>
+<h2 id="17-spiral-view"><a class="header" href="#17-spiral-view">1.7 Spiral view</a></h2>
+<p>The spiral view wraps the unrolled strip <span class="nb-math">\operatorname{Re}\gamma \in [x_0, x_0 + \Delta x)</span> into a spiral in which each turn climbs one sheet. For an image point <span class="nb-math">\zeta</span>:</p>
+<p><span class="nb-math nb-display">L = \ln\lvert\zeta\rvert + i \operatorname{Arg}\zeta, \qquad g = \gamma_a + \Big(1 - \frac{i\,\Delta x}{2\pi}\Big) L, \qquad n = \Big\lfloor \frac{\operatorname{Re} g - x_0}{\Delta x} \Big\rfloor, \qquad \gamma = g - n\,(\Delta x + 2\pi i)</span></p>
+<p>It is continuous across the cut of <span class="nb-math">\operatorname{Arg}</span>: there <span class="nb-math">L</span> jumps by <span class="nb-math">2\pi i</span>, so <span class="nb-math">g</span> jumps by <span class="nb-math">\Delta x + 2\pi i</span>, <span class="nb-math">n</span> by one, and <span class="nb-math">\gamma</span> not at all. Choose <span class="nb-math">x_0</span> below <span class="nb-math">\ln c^*(p)</span>, where <span class="nb-math">c^*(p) = (p-1) / p^{\,p/(p-1)}</span> is the radius inside which every orbit is bounded on every sheet.</p>
+<h2 id="18-sanity-check-of-the-reference-implementation"><a class="header" href="#18-sanity-check-of-the-reference-implementation">1.8 Sanity check of the reference implementation</a></h2>
+<p>The one piece of theory that the bootstrap session checks is the integer case of C2, because every later experiment leans on the reference step below. The check compares the pure-Python lifted orbit with the classic iteration <span class="nb-math">z \leftarrow z^p + c</span> for <span class="nb-math">p = 2</span> and <span class="nb-math">p = 3</span>, where no branch is involved and the two must agree.</p>
+<details class="nb-code">
+<summary>Code · 1 line</summary>
+<pre><code class="language-python">sl.show_source(sl.lift_step_py)
+</code></pre>
+</details>
+<details class="nb-code nb-source">
+<summary>Library source: <code>lift_step_py</code> · 14 lines</summary>
+<pre><code class="language-python">def lift_step_py(w, c, p):
+    """One step of the z-anchored lift of z -&gt; z^p + c (plan section 5.3).
+
+    w = log z on any sheet (complex, Im w is the unwrapped angle), c != 0,
+    p real or complex. Returns w' with exp(w') = exp(p*w) + c, on the branch
+    that is continuous along z^p + t*c for t in [0, 1].
+    """
+    u = p * w                         # the power is exact on the cover
+    d = cmath.log(c) - u              # d = Log of X, X = c * exp(-u)
+    if d.real &gt; 36.0:                 # |X| huge: Log(1 + X) = Log X to rounding
+        return u + complex(d.real, wrap_pi(d.imag))
+    if d.real &lt; -36.0:                # |X| tiny: Log(1 + X) = X to rounding
+        return u + cmath.exp(d)
+    return u + cmath.log(1.0 + cmath.exp(d))
+</code></pre>
+</details>
+<details class="nb-code">
+<summary>Code · 50 lines</summary>
+<pre><code class="language-python">def disc(n, radius, seed):
+    """n random points, uniform in the disc of the given radius."""
+    rng = np.random.default_rng(seed)
+    return radius * np.sqrt(rng.random(n)) * np.exp(2j * np.pi * rng.random(n))
+
+
+def compare(p, depth, n_points=2000, seed=1):
+    """Lifted orbit (float64, principal sheet) against classic z**p + c at random c with |c| &lt; 2."""
+    same = escaped = false_escape = other = first_false = 0
+    worst = 0.0
+    for c in disc(n_points, 2.0, seed):
+        c = complex(c)
+        _, n1, mu1 = sl.classic_orbit_py(c, p, depth)
+        _, n2, mu2 = sl.lift_orbit_py(cmath.log(c), p, depth)
+        if n1 == n2:
+            same += 1
+            if n1:
+                escaped += 1
+                worst = max(worst, abs(mu1 - mu2))
+        elif n1 == 0:                     # classic stays bounded, the lift escapes
+            false_escape += 1
+            first_false = n2 if first_false == 0 else min(first_false, n2)
+        else:
+            other += 1
+    return {"p": p, "depth": depth, "points": n_points, "same_escape_index": same, "escaped": escaped,
+            "max_dmu": worst, "false_escapes": false_escape, "first_false_escape": first_false,
+            "other_mismatch": other}
+
+
+# Depths 23 and 14 keep the float64 phase error near 1e-9 (eps * p^n). 60 is beyond the horizon of 1.5.
+rows = [compare(2, 23), compare(3, 14), compare(2, 60), compare(3, 60)]
+print(" p  depth  same index  escaped   max |dmu|   false escapes (first at n)")
+for r in rows:
+    print("%2d  %5d  %4d/%4d   %6d   %9.1e   %4d (%s)"
+          % (r["p"], r["depth"], r["same_escape_index"], r["points"], r["escaped"], r["max_dmu"],
+             r["false_escapes"], r["first_false_escape"] or "-"))
+
+# Sheet independence for p = 2: start from gamma + 2*pi*i*k instead of gamma.
+sheet_worst = 0.0
+sheet_same = True
+for c in disc(200, 2.0, 5):
+    g0 = cmath.log(complex(c))
+    _, n_ref, mu_ref = sl.lift_orbit_py(g0, 2, 23)
+    for k in range(-2, 5):
+        _, n_k, mu_k = sl.lift_orbit_py(g0 + 2j * math.pi * k, 2, 23)
+        sheet_same = sheet_same and (n_k == n_ref)
+        if n_k and n_k == n_ref:
+            sheet_worst = max(sheet_worst, abs(mu_k - mu_ref))
+print("\np = 2, sheets k = -2..4, 200 points, depth 23: same escape index on every sheet: %s, max |dmu| = %.1e"
+      % (sheet_same, sheet_worst))
+</code></pre>
+</details>
+<pre class="nb-stream">
+ p  depth  same index  escaped   max |dmu|   false escapes (first at n)
+ 2     23  2000/2000     1739     5.9e-11      0 (-)
+ 3     14  2000/2000     1682     2.5e-12      0 (-)
+ 2     60  1995/2000     1774     3.5e-03      5 (59)
+ 3     60  1855/2000     1713     1.1e-01    143 (38)
+
+p = 2, sheets k = -2..4, 200 points, depth 23: same escape index on every sheet: True, max |dmu| = 4.0e-10</pre>
+
+<p>Reading the table:</p>
+<ul>
+<li>Within the safe depth the lift and the classic iteration agree on every one of the 2000 points, with the smooth count equal to better than <span class="nb-math">10^{-10}</span>. For <span class="nb-math">p = 2</span> the escape index is the same on all seven sheets tried, and the smooth count differs between sheets by at most <span class="nb-math">4 \times 10^{-10}</span>. This is first evidence for C2. E3 repeats it with the compiled kernel and against <code>mpmath</code>.</li>
+<li>At depth 60 the two disagree, and nearly all disagreements are of one kind: points whose classic orbit stays bounded but whose float64 lifted orbit escapes. For <span class="nb-math">p = 3</span> that is 143 of 2000 points, the earliest at iteration 38. This is the precision horizon of section 1.5 seen directly, in the easiest case there is (integer <span class="nb-math">p</span>, where the sheet does not even matter mathematically). The lifted iteration in plain float64 must not be run past the horizon without the remedies of 1.5.</li>
+</ul>
+<p>The last cell checks the tooling end to end: compiled kernel, palette, figure, result file. For <span class="nb-math">p = 2</span> the principal-branch kernel computes the classic Mandelbrot set, whose area is known to be about 1.5066, so the interior pixel count gives an independent check of the kernel.</p>
+<details class="nb-code">
+<summary>Code · 27 lines</summary>
+<pre><code class="language-python">c, extent = sl.grid_c(-0.6 + 0j, 3.2, 600, 480)
+sl.principal_escape(c[:2, :2], 2, 10)                 # compile, or load from the numba cache
+t0 = time.time()
+mu, n = sl.principal_escape(c, 2, 200)
+elapsed = time.time() - t0
+pixel_area = 3.2 * (3.2 * 480 / 600) / c.size
+areas = {}
+for depth in (200, 1000, 4000):
+    areas[depth] = float((sl.principal_escape(c, 2, depth)[1] == 0).sum() * pixel_area)
+print("600 x 480 pixels, 200 iterations: %.0f ms" % (1000 * elapsed))
+print("area of the interior at depth 200 / 1000 / 4000: %.4f / %.4f / %.4f   (Mandelbrot set: about 1.5066)"
+      % (areas[200], areas[1000], areas[4000]))
+
+sl.show(mu, extent, title=r"Tooling check: $z^2 + c$ through principal_escape, palette and show",
+        xlabel="Re c", ylabel="Im c", save="S0_tooling_check")
+
+sl.save_result("S0", {
+    "session": "S0",
+    "date": "2026-12-17",
+    "versions": {"python": platform.python_version(), "numpy": np.__version__,
+                 "numba": numba.__version__, "matplotlib": matplotlib.__version__},
+    "c2_first_evidence": rows,
+    "sheet_independence_p2": {"points": 200, "sheets": [-2, 4], "depth": 23,
+                              "same_escape_index": sheet_same, "max_dmu": sheet_worst},
+    "tooling_check": {"shape": [480, 600], "interior_area_by_depth": areas, "reference_area": 1.5066},
+})
+print("wrote results/S0.json")
+</code></pre>
+</details>
+<pre class="nb-stream">
+600 x 480 pixels, 200 iterations: 149 ms
+area of the interior at depth 200 / 1000 / 4000: 1.5263 / 1.5097 / 1.5070   (Mandelbrot set: about 1.5066)</pre>
+
+<p class="nb-figure"><a href="img/part-1-01.png" title="Open the original image (PNG, 889 × 724, 368 KB)"><img src="img/part-1-01.preview.jpg" width="889" height="724" loading="lazy" alt="Part 1, figure 1"></a></p>
+
+<pre class="nb-stream">
+wrote results/S0.json</pre>
+
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../notebook/part-0.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../notebook/part-2.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../notebook/part-0.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../notebook/part-2.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../theme/notebook-673710d9.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

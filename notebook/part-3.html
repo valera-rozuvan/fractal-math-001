@@ -1,0 +1,1524 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Part 3. Final suggested solution - Sheet dynamics</title>
+
+
+        <!-- Custom HTML head -->
+        <!-- KaTeX, vendored in src/assets/katex/. theme/notebook.js renders the formulas with it. -->
+        <link rel="stylesheet" href="../assets/katex/katex.min.css">
+        <script defer src="../assets/katex/katex.min.js"></script>
+
+        <meta name="description" content="Escape-time fractals of multivalued maps on the universal cover: the notebook, page by page.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/notebook-2527448a.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-97ab50c4.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-0cb772f8.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Sheet dynamics</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/valera-rozuvan/fractal-math-001" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <!-- Generated by docs/nb2book.py from jupyter-notebook/sheet_dynamics.ipynb. Do not edit. -->
+<h1 id="part-3-final-suggested-solution"><a class="header" href="#part-3-final-suggested-solution">Part 3. Final suggested solution</a></h1>
+<p>Part 2 ran nine experiments. This part draws them together: the answer to the question of the chat, how each claim of Part 1 fared, every approach side by side, the algorithm that is suggested, its parameters, and what stays open.</p>
+<p>Nothing is measured here that Part 2 did not measure. The tables below are built by code from the results files that the sessions wrote; where a table wants a number that no session produced, the cell shows a dash and section 3.6 lists it. Two small computations are added, and both are checks of a statement, not evidence: a plain-Python listing of the algorithm run against the compiled kernels (3.4), and six small pictures made from the final parameter sets (3.5).</p>
+<h2 id="31-the-answer"><a class="header" href="#31-the-answer">3.1 The answer</a></h2>
+<p>The chat (screenshot 0.1) asks whether a fractal of a function with branch cuts can be drawn "branch consistent": every pixel on the same branch as its neighbours. The answer has three layers.</p>
+<p><strong>1. For tetration and the exponential, the fractals the chat was looking at, there is nothing to fix.</strong> Written for <span class="nb-math">w = \log z</span>, the map <span class="nb-math">z \mapsto c^z</span> is <span class="nb-math">w \mapsto \gamma\,e^{w}</span> with <span class="nb-math">\gamma = \log c</span>: an entire function with no logarithm in it. The sheet index of <span class="nb-math">z_n</span> can be read off and is never used again. So no branch is chosen after the first step, float64 is enough, and no pixel is at odds with its neighbour. The cut on the negative real axis of the c-plane picture is the edge of the chart <span class="nb-math">c = e^{\gamma}</span>, and the other branches of <span class="nb-math">c^z</span> are the other strips of <span class="nb-math">\gamma</span> (E7, claim C7).</p>
+<p><strong>2. For <span class="nb-math">z \mapsto z^p + c</span> with a non-integer <span class="nb-math">p</span>, no branch-consistent picture exists.</strong> The zeros of <span class="nb-math">z_n(c)</span> are branch points: one turn around one of them changes <span class="nb-math">z_{n+1}</span> by <span class="nb-math">(e^{2\pi i p} - 1)\,z_n^p</span> (E2). Every choice of branch therefore has seams. That holds for every pointwise rule (E1, E3), for every order in which a branch is propagated from pixel to pixel (E4), for every reference orbit of a perturbation scheme (E5) and for every twist profile (E8). A seam can be moved, and moving it changes the picture, because beyond the first seam the branch points themselves depend on the branch. All rules agree far out and deep inside: beyond <span class="nb-math">\lvert c\rvert = 2^{1/(p-1)}</span> every branch escapes, and on the set <span class="nb-math">M_{\text{all}}</span> none does (E8). What can be chosen is where the seams go, which set is drawn in between, and whether the colouring shows the seams.</p>
+<p><strong>3. What is suggested.</strong> Iterate on the cover and keep the sheet index as an exact integer; choose the branch by a pointwise rule; colour with fields that are continuous wherever the orbit is; and choose the parity of the colouring on purpose.</p>
+<ul>
+<li>The default rule is the <strong>lift</strong>: each power is taken on the sheet the orbit is on. It is the analytic continuation from infinity up to its first seam, has no seam at all beyond <span class="nb-math">\lvert c\rvert = 2^{1/(p-1)}</span>, and has the fewest seams of the pointwise rules inside. It is the pointwise rule with by far the fewest cuts under a colouring that is odd in the angle or lives on the cover. Its price: its seams tear the escape count, and its non-escaping set is not the classic one.</li>
+<li>The <strong>principal rule with a colouring that is even in the angle</strong> is the choice when the classic set is wanted. Its cuts are mirrors, <span class="nb-math">z^- = \overline{z^+} + 2i\operatorname{Im}c</span>, and an even colouring does not see a mirror.</li>
+<li>The <strong>c-anchored rule</strong> is one picture in <span class="nb-math">\lambda = c^{\,p-1}</span>, without sheets. It looks clean under the escape count and under a bounded trap, and under nothing else.</li>
+<li>A <strong>reference form</strong> (the z form from a bounded reference) selects the branch of the body in a zoom. Branches propagated over the grid are available and none of them is a default. A twist profile is not a parameter.</li>
+<li>The picture is drawn by <code>sl.render(params)</code>: a rank-1 lattice of samples, the mean in linear light, an R2 dither, PNG (E9).</li>
+</ul>
+<p>Sections 3.2 and 3.3 give the evidence, 3.4 the algorithm, 3.5 its parameters, 3.6 the limits. The first cell lists the results files that everything below is read from.</p>
+<details class="nb-code">
+<summary>Code · 64 lines <span class="nb-hint">Part 3 measures nothing new: every number in its tables is read from the results files …</span></summary>
+<pre><code class="language-python"># Part 3 measures nothing new: every number in its tables is read from the results files that the sessions wrote.
+from fractions import Fraction
+
+IDS = ("S0", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9")
+RES = {k: sl.load_result(k) for k in IDS}
+S0, E1, E2, E3, E4, E5, E6, E7, E8, E9 = (RES[k] for k in IDS)
+F1 = {"session": "F1", "date": "2026-12-23"}
+GAPS = []                                   # cells of a table for which no results file holds a number
+TWO_PI = 2.0 * math.pi
+
+
+def n0(x):
+    """An integer with thousands separators."""
+    return "{:,}".format(int(round(x)))
+
+
+def pc(x, d=1):
+    """A share as a percentage."""
+    return "%.*f %%" % (d, 100.0 * x)
+
+
+def sci(x):
+    """A small number as mantissa and power of ten."""
+    if x == 0:
+        return "0"
+    e = int(math.floor(math.log10(abs(x))))
+    return "$%.1f\\times10^{%d}$" % (x / 10.0 ** e, e)
+
+
+def one(rows, **want):
+    """The one dict of a list whose items match."""
+    hit = [r for r in rows if all(r.get(k) == v for k, v in want.items())]
+    assert len(hit) == 1, (want, len(hit))
+    return hit[0]
+
+
+def gap(table, row, column):
+    """A cell without a number on disk: shown as a dash and listed in section 3.6."""
+    GAPS.append({"table": table, "row": row.replace(" ²", "").replace(" ³", "").replace("$", ""), "column": column})
+    return "—"
+
+
+def table(header, rows):
+    """Show a markdown table; returns its text."""
+    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    lines += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
+    text = "\n".join(lines)
+    display(Markdown(text))
+    return text
+
+
+_ = table(["Results file", "Written", "Blocks", "What it holds"],
+          [["`results/%s.json`" % k, RES[k].get("date", ""), len(RES[k]), what] for k, what in (
+              ("S0", "first evidence for C2, tooling check"),
+              ("E1", "principal-rule baselines of scenes A to D, validation of the cut metric, far field"),
+              ("E2", "centres, monodromy, loops, circles"),
+              ("E3", "backends, horizon, the two lifts, seam reach, classes"),
+              ("E4", "fourteen ways to propagate a branch: scoreboard, cost, missing data"),
+              ("E5", "reference forms: identities, validity, ten scored pictures, rebasing"),
+              ("E6", "sheets as twists, periods, Roberts identities, best returns, Pisot"),
+              ("E7", "tetration on the cover, charts, strips, complex exponents"),
+              ("E8", "sin-hash, circle map, hidden integer, M_all and M_some, twist profiles, Julia formula"),
+              ("E9", "fields, colourings by parity, distance estimate, sampling, dither, integer add, pipeline"))])
+print("%d results files, %d blocks of numbers; Part 3 adds none" % (len(RES), sum(len(v) for v in RES.values())))
+</code></pre>
+</details>
+<div class="nb-output nb-md">
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Results file</th><th>Written</th><th>Blocks</th><th>What it holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>results/S0.json</code></td><td>2026-12-17</td><td>6</td><td>first evidence for C2, tooling check</td></tr>
+<tr><td><code>results/E1.json</code></td><td>2026-12-17</td><td>9</td><td>principal-rule baselines of scenes A to D, validation of the cut metric, far field</td></tr>
+<tr><td><code>results/E2.json</code></td><td>2026-12-18</td><td>19</td><td>centres, monodromy, loops, circles</td></tr>
+<tr><td><code>results/E3.json</code></td><td>2026-12-18</td><td>24</td><td>backends, horizon, the two lifts, seam reach, classes</td></tr>
+<tr><td><code>results/E4.json</code></td><td>2026-12-18</td><td>18</td><td>fourteen ways to propagate a branch: scoreboard, cost, missing data</td></tr>
+<tr><td><code>results/E5.json</code></td><td>2026-12-20</td><td>17</td><td>reference forms: identities, validity, ten scored pictures, rebasing</td></tr>
+<tr><td><code>results/E6.json</code></td><td>2026-12-21</td><td>22</td><td>sheets as twists, periods, Roberts identities, best returns, Pisot</td></tr>
+<tr><td><code>results/E7.json</code></td><td>2026-12-22</td><td>20</td><td>tetration on the cover, charts, strips, complex exponents</td></tr>
+<tr><td><code>results/E8.json</code></td><td>2026-12-22</td><td>35</td><td>sin-hash, circle map, hidden integer, M_all and M_some, twist profiles, Julia formula</td></tr>
+<tr><td><code>results/E9.json</code></td><td>2026-12-23</td><td>13</td><td>fields, colourings by parity, distance estimate, sampling, dither, integer add, pipeline</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<pre class="nb-stream">
+10 results files, 183 blocks of numbers; Part 3 adds none</pre>
+
+<h2 id="32-claims-scoreboard"><a class="header" href="#32-claims-scoreboard">3.2 Claims scoreboard</a></h2>
+<p>The nine claims of section 1.4 were written before any code existed. The table gives each one its verdict, the numbers behind the verdict as they stand in the results files, and the way the claim has to be read now. The wording of a claim is in section 1.4; the argument is in the entry named in the last column.</p>
+<details class="nb-code">
+<summary>Code · 148 lines <span class="nb-hint">Claims scoreboard. The verdicts are those of the entries; the numbers are read from disk.</span></summary>
+<pre><code class="language-python"># Claims scoreboard. The verdicts are those of the entries; the numbers are read from disk.
+SCORE = []
+
+
+def claim(cid, tested, verdict, evidence, reading):
+    SCORE.append({"claim": cid, "tested_in": tested, "verdict": verdict, "evidence": evidence, "how_to_read_it_now": reading})
+
+
+# C1
+cf_err = max(abs(complex(r["measured"]["re"], r["measured"]["im"]) - r["bessel"]) for r in E8["distribution"]["characteristic_function"])
+e710, e355 = one(E8["echoes"]["rows"], lag=710), one(E8["echoes"]["rows"], lag=355)
+claim("C1", "E8", "confirmed in every clause",
+      "identity to %s on %s samples; on %s integers the characteristic function is $J_0(2\\pi jK)$ to %s; echoes %+.4f at the lag 710 and %+.4f at 355 (Bessel values %+.4f, %+.4f); "
+      "%s spectral lines hold %s of the power; in float32 the hash is a multiple of 1/256 on %s of the inputs. Circle map: star discrepancy of 3,000 points %.5f at $K = 0$ (Roberts) "
+      "and %.4f at the hash end (random numbers %.4f). Value noise: $w_2$ jumps by %s across a sheet edge, the plain hash by %.3f"
+      % (sci(E8["sin_hash_identity"]["largest_circular_difference"]), n0(E8["sin_hash_identity"]["samples"]), n0(E8["distribution"]["n"]), sci(cf_err),
+         e710["difference"]["re"], e355["sum"]["re"], e710["difference_bessel"], e355["sum_bessel"], n0(E8["spectrum_long"]["lines"]),
+         pc(E8["spectrum_long"]["sin-hash"]["power_near_lines"], 2), pc(E8["float32"][0]["share_of_inputs"]), E8["circle_discrepancy"]["rows"][0]["D3000"],
+         E8["circle_discrepancy"]["hash_end_mean_40"], E8["circle_discrepancy"]["random_mean"], sci(E8["fade"]["jump_of_w2_across_the_sheet_edge"]["value_noise"]),
+         E8["fade"]["jump_of_w2_across_the_sheet_edge"]["sheet_hash"]),
+      "Because the sin-hash is the phase of a smooth function it is not a hash: a Bessel distribution, echoes at the numerators of the convergents of $\\pi$, a line spectrum. "
+      "As a twist its two versions cannot be told apart.")
+
+# C2
+x2, x3 = one(E3["c2_integer_p"], p=2, backend="exact"), one(E3["c2_integer_p"], p=3, backend="exact")
+f2, f3 = one(E3["c2_integer_p"], p=2, backend="float"), one(E3["c2_integer_p"], p=3, backend="float")
+s2, s3 = S0["c2_first_evidence"][0], S0["c2_first_evidence"][1]
+claim("C2", "S0, E3", "confirmed",
+      "S0, inside the safe depth: %s of %s random points ($p = 2$, %d levels) and %s of %s ($p = 3$, %d levels). E3, exact sheet index, 200 levels: %s of %s pixels for $p = 2$ and %s of %s for $p = 3$, "
+      "the same escape index on the sheets $-2$ to 4: %s. Float64 lets %s and %s interior pixels escape, %s and %s of them flagged. $\\operatorname{Re}B$ equals the potential to %s"
+      % (n0(s2["same_escape_index"]), n0(s2["points"]), s2["depth"], n0(s3["same_escape_index"]), n0(s3["points"]), s3["depth"], n0(x2["same_escape_index"]), n0(x2["pixels"]),
+         n0(x3["same_escape_index"]), n0(x3["pixels"]), "yes" if x2["sheets_minus2_to_4_same_escape_index"] and x3["sheets_minus2_to_4_same_escape_index"] else "NO",
+         n0(f2["false_escapes"]), n0(f3["false_escapes"]), n0(f2["false_escapes_flagged"]), n0(f3["false_escapes_flagged"]), sci(E3["boettcher_p2"]["re_b_minus_potential_max"])),
+      "$B$ is the Böttcher coordinate where the lift has no seam; across a seam of level $m$ its imaginary part is off by exactly $2\\pi/2^{m-1}$. Float64 is not the lift beyond the horizon.")
+
+# C3
+on_pred = sum(E1["scenes"][s]["on_predicted_crossing"] for s in "ABC")
+all_cut = sum(E1["scenes"][s]["cut_edges"] for s in "ABC")
+ctrl = sum(c["roughness_rule"] for c in E1["validation"]["controls"])
+reach = max(r["max_abs_c"] for r in E3["seam_reach"]["by_level"])
+ray = E3["rays"][0]
+cen = sum(r["centres"] for r in E3["ring_census"])
+MET = {(r["scene"], r["rule"]): r for r in E3["metric"]["rows"]}
+claim("C3", "E1, E3, E9", "confirmed with three corrections",
+      "Principal rule: %s of %s cut edges of scenes A to C lie on a predicted locus $z_n \\in \\mathbb{R}^-$, and %d on %d integer-$p$ fields. Lift: no seam beyond $\\lvert c\\rvert = %.4f$ "
+      "(bound $2^{1/(p-1)} = %.4f$); equal to the continuation from infinity to %s on %d of %d rays up to the first seam (%s of the escaping pixels of scene A); one seam of its own level into %d of %d centres, "
+      "2 or 3 of the next level out of %d. Cut edges A / B / C: principal %s / %s / %s, lift %s / %s / %s. The principal cut is a mirror, $z^- = \\overline{z^+} + 2i\\operatorname{Im}c$, to %s"
+      % (n0(on_pred), n0(all_cut), ctrl, len(E1["validation"]["controls"]), reach, E3["seam_reach"]["bound_abs_c"], sci(ray["max_relative_difference_before_departure"]),
+         ray["rays"] - ray["rays_given_up_before_departure"], ray["rays"], pc(ray["share_of_escaping_pixels_before_departure"]), sum(r["one_own_level_seam"] for r in E3["ring_census"]), cen,
+         sum(r["two_or_three_next_level"] for r in E3["ring_census"]), n0(MET[("A", "principal")]["cut_edges"]), n0(MET[("B", "principal")]["cut_edges"]), n0(MET[("C", "principal")]["cut_edges"]),
+         n0(MET[("A", "z-lift exact")]["cut_edges"]), n0(MET[("B", "z-lift exact")]["cut_edges"]), n0(MET[("C", "z-lift exact")]["cut_edges"]),
+         sci(max(r["residual"] for r in E9["scene_A"]["mirror_identity"]))),
+      "(1) \"Short arcs\": the seams of the lift form trees that join the centres to each other and to $c = 0$, all inside $\\lvert c\\rvert = 2^{1/(p-1)}$. "
+      "(2) \"Run to infinity\": in the orbit, as a reflection; in a picture only under a colouring that is odd in the angle. "
+      "(3) \"The true analytic continuation\": shown up to the first seam on each ray, not beyond.")
+
+# C4
+turn = [l for l in E2["loops_one_turn"] if l["p"] == 2.5 and "dz_next_error" in l]
+none = [l for l in E2["loops_one_turn"] if "dz_next_error" not in l]
+own = sum(r["own_cut_leaves"] for r in E2["centres_scene_A"])
+cA = sum(r["centres"] for r in E2["centres_scene_A"])
+marched = [r for r in E4["scoreboard"] if r["evaluations_per_pixel"] &gt; 1.5]            # every propagated variant
+trees = [r for r in marched if not r["variant"].startswith(("2n", "4"))]                 # the eight sub-stepped orders
+forms = E5["test_window"]["rows"]
+acc = E2["accumulation"]["A"]
+com = E2["rules_in_common"][-1]
+claim("C4", "E2, E4, E5", "confirmed; \"accumulate on the boundary\" supported, not established",
+      "One turn around a centre of level $m$ changes $z_{m+1}$ by $(e^{2\\pi ip} - 1)\\,z_m^p$ to %s (%d loops); %d loops around no centre return with a largest change of %s; the order is %d turns for 5/2, %d for 7/3, "
+      "and none in %d turns for $\\varphi$. A cut of its own level leaves each of %d of %d principal-rule centres. Propagated over the grid, a branch has %s to %s seam edges on the test window (%d orders of visit), "
+      "anchored to a reference %s to %s (%d pictures); along rays from infinity %d slits start and %d end. The median distance from the boundary to the nearest centre falls from %.3f (level %d) to %.3f (level %d)"
+      % (sci(max(l["dz_next_error"] for l in turn)), len(turn), len(none), sci(max(max(l["relative_change"]) for l in none)), E2["orders"]["5/2"]["returns_at"][0], E2["orders"]["7/3"]["returns_at"][0],
+         E2["orders"]["phi"]["turns"], own, cA, n0(min(r["seam_edges"] for r in trees)), n0(max(r["seam_edges"] for r in trees)), len(trees),
+         n0(min(r["seam_edges"] for r in forms)), n0(max(r["seam_edges"] for r in forms)), len(forms), E4["rows"]["slits"]["slits_that_start"], E4["rows"]["slits"]["slits_that_end"],
+         acc[0]["median"], acc[0]["level"], acc[-1]["median"], acc[-1]["level"]),
+      "Which points are centres depends on the branch rule beyond level 2 (level %d: %d under the principal rule, %d under the lift, %d in common), so moving a cut changes the picture and not only the place of the seam. "
+      "Density at the boundary is measured to level 7 only." % (com["level"], com["principal"], com["lift"], com["common"]))
+
+# C5
+circ = [r for r in E3["band"]["p_2.5_circles"] if r["r"] &lt; E3["band"]["c_star_2.5"]]
+hz = E3["horizon"][0]
+bc = E3["b_by_class"][-1]
+zc = E6["z_convergence"]
+pis = {p: [r["periodic_winding"] for r in zc if r["p"] == p and r["sheet"] &gt;= 1] for p in ("phi", "plastic", "5/2", "3/2", "7/3", "sqrt3")}
+cx = E7["complex"]["2+0.3i"]
+claim("C5", "E3 (E4, E6, E7)", "confirmed for the pointwise lift, with three readings",
+      "On %d circles inside $c^*$: %s of %s samples inside the band are trapped and %s of %s outside it wind. Of %s steps outside the band %d shrink the angle (median growth %.1f $= p$). "
+      "At %d levels $\\lvert B\\rvert \\le$ %s on the trapped set and $\\lvert\\operatorname{Re}B\\rvert \\le$ %s on the winding set"
+      % (len(circ), n0(sum(r["inside_trapped"] for r in circ)), n0(sum(r["inside_band"] for r in circ)), n0(sum(r["outside_winding"] for r in circ)), n0(sum(r["outside_band"] for r in circ)),
+         n0(hz["steps_outside_band"]), hz["steps_outside_band_that_shrink"], hz["growth_ratio_median"], bc["levels"], sci(bc["trapped_abs_b_max"]), sci(bc["winding_abs_re_b_max"])),
+      "(1) A continued branch holds bounded orbits outside the band (%s pixels of the inside-out branch, E4). (2) For a Pisot exponent the angle runs away and $z_n$ still converges: on %s to %s of the winding pixels of $\\varphi$ "
+      "and %s to %s for the plastic number on the sheets 1 to 20, on %s for 5/2, 3/2, 7/3 and $\\sqrt3$ (E6). (3) For a complex exponent a runaway angle ends in escape or at the fixed point $z = c$: %s of %s pixels (E7)."
+      % (n0(E4["inside_out"]["rows"][0]["bounded_pixels_whose_angle_leaves_the_band"]), pc(min(pis["phi"]), 0), pc(max(pis["phi"]), 0), pc(min(pis["plastic"]), 0), pc(max(pis["plastic"]), 0),
+         pc(max(max(pis[p]) for p in ("5/2", "3/2", "7/3", "sqrt3")), 0), n0(cx["of_which_at_c"]), n0(cx["angle_ran_away_pixels"])))
+
+# C6
+ident = [s for e in E6["identity"] for s in e["sheets"]]
+per = [r for r in E6["sheet_periods"] if "level" in r]
+acr = [r for r in E6["autocorrelation"] if r["rule"] == "lift" and r["p"] in ("5/2", "3/2", "7/3")]
+fit = {p: E6["best_returns"][p][-1]["fit_depth_against_log_p_k"][0] for p in ("phi", "sqrt3", "plastic")}
+claim("C6", "E6", "confirmed with two corrections and one addition",
+      "$z_2 = e^{2\\pi ipk}c^p + c$ to %s. Sheet $k$ is the principal sheet with $c$ turned by $\\operatorname{fract}(p^nk)$ at level $n$: %d pixel differs in %d comparisons of %s. "
+      "Period of $z_n$ equal to $b^{n-1}$ sheets in %d of %d cases; the picture of $\\lvert z_n\\rvert$ repeats after $b^{n-1}/(a-b)$ sheets in %d of %d. Roberts: R1 to %s, R2 through $M = [[0, 1], [1, -1]]$ to %s. "
+      "Depth to which a best-return sheet matches sheet 0, slope against $\\log_p k$: %.2f ($\\varphi$), %.2f ($\\sqrt3$), %.2f (plastic)"
+      % (sci(max(e["z2_identity_max_relative_error"] for e in E6["identity"])), sum(s["n_differs"] for s in ident), len(ident), n0(E6["identity"][0]["pixels"]),
+         sum(1 for r in per if r["measured"] == r["predicted"] and r["mismatch_at_the_period"] == 0), len(per), sum(1 for r in acr if abs(r["first_lag"] - r["predicted"]) &lt; 1e-9), len(acr),
+         sci(E6["twists"]["r1_max_error"]), sci(E6["twists"]["r2_max_error"]), fit["phi"], fit["sqrt3"], fit["plastic"]),
+      "Corrections: the period $b^{n-1}$ is that of $z_n$, an escape picture repeats $a - b$ times as often; sheet $F_m$ matches sheet 0 to a depth of about $2m$, not $m$. "
+      "Addition: the Pisot property, not the low discrepancy, is what a picture shows ($\\sqrt3$ has the discrepancy without it). The lift multiplies the angle by $p$ without a wrap; the β-map is the principal rule's angle far out.")
+
+# C7
+kc = E7["kappa_chart"]
+br = one(E7["branches_c_plane"], branch=1)
+claim("C7", "E7", "confirmed in every clause; the last one supported",
+      "The lifted kernel against E1's principal-branch tetration: %d of %s pixels differ. The chart $\\kappa$: %d of %s against $e^v + \\kappa$ with the matched bailout; `tetration_escape(exp(exp κ))` differs on %d of %s pixels inside "
+      "$\\lvert\\operatorname{Im}e^\\kappa\\rvert &lt; \\pi$ and agrees on %s outside. Period-1 pixels on the strips $-2$ to 2: %s; across $c \\in \\mathbb{R}^-$ the class of branch 1 differs on %d of %d pixel pairs, of branch 0 on %d. "
+      "Precision: %d of %s pixels flagged on the strips %d to %d"
+      % (E7["against_E1"]["index_differs"], n0(E7["against_E1"]["pixels"]), kc["matched_bailout_index_differs"], n0(kc["pixels"]), kc["inside_index_differs"], n0(kc["inside_pixels"]), pc(kc["outside_index_equal"]),
+         ", ".join(n0(v) for v in E7["shell_thron"]["period_1_pixels_by_strip"]), br["pairs_that_differ"], br["pairs_across_negative_axis"], one(E7["branches_c_plane"], branch=0)["pairs_that_differ"],
+         E7["precision"]["flagged"], n0(E7["precision"]["pixels"]), E7["precision"]["sheets"][0], E7["precision"]["sheets"][1]),
+      "\"Identical\" means up to the rounding of $\\exp(\\log c)$ and, for $\\kappa$, with the bailout $\\operatorname{Re}v &gt; 46 + \\operatorname{Re}\\kappa$. "
+      "\"Why the pictures of the chat look alike\" rests on matched windows; the posted pictures are cut off in the screenshot and were not compared.")
+
+# C8
+wh = E8["white"]
+hi = E8["hidden_integer"]
+bel = max(abs(complex(b["measured"]["re"], b["measured"]["im"]) - complex(b["predicted"]["re"], b["predicted"]["im"])) for b in E8["fade"]["beltrami"])
+PA = {r["profile"]: r for r in E8["profiles"]["scene_A"]}
+claim("C8", "E3, E8", "confirmed with one correction; the sentence on hash noise refuted",
+      "Winding region of scene A: neighbour coherence of the angle %.3f at %d levels (E3). Its frontier: neighbour correlation of the escaped mask %.2f / %.2f / %.2f at %d / %s / %s px, against %.3f for a walk drawn by a pixel hash. "
+      "Hidden integer for 5/2: $\\operatorname{bit}_0(k_{n+1}) = \\operatorname{bit}_1(k_n) \\oplus \\operatorname{bit}_0(m_n)$ on %s of %s levels; %d different symbol sequences on 40 fringe pixels. "
+      "One kernel draws every rule (%d and %d cut edges on scene A for the lift and the principal rule); the Beltrami coefficient of the fade matches its formula to %s"
+      % (E3["winding_region"]["neighbour_statistics_scene_A"][-1]["neighbour_coherence_of_angle"], E3["winding_region"]["neighbour_statistics_scene_A"][-1]["levels"],
+         wh[0]["lift_correlation"], wh[1]["lift_correlation"], wh[2]["lift_correlation"], wh[0]["px"], n0(wh[1]["px"]), n0(wh[2]["px"]), wh[0]["walk_correlation"],
+         n0(hi["bit_recurrence_holds"]), n0(hi["bit_recurrence_levels"]), hi["fringe"]["different_sequences_of_40"], PA["lift (T = 0)"]["cut_edges"], PA["principal (j = 0)"]["cut_edges"], sci(bel)),
+      "\"Phases like $\\operatorname{fract}(p^nx)$\" has three cases: a rational exponent reads one base-$b$ digit of the sheet index per level (a hash along $n$, shared by patches across the picture); "
+      "$\\sqrt3$ and $\\varphi$ have a closed symbol map, chaotic and contracting. The frontier is a resolved fractal, not noise. Twist profiles unify the rules in one kernel and repair nothing.")
+
+# C9
+j05, j025 = one(E8["julia"]["rows"], c=0.05), one(E8["julia"]["rows"], c=0.025)
+claim("C9", "E8", "confirmed, with $\\theta$ the external angle",
+      "First-order error %.5f $= %.3f\\,c^2$ at $c = 0.05$ and %.2f times smaller at half of it; with the second term $%.2f\\,c^3$. Read over the polar angle: %.5f. For 5/2 on the cover, lacunarity $p$: $%.2f\\,c^2$"
+      % (j05["first_order_error"], j05["first_order_error"] / 0.05 ** 2, j05["first_order_error"] / j025["first_order_error"], j05["second_order_error"] / 0.05 ** 3,
+         E8["julia"]["polar_reading_error_c_0.05"], E8["julia_cover"]["error_over_c2"]),
+      "$\\theta$ is the external angle, not the polar one. The octaves come from the dynamics: gain $1/p$, lacunarity $p$, and no hash.")
+
+_ = table(["Claim", "Verdict", "Numbers on disk", "How to read the claim now", "Entry"],
+          [[s["claim"], "**%s**" % s["verdict"], s["evidence"], s["how_to_read_it_now"], s["tested_in"]] for s in SCORE])
+F1["scoreboard"] = SCORE
+</code></pre>
+</details>
+<div class="nb-output nb-md">
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Claim</th><th>Verdict</th><th>Numbers on disk</th><th>How to read the claim now</th><th>Entry</th></tr>
+</thead>
+<tbody>
+<tr><td>C1</td><td><strong>confirmed in every clause</strong></td><td>identity to <span class="nb-math">8.5\times10^{-12}</span> on 2,000,000 samples; on 999,999,840 integers the characteristic function is <span class="nb-math">J_0(2\pi jK)</span> to <span class="nb-math">1.5\times10^{-6}</span>; echoes -0.1954 at the lag 710 and +0.0992 at 355 (Bessel values -0.1954, +0.0992); 550,687 spectral lines hold 99.98 % of the power; in float32 the hash is a multiple of 1/256 on 46.0 % of the inputs. Circle map: star discrepancy of 3,000 points 0.00071 at <span class="nb-math">K = 0</span> (Roberts) and 0.0150 at the hash end (random numbers 0.0153). Value noise: <span class="nb-math">w_2</span> jumps by <span class="nb-math">3.9\times10^{-7}</span> across a sheet edge, the plain hash by 0.199</td><td>Because the sin-hash is the phase of a smooth function it is not a hash: a Bessel distribution, echoes at the numerators of the convergents of <span class="nb-math">\pi</span>, a line spectrum. As a twist its two versions cannot be told apart.</td><td>E8</td></tr>
+<tr><td>C2</td><td><strong>confirmed</strong></td><td>S0, inside the safe depth: 2,000 of 2,000 random points (<span class="nb-math">p = 2</span>, 23 levels) and 2,000 of 2,000 (<span class="nb-math">p = 3</span>, 14 levels). E3, exact sheet index, 200 levels: 360,000 of 360,000 pixels for <span class="nb-math">p = 2</span> and 360,000 of 360,000 for <span class="nb-math">p = 3</span>, the same escape index on the sheets <span class="nb-math">-2</span> to 4: yes. Float64 lets 18,022 and 20,600 interior pixels escape, 18,022 and 20,600 of them flagged. <span class="nb-math">\operatorname{Re}B</span> equals the potential to <span class="nb-math">4.4\times10^{-16}</span></td><td><span class="nb-math">B</span> is the Böttcher coordinate where the lift has no seam; across a seam of level <span class="nb-math">m</span> its imaginary part is off by exactly <span class="nb-math">2\pi/2^{m-1}</span>. Float64 is not the lift beyond the horizon.</td><td>S0, E3</td></tr>
+<tr><td>C3</td><td><strong>confirmed with three corrections</strong></td><td>Principal rule: 11,451 of 11,464 cut edges of scenes A to C lie on a predicted locus <span class="nb-math">z_n \in \mathbb{R}^-</span>, and 0 on 12 integer-<span class="nb-math">p</span> fields. Lift: no seam beyond <span class="nb-math">\lvert c\rvert = 1.5525</span> (bound <span class="nb-math">2^{1/(p-1)} = 1.5874</span>); equal to the continuation from infinity to <span class="nb-math">1.9\times10^{-15}</span> on 360 of 360 rays up to the first seam (74.9 % of the escaping pixels of scene A); one seam of its own level into 444 of 444 centres, 2 or 3 of the next level out of 442. Cut edges A / B / C: principal 159 / 1,753 / 9,552, lift 813 / 307 / 1,893. The principal cut is a mirror, <span class="nb-math">z^- = \overline{z^+} + 2i\operatorname{Im}c</span>, to <span class="nb-math">4.8\times10^{-11}</span></td><td>(1) "Short arcs": the seams of the lift form trees that join the centres to each other and to <span class="nb-math">c = 0</span>, all inside <span class="nb-math">\lvert c\rvert = 2^{1/(p-1)}</span>. (2) "Run to infinity": in the orbit, as a reflection; in a picture only under a colouring that is odd in the angle. (3) "The true analytic continuation": shown up to the first seam on each ray, not beyond.</td><td>E1, E3, E9</td></tr>
+<tr><td>C4</td><td><strong>confirmed; "accumulate on the boundary" supported, not established</strong></td><td>One turn around a centre of level <span class="nb-math">m</span> changes <span class="nb-math">z_{m+1}</span> by <span class="nb-math">(e^{2\pi ip} - 1)\,z_m^p</span> to <span class="nb-math">2.1\times10^{-13}</span> (4 loops); 2 loops around no centre return with a largest change of 0; the order is 2 turns for 5/2, 3 for 7/3, and none in 34 turns for <span class="nb-math">\varphi</span>. A cut of its own level leaves each of 498 of 498 principal-rule centres. Propagated over the grid, a branch has 7,710 to 150,214 seam edges on the test window (8 orders of visit), anchored to a reference 16,916 to 149,544 (10 pictures); along rays from infinity 740 slits start and 0 end. The median distance from the boundary to the nearest centre falls from 0.559 (level 2) to 0.047 (level 7)</td><td>Which points are centres depends on the branch rule beyond level 2 (level 7: 316 under the principal rule, 276 under the lift, 2 in common), so moving a cut changes the picture and not only the place of the seam. Density at the boundary is measured to level 7 only.</td><td>E2, E4, E5</td></tr>
+<tr><td>C5</td><td><strong>confirmed for the pointwise lift, with three readings</strong></td><td>On 4 circles inside <span class="nb-math">c^*</span>: 9,600 of 9,600 samples inside the band are trapped and 4,800 of 4,800 outside it wind. Of 14,526 steps outside the band 0 shrink the angle (median growth 2.5 <span class="nb-math">= p</span>). At 200 levels <span class="nb-math">\lvert B\rvert \le</span> <span class="nb-math">3.5\times10^{-79}</span> on the trapped set and <span class="nb-math">\lvert\operatorname{Re}B\rvert \le</span> <span class="nb-math">1.2\times10^{-78}</span> on the winding set</td><td>(1) A continued branch holds bounded orbits outside the band (25,666 pixels of the inside-out branch, E4). (2) For a Pisot exponent the angle runs away and <span class="nb-math">z_n</span> still converges: on 88 % to 92 % of the winding pixels of <span class="nb-math">\varphi</span> and 79 % to 90 % for the plastic number on the sheets 1 to 20, on 0 % for 5/2, 3/2, 7/3 and <span class="nb-math">\sqrt3</span> (E6). (3) For a complex exponent a runaway angle ends in escape or at the fixed point <span class="nb-math">z = c</span>: 140,642 of 140,642 pixels (E7).</td><td>E3 (E4, E6, E7)</td></tr>
+<tr><td>C6</td><td><strong>confirmed with two corrections and one addition</strong></td><td><span class="nb-math">z_2 = e^{2\pi ipk}c^p + c</span> to <span class="nb-math">4.1\times10^{-13}</span>. Sheet <span class="nb-math">k</span> is the principal sheet with <span class="nb-math">c</span> turned by <span class="nb-math">\operatorname{fract}(p^nk)</span> at level <span class="nb-math">n</span>: 1 pixel differs in 48 comparisons of 40,960. Period of <span class="nb-math">z_n</span> equal to <span class="nb-math">b^{n-1}</span> sheets in 14 of 14 cases; the picture of <span class="nb-math">\lvert z_n\rvert</span> repeats after <span class="nb-math">b^{n-1}/(a-b)</span> sheets in 12 of 12. Roberts: R1 to <span class="nb-math">2.8\times10^{-13}</span>, R2 through <span class="nb-math">M = [[0, 1], [1, -1]]</span> to <span class="nb-math">3.3\times10^{-13}</span>. Depth to which a best-return sheet matches sheet 0, slope against <span class="nb-math">\log_p k</span>: 2.03 (<span class="nb-math">\varphi</span>), 0.99 (<span class="nb-math">\sqrt3</span>), 0.49 (plastic)</td><td>Corrections: the period <span class="nb-math">b^{n-1}</span> is that of <span class="nb-math">z_n</span>, an escape picture repeats <span class="nb-math">a - b</span> times as often; sheet <span class="nb-math">F_m</span> matches sheet 0 to a depth of about <span class="nb-math">2m</span>, not <span class="nb-math">m</span>. Addition: the Pisot property, not the low discrepancy, is what a picture shows (<span class="nb-math">\sqrt3</span> has the discrepancy without it). The lift multiplies the angle by <span class="nb-math">p</span> without a wrap; the β-map is the principal rule's angle far out.</td><td>E6</td></tr>
+<tr><td>C7</td><td><strong>confirmed in every clause; the last one supported</strong></td><td>The lifted kernel against E1's principal-branch tetration: 62 of 360,000 pixels differ. The chart <span class="nb-math">\kappa</span>: 113 of 770,400 against <span class="nb-math">e^v + \kappa</span> with the matched bailout; <code>tetration_escape(exp(exp κ))</code> differs on 37 of 558,312 pixels inside <span class="nb-math">\lvert\operatorname{Im}e^\kappa\rvert &lt; \pi</span> and agrees on 78.6 % outside. Period-1 pixels on the strips <span class="nb-math">-2</span> to 2: 0, 0, 16,496, 0, 0; across <span class="nb-math">c \in \mathbb{R}^-</span> the class of branch 1 differs on 186 of 210 pixel pairs, of branch 0 on 0. Precision: 0 of 1,180,800 pixels flagged on the strips -20 to 20</td><td>"Identical" means up to the rounding of <span class="nb-math">\exp(\log c)</span> and, for <span class="nb-math">\kappa</span>, with the bailout <span class="nb-math">\operatorname{Re}v &gt; 46 + \operatorname{Re}\kappa</span>. "Why the pictures of the chat look alike" rests on matched windows; the posted pictures are cut off in the screenshot and were not compared.</td><td>E7</td></tr>
+<tr><td>C8</td><td><strong>confirmed with one correction; the sentence on hash noise refuted</strong></td><td>Winding region of scene A: neighbour coherence of the angle 0.987 at 200 levels (E3). Its frontier: neighbour correlation of the escaped mask 0.79 / 0.88 / 0.93 at 600 / 1,200 / 2,400 px, against 0.004 for a walk drawn by a pixel hash. Hidden integer for 5/2: <span class="nb-math">\operatorname{bit}_0(k_{n+1}) = \operatorname{bit}_1(k_n) \oplus \operatorname{bit}_0(m_n)</span> on 3,999 of 3,999 levels; 38 different symbol sequences on 40 fringe pixels. One kernel draws every rule (813 and 159 cut edges on scene A for the lift and the principal rule); the Beltrami coefficient of the fade matches its formula to <span class="nb-math">4.1\times10^{-10}</span></td><td>"Phases like <span class="nb-math">\operatorname{fract}(p^nx)</span>" has three cases: a rational exponent reads one base-<span class="nb-math">b</span> digit of the sheet index per level (a hash along <span class="nb-math">n</span>, shared by patches across the picture); <span class="nb-math">\sqrt3</span> and <span class="nb-math">\varphi</span> have a closed symbol map, chaotic and contracting. The frontier is a resolved fractal, not noise. Twist profiles unify the rules in one kernel and repair nothing.</td><td>E3, E8</td></tr>
+<tr><td>C9</td><td><strong>confirmed, with <span class="nb-math">\theta</span> the external angle</strong></td><td>First-order error 0.00279 <span class="nb-math">= 1.115\,c^2</span> at <span class="nb-math">c = 0.05</span> and 4.23 times smaller at half of it; with the second term <span class="nb-math">2.29\,c^3</span>. Read over the polar angle: 0.00522. For 5/2 on the cover, lacunarity <span class="nb-math">p</span>: <span class="nb-math">0.85\,c^2</span></td><td><span class="nb-math">\theta</span> is the external angle, not the polar one. The octaves come from the dynamics: gain <span class="nb-math">1/p</span>, lacunarity <span class="nb-math">p</span>, and no hash.</td><td>E8</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<p>No claim fell as a whole.</p>
+<ul>
+<li><strong>Refuted:</strong> one sentence. The winding region is not hash noise (C8).</li>
+<li><strong>Supported, not established:</strong> two clauses. That the centres accumulate on the boundary (C4), and that the likeness of the two pictures in the chat is the likeness of two charts of one family (C7).</li>
+<li><strong>Holding in a corrected reading:</strong> C3, C5 and C6.</li>
+</ul>
+<p>Beyond the claims, the entries refuted a number of this project's own expectations; each entry lists its own under "Refuted and abandoned". Four of them changed the solution: that the lift repairs the principal picture (E3: it draws another set, and on scene A its cut edges are five times as many); that the cost of continuation explodes near the boundary (E4); that every angle colouring exposes the cuts (E9: only an odd one does); and that R2 jitter is the best sampler (E9).</p>
+<p><strong>The statements of the chat.</strong> The same exercise for what was said in the three screenshots.</p>
+<details class="nb-code">
+<summary>Code · 51 lines <span class="nb-hint">The statements of the chat, one by one.</span></summary>
+<pre><code class="language-python"># The statements of the chat, one by one.
+CHAT = []
+PIC_A, PIC_W = E9["scene_A"]["cut_edges"], E9["window"]["cut_edges"]
+md = E4["naive"]["missing_data"]
+io = [r for r in E4["scoreboard"] if r["variant"].startswith("1 inside-out")]
+zf, lf = E5["one_reference"]["forms"]
+vr = E5["validity_radius"]
+ramp = E9["dither"]["ramp"]
+rows_s = E9["sampling"]["scene"]["rows"]
+dr6 = one(E9["roberts_int"]["drift"], N=1000000)
+CHAT.append(["Rychveldir", "force each pixel onto the same branch as its neighbours, starting from a reference orbit and propagating outward",
+             "possible along any one path, impossible over a region",
+             "%d orders of propagation, %s to %s seam edges, none without; the picture depends on the order (escaping share %s to %s)"
+             % (len(trees), n0(min(r["seam_edges"] for r in trees)), n0(max(r["seam_edges"] for r in trees)), pc(min(r["escaped_share"] for r in trees)), pc(max(r["escaped_share"] for r in trees), 2)), "E4"])
+CHAT.append(["Rychveldir", "in dense regions even that might not be feasible", "not the obstacle at 28 levels",
+             "%.1f to %.1f orbit evaluations per pixel resolve every edge; %s of the edges take one step; the largest number of steps on one edge is %s"
+             % (min(r["evaluations_per_pixel"] for r in trees), max(r["evaluations_per_pixel"] for r in trees),
+                pc(E4["cost"]["share_of_edges_with_one_step"]), n0(E4["cost"]["largest_number_of_steps_on_an_edge"])), "E4"])
+CHAT.append(["Rychveldir", "data is missing when the iteration count jumps", "true, and small",
+             "the count jumps up on %s of %s edges; the z-anchored formula is the right substitute on %s of them"
+             % (n0(md["count_jumps_up"]), n0(md["tree_edges"]), n0(md["count_jumps_up"] - md["z_anchored_default_is_wrong"])), "E4"])
+CHAT.append(["Rychveldir", "compute a distance estimate first and start inside", "the worst order",
+             "inside-out: %s and %s seam edges (the lift: %s), %s escaping against %s; and the body of the lifted set ends at seams, where the distance estimate does not vanish (%d of %d and %s of %s edges)"
+             % (n0(io[0]["seam_edges"]), n0(io[1]["seam_edges"]), n0(E4["rows"]["lift_seams"]["seam_edges"]), pc(io[0]["escaped_share"]), pc(E4["inside_out"]["lift_escaped_share"]),
+                E9["de"]["lift"]["E4 window"]["classes"]["trapped"]["seam_edges"], E9["de"]["lift"]["E4 window"]["classes"]["trapped"]["edges"],
+                n0(E9["de"]["lift"]["coast window"]["classes"]["trapped"]["seam_edges"]), n0(E9["de"]["lift"]["coast window"]["classes"]["trapped"]["edges"])), "E4, E9"])
+CHAT.append(["claude", "cuts end at critical points whose preimages are probably dense in the boundary", "branch points: yes; dense: supported",
+             "see C4: monodromy to %s; nearest-centre distance down to %.3f at level 7" % (sci(max(l["dz_next_error"] for l in turn)), acc[-1]["median"]), "E2"])
+CHAT.append(["claude", "naive perturbation would give continuity for free", "next to the reference only",
+             "a form is the continuation along the segment from its reference where that segment crosses none of its seams: %s (z form) and %s (log form) of the test window; "
+             "radius %.2f of $\\pi/\\max\\lvert dw_n/d\\gamma\\rvert$ and %.2f of the distance to the nearest centre"
+             % (pc(zf["segment_crosses_no_seam_share"]), pc(lf["segment_crosses_no_seam_share"]), vr["z_form"]["measured_over_pi_over_max_dw_quartiles"][1], vr["log_form"]["measured_over_nearest_centre_quartiles"][1]), "E5"])
+CHAT.append(["Calibas", "the tetration and the exponential fractal look alike", "they are one family in two charts", "see C7", "E7"])
+CHAT.append(["Calibas", "smoothed escape time for the exponential, orbit traps for the tetration", "both carry over to the cover",
+             "the smooth count is the potential (to %s); a bounded trap shows %d, %d and %d cut edges on scene A under the three pointwise rules, and in the deep zooms of the integer control it draws %s edges of its own"
+             % (sci(E9["fields"]["potential_identity"]), PIC_A["trap | lift"]["cut_edges"], PIC_A["trap | principal"]["cut_edges"], PIC_A["trap | c"]["cut_edges"], n0(E9["controls"]["false_cut_edges"]["trap"])), "E9"])
+CHAT.append(["lycium", "`sin(nonsense)` is not a hash", "right, and measurably", "see C1", "E8"])
+CHAT.append(["lycium", "Perlin noise is interpolated hash functions", "a hash of the sheet index, blended inside the sheet",
+             "the blend removes the jump (%s against %.3f) and costs conformality (Beltrami coefficient to %s)"
+             % (sci(E8["fade"]["jump_of_w2_across_the_sheet_edge"]["value_noise"]), E8["fade"]["jump_of_w2_across_the_sheet_edge"]["sheet_hash"], sci(bel)), "E8"])
+CHAT.append(["TEttinger", "another noise uses many sine waves and no hashes", "the Böttcher series is one", "see C9", "E8"])
+CHAT.append(["#maths, 24 Nov", "the Roberts sequence is hard to beat", "as a dither yes, as 16 samples in a pixel no",
+             "dither after a blur of 2 px: R2 %.4f LSB, white %.4f, none %.3f; scene A at 16 samples: grid %.5f, R2 with a hashed shift %.5f, white %.5f; a lattice of 13 points %.5f"
+             % (ramp["r2"]["blur"][1], ramp["white"]["blur"][1], ramp["none"]["blur"][1], rows_s["grid | 16"]["rmse"], rows_s["r2, hashed shift | 16"]["rmse"], rows_s["white | 16"]["rmse"], rows_s["lattice | 13"]["rmse"]), "E9"])
+CHAT.append(["#maths, 24 Nov", "floating point against fixed-point \"integer add\"", "integer add is exact; it is another rotation",
+             "error at $n = 10^6$: float64 %s, 64-bit integers %s, 32-bit %s, float32 %.3f; `A32 = %s`"
+             % (sci(dr6["float64"]), sci(dr6["uint64"]), sci(dr6["uint32"]), dr6["float32"], E9["roberts_int"]["A32_hex"]), "E9"])
+CHAT.append(["#maths, 24 Nov", "transmuting white noise into red or blue noise; rejection sampling in 16 dimensions; the 4-D Roberts sequence", "not tested",
+             gap("chat", "white into blue noise, 16 dimensions, 4-D Roberts", "any measurement") + " (a void-and-cluster mask was built for the dither test; this project has no integrand of four dimensions)", "E9"])
+_ = table(["Who", "Statement", "Verdict", "Numbers on disk", "Entry"], CHAT)
+F1["chat"] = [dict(zip(("who", "statement", "verdict", "evidence", "entry"), r)) for r in CHAT]
+</code></pre>
+</details>
+<div class="nb-output nb-md">
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Who</th><th>Statement</th><th>Verdict</th><th>Numbers on disk</th><th>Entry</th></tr>
+</thead>
+<tbody>
+<tr><td>Rychveldir</td><td>force each pixel onto the same branch as its neighbours, starting from a reference orbit and propagating outward</td><td>possible along any one path, impossible over a region</td><td>8 orders of propagation, 7,710 to 150,214 seam edges, none without; the picture depends on the order (escaping share 86.2 % to 99.97 %)</td><td>E4</td></tr>
+<tr><td>Rychveldir</td><td>in dense regions even that might not be feasible</td><td>not the obstacle at 28 levels</td><td>5.4 to 8.8 orbit evaluations per pixel resolve every edge; 93.0 % of the edges take one step; the largest number of steps on one edge is 5,353</td><td>E4</td></tr>
+<tr><td>Rychveldir</td><td>data is missing when the iteration count jumps</td><td>true, and small</td><td>the count jumps up on 22,673 of 470,215 edges; the z-anchored formula is the right substitute on 19,088 of them</td><td>E4</td></tr>
+<tr><td>Rychveldir</td><td>compute a distance estimate first and start inside</td><td>the worst order</td><td>inside-out: 111,363 and 51,446 seam edges (the lift: 23,448), 86.2 % escaping against 98.6 %; and the body of the lifted set ends at seams, where the distance estimate does not vanish (415 of 415 and 2,546 of 2,546 edges)</td><td>E4, E9</td></tr>
+<tr><td>claude</td><td>cuts end at critical points whose preimages are probably dense in the boundary</td><td>branch points: yes; dense: supported</td><td>see C4: monodromy to <span class="nb-math">2.1\times10^{-13}</span>; nearest-centre distance down to 0.047 at level 7</td><td>E2</td></tr>
+<tr><td>claude</td><td>naive perturbation would give continuity for free</td><td>next to the reference only</td><td>a form is the continuation along the segment from its reference where that segment crosses none of its seams: 0.4 % (z form) and 24.4 % (log form) of the test window; radius 0.88 of <span class="nb-math">\pi/\max\lvert dw_n/d\gamma\rvert</span> and 0.90 of the distance to the nearest centre</td><td>E5</td></tr>
+<tr><td>Calibas</td><td>the tetration and the exponential fractal look alike</td><td>they are one family in two charts</td><td>see C7</td><td>E7</td></tr>
+<tr><td>Calibas</td><td>smoothed escape time for the exponential, orbit traps for the tetration</td><td>both carry over to the cover</td><td>the smooth count is the potential (to <span class="nb-math">2.8\times10^{-14}</span>); a bounded trap shows 0, 0 and 0 cut edges on scene A under the three pointwise rules, and in the deep zooms of the integer control it draws 1,529 edges of its own</td><td>E9</td></tr>
+<tr><td>lycium</td><td><code>sin(nonsense)</code> is not a hash</td><td>right, and measurably</td><td>see C1</td><td>E8</td></tr>
+<tr><td>lycium</td><td>Perlin noise is interpolated hash functions</td><td>a hash of the sheet index, blended inside the sheet</td><td>the blend removes the jump (<span class="nb-math">3.9\times10^{-7}</span> against 0.199) and costs conformality (Beltrami coefficient to <span class="nb-math">4.1\times10^{-10}</span>)</td><td>E8</td></tr>
+<tr><td>TEttinger</td><td>another noise uses many sine waves and no hashes</td><td>the Böttcher series is one</td><td>see C9</td><td>E8</td></tr>
+<tr><td>#maths, 24 Nov</td><td>the Roberts sequence is hard to beat</td><td>as a dither yes, as 16 samples in a pixel no</td><td>dither after a blur of 2 px: R2 0.0132 LSB, white 0.0575, none 0.271; scene A at 16 samples: grid 0.00588, R2 with a hashed shift 0.00745, white 0.01136; a lattice of 13 points 0.00734</td><td>E9</td></tr>
+<tr><td>#maths, 24 Nov</td><td>floating point against fixed-point "integer add"</td><td>integer add is exact; it is another rotation</td><td>error at <span class="nb-math">n = 10^6</span>: float64 <span class="nb-math">1.1\times10^{-10}</span>, 64-bit integers <span class="nb-math">2.7\times10^{-15}</span>, 32-bit <span class="nb-math">1.2\times10^{-4}</span>, float32 0.047; <code>A32 = 0x9e3779b9</code></td><td>E9</td></tr>
+<tr><td>#maths, 24 Nov</td><td>transmuting white noise into red or blue noise; rejection sampling in 16 dimensions; the 4-D Roberts sequence</td><td>not tested</td><td>— (a void-and-cluster mask was built for the dither test; this project has no integrand of four dimensions)</td><td>E9</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<h2 id="33-every-approach-compared"><a class="header" href="#33-every-approach-compared">3.3 Every approach compared</a></h2>
+<p>Four families of rules were tried on <span class="nb-math">z^p + c</span>.</p>
+<ul>
+<li><strong>Pointwise rules</strong> (E1, E3). The branch of each power is a formula of the pixel's own orbit: the principal rule, the z-anchored lift, the c-anchored lift.</li>
+<li><strong>Branches propagated over the grid</strong> (E4). A branch is continued from pixel to pixel along a spanning tree: rays from infinity, columns, inside-out, floods, fast marching; with a sub-stepped step, a one-evaluation ("naive") step or a hybrid of the two.</li>
+<li><strong>Reference forms</strong> (E5). Perturbation from one reference orbit, as the z form (<span class="nb-math">w_n</span> nearest the reference's) or the log form (<span class="nb-math">L_n = w_{n+1} - p\,w_n</span> nearest the reference's).</li>
+<li><strong>Profiles</strong> (E8). An index rule, or a twist added to the phase of the power.</li>
+</ul>
+<p>Two numbers score a picture and they must be read together.</p>
+<ul>
+<li><strong>Cut edges</strong> count where the picture is torn: pairs of neighbouring pixels across which the smooth escape count <span class="nb-math">\mu</span> jumps by more than 0.25, in a region that the picture resolves, with the jump still there at twice the resolution (E1).</li>
+<li><strong>Seam edges</strong> count where the branch changes sheet, whether the picture shows it or not. "In use" means that the seam's level is below the escape level of one of its two pixels (E4).</li>
+</ul>
+<p>The <strong>escaping share</strong> says which set a rule draws. Under "picture cut edges" the same metric is applied to a rendered picture under several colourings (E9). A dash is a number that no session measured; "none defined" stands where a twist has no itinerary to count seams from.</p>
+<details class="nb-code">
+<summary>Code · 52 lines <span class="nb-hint">Table A: scene A (z^2.5 + c, c-plane of width 4, 600 px, 200 levels).</span></summary>
+<pre><code class="language-python"># Table A: scene A (z^2.5 + c, c-plane of width 4, 600 px, 200 levels).
+
+
+def pic(src, colouring, rule, tab, row):
+    key = "%s | %s" % (colouring, rule)
+    return n0(src[key]["cut_edges"]) if key in src else gap(tab, row, "picture, " + colouring)
+
+
+E4A = {r["variant"]: r for r in E4["scene_A"]["rows"]}
+E5A = {r["variant"]: r for r in E5["scenes"]["A"]["rows"]}
+ROWS_A = []
+
+
+def row_a(name, kind, cut, seam_use, seam_codes, esc, evals, e9=None, note=""):
+    tab = "A"
+    ROWS_A.append({"rule": name, "kind": kind, "cut_edges": cut, "seam_edges_in_use": seam_use, "seam_edges_side_codes": seam_codes, "escaping": esc, "evaluations": evals, "note": note,
+                   "cells": [name + note, kind, n0(cut), n0(seam_use) if seam_use is not None else gap(tab, name, "seam edges in use"),
+                             n0(seam_codes) if seam_codes is not None else gap(tab, name, "seam edges by side codes"), pc(esc), ("%.1f" % evals) if evals != 1 else "1",
+                             " / ".join(pic(PIC_A, col, e9, tab, name) for col in ("count", "stripes, even", "stripes, odd", "sheet")) if e9 else gap(tab, name, "picture cut edges by colouring")]})
+
+
+pA, lA, cA_ = MET[("A", "principal")], MET[("A", "z-lift exact")], MET[("A", "c-anchored")]
+row_a("principal", "pointwise", pA["cut_edges"], E5A["c = 0.3: z form"]["seam_edges"], pA["seam_edges_exterior"], pA["escaped_share"], 1, "principal", " ¹")
+row_a("lift (z-anchored)", "pointwise", lA["cut_edges"], E4A["pointwise lift (E3)"]["seam_edges"], lA["seam_edges_exterior"], lA["escaped_share"], 1, "lift")
+row_a("c-anchored", "pointwise", cA_["cut_edges"], None, cA_["seam_edges_exterior"], cA_["escaped_share"], 1, "c")
+for var, name in (("3a flood, order = the lift's count", "flood in the order of the lift's count"), ("3b fast marching, key = own count", "fast marching, key = own count")):
+    r = E4A[var]
+    row_a(name, "propagated", r["cut_edges"], r["seam_edges"], None, r["escaped_share"], r["evaluations_per_pixel"])
+for var, name in (("c = 0.3i: z form", "z form from $c = 0.3i$ (bounded)"), ("c = 1.9 + 1.9i: z form", "z form from $c = 1.9 + 1.9i$ (escapes)"),
+                  ("c = 0.3i: log form", "log form from $c = 0.3i$"), ("c = 1.9 + 1.9i: log form", "log form from $c = 1.9 + 1.9i$")):
+    r = E5A[var]
+    row_a(name, "reference", r["cut_edges"], r["seam_edges"], None, r["escaped_share"], 1)
+TW_NAMES = (("sheet hash as a branch (j = hash(k) mod 2)", "index rule: hash of the sheet"), ("sheet hash as a rotation (T = h(k))", "twist: hash of the sheet"),
+            ("value noise (T = noise(k + t + 1/2))", "twist: value noise"), ("sine twist, K = 1", "twist: sine, $K = 1$"), ("sine twist, K = 4", "twist: sine, $K = 4$"),
+            ("walk (j = hash(pixel, level) mod 2)", "index rule: hash of pixel and level ²"), ("sine twist, K = 2 pi K_h", "twist: sine, $K = 274{,}943$ ²"),
+            ("uniform phases (hash of pixel, level)", "twist: uniform phases ²"))
+for var, name in TW_NAMES:
+    r = PA[var]
+    ROWS_A.append({"rule": name, "kind": "profile", "cut_edges": r["cut_edges"], "seam_edges_in_use": None, "seam_edges_side_codes": None, "escaping": r["escaped_share"], "evaluations": 1,
+                   "eligible_edges": r["eligible_edges"],
+                   "cells": [name, "profile", n0(r["cut_edges"]), "none defined" if name.startswith("twist") else gap("A", name, "seam edges in use"), gap("A", name, "seam edges by side codes"),
+                             pc(r["escaped_share"]), "1", gap("A", name, "picture cut edges by colouring")]})
+print("Table A. Scene A. Picture cut edges: count / even stripes / odd stripes / sheet colouring (E9).")
+_ = table(["Rule", "Kind", "Cut edges of $\\mu$", "Seam edges in use", "Seam edges, side codes to level 40", "Escaping", "Evaluations per pixel", "Picture cut edges"], [r["cells"] for r in ROWS_A])
+print("¹ seam edges in use counted on the z form from c = 0.3, which is the principal rule (same escape index on %s of the pixels)." % pc(E5A["c = 0.3: z form"]["same_escape_index_as_principal"], 2))
+print("² static: only %s, %s and %s edges are eligible, so 0 cut edges is not a score." % tuple(n0(PA[v]["eligible_edges"]) for v in (TW_NAMES[5][0], TW_NAMES[6][0], TW_NAMES[7][0])))
+print("What the count shows of the seams (E3; resolved seam edges between escaping pixels, side codes): "
+      + "; ".join("%s %s of %s, median jump of mu %.4f" % (name, n0(r["seam_edges_seen"]), n0(r["seam_edges_eligible"]), r["seam_median_jump"])
+                  for name, r in (("principal", pA), ("lift", lA), ("c-anchored", cA_))) + ".")
+print("Of the lift's %d cut edges under odd stripes, %d lie on the negative real axis (the level-1 seam of gamma = Log c)."
+      % (PIC_A["stripes, odd | lift"]["cut_edges"], PIC_A["stripes, odd | lift"]["on_axis"]))
+F1["table_A"] = [{k: v for k, v in r.items() if k != "cells"} for r in ROWS_A]
+</code></pre>
+</details>
+<pre class="nb-stream">
+Table A. Scene A. Picture cut edges: count / even stripes / odd stripes / sheet colouring (E9).</pre>
+
+<div class="nb-output nb-md">
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Rule</th><th>Kind</th><th>Cut edges of <span class="nb-math">\mu</span></th><th>Seam edges in use</th><th>Seam edges, side codes to level 40</th><th>Escaping</th><th>Evaluations per pixel</th><th>Picture cut edges</th></tr>
+</thead>
+<tbody>
+<tr><td>principal ¹</td><td>pointwise</td><td>159</td><td>85,253</td><td>56,363</td><td>88.1 %</td><td>1</td><td>168 / 6 / 8,683 / 12,589</td></tr>
+<tr><td>lift (z-anchored)</td><td>pointwise</td><td>813</td><td>12,370</td><td>6,277</td><td>95.0 %</td><td>1</td><td>729 / 0 / 102 / 66</td></tr>
+<tr><td>c-anchored</td><td>pointwise</td><td>17</td><td>—</td><td>101,801</td><td>88.0 %</td><td>1</td><td>15 / 6,638 / 7,478 / 7,191</td></tr>
+<tr><td>flood in the order of the lift's count</td><td>propagated</td><td>796</td><td>13,883</td><td>—</td><td>96.1 %</td><td>8.4</td><td>—</td></tr>
+<tr><td>fast marching, key = own count</td><td>propagated</td><td>761</td><td>19,199</td><td>—</td><td>96.2 %</td><td>13.7</td><td>—</td></tr>
+<tr><td>z form from <span class="nb-math">c = 0.3i</span> (bounded)</td><td>reference</td><td>473</td><td>78,805</td><td>—</td><td>91.4 %</td><td>1</td><td>—</td></tr>
+<tr><td>z form from <span class="nb-math">c = 1.9 + 1.9i</span> (escapes)</td><td>reference</td><td>756</td><td>82,765</td><td>—</td><td>95.3 %</td><td>1</td><td>—</td></tr>
+<tr><td>log form from <span class="nb-math">c = 0.3i</span></td><td>reference</td><td>1,062</td><td>14,739</td><td>—</td><td>93.0 %</td><td>1</td><td>—</td></tr>
+<tr><td>log form from <span class="nb-math">c = 1.9 + 1.9i</span></td><td>reference</td><td>1,586</td><td>14,193</td><td>—</td><td>96.1 %</td><td>1</td><td>—</td></tr>
+<tr><td>index rule: hash of the sheet</td><td>profile</td><td>487</td><td>—</td><td>—</td><td>90.6 %</td><td>1</td><td>—</td></tr>
+<tr><td>twist: hash of the sheet</td><td>profile</td><td>1,136</td><td>none defined</td><td>—</td><td>95.1 %</td><td>1</td><td>—</td></tr>
+<tr><td>twist: value noise</td><td>profile</td><td>738</td><td>none defined</td><td>—</td><td>95.1 %</td><td>1</td><td>—</td></tr>
+<tr><td>twist: sine, <span class="nb-math">K = 1</span></td><td>profile</td><td>663</td><td>none defined</td><td>—</td><td>95.6 %</td><td>1</td><td>—</td></tr>
+<tr><td>twist: sine, <span class="nb-math">K = 4</span></td><td>profile</td><td>222</td><td>none defined</td><td>—</td><td>93.5 %</td><td>1</td><td>—</td></tr>
+<tr><td>index rule: hash of pixel and level ²</td><td>profile</td><td>0</td><td>—</td><td>—</td><td>96.1 %</td><td>1</td><td>—</td></tr>
+<tr><td>twist: sine, <span class="nb-math">K = 274{,}943</span> ²</td><td>profile</td><td>0</td><td>none defined</td><td>—</td><td>96.2 %</td><td>1</td><td>—</td></tr>
+<tr><td>twist: uniform phases ²</td><td>profile</td><td>0</td><td>none defined</td><td>—</td><td>96.2 %</td><td>1</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<pre class="nb-stream">
+¹ seam edges in use counted on the z form from c = 0.3, which is the principal rule (same escape index on 99.98 % of the pixels).
+² static: only 85,532, 252 and 27 edges are eligible, so 0 cut edges is not a score.
+What the count shows of the seams (E3; resolved seam edges between escaping pixels, side codes): principal 159 of 34,570, median jump of mu 0.0075; lift 807 of 928, median jump of mu 1.8730; c-anchored 17 of 79,684, median jump of mu 0.0076.
+Of the lift's 102 cut edges under odd stripes, 102 lie on the negative real axis (the level-1 seam of gamma = Log c).</pre>
+
+<details class="nb-code">
+<summary>Code · 43 lines <span class="nb-hint">Table B: the test window of E4 (one seam tree of the lift, 600 x 785 px, 200 levels) …</span></summary>
+<pre><code class="language-python"># Table B: the test window of E4 (one seam tree of the lift, 600 x 785 px, 200 levels): every rule that was scored there.
+PW = {r["profile"]: r for r in E8["profiles"]["E4_window"]}
+SB = {r["variant"]: r for r in E4["scoreboard"]}
+ROWS_B = []
+
+
+def row_b(name, kind, cut, seam, esc, evals, e9=None, note="", seam_text=None):
+    ROWS_B.append({"rule": name, "kind": kind, "cut_edges": cut, "seam_edges_in_use": seam, "escaping": esc, "evaluations": evals, "note": note,
+                   "cells": [name + note, kind, n0(cut), seam_text if seam_text else n0(seam), pc(esc, 2 if esc &gt; 0.999 else 1), ("%.1f" % evals) if evals != 1 else "1",
+                             " / ".join(pic(PIC_W, col, e9, "B", name) for col in ("count", "stripes, even", "stripes, odd", "sheet", "trap")) if e9 else gap("B", name, "picture cut edges by colouring")]})
+
+
+r = SB["principal branch (E1)"]
+row_b("principal", "pointwise", r["cut_edges"], PW["principal (j = 0)"]["seam_edges"], r["escaped_share"], 1, "principal")
+r = SB["c-anchored (E3)"]
+row_b("c-anchored", "pointwise", r["cut_edges"], r["seam_edges"], r["escaped_share"], 1, "c-anchored", " ³")
+r = SB["pointwise lift (E3)"]
+row_b("lift (z-anchored)", "pointwise", r["cut_edges"], r["seam_edges"], r["escaped_share"], 1, "lift")
+B_NAMES = (("2 rows from infinity", "rays from infinity (rows)", "rays"), ("2' columns, from below", "columns from below", None), ("2n naive, neighbour known to |z| = 1e20", "rows, one evaluation (naive)", None),
+           ("1 inside-out, breadth first", "inside-out, breadth first", None), ("1 inside-out, distance estimate first", "inside-out, distance estimate first", None),
+           ("3a flood, order = the lift's count", "flood in the order of the lift's count", None), ("3a flood, order = the lift's distance estimate", "flood in the order of the lift's distance estimate", None),
+           ("3b fast marching, key = own count", "fast marching, key = own count", None), ("3b fast marching, key = own distance estimate", "fast marching, key = own distance estimate", None),
+           ("4 hybrid, budget 1", "hybrid, budget 1", None), ("4 hybrid, budget 256", "hybrid, budget 256", None))
+for var, name, e9 in B_NAMES:
+    r = SB[var]
+    row_b(name, "propagated", r["cut_edges"], r["seam_edges"], r["escaped_share"], r["evaluations_per_pixel"], e9)
+F_NAMES = (("exterior: z form", "z form, exterior reference", None, ""), ("further in: z form", "z form, reference further in", None, ""), ("trapped: z form", "z form, trapped reference", "z form", ""),
+           ("principal body: z form", "z form, reference in the principal body", None, ""), ("positive real, c = 0.3: z form", "z form from $c = 0.3$", None, " (= principal)"),
+           ("exterior: log form", "log form, exterior reference", None, ""), ("further in: log form", "log form, reference further in", None, ""), ("trapped: log form", "log form, trapped reference", None, ""),
+           ("principal body: log form", "log form, reference in the principal body", None, ""), ("positive real, c = 0.3: log form", "log form from $c = 0.3$", None, " (= lift)"))
+FW = {r["variant"]: r for r in E5["test_window"]["rows"]}
+for var, name, e9, note in F_NAMES:
+    r = FW[var]
+    row_b(name, "reference", r["cut_edges"], r["seam_edges"], r["escaped_share"], 1, e9, note)
+for var, name in TW_NAMES:
+    r = PW[var]
+    row_b(name, "profile", r["cut_edges"], r["seam_edges"], r["escaped_share"], 1,
+          seam_text=(n0(r["seam_edges"]) if r["seam_edges"] is not None else "none defined"))
+print("Table B. The test window. Picture cut edges: count / even stripes / odd stripes / sheet colouring / trap (E9; five rules).")
+_ = table(["Rule", "Kind", "Cut edges of $\\mu$", "Seam edges in use", "Escaping", "Evaluations per pixel", "Picture cut edges"], [r["cells"] for r in ROWS_B])
+print("³ side codes up to level 40, a lower bound: counted by continuation the principal rule has %s where side codes gave %s." % (n0(PW["principal (j = 0)"]["seam_edges"]), n0(SB["principal branch (E1)"]["seam_edges"])))
+print("² static: %s, %s and %s eligible edges." % tuple(n0(PW[v]["eligible_edges"]) for v in (TW_NAMES[5][0], TW_NAMES[6][0], TW_NAMES[7][0])))
+F1["table_B"] = [{k: v for k, v in r.items() if k != "cells"} for r in ROWS_B]
+</code></pre>
+</details>
+<pre class="nb-stream">
+Table B. The test window. Picture cut edges: count / even stripes / odd stripes / sheet colouring / trap (E9; five rules).</pre>
+
+<div class="nb-output nb-md">
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Rule</th><th>Kind</th><th>Cut edges of <span class="nb-math">\mu</span></th><th>Seam edges in use</th><th>Escaping</th><th>Evaluations per pixel</th><th>Picture cut edges</th></tr>
+</thead>
+<tbody>
+<tr><td>principal</td><td>pointwise</td><td>607</td><td>146,951</td><td>54.5 %</td><td>1</td><td>548 / 27 / 4,588 / 1,985 / 5</td></tr>
+<tr><td>c-anchored ³</td><td>pointwise</td><td>87</td><td>145,765</td><td>55.3 %</td><td>1</td><td>108 / 2,993 / 3,376 / 410 / 6</td></tr>
+<tr><td>lift (z-anchored)</td><td>pointwise</td><td>3,857</td><td>23,448</td><td>98.6 %</td><td>1</td><td>3,535 / 171 / 186 / 291 / 194</td></tr>
+<tr><td>rays from infinity (rows)</td><td>propagated</td><td>3,243</td><td>150,214</td><td>99.8 %</td><td>6.6</td><td>3,590 / 559 / 599 / 316 / 1,941</td></tr>
+<tr><td>columns from below</td><td>propagated</td><td>3,105</td><td>87,063</td><td>93.5 %</td><td>5.4</td><td>—</td></tr>
+<tr><td>rows, one evaluation (naive)</td><td>propagated</td><td>3,549</td><td>136,196</td><td>99.7 %</td><td>2.0</td><td>—</td></tr>
+<tr><td>inside-out, breadth first</td><td>propagated</td><td>4,629</td><td>111,363</td><td>86.2 %</td><td>6.7</td><td>—</td></tr>
+<tr><td>inside-out, distance estimate first</td><td>propagated</td><td>3,904</td><td>51,446</td><td>86.2 %</td><td>8.8</td><td>—</td></tr>
+<tr><td>flood in the order of the lift's count</td><td>propagated</td><td>2,607</td><td>17,115</td><td>99.8 %</td><td>6.4</td><td>—</td></tr>
+<tr><td>flood in the order of the lift's distance estimate</td><td>propagated</td><td>1,407</td><td>15,167</td><td>99.8 %</td><td>5.5</td><td>—</td></tr>
+<tr><td>fast marching, key = own count</td><td>propagated</td><td>1,059</td><td>8,310</td><td>99.97 %</td><td>8.7</td><td>—</td></tr>
+<tr><td>fast marching, key = own distance estimate</td><td>propagated</td><td>925</td><td>7,710</td><td>99.97 %</td><td>6.8</td><td>—</td></tr>
+<tr><td>hybrid, budget 1</td><td>propagated</td><td>10,401</td><td>31,516</td><td>99.3 %</td><td>2.2</td><td>—</td></tr>
+<tr><td>hybrid, budget 256</td><td>propagated</td><td>5,387</td><td>132,427</td><td>99.7 %</td><td>4.4</td><td>—</td></tr>
+<tr><td>z form, exterior reference</td><td>reference</td><td>1,580</td><td>149,544</td><td>99.91 %</td><td>1</td><td>—</td></tr>
+<tr><td>z form, reference further in</td><td>reference</td><td>1,158</td><td>130,618</td><td>99.9 %</td><td>1</td><td>—</td></tr>
+<tr><td>z form, trapped reference</td><td>reference</td><td>278</td><td>136,693</td><td>55.5 %</td><td>1</td><td>275 / 3,723 / 4,593 / 820 / 10</td></tr>
+<tr><td>z form, reference in the principal body</td><td>reference</td><td>173</td><td>138,689</td><td>55.5 %</td><td>1</td><td>—</td></tr>
+<tr><td>z form from <span class="nb-math">c = 0.3</span> (= principal)</td><td>reference</td><td>607</td><td>146,945</td><td>54.5 %</td><td>1</td><td>—</td></tr>
+<tr><td>log form, exterior reference</td><td>reference</td><td>4,008</td><td>24,006</td><td>99.4 %</td><td>1</td><td>—</td></tr>
+<tr><td>log form, reference further in</td><td>reference</td><td>6,132</td><td>27,429</td><td>99.8 %</td><td>1</td><td>—</td></tr>
+<tr><td>log form, trapped reference</td><td>reference</td><td>3,574</td><td>16,916</td><td>62.2 %</td><td>1</td><td>—</td></tr>
+<tr><td>log form, reference in the principal body</td><td>reference</td><td>3,951</td><td>20,165</td><td>62.2 %</td><td>1</td><td>—</td></tr>
+<tr><td>log form from <span class="nb-math">c = 0.3</span> (= lift)</td><td>reference</td><td>3,857</td><td>23,448</td><td>98.6 %</td><td>1</td><td>—</td></tr>
+<tr><td>index rule: hash of the sheet</td><td>profile</td><td>1,412</td><td>113,726</td><td>58.3 %</td><td>1</td><td>—</td></tr>
+<tr><td>twist: hash of the sheet</td><td>profile</td><td>3,741</td><td>none defined</td><td>99.92 %</td><td>1</td><td>—</td></tr>
+<tr><td>twist: value noise</td><td>profile</td><td>3,687</td><td>none defined</td><td>99.8 %</td><td>1</td><td>—</td></tr>
+<tr><td>twist: sine, <span class="nb-math">K = 1</span></td><td>profile</td><td>3,554</td><td>none defined</td><td>94.4 %</td><td>1</td><td>—</td></tr>
+<tr><td>twist: sine, <span class="nb-math">K = 4</span></td><td>profile</td><td>719</td><td>none defined</td><td>82.3 %</td><td>1</td><td>—</td></tr>
+<tr><td>index rule: hash of pixel and level ²</td><td>profile</td><td>0</td><td>932,919</td><td>99.8 %</td><td>1</td><td>—</td></tr>
+<tr><td>twist: sine, <span class="nb-math">K = 274{,}943</span> ²</td><td>profile</td><td>0</td><td>none defined</td><td>99.9 %</td><td>1</td><td>—</td></tr>
+<tr><td>twist: uniform phases ²</td><td>profile</td><td>0</td><td>none defined</td><td>99.9 %</td><td>1</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<pre class="nb-stream">
+³ side codes up to level 40, a lower bound: counted by continuation the principal rule has 146,951 where side codes gave 113,668.
+² static: 1,434, 3,708 and 0 eligible edges.</pre>
+
+<details class="nb-code">
+<summary>Code · 53 lines <span class="nb-hint">Table C: the other scenes and the complex exponents. Table D: cost and precision.</span></summary>
+<pre><code class="language-python"># Table C: the other scenes and the complex exponents. Table D: cost and precision.
+E5B = {r["variant"]: r for r in E5["scenes"]["B"]["rows"]}
+rows_c = []
+for scene, what in (("B", "B: zoom beside the upper antenna, 300 levels"), ("C", "C: $z^\\varphi + c$, four sheets unrolled")):
+    for rule, name in (("principal", "principal"), ("z-lift exact", "lift, exact index"), ("c-anchored", "c-anchored")):
+        r = MET[(scene, rule)]
+        rows_c.append([what, name, n0(r["cut_edges"]), pc(r["escaped_share"]), n0(r["seam_edges_exterior"]) if "seam_edges_exterior" in r else gap("C", "%s %s" % (scene, name), "seam edges")])
+    if scene == "B":
+        for var, name in (("deepest pixel, c = -0.3996+0.8504i: z form", "z form from the deepest non-escaping pixel"), ("window centre, c = -0.15+1.10i: z form", "z form from the window centre (escapes)")):
+            r = E5B[var]
+            rows_c.append([what, name, n0(r["cut_edges"]), pc(r["escaped_share"]), n0(r["seam_edges"]) + " in use"])
+    else:
+        r = MET[("C", "z-lift float64, unmasked")]
+        rows_c.append([what, "lift in float64, no mask (%s pixels beyond the horizon)" % n0(r["unresolved_pixels"]), n0(r["cut_edges"]), pc(r["escaped_share"]), gap("C", "C lift float64", "seam edges")])
+for key, what in (("2+0.3i", "$p = 2 + 0.3i$, c-plane of width 4"), ("2+i", "$p = 2 + i$, c-plane of width 4")):
+    r = E7["complex"][key]
+    rows_c.append([what, "principal", n0(r["cut_edges"]["principal"]), pc(r["escaping_share"]["principal"]), gap("C", key + " principal", "seam edges")])
+    rows_c.append([what, "c-anchored", n0(r["cut_edges"]["c_anchored"]), pc(r["escaping_share"]["c_anchored"]), gap("C", key + " c-anchored", "seam edges")])
+    rows_c.append([what, "lift (count from $\\lvert w\\rvert$; with the kernel's count %s)" % n0(r["cut_edges"]["lift_kernel_mu"]), n0(r["cut_edges"]["lift_mu_modulus"]),
+                   pc(r["escaping_share"]["lift"]) + ", stuck at $z = c$: " + pc(r["lift_classes_body_radial_stuck_other"][2]), gap("C", key + " lift", "seam edges")])
+print("Table C. Scenes B and C, and two complex exponents.")
+_ = table(["Scene", "Rule", "Cut edges of $\\mu$", "Escaping", "Seam edges (side codes, exterior)"], rows_c)
+
+T3, T5, T7, T9 = E3["seconds_1200px_200_levels"], E5["checks"]["seconds_1200px_200_levels"], E7["seconds_1200px_200_levels"], E9["fields"]["seconds_1200"]
+seg = E5["one_reference"]["segment"]
+rows_d = [["principal rule, float64", "%.2f" % T3["principal"], "1", "none: its angle stays in $(-\\pi, \\pi]$"],
+          ["lift, float64", "%.2f" % T3["z-lift float64"], "1", "wrong %d (5/2) and %d ($\\varphi$) levels after the orbit leaves the band; every wrong pixel flagged (%d and %d flagged, %d wrong and unflagged)"
+           % (E3["horizon"][0]["horizon_minus_winding_min_median_max"][1], E3["horizon"][1]["horizon_minus_winding_min_median_max"][1], E3["horizon"][0]["flagged"], E3["horizon"][1]["flagged"],
+              E3["horizon"][0]["wrong_and_unflagged"] + E3["horizon"][1]["wrong_and_unflagged"])],
+          ["lift, exact index (5/2)", "%.2f" % T3["z-lift exact (5/2)"], "1", "none; the limbs grow with the depth"],
+          ["lift, fixed point ($\\varphi$)", "%.2f" % T3["z-lift fixed (phi)"], "1", "none"],
+          ["c-anchored, float64", "%.2f" % T3["c-anchored"], "1", "none: its angle stays within $\\pi$ of $\\operatorname{Im}\\gamma$"],
+          ["`sl.lift_fields` (all rules, derivative, colour fields)", "%.2f" % T9["lift_fields"], "1", "none (exact or fixed index)"],
+          ["z form of a reference, float64 differences", "%.2f" % T5["z form, float64 deltas"], "1 and a reference orbit (%.2f s)" % T5["one reference orbit, mpmath, 200 levels"], "none"],
+          ["log form of a reference, exact index", "%.2f" % T5["log form, exact sheet index"], "1 and a reference orbit", "none"],
+          ["tetration on the cover (`sl.exp_escape`)", "%.2f" % T7["exp_escape"], "1", "none: %d of %s pixels flagged" % (E7["precision"]["flagged"], n0(E7["precision"]["pixels"]))],
+          ["a branch propagated over the grid", gap("D", "propagated branch", "seconds for 1200² px") + " (sequential: %.1f to %.1f s for 600 × 785 px, 28 levels)"
+           % (min(r["seconds"] for r in trees), max(r["seconds"] for r in trees)), "%.1f to %.1f" % (min(r["evaluations_per_pixel"] for r in trees), max(r["evaluations_per_pixel"] for r in trees)),
+           "decides %d to %d levels on a winding orbit, then the pointwise rule" % (min(r["least_trusted_levels"] for r in trees), max(r["least_trusted_levels"] for r in trees))],
+          ["continuation along the segment from a reference", gap("D", "segment continuation", "seconds for 1200² px") + " (%.0f s for %d × %d px)" % (seg["seconds"], seg["grid"][1], seg["grid"][0]),
+           "%s (median %d, largest %s)" % (n0(seg["evaluations_per_pixel"]), seg["evaluations_median"], n0(seg["evaluations_max"])), "%d of %s segments unresolved" % (seg["unresolved_pixels"], n0(seg["grid"][0] * seg["grid"][1]))]]
+print("Table D. Cost (seconds for 1200 x 1200 px at 200 levels, twelve threads) and precision.")
+_ = table(["Method", "Seconds", "Orbit evaluations per pixel", "Float64 horizon"], rows_d)
+sd = E3["float64_safe_depth"]
+print("Blind float64 depth of the lift on the principal sheet: " + ", ".join("%s: %d" % (k, sd[k]) for k in ("2", "7/3", "2.5", "3", "3.7", "phi", "plastic")) + " levels.")
+print("The pipeline: %.1f million samples per second (1920 x 1200 px with 8 samples in %.1f s)." % (E9["pipeline"]["full_size"]["million_samples_per_second"], E9["pipeline"]["full_size"]["seconds"]))
+bs = E8["branch_sets"]
+print("Where the rules can differ at all (5/2): M_all, on which no branch sequence escapes, has its boundary at radius %.3f to %.3f; M_some, on which some sequence stays, reaches %.2f; the lift has no seam beyond %.4f."
+      % (E8["M_all_boundary"]["min"], E8["M_all_boundary"]["max"], bs["M_some_largest_radius"], E3["seam_reach"]["bound_abs_c"]))
+print("   non-escaping share of a window of width %.1f: " % bs["window"]["width"] + ", ".join("%s %s" % (r["rule"], pc(r["non_escaping"])) for r in bs["rules"])
+      + "; M_all %s, M_some %s; each rule contains M_all (%s) and lies in M_some (%s)."
+      % (pc(bs["M_all_share"]), pc(bs["M_some_share"]), ", ".join("%d of %d" % (r["M_all_inside"], r["M_all"]) for r in bs["rules"]), ", ".join("%d of %d" % (r["inside_M_some"], r["pixels"]) for r in bs["rules"])))
+F1["table_C"], F1["table_D"] = rows_c, rows_d
+</code></pre>
+</details>
+<pre class="nb-stream">
+Table C. Scenes B and C, and two complex exponents.</pre>
+
+<div class="nb-output nb-md">
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Scene</th><th>Rule</th><th>Cut edges of <span class="nb-math">\mu</span></th><th>Escaping</th><th>Seam edges (side codes, exterior)</th></tr>
+</thead>
+<tbody>
+<tr><td>B: zoom beside the upper antenna, 300 levels</td><td>principal</td><td>1,753</td><td>96.8 %</td><td>103,948</td></tr>
+<tr><td>B: zoom beside the upper antenna, 300 levels</td><td>lift, exact index</td><td>307</td><td>100.0 %</td><td>827</td></tr>
+<tr><td>B: zoom beside the upper antenna, 300 levels</td><td>c-anchored</td><td>200</td><td>90.8 %</td><td>129,495</td></tr>
+<tr><td>B: zoom beside the upper antenna, 300 levels</td><td>z form from the deepest non-escaping pixel</td><td>283</td><td>90.7 %</td><td>87,190 in use</td></tr>
+<tr><td>B: zoom beside the upper antenna, 300 levels</td><td>z form from the window centre (escapes)</td><td>538</td><td>100.0 %</td><td>92,939 in use</td></tr>
+<tr><td>C: <span class="nb-math">z^\varphi + c</span>, four sheets unrolled</td><td>principal</td><td>9,552</td><td>61.8 %</td><td>—</td></tr>
+<tr><td>C: <span class="nb-math">z^\varphi + c</span>, four sheets unrolled</td><td>lift, exact index</td><td>1,893</td><td>55.8 %</td><td>—</td></tr>
+<tr><td>C: <span class="nb-math">z^\varphi + c</span>, four sheets unrolled</td><td>c-anchored</td><td>1,480</td><td>53.3 %</td><td>—</td></tr>
+<tr><td>C: <span class="nb-math">z^\varphi + c</span>, four sheets unrolled</td><td>lift in float64, no mask (732,719 pixels beyond the horizon)</td><td>6,726</td><td>65.5 %</td><td>—</td></tr>
+<tr><td><span class="nb-math">p = 2 + 0.3i</span>, c-plane of width 4</td><td>principal</td><td>4,992</td><td>84.0 %</td><td>—</td></tr>
+<tr><td><span class="nb-math">p = 2 + 0.3i</span>, c-plane of width 4</td><td>c-anchored</td><td>2,692</td><td>81.2 %</td><td>—</td></tr>
+<tr><td><span class="nb-math">p = 2 + 0.3i</span>, c-plane of width 4</td><td>lift (count from <span class="nb-math">\lvert w\rvert</span>; with the kernel's count 895)</td><td>207</td><td>51.9 %, stuck at <span class="nb-math">z = c</span>: 39.1 %</td><td>—</td></tr>
+<tr><td><span class="nb-math">p = 2 + i</span>, c-plane of width 4</td><td>principal</td><td>6,678</td><td>60.7 %</td><td>—</td></tr>
+<tr><td><span class="nb-math">p = 2 + i</span>, c-plane of width 4</td><td>c-anchored</td><td>4,348</td><td>60.4 %</td><td>—</td></tr>
+<tr><td><span class="nb-math">p = 2 + i</span>, c-plane of width 4</td><td>lift (count from <span class="nb-math">\lvert w\rvert</span>; with the kernel's count 599)</td><td>85</td><td>27.3 %, stuck at <span class="nb-math">z = c</span>: 43.0 %</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<pre class="nb-stream">
+Table D. Cost (seconds for 1200 x 1200 px at 200 levels, twelve threads) and precision.</pre>
+
+<div class="nb-output nb-md">
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Method</th><th>Seconds</th><th>Orbit evaluations per pixel</th><th>Float64 horizon</th></tr>
+</thead>
+<tbody>
+<tr><td>principal rule, float64</td><td>0.49</td><td>1</td><td>none: its angle stays in <span class="nb-math">(-\pi, \pi]</span></td></tr>
+<tr><td>lift, float64</td><td>0.30</td><td>1</td><td>wrong 33 (5/2) and 60 (<span class="nb-math">\varphi</span>) levels after the orbit leaves the band; every wrong pixel flagged (40 and 309 flagged, 0 wrong and unflagged)</td></tr>
+<tr><td>lift, exact index (5/2)</td><td>0.43</td><td>1</td><td>none; the limbs grow with the depth</td></tr>
+<tr><td>lift, fixed point (<span class="nb-math">\varphi</span>)</td><td>0.46</td><td>1</td><td>none</td></tr>
+<tr><td>c-anchored, float64</td><td>0.40</td><td>1</td><td>none: its angle stays within <span class="nb-math">\pi</span> of <span class="nb-math">\operatorname{Im}\gamma</span></td></tr>
+<tr><td><code>sl.lift_fields</code> (all rules, derivative, colour fields)</td><td>0.48</td><td>1</td><td>none (exact or fixed index)</td></tr>
+<tr><td>z form of a reference, float64 differences</td><td>0.48</td><td>1 and a reference orbit (0.05 s)</td><td>none</td></tr>
+<tr><td>log form of a reference, exact index</td><td>0.51</td><td>1 and a reference orbit</td><td>none</td></tr>
+<tr><td>tetration on the cover (<code>sl.exp_escape</code>)</td><td>0.67</td><td>1</td><td>none: 0 of 1,180,800 pixels flagged</td></tr>
+<tr><td>a branch propagated over the grid</td><td>— (sequential: 3.6 to 6.1 s for 600 × 785 px, 28 levels)</td><td>5.4 to 8.8</td><td>decides 24 to 26 levels on a winding orbit, then the pointwise rule</td></tr>
+<tr><td>continuation along the segment from a reference</td><td>— (21 s for 200 × 262 px)</td><td>1,281 (median 305, largest 32,802)</td><td>617 of 52,400 segments unresolved</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<pre class="nb-stream">
+Blind float64 depth of the lift on the principal sheet: 2: 37, 7/3: 31, 2.5: 28, 3: 24, 3.7: 20, phi: 53, plastic: 90 levels.
+The pipeline: 2.8 million samples per second (1920 x 1200 px with 8 samples in 6.5 s).
+Where the rules can differ at all (5/2): M_all, on which no branch sequence escapes, has its boundary at radius 0.328 to 0.388; M_some, on which some sequence stays, reaches 1.49; the lift has no seam beyond 1.5874.
+   non-escaping share of a window of width 3.6: lift 6.0 %, principal 14.6 %, c-anchored 14.8 %; M_all 3.5 %, M_some 30.9 %; each rule contains M_all (788 of 788, 788 of 788, 788 of 788) and lies in M_some (1360 of 1360, 3285 of 3285, 3332 of 3332).</pre>
+
+<details class="nb-code">
+<summary>Code · 94 lines <span class="nb-hint">Two figures from the numbers of tables A and B.</span></summary>
+<pre><code class="language-python"># Two figures from the numbers of tables A and B.
+INK, INK2, GRID, SURFACE = "#191919", "#666666", "#e6e6e6", "#ffffff"
+FAMILY = {"pointwise": ("#257de0", "o", "a pointwise rule"), "propagated": ("#f47230", "s", "propagated over the grid (E4)"), "reference": ("#00b894", "^", "anchored to a reference orbit (E5)")}
+pts = [r for r in ROWS_B if r["kind"] in FAMILY and not r["note"].startswith(" (=")]
+pts.append({"rule": "index rule: hash of the sheet", "kind": "pointwise", "cut_edges": PW[TW_NAMES[0][0]]["cut_edges"], "seam_edges_in_use": PW[TW_NAMES[0][0]]["seam_edges"],
+            "escaping": PW[TW_NAMES[0][0]]["escaped_share"]})
+pts = [r for r in pts if not (r["kind"] == "profile")]
+fig, ax = plt.subplots(figsize=(9.8, 5.4), facecolor=SURFACE)
+ax.set_facecolor(SURFACE)
+for z_, kind in enumerate(("propagated", "reference", "pointwise")):                     # the pointwise rules on top
+    col, mark, label = FAMILY[kind]
+    for full in (True, False):
+        sel = [r for r in pts if r["kind"] == kind and (r["escaping"] &gt; 0.8) == full]
+        ax.plot([r["seam_edges_in_use"] for r in sel], [r["cut_edges"] for r in sel], linestyle="none", marker=mark, markersize=9.5 if full else 8.0,
+                markerfacecolor=col if full else SURFACE, markeredgecolor=SURFACE if full else col, markeredgewidth=1.4 if full else 2.0, zorder=3 + z_)
+LABELS = {"principal": (10, 0, "left", "principal"), "c-anchored": (10, 0, "left", "c-anchored"), "lift (z-anchored)": (0, 13, "center", "lift"),
+          "rays from infinity (rows)": (10, 0, "left", "rays from infinity"), "fast marching, key = own distance estimate": (-4, -16, "left", "fast marching"),
+          "inside-out, breadth first": (-10, 9, "right", "inside-out"), "z form, reference in the principal body": (-11, -3, "right", "z form, bounded reference")}
+for r in pts:
+    if r["rule"] in LABELS:
+        dx, dy, ha, text = LABELS[r["rule"]]
+        ax.annotate(text, (r["seam_edges_in_use"], r["cut_edges"]), xytext=(dx, dy), textcoords="offset points", ha=ha, va="center", fontsize=9, color=INK, zorder=7)
+ax.set_xscale("log"); ax.set_yscale("log")
+ax.set_xlim(5000, 420000); ax.set_ylim(60, 16000)
+ax.set_xticks([10000, 30000, 100000, 300000]); ax.set_xticklabels(["10,000", "30,000", "100,000", "300,000"])
+ax.set_yticks([100, 300, 1000, 3000, 10000]); ax.set_yticklabels(["100", "300", "1,000", "3,000", "10,000"])
+ax.minorticks_off()
+ax.grid(True, color=GRID, linewidth=0.8, zorder=0)
+for side in ("top", "right"):
+    ax.spines[side].set_visible(False)
+for side in ("left", "bottom"):
+    ax.spines[side].set_color("#c4c4c4")
+ax.tick_params(colors=INK2, length=0, labelsize=9)
+ax.set_xlabel("seam edges in use (where the branch changes sheet)", color=INK2, fontsize=9.5)
+ax.set_ylabel("cut edges (where the escape count is torn)", color=INK2, fontsize=9.5)
+ax.set_title("Seams against tears: %d ways of choosing the branch" % len(pts), loc="left", color=INK, fontsize=12, fontweight="bold", pad=24)
+ax.text(0.0, 1.035, "the test window of $z^{2.5} + c$, 600 × 785 px, 200 levels; one point per rule", transform=ax.transAxes, color=INK2, fontsize=9.5)
+handles = [plt.Line2D([], [], linestyle="none", marker=m, markersize=9, markerfacecolor=c, markeredgecolor=SURFACE, markeredgewidth=1.4, label=l) for c, m, l in FAMILY.values()]
+handles += [plt.Line2D([], [], linestyle="none", marker="o", markersize=9, markerfacecolor=INK2, markeredgecolor=SURFACE, markeredgewidth=1.4, label="filled: more than 80 % of the window escapes"),
+            plt.Line2D([], [], linestyle="none", marker="o", markersize=7.5, markerfacecolor=SURFACE, markeredgecolor=INK2, markeredgewidth=2.0, label="hollow: less than 80 % escapes")]
+leg = ax.legend(handles=handles, loc="center left", bbox_to_anchor=(1.03, 0.5), frameon=False, fontsize=9, labelcolor=INK, handletextpad=0.4, borderaxespad=0.0)
+fig.tight_layout()
+sl.save_fig(fig, "F1_seams_against_cuts")
+display(fig)
+plt.close(fig)
+F1["figure_points"] = [{k: r[k] for k in ("rule", "kind", "cut_edges", "seam_edges_in_use", "escaping")} for r in pts]
+
+from matplotlib.colors import LinearSegmentedColormap
+
+RAMP = LinearSegmentedColormap.from_list("blue", ["#f3f8fe", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"])
+COLOURINGS = (("count", "count"), ("relief", "relief"), ("stripes, even", "stripes, even"), ("sheet, even", "sheet, even"), ("trap", "bounded trap"),
+              ("stripes, odd", "stripes, odd"), ("sheet", "sheet"))
+PANELS = (("scene A", PIC_A, (("lift", "lift"), ("principal", "principal"), ("c", "c-anchored"))),
+          ("the test window", PIC_W, (("lift", "lift"), ("principal", "principal"), ("c-anchored", "c-anchored"), ("rays", "rays from\ninfinity"), ("z form", "z form,\nbounded ref."))))
+fig, axes = plt.subplots(1, 2, figsize=(9.6, 4.3), facecolor=SURFACE, gridspec_kw={"width_ratios": [3, 5], "wspace": 0.08})
+top = math.log10(1 + 13000)
+for ax, (title, src, rules) in zip(axes, PANELS):
+    ax.set_facecolor(SURFACE)
+    for iy, (ckey, cname) in enumerate(COLOURINGS):
+        y = len(COLOURINGS) - 1 - iy - (0.0 if iy &lt; 5 else 0.35)            # a gap between the even and the odd group
+        for ix, (rkey, rname) in enumerate(rules):
+            key = "%s | %s" % (ckey, rkey)
+            if key in src:
+                v = src[key]["cut_edges"]
+                f = math.log10(1 + v) / top
+                ax.add_patch(plt.Rectangle((ix + 0.04, y + 0.06), 0.92, 0.88, facecolor=RAMP(f), edgecolor="none"))
+                ax.text(ix + 0.5, y + 0.5, n0(v), ha="center", va="center", fontsize=9.5, color="#ffffff" if f &gt; 0.55 else INK)
+            else:
+                ax.text(ix + 0.5, y + 0.5, "—", ha="center", va="center", fontsize=9.5, color=INK2)
+    ax.set_xlim(0, len(rules)); ax.set_ylim(-0.4, len(COLOURINGS))
+    ax.set_xticks([i + 0.5 for i in range(len(rules))]); ax.set_xticklabels([r[1] for r in rules], fontsize=9, color=INK)
+    ax.xaxis.tick_top(); ax.tick_params(length=0, pad=4)
+    ax.set_yticks([])
+    for side in ("top", "right", "left", "bottom"):
+        ax.spines[side].set_visible(False)
+    ax.text(0.0, len(COLOURINGS) + 1.25, title, fontsize=10, color=INK2)
+for iy, (ckey, cname) in enumerate(COLOURINGS):
+    y = len(COLOURINGS) - 1 - iy - (0.0 if iy &lt; 5 else 0.35)
+    axes[0].text(-0.12, y + 0.5, cname, ha="right", va="center", fontsize=9.5, color=INK)
+axes[0].text(-2.3, 4.5, "even in\nthe angle", ha="left", va="center", fontsize=9, color=INK2)
+axes[0].text(-2.3, 0.65, "odd, or on\nthe cover", ha="left", va="center", fontsize=9, color=INK2)
+fig.suptitle("Which rule a colouring tears: cut edges of the picture", x=0.02, y=1.12, ha="left", fontsize=12, fontweight="bold", color=INK)
+cax = fig.add_axes([0.93, 0.2, 0.012, 0.5])
+grad = np.linspace(0.0, 1.0, 256)[:, None]
+cax.imshow(grad, aspect="auto", cmap=RAMP, origin="lower", extent=(0, 1, 0, top))
+cax.set_xticks([]); cax.yaxis.tick_right()
+cax.set_yticks([math.log10(1 + v) for v in (0, 10, 100, 1000, 10000)]); cax.set_yticklabels(["0", "10", "100", "1,000", "10,000"], fontsize=8.5, color=INK2)
+cax.tick_params(length=0)
+for side in ("top", "right", "left", "bottom"):
+    cax.spines[side].set_visible(False)
+cax.set_title("cut edges", fontsize=8.5, color=INK2, loc="left", pad=6)
+sl.save_fig(fig, "F1_parity")
+display(fig)
+plt.close(fig)
+</code></pre>
+</details>
+<p class="nb-figure"><a href="img/part-3-01.png" title="Open the original image (PNG, 963 × 529, 47 KB)"><img src="img/part-3-01.png" width="963" height="529" loading="lazy" alt="Part 3, figure 1"></a></p>
+
+<p class="nb-figure"><a href="img/part-3-02.png" title="Open the original image (PNG, 1056 × 454, 54 KB)"><img src="img/part-3-02.png" width="1056" height="454" loading="lazy" alt="Part 3, figure 2"></a></p>
+
+<p>Reading the tables and the two figures.</p>
+<ul>
+<li>
+<p><strong>No rule is free of seams, and none is low on both counts.</strong> On the test window the seam edges in use run from 7,710 (fast marching) to 150,214 (rays from infinity), and the cut edges of <span class="nb-math">\mu</span> from 87 (c-anchored) to 10,401 (hybrid). The first figure has no point in its lower left corner. The rule nearest to that corner, fast marching by its own distance estimate (7,710 and 925), gets there by putting each pixel on the branch on which it escapes soonest: 99.97 % of the window escapes and the decorations are gone (E4).</p>
+</li>
+<li>
+<p><strong>The two counts rank the pointwise rules in opposite order.</strong> Scene A, for c-anchored / principal / lift: cut edges 17 / 159 / 813, seam edges by side codes 101,801 / 56,363 / 6,277. The lift has few seams and nearly each one tears the count (807 of 928 resolved seam edges, median jump 1.87). The other two rules have many seams and the count hides nearly all of them (159 of 34,570 and 17 of 79,684, median jump below 0.01).</p>
+</li>
+<li>
+<p><strong>Which seams show is a matter of the colouring's parity</strong> (second figure). There are three cases.</p>
+<ol>
+<li>A colouring that is even in the angle of <span class="nb-math">z</span> (the count, relief, even stripes, the even sheet colouring, a symmetric bounded trap) hides the cuts of the principal rule, because that cut is a mirror: 168, 168, 6, 0 and 0 cut edges on scene A. The seams of the lift and of a continued branch tear the modulus, and the count and the relief show them (729 and 734 for the lift).</li>
+<li>A colouring that is odd in the angle, or lives on the cover (odd stripes, the sheet colouring), shows every cut of every rule. Under it the lift is the cleanest picture: 102 cut edges on scene A against 8,683 and 7,478, and all 102 lie on the negative real axis.</li>
+<li>The c-anchored rule and the z form are clean under the count (15 and 275) and under a bounded trap, and under nothing else. Stripes and the sheet colouring, even or odd, show their seams (6,638 and 3,723 under even stripes).</li>
+</ol>
+<p>Compare rules within one row of the second figure only: the edges that are eligible differ from colouring to colouring.</p>
+</li>
+<li>
+<p><strong>The rules draw different sets.</strong> Of the test window 54.5 % escapes under the principal rule, 55.3 % under the c-anchored rule, 98.6 % under the lift, 99.8 % along rays from infinity and 86.2 % from inside out. The rules can differ only where some sequence of branches escapes and some does not: for 5/2 between the boundary of <span class="nb-math">M_{\text{all}}</span>, at a radius of 0.328 to 0.388, and <span class="nb-math">\lvert c\rvert = 1.49</span>.</p>
+</li>
+<li>
+<p><strong>A reference form is a pointwise rule with an anchor.</strong> From a real positive reference the z form is the principal rule and the log form is the lift (the two rows marked "="). A bounded reference gives a picture of the principal type with fewer cut edges (173 and 278 against 607; in the zoom of scene B 283 against 1,753). An escaping reference gives a picture of its own, another one for every reference.</p>
+</li>
+<li>
+<p><strong>Profiles repair nothing.</strong> A twist by a hash, by value noise or by a weak sine leaves the lift's cut edges where they were (3,741, 3,687 and 3,554 against 3,857). A stronger sine has fewer (719) and draws another set (82.3 % escaping). At the strength of the shader hash the picture is static, and its zero is not a score.</p>
+</li>
+<li>
+<p><strong>Cost does not separate the rules.</strong> Every pointwise rule and every reference form takes one orbit evaluation per pixel and under a second for 1200 × 1200 px at 200 levels. The exact sheet index costs nothing that can be measured: 0.43 s against 0.49 s for the principal rule in float64. A propagated branch takes 5.4 to 8.8 evaluations per pixel and is sequential. Honest continuation along the segment from a reference takes 1,281.</p>
+</li>
+<li>
+<p><strong>Scenes B and C, complex exponents.</strong> Scene B is empty under the lift (100.0 % escapes): the decorations of that zoom belong to branches of the principal type. Scene C in float64 without the mask has 6,726 cut edges where the exact index has 1,893: beyond the horizon float64 does not blur the picture, it draws another one. For a complex exponent the lift is not a usable picture: 39.1 % and 43.0 % of the window sit at <span class="nb-math">z = c</span> for ever.</p>
+</li>
+</ul>
+<h2 id="34-the-algorithm"><a class="header" href="#34-the-algorithm">3.4 The algorithm</a></h2>
+<p><strong>State.</strong> A point of the orbit is kept as <span class="nb-math">w_n = \log z_n = \rho_n + 2\pi i\,(k_n + t_n)</span>:</p>
+<ul>
+<li><span class="nb-math">\rho_n = \ln\lvert z_n\rvert</span>, a float;</li>
+<li><span class="nb-math">k_n</span>, the sheet index, an integer of any size;</li>
+<li><span class="nb-math">t_n \in (-\tfrac12, \tfrac12]</span>, a float.</li>
+</ul>
+<p>The unwrapped angle <span class="nb-math">\Theta_n = 2\pi(k_n + t_n)</span> is never formed as one float. It grows like <span class="nb-math">p^n</span>, and float64 loses its fractional part 33 levels (for 5/2) after the orbit has left the band <span class="nb-math">\lvert\Theta\rvert \le \pi/(p-1)</span> (E3).</p>
+<p><strong>Parameter.</strong> <span class="nb-math">\gamma = \log c</span> on a sheet <span class="nb-math">k_0</span>, with <span class="nb-math">\operatorname{Log}c = \operatorname{Re}\gamma + 2\pi i\,t_0</span>. The orbit starts at <span class="nb-math">w_1 = \gamma</span>.</p>
+<p><strong>One step</strong> of <span class="nb-math">z \mapsto z^p + c</span> for <span class="nb-math">p = a/b</span>, with <span class="nb-math">\sigma = \pm1</span> the sign of <span class="nb-math">k_n</span>:</p>
+<ol>
+<li><em>The power, on the cover.</em> Divide in integers: <span class="nb-math">a\,\lvert k_n\rvert = q\,b + r</span>. The angle of <span class="nb-math">z_n^p</span> in turns is <span class="nb-math">\sigma\,(q + r/b) + p\,t_n</span>. Call <span class="nb-math">\vartheta = \sigma\,r/b + p\,t_n</span> the part of it that is not a whole number.</li>
+<li><em>The addition.</em> <span class="nb-math">X = c/z_n^p = e^{d}</span> with <span class="nb-math">d = (\operatorname{Re}\gamma - p\,\rho_n) + 2\pi i\operatorname{wrap}(t_0 - \vartheta)</span>. The whole number <span class="nb-math">q</span> has dropped out, which is why it may be as large as it likes. Then <span class="nb-math">\ell = \operatorname{Log}(1 + X)</span>, the one principal logarithm of the step (for <span class="nb-math">\operatorname{Re}d &gt; 36</span> take <span class="nb-math">\ell = d</span>, for <span class="nb-math">\operatorname{Re}d &lt; -36</span> take <span class="nb-math">\ell = X</span>).</li>
+<li><em>The new state.</em> <span class="nb-math">\rho_{n+1} = p\,\rho_n + \operatorname{Re}\ell</span>. With <span class="nb-math">s = \vartheta + \operatorname{Im}\ell/2\pi</span> and <span class="nb-math">m = \operatorname{round}(s)</span>: <span class="nb-math">t_{n+1} = s - m</span> and <span class="nb-math">k_{n+1} = \sigma\,q + m</span>.</li>
+<li><em>The rule.</em> The lift keeps <span class="nb-math">k_{n+1}</span>. The principal rule sets <span class="nb-math">k_{n+1} = 0</span>. The c-anchored rule sets <span class="nb-math">k_{n+1} = k_0 + \operatorname{round}(t_0 - t_{n+1})</span>, the sheet nearest <span class="nb-math">\gamma</span>. A stored branch (E4, E5) adds its itinerary, one small integer per level.</li>
+</ol>
+<p>For an irrational real <span class="nb-math">p</span>, step 1 is a fixed-point product of <span class="nb-math">k_n</span> with a multi-limb constant. For a complex <span class="nb-math">p</span> the power is <span class="nb-math">u = p\,w_n</span> in full, <span class="nb-math">\operatorname{Re}u = \operatorname{Re}p\,\rho_n - \operatorname{Im}p\,\Theta_n</span>, so the index enters the modulus as well.</p>
+<p><strong>Escape</strong> when <span class="nb-math">\rho_n &gt; 46</span>, which is <span class="nb-math">\lvert z_n\rvert &gt; 10^{20}</span>.</p>
+<p><strong>Fields</strong>, all from the same pass:</p>
+<ul>
+<li>the generalised Böttcher coordinate <span class="nb-math">B = w_n/p^{\,n-1}</span>. Its real part is the potential, and the smooth count is that potential: <span class="nb-math">\mu = 1 - \ln(\operatorname{Re}B/46)/\ln p</span>;</li>
+<li>the derivative <span class="nb-math">W'_{n+1} = (p\,W'_n + X_n)/(1 + X_n)</span>, <span class="nb-math">W'_1 = 1</span>, and with it the distance estimate <span class="nb-math">\operatorname{Re}B/\lvert B'\rvert</span> in the <span class="nb-math">\gamma</span>-plane;</li>
+<li>the angle <span class="nb-math">t</span> and the sheet index at the last two levels. A texture <span class="nb-math">g</span> of the angle is drawn as <span class="nb-math">(1 - \beta)\,g(\Theta_n) + \beta\,g(\Theta_{n-1})</span> with <span class="nb-math">\beta = n - \mu</span>, which makes it continuous across the edges of the escape bands (E9).</li>
+</ul>
+<p><strong>Tetration and the exponential.</strong> <span class="nb-math">w_1 = \gamma</span> and <span class="nb-math">w_{n+1} = \gamma\,e^{w_n}</span>, in float64. The orbit has escaped when <span class="nb-math">\operatorname{Re}w_n &gt; 46</span>; it has been captured when <span class="nb-math">\operatorname{Re}w_n &lt; -46</span> (then <span class="nb-math">z_{n+1} = 1 = z_0</span>); otherwise a cycle is looked for. The strip of <span class="nb-math">\gamma</span> is the branch. With <span class="nb-math">\kappa = \log\gamma</span> the same picture is the parameter plane of <span class="nb-math">e^v + \kappa</span>.</p>
+<p><strong>The circle map</strong> <span class="nb-math">z \mapsto z + \Omega - (K/2\pi)\sin 2\pi z</span> over a complex <span class="nb-math">\Omega</span> is kept for the gallery. Like the exponential it commutes with the shift by one sheet, so the integer part of <span class="nb-math">\operatorname{Re}z</span> is only counted and no index is needed.</p>
+<p>The kernels are <code>sl.lift_fields</code> (every rule and every field of the power map), <code>sl.exp_escape</code> and <code>sl.circle_escape</code>. The cell below restates the first two in plain Python, where integers are exact, and runs the restatement against the kernels on random points. It checks that the statement above is the algorithm that produced the results; it is not a new measurement.</p>
+<details class="nb-code">
+<summary>Code · 108 lines <span class="nb-hint">The algorithm in plain Python: a restatement for a reader who wants to port it, checked …</span></summary>
+<pre><code class="language-python"># The algorithm in plain Python: a restatement for a reader who wants to port it, checked against the compiled kernels.
+def lift_pixel(gamma, a, b, rule="lift", max_iter=200):
+    """z -&gt; z^(a/b) + c on the cover, c = exp(gamma). State: ln|z| = rho, arg z = 2 pi (k + t), k an exact integer.
+
+    gamma: log c on any sheet (Log c for a c-plane picture). rule: the sheet on which each power is taken:
+    "lift" (the sheet the orbit is on), "principal" (sheet 0), "c" (the sheet nearest gamma).
+    Returns (n, mu, k, t): the escape level (0: not escaped), the smooth count, the last sheet index and angle.
+    """
+    p = a / b
+    x = gamma.imag / TWO_PI
+    k0 = math.ceil(x - 0.5)                           # gamma lies on sheet k0 ...
+    t0 = x - k0                                       # ... and Log c = gamma.real + 2 pi i t0
+    rho, t = gamma.real, t0                           # w_1 = gamma
+    k = 0 if rule == "principal" else k0
+    for n in range(1, max_iter + 1):
+        if rho &gt; 46.0:                                # |z_n| &gt; 1e20
+            return n, n - math.log(rho / 46.0) / math.log(p), k, t
+        if n == max_iter:
+            break
+        sgn = -1 if k &lt; 0 else 1
+        q, r = divmod(a * abs(k), b)                  # p |k| = q + r / b exactly: the power, on the cover
+        f = sgn * (r / b) + p * t                     # the angle of z^p in turns, less an integer
+        fr = t0 - f
+        d = complex(gamma.real - p * rho, TWO_PI * (fr - math.ceil(fr - 0.5)))      # log X, X = c / z^p
+        if d.real &gt; 36.0:                             # |X| huge: Log(1 + X) = Log X
+            rho_new, turn = gamma.real, d.imag
+        elif d.real &lt; -36.0:                          # |X| tiny: Log(1 + X) = X
+            rho_new, turn = p * rho + math.exp(d.real) * math.cos(d.imag), math.exp(d.real) * math.sin(d.imag)
+        else:
+            ell = cmath.log(1.0 + cmath.exp(d))       # the one principal logarithm of the step
+            rho_new, turn = p * rho + ell.real, ell.imag
+        s = f + turn / TWO_PI
+        m = math.ceil(s - 0.5)
+        rho, t = rho_new, s - m                       # w_(n+1) = p w_n + Log(1 + X)
+        k = sgn * q + m                               # the lift keeps the index ...
+        if rule == "principal":
+            k = 0                                     # ... the principal rule throws it away ...
+        elif rule == "c":
+            k = k0 + math.floor(t0 - t + 0.5)         # ... the c-anchored rule takes the sheet nearest gamma
+    return 0, float("nan"), k, t
+
+
+def tetration_pixel(gamma, max_iter=200):
+    """z -&gt; c^z = exp(gamma z), z_0 = 1, on the cover: w_1 = gamma, w_(n+1) = gamma exp(w_n). No logarithm, no index.
+
+    gamma: log c; its strip, (2k - 1) pi &lt; Im gamma &lt;= (2k + 1) pi, is branch k of c^z and the only choice there is.
+    """
+    g = w = gamma
+    for n in range(1, max_iter):
+        prev = w.real
+        w = g * cmath.exp(w)
+        if w.real &gt; 46.0:
+            return n + 1, (n + 1) - (math.log(w.real / 46.0) / math.log(w.real / prev) if prev &gt; 0.0 else 0.0)
+    return 0, float("nan")
+
+
+rng = np.random.default_rng(20261223)
+check_rows, F1["listing"] = [], []
+worst = {}                                            # per kernel: the point with the largest difference
+t0_ = time.time()
+for a, b in ((5, 2), (7, 3)):
+    for rule in ("lift", "principal", "c"):
+        for sheet in (0, 3):
+            if rule == "principal" and sheet:
+                continue
+            npts = 4000 if sheet == 0 else 1000
+            cs = 2.0 * np.sqrt(rng.random(npts)) * np.exp(TWO_PI * 1j * rng.random(npts))
+            gs = np.log(cs) + TWO_PI * 1j * sheet
+            res = sl.lift_fields(gs[None, :], a / b, 200, rule=rule, backend="exact", exact_p=Fraction(a, b), q_max=0)
+            mine = [lift_pixel(complex(g_), a, b, rule, 200) for g_ in gs]
+            n_k, mu_k, klo, t_k = res["n"][0], res["mu"][0], res["klo"][0], res["t"][0]
+            same_n = sum(1 for i in range(npts) if mine[i][0] == n_k[i])
+            esc = [i for i in range(npts) if mine[i][0] &gt; 0 and mine[i][0] == n_k[i]]
+            dmu, at, iw = max((abs(mine[i][1] - mu_k[i]), mine[i][0], i) for i in esc)
+            if rule != "lift" and dmu &gt; worst.get("power", (0.0,))[0]:
+                worst["power"] = (dmu, "z^(%d/%d) + c, rule %s" % (a, b, rule), complex(gs[iw]), mine[iw][:2], (int(n_k[iw]), float(mu_k[iw])),
+                                  lift_pixel(complex(np.nextafter(gs[iw].real, 10.0), gs[iw].imag), a, b, rule, 200)[:2])
+            same_k = sum(1 for i in range(npts) if (1 if mine[i][2] &gt;= 0 else -1) * (abs(mine[i][2]) % (1 &lt;&lt; 60)) == int(klo[i]))
+            digits = max(len(str(abs(mine[i][2]))) for i in range(npts))
+            check_rows.append(["$z^{%d/%d} + c$" % (a, b), rule, sheet, n0(npts), n0(same_n), n0(npts - len([i for i in range(npts) if n_k[i] &gt; 0])), "%s (level %d)" % (sci(dmu), at), n0(same_k), digits])
+            F1["listing"].append({"p": "%d/%d" % (a, b), "rule": rule, "sheet": sheet, "points": npts, "same_escape_index": same_n, "max_dmu": dmu, "same_sheet_index": same_k, "digits_of_k": digits})
+for strip in (0, 1, -2):
+    npts = 4000
+    cs = (8.0 * rng.random(npts) - 4.0) + 1j * (8.0 * rng.random(npts) - 4.0)
+    gs = np.log(cs) + TWO_PI * 1j * strip
+    res = sl.exp_escape(gs[None, :], 200, full=False)
+    mine = [tetration_pixel(complex(g_), 200) for g_ in gs]
+    n_k, mu_k = res["n"][0], res["mu"][0]
+    same_n = sum(1 for i in range(npts) if mine[i][0] == n_k[i])
+    esc = [i for i in range(npts) if mine[i][0] &gt; 0 and mine[i][0] == n_k[i]]
+    dmu, at, iw = max((abs(mine[i][1] - mu_k[i]), mine[i][0], i) for i in esc)
+    if dmu &gt; worst.get("tetration", (0.0,))[0]:
+        worst["tetration"] = (dmu, "tetration, strip %d" % strip, complex(gs[iw]), mine[iw], (int(n_k[iw]), float(mu_k[iw])),
+                              tetration_pixel(complex(np.nextafter(gs[iw].real, 10.0), gs[iw].imag), 200))
+    check_rows.append(["tetration $c^z$", "(none)", strip, n0(npts), n0(same_n), n0(npts - len([i for i in range(npts) if n_k[i] &gt; 0])), "%s (level %d)" % (sci(dmu), at), "not fed back", ""])
+    F1["listing"].append({"map": "tetration", "strip": strip, "points": npts, "same_escape_index": same_n, "max_dmu": dmu})
+print("the listing against sl.lift_fields and sl.exp_escape on random points, 200 levels (%.0f s of plain Python)" % (time.time() - t0_))
+tot = sum(r["points"] for r in F1["listing"])
+print("%s points; the same escape level on %s; the same sheet index on %s of %s"
+      % (n0(tot), n0(sum(r["same_escape_index"] for r in F1["listing"])), n0(sum(r["same_sheet_index"] for r in F1["listing"] if "same_sheet_index" in r)),
+         n0(sum(r["points"] for r in F1["listing"] if "same_sheet_index" in r))))
+_ = table(["Map", "Rule", "Sheet of $\\gamma$", "Points", "Same escape level", "Not escaped", "Largest $\\lvert\\Delta\\mu\\rvert$ (at escape level)", "Same sheet index (mod $2^{60}$)", "Digits of the largest $k$"], check_rows)
+print("The largest differences sit on orbits that escape late, and such an orbit feels the last bit of its input:")
+for key in ("power", "tetration"):
+    dmu, what, g_, m_, k_, nxt = worst[key]
+    print("   %s, gamma = %r: listing (n, mu) = (%d, %.6f), kernel (%d, %.6f); the listing with Re gamma one unit in the last place higher: (%d, %.6f), a move of %s"
+          % (what, g_, m_[0], m_[1], k_[0], k_[1], nxt[0], nxt[1], ("%.2f" if abs(nxt[1] - m_[1]) &gt;= 0.01 else "%.3f") % abs(nxt[1] - m_[1])))
+F1["listing_worst"] = {key: {"case": w[1], "gamma": w[2], "listing": list(w[3]), "kernel": list(w[4]), "listing_one_ulp_higher": list(w[5])} for key, w in worst.items()}
+</code></pre>
+</details>
+<pre class="nb-stream">
+the listing against sl.lift_fields and sl.exp_escape on random points, 200 levels (1 s of plain Python)
+40,000 points; the same escape level on 39,999; the same sheet index on 28,000 of 28,000</pre>
+
+<div class="nb-output nb-md">
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Map</th><th>Rule</th><th>Sheet of <span class="nb-math">\gamma</span></th><th>Points</th><th>Same escape level</th><th>Not escaped</th><th>Largest <span class="nb-math">\lvert\Delta\mu\rvert</span> (at escape level)</th><th>Same sheet index (mod <span class="nb-math">2^{60}</span>)</th><th>Digits of the largest <span class="nb-math">k</span></th></tr>
+</thead>
+<tbody>
+<tr><td><span class="nb-math">z^{5/2} + c</span></td><td>lift</td><td>0</td><td>4,000</td><td>4,000</td><td>254</td><td><span class="nb-math">4.1\times10^{-13}</span> (level 22)</td><td>4,000</td><td>79</td></tr>
+<tr><td><span class="nb-math">z^{5/2} + c</span></td><td>lift</td><td>3</td><td>1,000</td><td>1,000</td><td>53</td><td><span class="nb-math">3.4\times10^{-12}</span> (level 27)</td><td>1,000</td><td>80</td></tr>
+<tr><td><span class="nb-math">z^{5/2} + c</span></td><td>principal</td><td>0</td><td>4,000</td><td>3,999</td><td>613</td><td><span class="nb-math">4.6\times10^{-2}</span> (level 143)</td><td>4,000</td><td>1</td></tr>
+<tr><td><span class="nb-math">z^{5/2} + c</span></td><td>c</td><td>0</td><td>4,000</td><td>4,000</td><td>593</td><td><span class="nb-math">1.8\times10^{-6}</span> (level 185)</td><td>4,000</td><td>1</td></tr>
+<tr><td><span class="nb-math">z^{5/2} + c</span></td><td>c</td><td>3</td><td>1,000</td><td>1,000</td><td>120</td><td><span class="nb-math">3.5\times10^{-9}</span> (level 51)</td><td>1,000</td><td>1</td></tr>
+<tr><td><span class="nb-math">z^{7/3} + c</span></td><td>lift</td><td>0</td><td>4,000</td><td>4,000</td><td>238</td><td><span class="nb-math">4.1\times10^{-13}</span> (level 39)</td><td>4,000</td><td>74</td></tr>
+<tr><td><span class="nb-math">z^{7/3} + c</span></td><td>lift</td><td>3</td><td>1,000</td><td>1,000</td><td>51</td><td><span class="nb-math">2.5\times10^{-12}</span> (level 29)</td><td>1,000</td><td>74</td></tr>
+<tr><td><span class="nb-math">z^{7/3} + c</span></td><td>principal</td><td>0</td><td>4,000</td><td>4,000</td><td>628</td><td><span class="nb-math">4.5\times10^{-2}</span> (level 94)</td><td>4,000</td><td>1</td></tr>
+<tr><td><span class="nb-math">z^{7/3} + c</span></td><td>c</td><td>0</td><td>4,000</td><td>4,000</td><td>625</td><td><span class="nb-math">7.9\times10^{-8}</span> (level 181)</td><td>4,000</td><td>1</td></tr>
+<tr><td><span class="nb-math">z^{7/3} + c</span></td><td>c</td><td>3</td><td>1,000</td><td>1,000</td><td>172</td><td><span class="nb-math">1.8\times10^{-11}</span> (level 87)</td><td>1,000</td><td>1</td></tr>
+<tr><td>tetration <span class="nb-math">c^z</span></td><td>(none)</td><td>0</td><td>4,000</td><td>4,000</td><td>3,579</td><td><span class="nb-math">4.2\times10^{-1}</span> (level 106)</td><td>not fed back</td><td></td></tr>
+<tr><td>tetration <span class="nb-math">c^z</span></td><td>(none)</td><td>1</td><td>4,000</td><td>4,000</td><td>2,970</td><td><span class="nb-math">4.8\times10^{-7}</span> (level 107)</td><td>not fed back</td><td></td></tr>
+<tr><td>tetration <span class="nb-math">c^z</span></td><td>(none)</td><td>-2</td><td>4,000</td><td>4,000</td><td>2,909</td><td><span class="nb-math">3.4\times10^{-10}</span> (level 28)</td><td>not fed back</td><td></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<pre class="nb-stream">
+The largest differences sit on orbits that escape late, and such an orbit feels the last bit of its input:
+   z^(5/2) + c, rule principal, gamma = (-0.08803926680152903-2.729197409723825j): listing (n, mu) = (143, 142.478134), kernel (143, 142.432447); the listing with Re gamma one unit in the last place higher: (143, 142.954937), a move of 0.48
+   tetration, strip 0, gamma = (0.8818375006515111+3.0263875857871625j): listing (n, mu) = (106, 105.546357), kernel (106, 105.963974); the listing with Re gamma one unit in the last place higher: (106, 105.541418), a move of 0.005</pre>
+
+<p>The listing and the kernels give the same escape level on 39,999 of 40,000 points, and the same sheet index, to its last 60 bits, on 28,000 of 28,000; the largest index has 80 digits.</p>
+<ul>
+<li><strong>The lift agrees to rounding</strong> (<span class="nb-math">\lvert\Delta\mu\rvert</span> at most <span class="nb-math">3.4\times10^{-12}</span>). The index agrees to the last bit although the angle is multiplied by <span class="nb-math">p</span> at every level, because the index is constant on patches of the parameter plane and changes only across a seam (E3).</li>
+<li><strong>The differences are elsewhere and are not a branch effect.</strong> They sit in <span class="nb-math">\mu</span> on orbits of the principal rule, the c-anchored rule and tetration that escape late; the largest ones are at the levels 94 to 143. Such an orbit is sensitive to the last bit of its input: with <span class="nb-math">\operatorname{Re}\gamma</span> one unit in the last place higher, the listing's own <span class="nb-math">\mu</span> moves by 0.48 in the first example and by 0.005 in the second. The listing and the kernel are two programs and do not round every operation alike. This is the ordinary sensitivity of an escape-time picture next to its set.</li>
+</ul>
+<h2 id="35-parameters-and-renderparams"><a class="header" href="#35-parameters-and-renderparams">3.5 Parameters and <code>render(params)</code></a></h2>
+<p>The plan asked for the parameters of the solution: the exponent, the map family, the view, the continuation mode, the twist profile, the sheet offset, the arithmetic backend and the colouring. This is what became of each.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Parameter</th><th>Values</th><th>Default</th><th>Decided in</th><th>In <code>sl.render(params)</code></th></tr>
+</thead>
+<tbody>
+<tr><td>Map family</td><td>the power map <span class="nb-math">z^p + c</span>; tetration <span class="nb-math">c^z</span>, which is also <span class="nb-math">e^v + \kappa</span>; the circle map (gallery only)</td><td>power</td><td>E7, E8</td><td><code>map</code>: <code>power</code>, <code>tetration</code>, <code>circle</code></td></tr>
+<tr><td>Exponent <span class="nb-math">p</span></td><td>a real <span class="nb-math">p &gt; 0</span>, rational or irrational; a complex <span class="nb-math">p</span> with <span class="nb-math">\operatorname{Re}p &gt; 0</span>, for which the principal and the c-anchored rule are the pictures worth drawing</td><td>5/2</td><td>E1, E6, E7</td><td><code>p</code>: a number, <code>"a/b"</code>, <code>"phi"</code>, <code>"plastic"</code>, <code>"sqrt3"</code>, <code>"2+0.3i"</code></td></tr>
+<tr><td>Continuation mode</td><td>pointwise: lift, principal, c-anchored; with a reference: z form, log form; propagated: rays from infinity, inside-out, flood, fast marching</td><td>lift</td><td>E1, E3, E4, E5</td><td><code>rule</code>: <code>lift</code>, <code>principal</code>, <code>c</code>; <code>zform</code> or <code>logform</code> with <code>ref</code>; a propagated branch through the hook <code>fields=</code> (<code>sl.march_branch</code> or <code>sl.march_flood</code>, then <code>sl.refine_branch</code> and <code>sl.lift_fields(itin=…)</code>)</td></tr>
+<tr><td>Twist profile</td><td>none</td><td>none</td><td>E8</td><td>not a parameter. No profile lowered the cut edges without changing the set, and a continuous twist is either constant or not conformal. <code>sl.profile_escape</code> keeps the profiles for study</td></tr>
+<tr><td>Sheet offset</td><td>the sheet <span class="nb-math">k</span> of <span class="nb-math">\gamma</span>. It is the same thing as one rotation of <span class="nb-math">c</span> per level, by <span class="nb-math">\operatorname{fract}(p^nk)</span></td><td>0</td><td>E6</td><td>in the view: <code>{kind: c, sheet: k}</code>, or a view that shows many sheets</td></tr>
+<tr><td>View</td><td>c-plane; unrolled <span class="nb-math">\gamma</span>-plane; sheets side by side; spiral; <span class="nb-math">\lambda = c^{\,p-1}</span> for the c-anchored rule; <span class="nb-math">\kappa = \log\gamma</span> for tetration; <span class="nb-math">\Omega</span> for the circle map</td><td>c-plane</td><td>E6, E7, E9</td><td><code>view.kind</code>: <code>c</code>, <code>gamma</code>, <code>sheets</code>, <code>spiral</code>, <code>lambda</code>, <code>kappa</code>, <code>omega</code></td></tr>
+<tr><td>Arithmetic backend</td><td>exact for a rational <span class="nb-math">\operatorname{Re}p</span>, fixed point for any other real <span class="nb-math">p</span>; float64 for tetration, the circle map and the z form</td><td>follows from <span class="nb-math">p</span></td><td>E3</td><td>not a parameter: <code>sl.exponent(p)</code> picks it</td></tr>
+<tr><td>Colouring</td><td>base: count, stripes (even or odd), phase, sheet (signed or even), trap; shade: none, distance estimate, relief</td><td>count</td><td>E9</td><td><code>colour</code>, a spec of <code>sl.colour_fields</code>; <code>trap</code>; <code>interior</code></td></tr>
+<tr><td>Drawing</td><td>a rank-1 lattice of 5, 8, 13, 21 or 34 samples, the mean in linear light, an R2 dither, PNG</td><td>fixed defaults, not parameters of the theory</td><td>E9</td><td><code>samples</code>, <code>sampler</code>, <code>shift</code>, <code>dither</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Which rule with which colouring.</strong> The rule of three cases of section 3.3, turned into a table of choices.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What is wanted</th><th><code>rule</code></th><th>Colouring</th><th>What the picture shows of the branch</th></tr>
+</thead>
+<tbody>
+<tr><td>The function continued from infinity, with a colouring that uses the angle</td><td><code>lift</code></td><td>any base; an even one (<code>stripes</code>, or <code>sheet</code> with <code>even: True</code>) if the negative real axis is not to show</td><td>the seam trees inside <span class="nb-math">\lvert c\rvert = 2^{1/(p-1)}</span> and nothing outside; under an odd or cover colouring also the seam of level 1 on the negative real axis</td></tr>
+<tr><td>The classic set without visible tears</td><td><code>principal</code></td><td>even: <code>count</code>, <code>relief</code>, even <code>stripes</code>, a symmetric bounded <code>trap</code></td><td>its cuts only next to the set (scene A: 168 cut edges under the count, 6 under even stripes; 8,683 under odd ones)</td></tr>
+<tr><td>One picture without sheets</td><td><code>c</code>, view <code>lambda</code></td><td><code>count</code>, or a bounded <code>trap</code></td><td>nothing under the count (15 cut edges); every seam under any angle colouring</td></tr>
+<tr><td>A zoom on the body without the cut that slices it</td><td><code>zform</code>, with a bounded <code>ref</code> inside the window</td><td><code>count</code>, the only one these rules take</td><td>another set of decorations: those beyond the old cut are not on this branch</td></tr>
+<tr><td>Every sheet at once</td><td><code>lift</code>, view <code>sheets</code> or <code>spiral</code></td><td><code>sheet</code></td><td>each sheet of <span class="nb-math">z</span> at escape in a colour of its own</td></tr>
+<tr><td>Tetration, the exponential</td><td>none</td><td>the period of the cycle inside, the count outside</td><td>nothing: after the strip of <span class="nb-math">\gamma</span> there is no branch to choose</td></tr>
+</tbody>
+</table>
+</div>
+<p>The cell below prints the defaults of <code>sl.render</code>, shows which backend an exponent gets, and renders six parameter sets of the solution.</p>
+<details class="nb-code">
+<summary>Code · 40 lines <span class="nb-hint">The final render(params): its defaults, the backend that an exponent gets, and six …</span></summary>
+<pre><code class="language-python"># The final render(params): its defaults, the backend that an exponent gets, and six parameter sets of the suggested solution.
+print("sl.RENDER_DEFAULTS")
+for k, v in sl.RENDER_DEFAULTS.items():
+    print("   %-10s %r" % (k, v))
+print("sl.COLOUR_DEFAULTS")
+print("   " + ", ".join("%s=%r" % kv for kv in sl.COLOUR_DEFAULTS.items()))
+print("sl.exponent picks the arithmetic:")
+for p in (2, 2.5, "7/3", "phi", "plastic", "sqrt3", 3.7, "2+0.3i"):
+    val, backend, ex = sl.exponent(p)
+    print("   p = %-8r -&gt; %-22s backend %-5s (%s)" % (p, ("%.6f" % val) if not isinstance(val, complex) else ("%.1f%+.1fi" % (val.real, val.imag)), backend,
+                                                    "a/b = %s" % ex if isinstance(ex, Fraction) else ("multi-limb constant" if backend == "fixed" else ex)))
+
+refB = E5B["deepest pixel, c = -0.3996+0.8504i: z form"]["reference"]
+VIEW = {"kind": "c", "center": [-0.25, 0.0], "width": 3.4}
+PRESETS = {
+    "lift_even": ({"p": "5/2", "rule": "lift", "view": VIEW, "colour": {"base": "stripes", "depth": 0.7, "shade": "relief", "height": 4.0}},
+                  "The default. The lift with an even angle colouring: no seam outside |c| = 1.587, the seam trees inside, and no seam on the negative real axis."),
+    "principal_even": ({"p": "5/2", "rule": "principal", "view": VIEW, "colour": {"base": "count", "shade": "relief", "height": 4.0}},
+                       "The classic set. The principal rule with an even colouring: its cuts are mirrors and do not show."),
+    "c_lambda": ({"p": "5/2", "rule": "c", "view": {"kind": "lambda", "center": [-0.4, 0.0], "width": 5.0}, "colour": {"base": "count"}},
+                 "The c-anchored rule in its own parameter lambda = c^(p-1): one sheet, no period; under the count only."),
+    "zform_zoom": ({"p": "5/2", "rule": "zform", "ref": {"gamma": [float(refB[0]), float(refB[1])], "orbit": "principal"}, "max_iter": 300,
+                    "view": {"kind": "c", "center": [-0.15, 1.10], "width": 0.5}, "colour": {"base": "count"}},
+                   "A zoom (scene B) on the branch of a bounded reference inside it: the cut that sliced the decorations is gone, and so are the decorations beyond it."),
+    "phi_spiral": ({"p": "phi", "rule": "lift", "view": {"kind": "spiral", "center": [0.0, 0.0], "width": 2.0, "x0": -0.9, "dx": 1.6, "gamma_a": 0.7},
+                    "colour": {"base": "sheet", "shade": "relief", "height": 3.0}},
+                   "Several sheets at once: the spiral view of z^phi + c with a colouring on the cover; teal: winding orbits whose z converges."),
+    "tetration_kappa": ({"map": "tetration", "view": {"kind": "kappa", "re": [-3.0, -3.0 + TWO_PI], "im": [-math.pi, math.pi]}, "max_iter": 600, "tol": 1e-6},
+                        "Tetration: every branch of c^z in the chart kappa = log log c. Nothing to continue."),
+}
+t0_ = time.time()
+tiles = []
+for name, (prm, note) in PRESETS.items():
+    t1 = time.time()
+    r = sl.render(dict(prm, name="F1_" + name, size=[480, 480], samples=5), cache=False)
+    tiles.append(r["image"])
+    print("%-16s %d x %d px, %d samples, %.1f s" % (name, r["image"].shape[1], r["image"].shape[0], r["info"]["samples"], time.time() - t1))
+print("six parameter sets in %.0f s; top row: lift_even, principal_even, c_lambda; bottom row: zform_zoom, phi_spiral, tetration_kappa" % (time.time() - t0_))
+sl.show_image(np.concatenate([np.concatenate(tiles[3:], axis=1), np.concatenate(tiles[:3], axis=1)], axis=0), "F1_presets")
+F1["presets"] = {name: {"params": prm, "note": note} for name, (prm, note) in PRESETS.items()}
+</code></pre>
+</details>
+<pre class="nb-stream">
+sl.RENDER_DEFAULTS
+   name       'render'
+   map        'power'
+   p          2.5
+   rule       'lift'
+   ref        None
+   trap       None
+   K          1.0
+   crit       1
+   max_iter   200
+   tol        None
+   max_period 64
+   view       {'kind': 'c', 'center': [0.0, 0.0], 'width': 4.0}
+   size       [600, 600]
+   samples    1
+   sampler    'lattice'
+   shift      None
+   seed       0
+   colour     None
+   interior   'class'
+   dither     'r2'
+sl.COLOUR_DEFAULTS
+   base='count', palette='dusk', period=16.0, phase=0.0, mult=1, odd=False, sharp=0.0, depth=0.6, seed=0, even=False, span=0.8, bands=0.2, trap_scale=0.25, trap_span=1.5, shade=None, glow=1.5, dark=0.0, height=1.0, azimuth=135.0, elevation=40.0, ambient=0.25
+sl.exponent picks the arithmetic:
+   p = 2        -&gt; 2.000000               backend exact (a/b = 2)
+   p = 2.5      -&gt; 2.500000               backend exact (a/b = 5/2)
+   p = '7/3'    -&gt; 2.333333               backend exact (a/b = 7/3)
+   p = 'phi'    -&gt; 1.618034               backend fixed (multi-limb constant)
+   p = 'plastic' -&gt; 1.324718               backend fixed (multi-limb constant)
+   p = 'sqrt3'  -&gt; 1.732051               backend fixed (multi-limb constant)
+   p = 3.7      -&gt; 3.700000               backend exact (a/b = 37/10)
+   p = '2+0.3i' -&gt; 2.0+0.3i               backend exact (a/b = 2)
+lift_even        480 x 480 px, 5 samples, 0.6 s
+principal_even   480 x 480 px, 5 samples, 0.7 s
+c_lambda         480 x 480 px, 5 samples, 0.5 s
+zform_zoom       480 x 480 px, 5 samples, 1.1 s
+phi_spiral       480 x 480 px, 5 samples, 1.5 s
+tetration_kappa  480 x 480 px, 5 samples, 1.5 s
+six parameter sets in 6 s; top row: lift_even, principal_even, c_lambda; bottom row: zform_zoom, phi_spiral, tetration_kappa</pre>
+
+<p class="nb-figure"><a href="img/part-3-03.png" title="Open the original image (PNG, 1440 × 960, 1.5 MB)"><img src="img/part-3-03.preview.jpg" width="1440" height="960" loading="lazy" alt="Part 3, figure 3"></a></p>
+
+<p>Six parameter sets, each at 480 px with five samples. They are stored with their notes in <code>results/F1.json</code> under <code>presets</code>.</p>
+<ul>
+<li><strong><code>lift_even</code></strong> (top left). The default: the lift of <span class="nb-math">z^{2.5} + c</span> under even stripes with relief. Far out the stripes run unbroken. The body (black: trapped; brown: winding) ends at straight seams, not at a coast.</li>
+<li><strong><code>principal_even</code></strong> (top middle). The classic set under the count with relief. One cut can be seen where it leaves the set to the upper right, and its mirror image to the lower right; further out the count does not show them.</li>
+<li><strong><code>c_lambda</code></strong> (top right). The c-anchored rule in its own parameter <span class="nb-math">\lambda = c^{1.5}</span>: a single picture, without sheets and without a period.</li>
+<li><strong><code>zform_zoom</code></strong> (bottom left). Scene B on the branch of a reference deep in the set.</li>
+<li><strong><code>phi_spiral</code></strong> (bottom middle). <span class="nb-math">z^{\varphi} + c</span> in the spiral view under the sheet colouring. Teal: winding orbits whose <span class="nb-math">z</span> converges, the Pisot class of E6.</li>
+<li><strong><code>tetration_kappa</code></strong> (bottom right). Tetration in the chart <span class="nb-math">\kappa = \log\log c</span>. Cream: the convergent power tower.</li>
+</ul>
+<h2 id="36-limits-and-open-questions"><a class="header" href="#36-limits-and-open-questions">3.6 Limits and open questions</a></h2>
+<p><strong>What the solution cannot do.</strong></p>
+<ul>
+<li><strong>It does not remove the seams.</strong> The centres are branch points. No order of propagation (E4), no reference (E5) and no profile (E8) is free of seams, and the picture depends on the order and on the reference as it depends on the rule. Rebasing a perturbation must be off: it returns the principal rule.</li>
+<li><strong>The lift draws another set.</strong> Its non-escaping set is bounded by seams, with a cliff in the potential: every edge between a trapped and an escaping pixel is a seam edge (415 of 415 and 2,546 of 2,546). The distance estimate therefore outlines the decorations and not the body. <span class="nb-math">d \le 2\,DE</span> holds with seams counted as boundary; <span class="nb-math">d \ge DE/2</span> does not hold. Scene B is empty under the lift.</li>
+<li><strong>The band of C5 belongs to the pointwise lift.</strong> A continued branch holds bounded orbits outside the band. For a Pisot exponent the angle runs away while <span class="nb-math">z_n</span> converges. For a complex exponent a runaway angle ends in escape or at <span class="nb-math">z = c</span>.</li>
+<li><strong>The frontier of the winding region moves with the depth.</strong> Its escaping share grows from 42.5 % to 50.1 % to 52.0 % at 200, 1,000 and 2,000 levels, creeping towards <span class="nb-math">M_{\text{all}}</span> like a waiting time. It is a resolved fractal, not noise.</li>
+<li><strong>The cuts of the principal rule are hidden, not gone.</strong> An odd colouring shows all of them, out to the escape radius.</li>
+<li><strong>A c-plane picture has the seam of level 1.</strong> Under an odd or cover colouring the negative real axis shows under every rule: its two sides are one sheet of <span class="nb-math">\gamma</span> apart.</li>
+<li><strong>Complex exponents.</strong> The lift is not a usable picture: 39.1 % and 43.0 % of the window is the class "<span class="nb-math">z = c</span> for ever", an escaping arm reaches <span class="nb-math">c = 0</span>, and the sheets run from all escape to all stuck. The c-anchored rule is periodic along <span class="nb-math">2\pi i/(p-1)</span> in the orbit of <span class="nb-math">z/c</span> only, not in the escape index. Seams around a centre are logarithmic spirals. Reference forms and twists take a real exponent.</li>
+<li><strong>Sheets.</strong> The full-depth picture of a rational exponent has no period (it is a limit of periodic ones); an irrational one has none from level 3. A sheet other than 0 keeps the principal body only for a Pisot exponent. "The continued function" on the unrolled plane depends on the path: rows from infinity have the period of the lift, columns the period <span class="nb-math">b</span> near zero. The spiral view holds three to four sheets, the frieze any number.</li>
+<li><strong>Colourings.</strong> An orbit trap must be bounded and a colouring continuous in the orbit, or the picture has steps of its own. The reference forms take the count colouring only. The phase colouring is too fine to be scored.</li>
+<li><strong>Precision and cost.</strong> The sheet index grows by <span class="nb-math">\log_2 p</span> bits per level (5,286 bits at level 4,000 for 5/2), so the exact kernels slow down on pixels that never escape. Continuation over a grid decides its sheets in float64, which is good for 24 to 26 levels on a winding orbit. The literal <span class="nb-math">\delta</span> recursion of perturbation is unusable with the escape radius <span class="nb-math">e^{46}</span>, and float64 differences from an exact reference carry the lift past the horizon only on the reference's own patch.</li>
+</ul>
+<p><strong>What the measurements cannot say.</strong></p>
+<ul>
+<li><strong>The cut metric is a lower bound.</strong> It does not count cuts where the picture is unresolved or whose jump is below 0.25, and through <span class="nb-math">\mu</span> it sees the modulus only. It ranks the rules by what the count shows; the seam edges rank them the other way. Scores under different colourings cannot be compared.</li>
+<li><strong>Missing numbers.</strong> The dashes of section 3.3 are listed by the cell below. The main ones: seam edges by continuation for the c-anchored rule; picture scores under the angle colourings for every propagated branch and reference form but two; seam edges of scene C and of the complex exponents; the time of a propagated branch at 1200 px.</li>
+<li><strong>Supported, not established.</strong> That the centres accumulate on the boundary (measured to level 7). That the lift is the analytic continuation beyond the first seam of a ray (it rests on the lift being analytic off its seams). That the two pictures of the chat are the two charts of E7 (the posted pictures were not compared).</li>
+<li><strong>Not tested.</strong> The noise methods of screenshot 0.2 other than the Roberts sequence: white noise turned into blue noise, rejection sampling in 16 dimensions, the 4-D sequence.</li>
+</ul>
+<p><strong>Open questions</strong>, from the "not done" lists of the entries.</p>
+<ol>
+<li>Does the frontier of the lift's winding region converge to the boundary of <span class="nb-math">M_{\text{all}}</span>? At 2,000 levels it is still 0.024 to 0.037 outside it (E8).</li>
+<li>Is there a continuation step with an exact sheet index, and what does continuation cost beyond 28 levels on winding orbits? (E4)</li>
+<li><span class="nb-math">M_{\text{all}}</span> and <span class="nb-math">M_{\text{some}}</span> for exponents other than 5/2: do they have a description that needs no tree of branches? (E8)</li>
+<li>Are the centres dense in the boundary? (E2)</li>
+<li><span class="nb-math">z \mapsto z^z + c</span>; Julia sets of the exponential family; <code>sin</code> and <code>cos</code> fractals beyond the circle map (E7, E8).</li>
+<li>Twists for a complex exponent, and a reference-anchored rule that works for one (E5, E7).</li>
+<li>A propagated branch at gallery size; stripe-average colouring; error diffusion; a reconstruction filter wider than a pixel (E9).</li>
+<li>The one column without a period in the column march of E6, at <span class="nb-math">\operatorname{Re}\gamma = -0.39</span>.</li>
+</ol>
+<details class="nb-code">
+<summary>Code · 13 lines <span class="nb-hint">What a table needed and no results file holds; two open questions in numbers.</span></summary>
+<pre><code class="language-python"># What a table needed and no results file holds; two open questions in numbers.
+by_col = {}
+for g_ in GAPS:
+    by_col.setdefault((g_["table"], g_["column"]), []).append(g_["row"])
+_ = table(["Table", "Not on disk", "Rows"], [["chat" if t == "chat" else "Table " + t, col, "%d: %s" % (len(rows), "; ".join(rows[:4]) + (" …" if len(rows) &gt; 4 else ""))] for (t, col), rows in by_col.items()])
+fr = one(E8["frontier"]["rows"], symbols="lift")
+over = [r["lift_innermost_escape"][-1] - r["M_all_radius"] for r in E8["rays"]]
+print("The frontier of the lift's winding region (window of width %.2f about c = %.2f): escaping share %s at %s levels; the most it can reach is %s."
+      % (E8["frontier"]["window"]["width"], E8["frontier"]["window"]["center"]["re"], " / ".join(pc(v) for v in fr["escaping"]), " / ".join(n0(v) for v in E8["frontier"]["depths"]), pc(E8["frontier"]["ceiling"])))
+print("   On %d rays its innermost escaping radius at %s levels is %.3f to %.3f above the boundary of M_all." % (len(over), n0(E8["frontier"]["depths"][-1]), min(over), max(over)))
+print("Continuation over a grid trusts float64 for %d to %d levels on a winding orbit (E4); the exact kernels carry %s bits of sheet index at level %s for 5/2 (E8)."
+      % (min(r["least_trusted_levels"] for r in trees), max(r["least_trusted_levels"] for r in trees), n0(E8["hidden_integer"]["bits_of_k_at_level_4000"]), n0(E8["hidden_integer"]["bit_recurrence_levels"] + 1)))
+F1["gaps"] = GAPS
+</code></pre>
+</details>
+<div class="nb-output nb-md">
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Table</th><th>Not on disk</th><th>Rows</th></tr>
+</thead>
+<tbody>
+<tr><td>chat</td><td>any measurement</td><td>1: white into blue noise, 16 dimensions, 4-D Roberts</td></tr>
+<tr><td>Table A</td><td>seam edges in use</td><td>3: c-anchored; index rule: hash of the sheet; index rule: hash of pixel and level</td></tr>
+<tr><td>Table A</td><td>seam edges by side codes</td><td>14: flood in the order of the lift's count; fast marching, key = own count; z form from c = 0.3i (bounded); z form from c = 1.9 + 1.9i (escapes) …</td></tr>
+<tr><td>Table A</td><td>picture cut edges by colouring</td><td>14: flood in the order of the lift's count; fast marching, key = own count; z form from c = 0.3i (bounded); z form from c = 1.9 + 1.9i (escapes) …</td></tr>
+<tr><td>Table B</td><td>picture cut edges by colouring</td><td>27: columns from below; rows, one evaluation (naive); inside-out, breadth first; inside-out, distance estimate first …</td></tr>
+<tr><td>Table C</td><td>seam edges</td><td>10: C principal; C lift, exact index; C c-anchored; C lift float64 …</td></tr>
+<tr><td>Table D</td><td>seconds for 1200² px</td><td>2: propagated branch; segment continuation</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<pre class="nb-stream">
+The frontier of the lift's winding region (window of width 0.36 about c = -0.42): escaping share 42.5 % / 50.1 % / 52.0 % at 200 / 1,000 / 2,000 levels; the most it can reach is 63.4 %.
+   On 8 rays its innermost escaping radius at 2,000 levels is 0.024 to 0.037 above the boundary of M_all.
+Continuation over a grid trusts float64 for 24 to 26 levels on a winding orbit (E4); the exact kernels carry 5,286 bits of sheet index at level 4,000 for 5/2 (E8).</pre>
+
+<h2 id="37-the-theory-in-one-sentence-as-it-stands"><a class="header" href="#37-the-theory-in-one-sentence-as-it-stands">3.7 The theory in one sentence, as it stands</a></h2>
+<p>Part 1 began with this: <em>a branch cut, a hash and a low-discrepancy sequence are three ways of handling the same integer, the sheet index of a point on the universal cover of the punctured plane; <code>Arg</code>, <code>Log</code> and <code>fract</code> discard that integer, <code>floor</code> and the winding number keep it.</em> Nine experiments later the sentence stands, with three clauses added.</p>
+<ul>
+<li><strong>Where the integer does harm.</strong> Only where a map feeds it back through a multiplication by a non-integer. <span class="nb-math">z^p</span> does: <span class="nb-math">p\,k</span> has a fractional part, and that fraction is what a branch cut loses. The exponential and the circle map let the integer be read off and never use it, so tetration has no branch problem and no float64 horizon (E7, E8).</li>
+<li><strong>Three ways of treating it.</strong> A hash throws the sheet index away. A rotation only counts it. The lift of a rational power feeds it back one digit at a time: for 5/2 each level reads one bit of <span class="nb-math">k_n</span> that no earlier level used (E8). That is why the sin-hash, the phase of a smooth function, is not a hash; why the Roberts sequence is the member <span class="nb-math">K = 0</span> of the circle maps; and why the frontier of the lifted set looks like a halftone and is not noise.</li>
+<li><strong>The fractional part put to use.</strong> A sample position inside a pixel and a dither value are the same thing: a number in <span class="nb-math">[0, 1)</span> added before a step function. The integer-add form of the Roberts sequence is the remedy of E3 in its simplest shape, never form the integer part, and its 32-bit constant is the constant of Fibonacci hashing, <code>0x9E3779B9</code> (E9).</li>
+</ul>
+<p>For the question of the chat this means: branch consistency is the wish to choose the integer in the same way for neighbours. It can be granted along a path and not over a region, because the integer is a winding number around the zeros of <span class="nb-math">z_n</span>, and every level has more of them.</p>
+<h2 id="38-hand-on-to-the-gallery"><a class="header" href="#38-hand-on-to-the-gallery">3.8 Hand-on to the gallery</a></h2>
+<p>The last session (F2) renders five pictures. It starts from the six parameter sets of section 3.5 and from the candidates that the entries recorded. The table sorts the candidates by the kinds of picture the plan asks for.</p>
+<details class="nb-code">
+<summary>Code · 22 lines <span class="nb-hint">The candidates that the gallery session inherits, sorted by the kinds of picture the plan …</span></summary>
+<pre><code class="language-python"># The candidates that the gallery session inherits, sorted by the kinds of picture the plan asks for.
+KIND = {"an uncut fractional exponent in the c-plane": ("E9_silk", "E9_trap_rings", "E5_sceneB_body_branch", "E3_lambda_plane", "E4_radial_slits", "E1_sceneB"),
+        "an unrolled or spiral view": ("E9_phi_spiral", "E6_spiral_5_2", "E6_spiral_phi", "E6_frieze_phi", "E9_cliffs", "E3_unrolled_lift", "E2_phase_unrolled"),
+        "tetration or the exponential": ("E7_tetration_spiral", "E7_exp_atlas", "E7_kappa_chart"),
+        "a complex exponent or a twist profile": ("E7_complex_arm", "E8_walk_halo", "E5_exterior_anchor"),
+        "the noise family": ("E8_circle_necklace", "E8_circle_copy", "E8_tongue"),
+        "others": ("E3_seam_tree", "E3_winding_frontier", "E8_frontier_shards", "E4_inside_out", "E4_erased", "E5_sunburst")}
+cands = {c["id"]: c for c in sl.load_candidates()}
+assert sorted(cands) == sorted(i for ids in KIND.values() for i in ids), sorted(set(cands) ^ set(i for ids in KIND.values() for i in ids))
+ready = lambda c: isinstance(c["params"].get("view"), dict)
+_ = table(["F2 asks for", "Candidates (bold: its `params` are a complete input of `sl.render`)"],
+          [[kind, ", ".join(("**`%s`**" if ready(cands[i]) else "`%s`") % i for i in ids)] for kind, ids in KIND.items()])
+print("%d candidates from %d sessions, %d of them complete inputs of sl.render; six parameter sets of this part in results/F1.json (presets)."
+      % (len(cands), len(set(c["session"] for c in cands.values())), sum(1 for c in cands.values() if ready(c))))
+F1["candidates_by_kind"] = {k: list(v) for k, v in KIND.items()}
+F1["solution"] = {"state": "w = rho + 2 pi i (k + t): rho = ln|z| a float, k an exact integer, t a float in (-1/2, 1/2]",
+                  "default_rule": "lift", "alternatives": {"principal": "with a colouring that is even in the angle", "c": "under the count or a bounded trap", "zform": "from a bounded reference, for a zoom"},
+                  "backend": "sl.exponent: exact (rational Re p) or fixed", "tetration": "w -&gt; gamma exp(w): no rule, no backend; the strip of gamma is the branch",
+                  "drawing": E9["defaults"], "not_parameters": ["twist profile", "an order of propagation as a default"]}
+sl.save_result("F1", F1)
+print("wrote results/F1.json: %d claims, %d statements of the chat, %d + %d rules in tables A and B, %d parameter sets, %d cells without a number"
+      % (len(SCORE), len(CHAT), len(ROWS_A), len(ROWS_B), len(PRESETS), len(GAPS)))
+</code></pre>
+</details>
+<div class="nb-output nb-md">
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>F2 asks for</th><th>Candidates (bold: its <code>params</code> are a complete input of <code>sl.render</code>)</th></tr>
+</thead>
+<tbody>
+<tr><td>an uncut fractional exponent in the c-plane</td><td><strong><code>E9_silk</code></strong>, <strong><code>E9_trap_rings</code></strong>, <code>E5_sceneB_body_branch</code>, <code>E3_lambda_plane</code>, <code>E4_radial_slits</code>, <code>E1_sceneB</code></td></tr>
+<tr><td>an unrolled or spiral view</td><td><strong><code>E9_phi_spiral</code></strong>, <code>E6_spiral_5_2</code>, <code>E6_spiral_phi</code>, <code>E6_frieze_phi</code>, <strong><code>E9_cliffs</code></strong>, <code>E3_unrolled_lift</code>, <code>E2_phase_unrolled</code></td></tr>
+<tr><td>tetration or the exponential</td><td><code>E7_tetration_spiral</code>, <code>E7_exp_atlas</code>, <code>E7_kappa_chart</code></td></tr>
+<tr><td>a complex exponent or a twist profile</td><td><code>E7_complex_arm</code>, <code>E8_walk_halo</code>, <code>E5_exterior_anchor</code></td></tr>
+<tr><td>the noise family</td><td><code>E8_circle_necklace</code>, <code>E8_circle_copy</code>, <code>E8_tongue</code></td></tr>
+<tr><td>others</td><td><code>E3_seam_tree</code>, <code>E3_winding_frontier</code>, <code>E8_frontier_shards</code>, <code>E4_inside_out</code>, <code>E4_erased</code>, <code>E5_sunburst</code></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<pre class="nb-stream">
+28 candidates from 9 sessions, 4 of them complete inputs of sl.render; six parameter sets of this part in results/F1.json (presets).
+wrote results/F1.json: 9 claims, 14 statements of the chat, 17 + 32 rules in tables A and B, 6 parameter sets, 71 cells without a number</pre>
+
+<ul>
+<li><strong>Ready and not ready.</strong> The candidates in bold are complete inputs of <code>sl.render</code>. The others were recorded before the pipeline existed and need their <code>params</code> rewritten in its terms: the E5 candidates are <code>rule: zform</code> with their reference, the E6 and E7 ones are the views <code>sheets</code>, <code>spiral</code> and <code>kappa</code>, the circle-map ones are <code>map: circle</code>. The propagated branches (<code>E4_*</code>, <code>E5_sunburst</code>) need the hook <code>fields=</code>.</li>
+<li><strong>Captions.</strong> A caption must name the rule and the parity of the colouring: the two decide which seams a picture shows.</li>
+<li><strong>Rendering.</strong> 3840 × 2400 px with 13 or 21 samples on the lattice, R2 dither, PNG; embedded at half size by a 2 × 2 box in linear light.</li>
+</ul>
+<p>This closes Part 3. Part 4 is the gallery.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../notebook/e9.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../notebook/part-4.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../notebook/e9.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../notebook/part-4.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../theme/notebook-673710d9.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

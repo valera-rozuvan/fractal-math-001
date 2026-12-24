@@ -1,0 +1,2121 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>E9. Rendering: colouring, sampling, dither - Sheet dynamics</title>
+
+
+        <!-- Custom HTML head -->
+        <!-- KaTeX, vendored in src/assets/katex/. theme/notebook.js renders the formulas with it. -->
+        <link rel="stylesheet" href="../assets/katex/katex.min.css">
+        <script defer src="../assets/katex/katex.min.js"></script>
+
+        <meta name="description" content="Escape-time fractals of multivalued maps on the universal cover: the notebook, page by page.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/notebook-2527448a.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-97ab50c4.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-0cb772f8.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Sheet dynamics</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/valera-rozuvan/fractal-math-001" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <!-- Generated by docs/nb2book.py from jupyter-notebook/sheet_dynamics.ipynb. Do not edit. -->
+<h1 id="e9--rendering-colouring-sampling-dither"><a class="header" href="#e9--rendering-colouring-sampling-dither">E9 — Rendering: colouring, sampling, dither</a></h1>
+<p><strong>Question.</strong> How should lifted fractals be drawn? The last word of the chat on this is Calibas's (screenshot 0.1): smoothed escape time for the exponential fractal, orbit traps for the tetration. Screenshot 0.2 is about where samples should go: white noise turned into blue noise, the Roberts sequence that is "hard to beat", floating point against "integer add". Every earlier entry left a note for this one, and E1's is the thread through all of them: the colouring decides how much of the branch damage shows.</p>
+<p><strong>Prediction.</strong> The plan gives this session tasks, not a prediction: colour fields from the lifted coordinate (potential, stripes of the unwrapped angle, sheet index, shading by the distance estimate); R2 jitter against a regular grid against white jitter at equal sample count, by the RMS error against a 16 × 16 reference; no dither against white against R2 or blue-noise dither on a smooth gradient at 8 bits; the integer-add R2 against the float one; a <code>render(params)</code> with compute and colour apart and the raw fields cached. Twelve sharper predictions were written into the session plan before anything was computed. <span class="nb-math">f = n - \mu \in (0, 1]</span> is the position of a pixel inside its escape band, and an LSB is one step of the 8-bit output.</p>
+<p><em>Colour fields.</em></p>
+<ol>
+<li><strong>P1, the fields.</strong> For real <span class="nb-math">p</span>, <span class="nb-math">\mu = 1 - \ln(\operatorname{Re}b/46)/\ln p</span> to rounding: the smooth count is the potential, not a second field. <span class="nb-math">b</span> is continuous across the edge of an escape band (the tail is below <span class="nb-math">10^{-40}</span>); the angle <span class="nb-math">\Theta_n</span> is not. Any texture <span class="nb-math">g</span> of the angle becomes continuous as <span class="nb-math">(1-f)\,g(\Theta_n) + f\,g(\Theta_{n-1})</span>, because the inner neighbour's previous level is this pixel's escape level. Control: for <span class="nb-math">p = 2, 3</span> every colouring built this way has 0 cut edges of the picture on the twelve fields of E1. The new kernel equals <code>lifted_escape</code> field by field, <code>principal_escape</code> on all but about 100 of 360,000 pixels and <code>lifted_escape(anchor="c")</code> on 99.9 %; its derivative <code>db</code> equals a finite difference of <span class="nb-math">b</span> to <span class="nb-math">10^{-6}</span> off the seams.</li>
+<li><strong>P2, mirror law.</strong> For real <span class="nb-math">p</span> and <span class="nb-math">\gamma = \operatorname{Log}c</span>, <span class="nb-math">z_n(\bar c) = \overline{z_n(c)}</span> under every pointwise rule. A colouring that is even in the angle (the count, <span class="nb-math">\cos\Theta</span>, <span class="nb-math">\lvert k\rvert</span>) is continuous across the negative real axis. An odd one (<span class="nb-math">\sin\Theta</span>, binary decomposition, hue), or one on the cover (a hash of the signed sheet index), jumps on all of it, at every radius: the jump of an odd field is twice its value. Far out (<span class="nb-math">\lvert c\rvert \ge 10</span>) the two sides differ by <span class="nb-math">\operatorname{fract}(p^{N-1})</span> turns at the escape level <span class="nb-math">N</span>: ½, ¼, 0.625, the twists of sheet 1 (E6).</li>
+<li><strong>P3, seams on circles.</strong> Under an angle colouring a seam of level <span class="nb-math">m</span> shows wherever <span class="nb-math">m</span> is below the escape level. Jumps counted on <span class="nb-math">\lvert c\rvert = 2, 3, 10</span> (escape levels 6, 6, 5): principal 60, 60, 22 (<span class="nb-math">2 + 6 + 14 + 38</span> and <span class="nb-math">2 + 6 + 14</span>; one more for an odd colouring); lift 0, 0, 0 (one more for an odd one); c-anchored 2 and 6 at the levels 2 and 3 by hand, deeper levels not derived. Under the count: 0 for every rule.</li>
+<li><strong>P4, the reversal.</strong> With <code>sl.picture_cut_metric</code> (a step of 8/255 in some channel that persists at double resolution in a resolved region), scene A: the count colouring gives the order of E3 (c-anchored &lt; principal &lt; lift, near 17 / 159 / 813); every angle colouring (stripes, phase, orbit trap, sheet index) gives the order of the seam counts (lift &lt; principal &lt; c-anchored: the lift under 1,500, the other two above 10,000). On the window of E4 with five rules (rays from infinity and the z form from a trapped reference added) the lift has the fewest under every angle colouring and the most under the count (3,857). Shading by the distance estimate, and relief, follow the count, not the angle.</li>
+<li><strong>P5, the distance estimate</strong> <span class="nb-math">DE = \operatorname{Re}B/\lvert B'\rvert</span> in the <span class="nb-math">\gamma</span>-plane. By the Schwarz–Pick lemma: on a disc free of non-escaping points and of seams, <span class="nb-math">B</span> is analytic with <span class="nb-math">\operatorname{Re}B &gt; 0</span>, so <span class="nb-math">d_{\min} \le 2\,DE</span> at every pixel, <span class="nb-math">d_{\min}</span> being the distance to the nearest non-escaping point or seam. Koebe's theorem gives <span class="nb-math">d \ge DE/2</span> for <span class="nb-math">p = 2</span> (the ratio in <span class="nb-math">[\tfrac12, 2]</span> on 99 % of the pixels with <span class="nb-math">d \ge 3</span> fine pixels). For the lift the lower bound has no proof, and it fails by design at the winding set: <span class="nb-math">B</span> is constant on a winding patch without seams (<span class="nb-math">\operatorname{Re}B \equiv 0</span> on an open set), so the frontier between winding and escape is made of seams, the potential has a cliff there and <span class="nb-math">DE</span> does not vanish. Of the pixels with <span class="nb-math">d_{\text{set}} &lt; DE/2</span> at least 90 % have a seam as near as the set. <span class="nb-math">B'</span> is finite at a centre (<span class="nb-math">W'_{m+1} = 1</span> there): no hot spots.</li>
+</ol>
+<p><em>Sampling</em> (RMS error per pixel against a 16 × 16 reference, <span class="nb-math">S</span> samples).</p>
+<ol start="6">
+<li><strong>P6, null test.</strong> On the hash walk of E8 (<code>profile_escape(index="pixel_hash")</code>, a new seed for every sample) every sampler gives <span class="nb-math">\text{RMSE}\,\sqrt S</span> constant to 3 %: where a sample sits cannot matter when the integrand is a hash.</li>
+<li><strong>P7, planted figures.</strong> A binary edge with uniform coverage: one sample at the centre 0.289; white jitter <span class="nb-math">0.408/\sqrt S</span> (0.204, 0.102 at <span class="nb-math">S = 4, 16</span>); the regular grid and R2 about <span class="nb-math">0.46\,S^{-3/4}</span> (0.16, 0.058; an estimate taken from stratified sampling, ±25 %); an edge along an axis: grid <span class="nb-math">0.289/\sqrt S</span> (0.144, 0.072), R2 unchanged. A smooth field: the grid is exact for a linear one, R2 goes like <span class="nb-math">1/S</span>, white like <span class="nb-math">1/\sqrt S</span>.</li>
+<li><strong>P8, fractal scenes.</strong> The pixels that the picture does not resolve hold more than half of the squared error, and there every sampler is equal to 10 %, with a slope of <span class="nb-math">-0.5</span> to <span class="nb-math">-0.6</span>. In total at <span class="nb-math">S = 16</span>: R2 within 10 % of the grid and 15 to 35 % below white. A shift of the R2 pattern from pixel to pixel changes the structure of the error, not its size: after a 2 × 2 box average (the 3840 → 1920 of F2) independent shifts halve it (<span class="nb-math">0.50 \pm 0.03</span>), a shared pattern stays above 0.55 on edge pixels.</li>
+</ol>
+<p><em>Dither.</em></p>
+<ol start="9">
+<li><strong>P9, size of the error.</strong> Per pixel: rounding <span class="nb-math">1/\sqrt{12} = 0.289</span> LSB, any uniform dither <span class="nb-math">1/\sqrt6 = 0.408</span>. After a Gaussian blur of <span class="nb-math">\sigma = 1</span> px: none 0.28 (banding passes a blur), white 0.115, the R2 mask about 0.04; <span class="nb-math">\sigma = 2</span>: none above 0.27, white 0.058, R2 about 0.010. Void-and-cluster blue noise between R2 and white (not derived).</li>
+<li><strong>P10, shape of the error.</strong> The R2 mask <span class="nb-math">\operatorname{fract}(\alpha_1 x + \alpha_2 y)</span> has a line spectrum at <span class="nb-math">m\,(\alpha_1, \alpha_2) \bmod 1</span> with the weights <span class="nb-math">6/(\pi^2m^2)</span>. Its first harmonics below 0.1 cycles per pixel are 49, 65, 86, 114, 151, 200, so under 0.1 % of the error power lies there (white: <span class="nb-math">\pi\cdot0.01 = 3.1</span> %). PNG size of a dithered ramp: white at least 0.72 bit per pixel and channel (the mean entropy, <span class="nb-math">1/(2\ln2)</span>), R2 well below half of white, blue like white. JPEG removes any of them.</li>
+</ol>
+<p><em>The integer-add sequence.</em></p>
+<ol start="11">
+<li><strong>P11.</strong> <span class="nb-math">x_n = (x_{n-1} + A) \bmod 2^B</span> with <span class="nb-math">A = \operatorname{round}(\alpha\,2^B)</span> is the rotation by <span class="nb-math">A/2^B</span>, with no rounding. Against the exact sequence: 64 bits <span class="nb-math">n\,2^{-65}</span> (<span class="nb-math">3\times10^{-14}</span> at <span class="nb-math">n = 10^6</span>, better than float64 at every <span class="nb-math">n</span>); float64 <span class="nb-math">n\alpha\,2^{-53}</span> (<span class="nb-math">10^{-10}</span>); 32 bits <span class="nb-math">1.16\times10^{-10}\,n</span> for R1 (<span class="nb-math">1.2\times10^{-4}</span>), where <span class="nb-math">A = \texttt{0x9E3779B9} =</span> <code>sl.HASH_GOLD</code>: the multiplicative hash is R1 in integers. float32: 8 bits left at <span class="nb-math">n = 65{,}536</span>, dead from <span class="nb-math">n \approx 1.4\times10^7</span>. Star discrepancy of the 32-bit form equal to that of float64 within 2 % for <span class="nb-math">N \le 2^{16}</span> (they share their convergents that far); beyond that not predicted.</li>
+</ol>
+<p><em>Pipeline.</em></p>
+<ol start="12">
+<li><strong>P12.</strong> Recolouring from the cache gives the same bytes and is at least 10 times faster than a cold render; the fields kernel costs at most 1.5 times <code>lifted_escape</code>. Averaged in linear light, a pixel that is half black and half white is 188, not 128.</li>
+</ol>
+<p>What was known when these were written. E1: for a real exponent the jump of <span class="nb-math">\mu</span> across a cut of the principal rule dies out like <span class="nb-math">\lvert c\rvert^{1-p^m}</span>, while "a colouring that uses the angle exposes every locus out to the escape radius". E3: scene A has 159 / 813 / 17 cut edges under the principal rule, the lift and the c-anchored rule, and 56,363 / 6,277 / 101,801 seam edges; <span class="nb-math">B = \lim w_n/p^{n-1}</span> is the lift's Böttcher coordinate. E4, E5: scores of a marched branch and of a reference form on one window. E6, E7, E8: the views, the period colourings, <code>sl.hash01</code>, and the hash walk as a picture made for a sampling test.</p>
+<p>Decisions taken on paper.</p>
+<ul>
+<li><strong>One kernel for every rule.</strong> A rule is the sheet on which the next power is taken: the sheet the orbit is on (the lift), sheet 0 (principal), the sheet nearest <span class="nb-math">\gamma</span> (c-anchored), or the lift plus an itinerary (a marched branch of E4, a form of E5). <code>sl.lift_fields</code> is E3's exact-index kernel with that choice and with everything a colouring can use: the derivative <span class="nb-math">W'_n = dw_n/d\gamma</span>, the angle and the sheet index at the last two levels, an orbit trap, the period of <span class="nb-math">z</span>.</li>
+<li><strong>A colouring must be continuous where the orbit is.</strong> Then every jump of the picture is a seam, and an integer exponent, which has no seam in <span class="nb-math">z</span>, is the control: any cut edge found there is the colouring's own. The band blend of P1 is what makes an angle texture pass.</li>
+<li><strong>Score the picture, not a field.</strong> <code>sl.picture_cut_metric</code> is E1's metric with the jump of a colour (the largest channel difference) in place of the jump of <span class="nb-math">\mu</span>, and 8 of 255 levels as the threshold.</li>
+<li><strong>A sample position and a dither value are the same thing:</strong> a number in <span class="nb-math">[0, 1)</span> added before a step function. Under the step of a quantiser it is a dither, under the edge of a shape it is a sub-pixel sample. The same three sources serve both: a hash, a rotation of the torus, a blue-noise mask.</li>
+<li><strong>Average in linear light.</strong> The palette gives sRGB codes; the samples of a pixel are decoded, averaged and coded again.</li>
+<li><strong>The cache is only a cache.</strong> Its key is a hash of the parameters that reach the kernels; a missing file is computed again; <code>results/gallery/*.npz</code> is not committed.</li>
+<li><strong>Not done.</strong> Stripe-average colouring; error diffusion and triangular dither; reconstruction filters wider than a pixel; the 4-D Roberts sequence and the rejection sampling of screenshot 0.2 (this project has no four-dimensional integrand).</li>
+</ul>
+<p><strong>Method.</strong></p>
+<ol>
+<li>The kernel against the old ones; the potential; band edges; the control on integer exponents. Tests P1.</li>
+<li>Scene A under three rules and every colouring; the real axis; circles. Tests P2, P3, P4.</li>
+<li>The window of E4 under five rules. Tests P4.</li>
+<li>The distance estimate against measured distances, for <span class="nb-math">p = 2</span> and for the lift. Tests P5.</li>
+<li>Samplers at equal sample count: planted figures, the hash walk, scene A. Tests P6, P7, P8.</li>
+<li>Quantisation of a ramp and of a picture. Tests P9, P10.</li>
+<li>The integer-add sequence against the float forms. Tests P11.</li>
+<li><code>render(params)</code>: cache, cost, linear light; one picture per map family and view. Tests P12.</li>
+</ol>
+<details class="nb-code">
+<summary>Code · 1 line</summary>
+<pre><code class="language-python">sl.show_source(sl.lift_fields_kernel, sl.colour_fields, sl.picture_cut_metric, sl.quantise, sl.render)
+</code></pre>
+</details>
+<details class="nb-code nb-source">
+<summary>Library source: <code>lift_fields_kernel</code> · 210 lines</summary>
+<pre><code class="language-python">@njit(parallel=True, cache=True, error_model="numpy")
+def lift_fields_kernel(gamma, rule, itin, mode, a, b, pc, n_frac, p_re, p_im, max_iter, q_max, per_tol, n_limbs,
+                       band, trap_mode, trap_re, trap_im,
+                       mu, n_out, nw_out, nu_out, per_out, b_out, db_out, lde_out, ga_out, rho_out, t_out, tp_out,
+                       klo_out, kp_out, trap_out):
+    """The exact-index lift with a rule, an itinerary, the derivative and the colour fields (see lift_fields)."""
+    ny, nx = gamma.shape
+    n_itin = itin.shape[2]
+    lnp = np.log(np.hypot(p_re, p_im))
+    argp = np.arctan2(p_im, p_re)
+    p_c = complex(p_re, p_im)
+    n_total = max_iter + q_max
+    ln_big = np.log(FIELD_DD_BIG)
+    for j in prange(ny):
+        mag = np.zeros(n_limbs, dtype=np.int64)
+        work = np.zeros(n_limbs + pc.shape[0] + 2, dtype=np.int64)
+        for i in range(nx):
+            g = gamma[j, i]
+            mu[j, i] = np.nan
+            n_out[j, i] = 0
+            nw_out[j, i] = 0
+            nu_out[j, i] = 0
+            per_out[j, i] = 0
+            b_out[j, i] = complex(np.nan, np.nan)
+            db_out[j, i] = complex(np.nan, np.nan)
+            lde_out[j, i] = np.nan
+            ga_out[j, i] = np.nan
+            rho_out[j, i] = np.nan
+            t_out[j, i] = np.nan
+            tp_out[j, i] = np.nan
+            klo_out[j, i] = 0
+            kp_out[j, i] = 0
+            trap_out[j, i] = np.nan
+            if not (np.isfinite(g.real) and np.isfinite(g.imag)):
+                continue                      # c = 0: interior by definition
+            x = g.imag / TWO_PI
+            k0 = np.ceil(x - 0.5)
+            t = x - k0                        # Im gamma = 2 pi (k0 + t)
+            t0 = t                            # Log c = Re gamma + 2 pi i t0
+            rho = g.real
+            n_k = 0
+            sign = 1
+            if rule != 1 and k0 != 0.0:       # the principal rule starts on the principal sheet
+                mag[0] = np.int64(np.abs(k0))
+                n_k = 1
+                if k0 &lt; 0.0:
+                    sign = -1
+            nw = 0
+            nu = 0
+            scale = 1.0 + 0.0j                # p^(n-1), as lifted_escape keeps it (for b)
+            dd = 1.0 + 0.0j                   # W'_n = dd exp(ex)
+            ex = 0.0
+            tprev = t
+            klo = _limbs_low(mag, n_k, sign)
+            kprev = klo
+            tr = np.inf
+            written = False                   # the state of the last level has been stored
+            rho_n = 0.0
+            t_n = 0.0
+            n_last = 1
+            for n in range(1, n_total + 1):
+                n_last = n
+                if not np.isfinite(rho):
+                    break
+                if not written:
+                    if rho &gt; ESCAPE_RHO:
+                        mu[j, i] = n - np.log(min(rho, 1e300) / ESCAPE_RHO) / lnp
+                        n_out[j, i] = n
+                        break
+                    if nw == 0:
+                        if n_k &gt; 1:
+                            nw = n
+                        elif n_k == 1:
+                            if TWO_PI * np.abs(sign * mag[0] + t) &gt; band:
+                                nw = n
+                        elif TWO_PI * np.abs(t) &gt; band:
+                            nw = n
+                    if trap_mode != 0 and n &gt;= 2:
+                        az = np.exp(rho)
+                        if trap_mode == 3:
+                            dist = np.abs(az - trap_re)
+                        else:
+                            zr = az * np.cos(TWO_PI * t)
+                            zi = az * np.sin(TWO_PI * t)
+                            if trap_mode == 1:
+                                dist = np.hypot(zr - trap_re, zi - trap_im)
+                            else:             # a cross with arms of length trap_re: two segments
+                                dist = min(np.hypot(max(np.abs(zr) - trap_re, 0.0), zi),
+                                           np.hypot(max(np.abs(zi) - trap_re, 0.0), zr))
+                        if dist &lt; tr:
+                            tr = dist
+                    if n == max_iter:         # store the state of level max_iter, then look for a period of z
+                        written = True
+                        kf = 0.0
+                        if n_k &gt; 0:
+                            kf = sign * _limbs_to_float(mag, n_k)
+                        b_out[j, i] = complex(rho, TWO_PI * (kf + t)) / scale
+                        db_out[j, i] = dd * np.exp(ex - (n - 1) * lnp) * np.exp(complex(0.0, -(n - 1) * argp))
+                        ga_out[j, i] = np.arctan2(dd.imag, dd.real) - (n - 1) * argp
+                        rho_out[j, i] = rho
+                        t_out[j, i] = t
+                        tp_out[j, i] = tprev
+                        klo_out[j, i] = klo
+                        kp_out[j, i] = kprev
+                        trap_out[j, i] = tr
+                        rho_n = rho
+                        t_n = t
+                        if q_max == 0:
+                            break
+                else:
+                    if rho &gt; ESCAPE_RHO:
+                        break
+                    dt = t - t_n
+                    dt = dt - np.ceil(dt - 0.5)
+                    if np.hypot(rho - rho_n, TWO_PI * dt) &lt; per_tol:
+                        per_out[j, i] = n - max_iter
+                        break
+                    if n == n_total:
+                        break
+                # ---- one step: w_(n+1) from w_n
+                rho_u = p_re * rho
+                if p_im != 0.0:
+                    rho_u -= p_im * TWO_PI * (sign * _limbs_to_float(mag, n_k) + t)
+                if mode == 0:
+                    n_k = _limbs_mul_small(mag, n_k, a)
+                    if n_k &lt; 0:
+                        nu = n
+                        break
+                    n_k, rem = _limbs_divmod_small(mag, n_k, b)
+                    frac = rem / b
+                else:
+                    n_k, frac = _limbs_mul_fixed(mag, n_k, pc, n_frac, work)
+                    if n_k &lt; 0:
+                        nu = n
+                        break
+                f = sign * frac + p_re * t + p_im * rho / TWO_PI
+                d_re = g.real - rho_u
+                fr = t0 - f
+                d_im = TWO_PI * (fr - np.ceil(fr - 0.5))
+                small = np.exp(-ex)           # the X term of W' in the units of dd (0 once the scale is large)
+                if d_re &gt; 36.0:               # |X| huge: Log(1 + X) = Log X to rounding
+                    xi = np.exp(complex(-d_re, -d_im))
+                    dd = (p_c * dd * xi + small) / (xi + 1.0)
+                    rho_new = g.real
+                    l_im = d_im
+                elif d_re &lt; -36.0:            # |X| tiny: Log(1 + X) = X to rounding
+                    e = np.exp(d_re)
+                    xx = complex(e * np.cos(d_im), e * np.sin(d_im))
+                    dd = p_c * dd + xx * (small - p_c * dd)
+                    rho_new = rho_u + e * np.cos(d_im)
+                    l_im = e * np.sin(d_im)
+                else:
+                    xx = np.exp(complex(d_re, d_im))
+                    one = 1.0 + xx
+                    dd = (p_c * dd + xx * small) / one
+                    ell = np.log(one)
+                    rho_new = rho_u + ell.real
+                    l_im = ell.imag
+                ad = np.abs(dd)
+                if ad &gt; FIELD_DD_BIG:
+                    dd = dd / FIELD_DD_BIG
+                    ex += ln_big
+                elif ad &lt; 1.0 / FIELD_DD_BIG and ad &gt; 0.0:
+                    dd = dd * FIELD_DD_BIG
+                    ex -= ln_big
+                s = f + l_im / TWO_PI
+                m = np.ceil(s - 0.5)
+                tprev = t
+                kprev = klo
+                t = s - m
+                rho = rho_new
+                if rule == 0 and n - 1 &lt; n_itin:
+                    m += itin[j, i, n - 1]    # the branch: this many sheets above the pointwise rule
+                n_k, sign = _limbs_add_small(mag, n_k, sign, np.int64(m))
+                if n_k &lt; 0:
+                    nu = n
+                    break
+                if rule != 0:                 # put w_(n+1) on the sheet the rule names
+                    jv = 0
+                    if rule == 2:
+                        jv = np.int64(k0 + np.floor(t0 - t + 0.5))
+                    n_k = 0
+                    sign = 1
+                    if jv != 0:
+                        mag[0] = abs(jv)
+                        n_k = 1
+                        if jv &lt; 0:
+                            sign = -1
+                klo = _limbs_low(mag, n_k, sign)
+                scale = scale * p_c
+            nw_out[j, i] = nw
+            nu_out[j, i] = nu
+            if not written:                   # escaped, ran out of limbs, or not finite
+                n = n_last
+                kf = 0.0
+                if n_k &gt; 0:
+                    kf = sign * _limbs_to_float(mag, n_k)
+                b_out[j, i] = complex(rho, TWO_PI * (kf + t)) / scale
+                db_out[j, i] = dd * np.exp(ex - (n - 1) * lnp) * np.exp(complex(0.0, -(n - 1) * argp))
+                ga_out[j, i] = np.arctan2(dd.imag, dd.real) - (n - 1) * argp
+                rho_out[j, i] = rho
+                t_out[j, i] = t
+                tp_out[j, i] = tprev
+                klo_out[j, i] = klo
+                kp_out[j, i] = kprev
+                trap_out[j, i] = tr
+                if n_out[j, i] &gt; 0:
+                    ad = np.abs(dd)
+                    if ad &gt; 0.0 and np.isfinite(ad) and rho &gt; 0.0:
+                        lde_out[j, i] = np.log(min(rho, 1e300)) - np.log(ad) - ex
+</code></pre>
+</details>
+<details class="nb-code nb-source">
+<summary>Library source: <code>colour_fields</code> · 103 lines</summary>
+<pre><code class="language-python">def colour_fields(pf, spec=None, interior="class"):
+    """Colour a picture from its fields. Returns sRGB-coded floats, shape + (3,).
+
+    pf: picture_fields output, or the dict of exp_escape with kind "tetration" (atlas_rgb), or
+    of circle_escape with kind "circle" (circle_rgb). spec: a dict over COLOUR_DEFAULTS.
+    base, for escaped pixels of the power map (every one is continuous wherever the orbit is):
+      "count"    palette(mu): the potential Re B, since mu = 1 - ln(Re B / 46) / ln p
+      "stripes"  palette(mu) darkened by a wave of the angle of z at escape, cos (or sin with
+                 odd=True) of mult times the angle, band-blended; sharp &gt; 0 squares the wave
+                 (odd=True, sharp=6 is the binary decomposition)
+      "phase"    hue = angle of z at escape, band-blended, with a soft band rhythm
+      "sheet"    value noise of the unrolled angle: a hashed colour per sheet of z at escape,
+                 blended by Perlin's fade inside the sheet (even=True: of |angle|)
+      "trap"     palette of 1 / (1 + d / trap_scale), d the trap distance: bounded, so that it has
+                 no pole on the trap (a palette of -ln d cycles without end there)
+    shade: "de" darkens within `glow` pixels of the set; "relief" lights the surface of height
+      `height` * mu from `azimuth`, `elevation` (degrees).
+    interior: "class" (black trapped, brown winding, teal winding with periodic z, grey stuck,
+      magenta unresolved) or None (NaN, for picture_cut_metric).
+    """
+    opt = dict(COLOUR_DEFAULTS)
+    if spec:
+        unknown = set(spec) - set(opt)
+        if unknown:
+            raise ValueError("unknown colour options %s" % sorted(unknown))
+        opt.update(spec)
+    kind = pf.get("kind", "power")
+    if kind == "tetration":
+        return atlas_rgb(pf, period=opt["period"] if spec and "period" in spec else 8.0,
+                         name=opt["palette"] if spec and "palette" in spec else "ember")
+    if kind == "circle":
+        return circle_rgb(pf, period=opt["period"] if spec and "period" in spec else 6.0)
+    if kind != "power":
+        raise ValueError("unknown kind %r" % (kind,))
+    mu = np.asarray(pf["mu"], dtype=np.float64)
+    n = np.asarray(pf["n"])
+    esc = n &gt; 0
+    base = opt["base"]
+    f = band_weight(mu, n)
+
+    def pal(x, **kw):
+        return palette(x, period=kw.get("period", opt["period"]), phase=opt["phase"], name=opt["palette"])
+
+    def clean(a):
+        return np.where(np.isfinite(a), a, 0.0)
+
+    rhythm = (1.0 - float(opt["bands"]) * (0.5 - 0.5 * np.cos(TWO_PI * clean(mu))))[..., None]
+    if base == "count":
+        rgb = pal(mu)
+    elif base == "stripes":
+        m = int(opt["mult"])
+        wave = np.sin if opt["odd"] else np.cos
+
+        def g(x):
+            s = wave(TWO_PI * m * clean(np.asarray(x, dtype=np.float64)))
+            if opt["sharp"] &gt; 0.0:
+                s = np.tanh(opt["sharp"] * s) / math.tanh(opt["sharp"])
+            return s
+
+        s = (1.0 - f) * g(pf["t"]) + f * g(pf["tp"])
+        rgb = pal(mu) * (1.0 - float(opt["depth"]) * (0.5 - 0.5 * s))[..., None]
+    elif base == "phase":
+        from matplotlib.colors import hsv_to_rgb
+
+        def hue(x):
+            h = clean(np.asarray(x, dtype=np.float64)) % 1.0
+            return hsv_to_rgb(np.stack([h, np.full(h.shape, 0.85), np.ones(h.shape)], axis=-1))
+
+        rgb = ((1.0 - f)[..., None] * hue(pf["t"]) + f[..., None] * hue(pf["tp"])) * rhythm
+    elif base == "sheet":
+        v = (1.0 - f) * _sheet_value(pf["klo"], pf["t"], opt["seed"], opt["even"]) \
+            + f * _sheet_value(pf["kp"], pf["tp"], opt["seed"], opt["even"])
+        rgb = pal(v, period=1.0 / float(opt["span"])) * rhythm
+    elif base == "trap":
+        d = np.asarray(pf["trap"], dtype=np.float64)
+        v = 1.0 / (1.0 + np.where(np.isfinite(d), d, np.inf) / float(opt["trap_scale"]))
+        rgb = pal(v * float(opt["trap_span"]), period=1.0)
+    else:
+        raise ValueError("unknown base colouring %r" % (base,))
+    shade = opt["shade"]
+    if shade == "de":
+        fac = np.sqrt(np.clip(clean(pf["de_px"]) / float(opt["glow"]), 0.0, 1.0))
+        rgb = rgb * (opt["dark"] + (1.0 - opt["dark"]) * fac)[..., None]
+    elif shade == "relief":
+        with np.errstate(divide="ignore", invalid="ignore"):
+            s = float(opt["height"]) / (np.asarray(pf["de_px"], dtype=np.float64) * float(pf["lnp"]))
+        s = np.where(np.isfinite(s), s, 0.0)
+        az, el = math.radians(opt["azimuth"]), math.radians(opt["elevation"])
+        lam = (s * np.cos(clean(pf["gang"]) - az) * math.cos(el) + math.sin(el)) / np.sqrt(1.0 + s * s)
+        fac = opt["ambient"] + (1.0 - opt["ambient"]) * np.maximum(lam, 0.0) / math.sin(el)
+        rgb = rgb * fac[..., None]
+    elif shade is not None:
+        raise ValueError("unknown shade %r" % (shade,))
+    rgb = np.clip(np.where(np.isfinite(rgb), rgb, 0.0), 0.0, 1.0)
+    if interior is None:
+        rgb[~esc] = np.nan
+    elif interior == "class":
+        cls = np.asarray(pf["cls"])
+        for code, colour in CLASS_COLOURS.items():
+            rgb[~esc &amp; (cls == code)] = colour
+    else:
+        raise ValueError("unknown interior %r" % (interior,))
+    return rgb
+</code></pre>
+</details>
+<details class="nb-code nb-source">
+<summary>Library source: <code>picture_cut_metric</code> · 61 lines</summary>
+<pre><code class="language-python">def picture_cut_metric(img_lo, img_hi, j_min=8.0 / 255.0, persist=0.7, rough_max=0.25, rough_win=12):
+    """The cut metric of plan section 7.2 applied to a PICTURE: what a colouring shows of the seams.
+
+    img_lo: (ny, nx, 3) colours (or a 2-D field), img_hi: the same window and colouring at
+    exactly twice the resolution; NaN = not escaped (colour_fields(..., interior=None)).
+    The jump of an edge is the largest channel difference. An edge is a CUT EDGE when both pixels
+    escaped, both are eligible (the share of fine pixels with a jump above j_min / 2 in a
+    rough_win window is below rough_max), the jump exceeds j_min (default 8 of 255 levels) and
+    the largest fine jump in the 2 x 4 block under it exceeds persist times the jump. For a 2-D
+    field and j_min = 0.25 this is cut_metric. A colouring must be continuous where the orbit
+    is, or its own steps are counted: check it on an integer exponent first.
+
+    Returns the dict of cut_metric (cut_edges, exterior_edges, eligible_edges, candidate_edges,
+    cut_fraction, the masks cut_h, cut_v, elig_h, elig_v, rough).
+    """
+    from scipy.ndimage import uniform_filter
+
+    lo = np.asarray(img_lo, dtype=np.float64)
+    hi = np.asarray(img_hi, dtype=np.float64)
+    if lo.ndim == 2:
+        lo = lo[..., None]
+    if hi.ndim == 2:
+        hi = hi[..., None]
+    ny, nx = lo.shape[:2]
+    if hi.shape[:2] != (2 * ny, 2 * nx) or hi.shape[2] != lo.shape[2]:
+        raise ValueError("img_hi must have exactly twice the resolution of img_lo")
+    jh, jv = _img_jumps(lo)
+    fh, fv = _img_jumps(hi)
+    esc = np.isfinite(hi).all(axis=2)
+    tau = 0.5 * j_min
+    jr = np.zeros(esc.shape)
+    ju = np.zeros(esc.shape)
+    jr[:, :-1] = np.where(np.isnan(fh), np.inf, fh)
+    jr[:, -1] = jr[:, -2]
+    ju[:-1, :] = np.where(np.isnan(fv), np.inf, fv)
+    ju[-1, :] = ju[-2, :]
+    rough_px = esc &amp; ((jr &gt; tau) | (ju &gt; tau))
+    num = uniform_filter(rough_px.astype(np.float64), size=int(rough_win), mode="nearest")
+    den = uniform_filter(esc.astype(np.float64), size=int(rough_win), mode="nearest")
+    with np.errstate(invalid="ignore", divide="ignore"):
+        fr = np.where(den &gt; 1e-12, num / den, 1.0)
+    rough = 0.25 * (fr[0::2, 0::2] + fr[1::2, 0::2] + fr[0::2, 1::2] + fr[1::2, 1::2])
+    ok = rough &lt; rough_max
+    cuts, eligs = [], []
+    counts = np.zeros(4, dtype=np.int64)
+    for jump, bm, good in ((jh, _block_max(fh, fv, nx), ok), (jv.T, _block_max(fv.T, fh.T, ny), ok.T)):
+        with np.errstate(invalid="ignore"):
+            ext = np.isfinite(jump)
+            elig = ext &amp; good[:, :-1] &amp; good[:, 1:]
+            cand = elig &amp; (jump &gt; j_min)
+            cut = cand &amp; (bm &gt; persist * jump)
+        counts += (cut.sum(), ext.sum(), elig.sum(), cand.sum())
+        cuts.append(cut)
+        eligs.append(elig)
+    return {
+        "cut_edges": int(counts[0]), "exterior_edges": int(counts[1]),
+        "eligible_edges": int(counts[2]), "candidate_edges": int(counts[3]),
+        "cut_fraction": float(counts[0]) / max(1, int(counts[1])),
+        "j_min": float(j_min), "persist": float(persist), "rough_max": float(rough_max), "rough_win": int(rough_win),
+        "cut_h": cuts[0], "cut_v": cuts[1].T, "elig_h": eligs[0], "elig_v": eligs[1].T, "rough": rough,
+    }
+</code></pre>
+</details>
+<details class="nb-code nb-source">
+<summary>Library source: <code>quantise</code> · 33 lines</summary>
+<pre><code class="language-python">def quantise(img, dither="none", bits=8, seed=0):
+    """Float image in [0, 1] to integers: floor(v (2^bits - 1) + d), d the dither. Returns uint8.
+
+    img: (ny, nx) or (ny, nx, channels). dither: "none" (d = 1/2, rounding), "white" (hash01 of
+    pixel and channel), "r2" (r2_mask, channels a third of a turn apart), "blue" (the
+    void-and-cluster mask, shifted per channel). Every dither is uniform in [0, 1), so the
+    expectation of the output is the input; they differ in where the error goes. bits &lt; 8
+    quantises coarser (to show a dither at work) and scales the result back to 0 .. 255.
+    """
+    a = np.asarray(img, dtype=np.float64)
+    flat = a.ndim == 2
+    if flat:
+        a = a[..., None]
+    ny, nx, nc = a.shape
+    levels = (1 &lt;&lt; int(bits)) - 1
+    v = np.clip(np.where(np.isfinite(a), a, 0.0), 0.0, 1.0) * levels
+    if dither == "none":
+        d = 0.5
+    elif dither == "white":
+        pix = np.arange(ny * nx, dtype=np.int64).reshape(ny, nx)
+        d = np.stack([hash01(pix + ny * nx * c, seed) for c in range(nc)], axis=2)
+    elif dither == "r2":
+        d = np.stack([r2_mask((ny, nx), phase=c / 3.0) for c in range(nc)], axis=2)
+    elif dither == "blue":
+        m = blue_noise_mask(64, int(seed))
+        d = np.stack([_tile(m, (ny, nx), 23 * c, 41 * c) for c in range(nc)], axis=2)
+    else:
+        raise ValueError("unknown dither %r" % (dither,))
+    q = np.clip(np.floor(v + d), 0, levels)
+    if levels != 255:
+        q = np.floor(q * (255.0 / levels) + 0.5)
+    q = q.astype(np.uint8)
+    return q[..., 0] if flat else q
+</code></pre>
+</details>
+<details class="nb-code nb-source">
+<summary>Library source: <code>render</code> · 74 lines</summary>
+<pre><code class="language-python">def render(params, cache=True, fields=None):
+    """A picture from its parameters: fields per sample (cached), colour, mean in linear light, dither, 8 bits.
+
+    params: a dict over RENDER_DEFAULTS (name, map, p, rule, view, size, max_iter, samples,
+    sampler, shift, seed, colour, interior, dither, ...). colour is a spec of colour_fields.
+    samples: sub-pixel samples per pixel, placed by pixel_offsets(sampler, shift).
+    cache: read and write results/gallery/&lt;name&gt;-&lt;key&gt;.npz (key: render_key, the compute
+      parameters only, so a new colouring or dither reuses the file). A render whose fields
+      exceed RENDER_CACHE_MAX bytes is computed sample by sample and not cached.
+    fields: optional function (params, offset, i) -&gt; pf, in place of render_fields: the hook
+      for a marched branch (continue each sample from its pixel with refine_branch and give
+      lift_fields its itinerary). It is cached only if params carries a "fields_id".
+
+    Returns a dict: image (uint8 (ny, nx, 3), row 0 at the bottom), linear (the mean in linear
+    light, float), extent, and info (key, cache: "hit" | "miss" | "off", seconds for the fields
+    and for the colour, samples, shape).
+    """
+    import time as _time
+
+    prm = render_params(params)
+    s = int(prm["samples"])
+    key = render_key(prm)
+    path = GALLERY / ("%s-%s.npz" % (prm["name"], key))
+    pv = exponent(prm["p"])[0] if prm["map"] == "power" else None
+    g0 = view_grid(prm["view"], prm["size"], (0.0, 0.0), p=pv)
+    shape = g0["shape"]
+    use_cache = bool(cache) and (fields is None or prm.get("fields_id") is not None) \
+        and shape[0] * shape[1] * s * 48 &lt;= RENDER_CACHE_MAX
+    data, status = None, "off"
+    if use_cache:
+        status = "miss"
+        if path.exists():
+            try:
+                data = np.load(str(path), allow_pickle=False)
+                status = "hit" if int(data["samples"]) == s else "miss"
+            except Exception:
+                data, status = None, "miss"
+    acc = np.zeros(shape + (3,), dtype=np.float64)
+    store = {"samples": np.array(s)}
+    t_fields = t_colour = 0.0
+    for i in range(s):
+        t0 = _time.time()
+        if status == "hit":
+            pre = "s%d_" % i
+            pf = {name[len(pre):]: data[name] for name in data.files if name.startswith(pre)}
+            for name in ("kind", "lnp"):
+                if name in pf:
+                    pf[name] = pf[name].item()
+        else:
+            off = pixel_offsets(shape, i, s, prm["sampler"], prm["shift"], int(prm["seed"]))
+            pf = fields(prm, off, i) if fields is not None else render_fields(prm, off)[0]
+            pf = _pack_fields(pf)
+            if use_cache:
+                for name, val in pf.items():
+                    store["s%d_%s" % (i, name)] = np.asarray(val)
+        t1 = _time.time()
+        acc += srgb_to_linear(colour_fields(pf, prm["colour"], prm["interior"]))
+        t_fields += t1 - t0
+        t_colour += _time.time() - t1
+    if data is not None:
+        data.close()
+    if use_cache and status == "miss":
+        GALLERY.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.stem + ".tmp.npz")
+        np.savez(str(tmp), **store)
+        os.replace(str(tmp), str(path))
+    lin = acc / s
+    t0 = _time.time()
+    image = quantise(linear_to_srgb(lin), prm["dither"], seed=int(prm["seed"]))
+    t_colour += _time.time() - t0
+    return {"image": image, "linear": lin, "extent": g0["extent"],
+            "info": {"key": key, "cache": status, "file": "results/gallery/" + path.name if use_cache else None,
+                     "seconds_fields": t_fields, "seconds_colour": t_colour, "samples": s,
+                     "shape": [int(shape[0]), int(shape[1])]}}
+</code></pre>
+</details>
+<p>New in <code>sheetlib</code> (all tested):</p>
+<ul>
+<li><code>sl.lift_fields(gamma, p, max_iter, rule, itin, trap)</code>: the kernel above. Besides the fields of <code>sl.lifted_escape</code> it returns <code>tp</code> (the angle one level earlier), <code>db</code> (<span class="nb-math">W'_n/p^{n-1}</span>), <code>lde</code> (the logarithm of the distance estimate; the derivative is kept as a mantissa and a logarithmic scale, so it survives any depth), <code>ga</code> (the direction of the gradient), <code>klo</code>, <code>kp</code> (the sheet index of the last two levels mod <span class="nb-math">2^{60}</span>), <code>trap</code>, <code>per</code>.</li>
+<li><code>sl.picture_fields</code> (fields and view to what a colouring needs: the distance estimate in pixels, the gradient direction in the picture, the classes) and <code>sl.colour_fields(pf, spec)</code>: bases <code>count</code>, <code>stripes</code>, <code>phase</code>, <code>sheet</code>, <code>trap</code>; shades <code>de</code>, <code>relief</code>. <code>sl.band_weight</code>. <code>sl.atlas_rgb</code>, <code>sl.circle_rgb</code>, <code>sl.count_rgb</code>, <code>sl.complex_classes</code> are the colourings of entries E7 and E8, moved in.</li>
+<li><code>sl.picture_cut_metric(img_lo, img_hi)</code>.</li>
+<li><code>sl.sample_offsets(s, sampler)</code> for <code>grid</code>, <code>lattice</code>, <code>r2</code>; <code>sl.lattice_generator</code>; <code>sl.pixel_shift</code>, <code>sl.pixel_offsets</code>; <code>sl.r2_mask</code>, <code>sl.blue_noise_mask</code> (void and cluster); <code>sl.roberts_constants</code>, <code>sl.roberts_int</code>.</li>
+<li><code>sl.srgb_to_linear</code>, <code>sl.linear_to_srgb</code>, <code>sl.quantise(img, dither, bits)</code>, <code>sl.png_bytes</code>, <code>sl.show_image</code> (exact pixels: no resampling, no JPEG).</li>
+<li><code>sl.exponent</code>, <code>sl.view_grid</code> (views <code>c</code>, <code>gamma</code>, <code>sheets</code>, <code>spiral</code>, <code>lambda</code>, <code>kappa</code>, <code>omega</code>), <code>sl.render_fields</code>, <code>sl.render_key</code>, <code>sl.render(params)</code>.</li>
+</ul>
+<details class="nb-code">
+<summary>Code · 61 lines</summary>
+<pre><code class="language-python">import io
+import os
+import mpmath as mp
+from fractions import Fraction
+from PIL import Image
+from scipy import ndimage
+
+TWO_PI = 2.0 * math.pi
+P = 2.5
+WINDOW = ((-0.75, 0.55), (1.35, 3.05))             # the seam-tree window of E4 (gamma-plane, p = 5/2)
+COAST = ((-0.9, -0.1), (0.5, 1.3))                 # a window on the body of the lifted set and its decorations
+FULL = 1 &lt;&lt; 14                                     # steps allowed per edge when a branch is continued (as in E4)
+TRAP = ("cross", 1.0)                              # the orbit trap of this entry: two segments [-1, 1] on the axes
+COLS = {                                           # the colourings that are scored
+    "count": {"base": "count"},
+    "stripes, even": {"base": "stripes"},
+    "stripes, odd": {"base": "stripes", "odd": True},
+    "sheet": {"base": "sheet"},
+    "sheet, even": {"base": "sheet", "even": True},
+    "trap": {"base": "trap"},
+    "relief": {"base": "count", "shade": "relief"},
+}
+E9 = {"session": "E9", "date": "2026-12-23"}       # everything that goes to results/E9.json
+
+
+def window_grid(nx, win=WINDOW):
+    """A gamma window at nx pixels across (the E4 window is 600 x 785 and exact multiples of it)."""
+    return sl.grid_gamma(win[0], win[1], nx, 785 * nx // 600 if win is WINDOW else None)
+
+
+def score(pf_lo, pf_hi, spec):
+    """Cut edges of a picture: the colouring at 600 px against the same at 1200 px."""
+    return sl.picture_cut_metric(sl.colour_fields(pf_lo, spec, None), sl.colour_fields(pf_hi, spec, None))
+
+
+def rmse(a, b, mask=None):
+    d = (np.asarray(a, dtype=np.float64) - b) ** 2
+    if d.ndim == 3:
+        d = d.mean(axis=2)
+    return float(np.sqrt(d[mask].mean() if mask is not None else d.mean()))
+
+
+def estimate(imgfun, shape, s, sampler, shift=None, seed=0):
+    """The mean of imgfun over the s samples of a sampler; imgfun(dx, dy, i) is the picture of the grid moved by (dx, dy) pixels."""
+    acc = 0.0
+    for i in range(s):
+        dx, dy = sl.pixel_offsets(shape, i, s, sampler, shift, seed)
+        acc = acc + imgfun(dx, dy, i)
+    return acc / s
+
+
+def thumb(img, name, size):
+    """Write a thumbnail of a uint8 picture (row 0 at the bottom) to results/fig; returns the path for a candidate."""
+    Image.fromarray(np.asarray(img)[::-1]).resize(size, Image.LANCZOS).save(str(sl.FIG / (name + ".png")))
+    return "results/fig/%s.png" % name
+
+
+def circ(d):
+    """Distance on the circle of a difference of numbers mod 1."""
+    d = np.abs(d) % 1.0
+    return np.minimum(d, 1.0 - d)
+</code></pre>
+</details>
+<h2 id="results-1-the-fields-of-the-lift-and-one-rule-for-a-continuous-colouring"><a class="header" href="#results-1-the-fields-of-the-lift-and-one-rule-for-a-continuous-colouring">Results 1: the fields of the lift, and one rule for a continuous colouring</a></h2>
+<p>The lift gives a complex number per pixel, <span class="nb-math">B = \lim w_n/p^{n-1}</span>, where the classical iteration gives a count. Its real part is the potential, its imaginary part the unwrapped external angle, and its derivative the distance estimate. The first cell checks the new kernel against the three old ones and measures what is continuous. The second runs the control: twelve pictures of <span class="nb-math">z^2 + c</span> and <span class="nb-math">z^3 + c</span> (the full view and five zooms, the fields on which E1 validated its metric), where a colouring has nothing to show.</p>
+<details class="nb-code">
+<summary>Code · 54 lines <span class="nb-hint">P1: the new kernel against the old ones; the potential; band edges; the derivative.</span></summary>
+<pre><code class="language-python"># P1: the new kernel against the old ones; the potential; band edges; the derivative.
+c12, _ = sl.scene_grid("A", 1200)
+g12 = np.log(c12)
+sl.lift_fields(g12[:8], P, 20); sl.lifted_escape(g12[:8], P, 20, backend="exact"); sl.principal_escape(c12[:8], P, 20)
+tt = {}
+for name, fn in (("lift_fields", lambda: sl.lift_fields(g12, P, 200)), ("lift_fields with a trap", lambda: sl.lift_fields(g12, P, 200, trap=TRAP)),
+                 ("lifted_escape, exact", lambda: sl.lifted_escape(g12, P, 200, backend="exact")), ("principal_escape", lambda: sl.principal_escape(c12, P, 200))):
+    best = 1e9
+    for _ in range(3):
+        t0 = time.time(); fn(); best = min(best, time.time() - t0)
+    tt[name] = best
+print("1200 x 1200 px, 200 levels, best of three: " + ", ".join("%s %.2f s" % kv for kv in tt.items()))
+print("   lift_fields / lifted_escape = %.2f" % (tt["lift_fields"] / tt["lifted_escape, exact"]))
+
+c6, extA = sl.scene_grid("A", 600)
+g6 = np.log(c6)
+f = sl.lift_fields(g6, P, 200)
+o = sl.lifted_escape(g6, P, 200, backend="exact")
+same = {k: bool(np.array_equal(f[k], o[k], equal_nan=True)) for k in ("mu", "n", "nw", "nu", "rho", "t", "b")}
+mu_p, n_p = sl.principal_escape(c6, P, 200)
+fp = sl.lift_fields(g6, P, 200, rule="principal")
+fc = sl.lift_fields(g6, P, 200, rule="c")
+oc = sl.lifted_escape(g6, P, 200, anchor="c")
+esc = f["n"] &gt; 0
+ident = float(np.abs(f["mu"][esc] - (1.0 - np.log(f["b"].real[esc] / sl.ESCAPE_RHO) / math.log(P))).max())
+print("scene A, 600 px. Rule lift against lifted_escape, bit for bit:", same)
+print("   rule principal against principal_escape: escape index differs on %d of %d pixels; rule c against lifted_escape(anchor='c'): on %d"
+      % ((fp["n"] != n_p).sum(), n_p.size, (fc["n"] != oc["n"]).sum()))
+print("   the smooth count is the potential: largest |mu - (1 - ln(Re b / 46) / ln p)| = %.1e" % ident)
+
+# band edges in the far field (no seam beyond |c| = 2^(1/(p-1)) = 1.587)
+far = np.abs(c6) &gt; 1.7
+nn = f["n"]
+edge = (nn[:, 1:] != nn[:, :-1]) &amp; far[:, 1:] &amp; far[:, :-1]
+inside = (nn[:, 1:] == nn[:, :-1]) &amp; far[:, 1:] &amp; far[:, :-1]
+ratio = np.abs(np.diff(f["b"], axis=1)) / (0.5 * (np.abs(f["db"][:, 1:]) + np.abs(f["db"][:, :-1])) * np.abs(np.diff(g6, axis=1)))
+dt = circ(np.diff(f["t"], axis=1))
+w = sl.band_weight(f["mu"], f["n"], smooth=False)
+raw = np.abs(np.diff(np.sin(TWO_PI * f["t"]), axis=1))
+blend = np.abs(np.diff((1 - w) * np.sin(TWO_PI * f["t"]) + w * np.sin(TWO_PI * f["tp"]), axis=1))
+print("far field, neighbours in a row: |delta b| / (|db| |delta gamma|) = %.6f +- %.0e inside a band, %.6f +- %.0e across a band edge (%d edges)"
+      % (ratio[inside].mean(), ratio[inside].std(), ratio[edge].mean(), ratio[edge].std(), edge.sum()))
+print("   the angle of z at escape jumps by %.3f turns (median) across a band edge, %.3f inside a band; sin of it by %.3f, blended with the level before by %.3f"
+      % (np.median(dt[edge]), np.median(dt[inside]), np.median(raw[edge]), np.median(blend[edge])))
+rng = np.random.default_rng(3)
+gs = np.log(rng.uniform(1.7, 4.0, 4000)) + 1j * rng.uniform(-math.pi, math.pi, 4000)
+fs = sl.lift_fields(gs, P, 200)
+num = (sl.lift_fields(gs + 1e-6, P, 200)["b"] - sl.lift_fields(gs - 1e-6, P, 200)["b"]) / 2e-6
+db_err = float(np.abs(fs["db"] / num - 1.0).max())
+print("db against a central difference of b at 4,000 points with 1.7 &lt; |c| &lt; 4: largest relative error %.1e" % db_err)
+E9["fields"] = {"seconds_1200": tt, "cost_ratio": tt["lift_fields"] / tt["lifted_escape, exact"], "identical_to_lifted_escape": same,
+                "principal_differs": int((fp["n"] != n_p).sum()), "c_anchored_differs": int((fc["n"] != oc["n"]).sum()), "potential_identity": ident,
+                "band_edge_ratio": [float(ratio[edge].mean()), float(ratio[edge].std())], "band_edge_angle_jump": float(np.median(dt[edge])),
+                "db_against_difference": db_err}
+</code></pre>
+</details>
+<pre class="nb-stream">
+1200 x 1200 px, 200 levels, best of three: lift_fields 0.48 s, lift_fields with a trap 0.63 s, lifted_escape, exact 0.43 s, principal_escape 0.49 s
+   lift_fields / lifted_escape = 1.11
+scene A, 600 px. Rule lift against lifted_escape, bit for bit: {'mu': True, 'n': True, 'nw': True, 'nu': True, 'rho': True, 't': True, 'b': True}
+   rule principal against principal_escape: escape index differs on 73 of 360000 pixels; rule c against lifted_escape(anchor='c'): on 7
+   the smooth count is the potential: largest |mu - (1 - ln(Re b / 46) / ln p)| = 2.8e-14
+far field, neighbours in a row: |delta b| / (|db| |delta gamma|) = 1.000000 +- 3e-06 inside a band, 0.999998 +- 3e-06 across a band edge (438 edges)
+   the angle of z at escape jumps by 0.254 turns (median) across a band edge, 0.030 inside a band; sin of it by 0.675, blended with the level before by 0.140
+db against a central difference of b at 4,000 points with 1.7 &lt; |c| &lt; 4: largest relative error 6.6e-10</pre>
+
+<details class="nb-code">
+<summary>Code · 41 lines <span class="nb-hint">P1, the control: an integer exponent has no seam in z, so every cut edge a colouring …</span></summary>
+<pre><code class="language-python"># P1, the control: an integer exponent has no seam in z, so every cut edge a colouring shows there is its own.
+CONTROL_WINDOWS = [("full view", 0j, 4.0, 200), ("scene B window", -0.15 + 1.10j, 0.5, 300), ("antenna of p = 2.5", -0.02 + 1.30j, 0.5, 300),
+                   ("bulb edge of p = 2.5", -0.2 + 0.98j, 0.3, 300), ("seahorse valley", -0.75 + 0.1j, 0.1, 500), ("mini-set at -1.76", -1.76 + 0j, 0.08, 500)]
+CONTROL_COLS = dict(COLS, **{"binary, sharp": {"base": "stripes", "odd": True, "sharp": 6.0}})
+tot = {k: 0 for k in CONTROL_COLS}
+elig = {k: 0 for k in CONTROL_COLS}
+on_axis = 0
+t0 = time.time()
+for name, centre, width, n_it in CONTROL_WINDOWS:
+    for p_int in (2, 3):
+        cl, _ = sl.grid_c(centre, width, 600)
+        ch, _ = sl.grid_c(centre, width, 1200)
+        pl = sl.picture_fields(sl.lift_fields(np.log(cl), p_int, n_it, trap=TRAP), p_int, "lift", 1.0 / cl, width / 600)
+        ph = sl.picture_fields(sl.lift_fields(np.log(ch), p_int, n_it, trap=TRAP), p_int, "lift", 1.0 / ch, width / 1200)
+        for cn, spec in CONTROL_COLS.items():
+            m = score(pl, ph, spec)
+            tot[cn] += m["cut_edges"]
+            elig[cn] += m["eligible_edges"]
+            if cn == "sheet":                      # the c-plane is two sheets of gamma side by side: count what lies on that edge
+                rows = np.flatnonzero(np.abs(cl[:-1, 0].imag + 0.5 * width / 600) &lt; 1e-12)
+                on_axis += int(m["cut_v"][rows].sum()) if rows.size else 0
+print("false cut edges on E1's twelve integer fields (p = 2, 3; full view and five zooms), 600 px against 1200 px   [%.0f s]" % (time.time() - t0))
+for cn in CONTROL_COLS:
+    print("   %-15s %6d   (%d eligible edges)%s" % (cn, tot[cn], elig[cn], "   %d of them on the negative real axis" % on_axis if cn == "sheet" else ""))
+E9["controls"] = {"false_cut_edges": tot, "eligible_edges": elig, "sheet_on_the_negative_real_axis": on_axis}
+
+# the colourings on the Mandelbrot set
+cm, extM = sl.grid_c(-0.6 + 0j, 2.8, 420)
+pfm = sl.picture_fields(sl.lift_fields(np.log(cm), 2, 200, trap=TRAP), 2, "branch", 1.0 / cm, 2.8 / 420)       # "branch": one interior class
+shown = [("count", {"base": "count"}), ("stripes, even: cos of the angle", {"base": "stripes"}), ("stripes, odd: sin of the angle", {"base": "stripes", "odd": True}),
+         ("binary decomposition (sharp, odd)", {"base": "stripes", "odd": True, "sharp": 6.0}), ("phase: hue = angle", {"base": "phase"}),
+         ("sheet: value noise of the unrolled angle", {"base": "sheet"}), ("trap: a cross of arm 1", {"base": "trap"}),
+         ("count with relief", {"base": "count", "shade": "relief", "height": 4.0})]
+fig, axes = plt.subplots(2, 4, figsize=(16, 8.4))
+for ax, (title, spec) in zip(axes.ravel(), shown):
+    ax.imshow(sl.colour_fields(pfm, spec), origin="lower", extent=extM, interpolation="nearest")
+    ax.set_title(title, fontsize=10)
+    ax.set_xticks([]); ax.set_yticks([])
+fig.suptitle(r"$z^2 + c$ through the lifted kernel: eight colourings from one set of fields", fontsize=11)
+fig.tight_layout(h_pad=2.0)
+_ = sl.show_as_jpeg(fig, "E9_colourings")
+</code></pre>
+</details>
+<pre class="nb-stream">
+false cut edges on E1's twelve integer fields (p = 2, 3; full view and five zooms), 600 px against 1200 px   [54 s]
+   count                0   (6285429 eligible edges)
+   stripes, even        0   (3768731 eligible edges)
+   stripes, odd         7   (3746631 eligible edges)
+   sheet              703   (3483245 eligible edges)   699 of them on the negative real axis
+   sheet, even          0   (3482982 eligible edges)
+   trap              1529   (5761775 eligible edges)
+   relief               0   (6282221 eligible edges)
+   binary, sharp    65087   (3626994 eligible edges)</pre>
+
+<p class="nb-figure"><a href="img/e9-01.jpg" title="Open the original image (JPEG, 1580 × 828, 436 KB)"><img src="img/e9-01.jpg" width="1580" height="828" loading="lazy" alt="E9, figure 1"></a></p>
+
+<p>The figure shows eight colourings of the Mandelbrot set, all from one call of the kernel.</p>
+<ul>
+<li><strong>The kernel (P1: confirmed).</strong> <code>sl.lift_fields</code> is <code>sl.lifted_escape</code> bit for bit on all seven fields of scene A, the principal rule on all but 73 of 360,000 pixels and the c-anchored rule on all but 7. It takes about the time of <code>sl.lifted_escape</code>, the derivative included: 1.11 of it in the run shown here, 0.94 when the session first measured it (best of three each time). <code>db</code> equals a central difference of <span class="nb-math">b</span> to <span class="nb-math">7\times10^{-10}</span>.</li>
+<li><strong>The count is the potential.</strong> <span class="nb-math">\mu = 1 - \ln(\operatorname{Re}b/46)/\ln p</span> to <span class="nb-math">3\times10^{-14}</span>. A "potential colouring" is the count colouring.</li>
+<li><strong>What is continuous across a band edge.</strong> <span class="nb-math">b</span> is: the step between two neighbours is its derivative times their distance, to <span class="nb-math">3\times10^{-6}</span>, inside a band and across its edge alike. The angle of <span class="nb-math">z</span> at escape is not: it jumps by a quarter of a turn (median) where the escape level changes. Blended with the level before, the sine of the angle changes by 0.14 across a band edge where the raw one changes by 0.68.</li>
+<li><strong>The control.</strong> On the twelve integer fields the count, the even stripes, the even sheet colouring and the relief have 0 cut edges on 3.5 to 6.3 million eligible edges; the odd stripes have 7.</li>
+<li><strong>Three things fail the control, each for a reason.</strong> A sharp binary decomposition has 65,087: its cell edges are steps by design, and that is why the textures here are smooth waves. The orbit trap has 1,529, nearly all in the deep zooms: a trap draws lines that get thinner than any pixel near the set. (An unbounded trap, such as the two axes, does that over the whole exterior; the cross used here has arms of length 1. A palette of <span class="nb-math">-\ln d</span> has a pole on the trap; <code>colour_fields</code> uses <span class="nb-math">1/(1 + d/d_0)</span>.) The signed sheet colouring has 703, and 699 of them lie on the negative real axis: a colouring of the cover shows that the c-plane is two sheets of <span class="nb-math">\gamma</span> side by side, for any exponent. That is P2.</li>
+</ul>
+<h2 id="results-2-three-rules-under-every-colouring-the-mirror-law"><a class="header" href="#results-2-three-rules-under-every-colouring-the-mirror-law">Results 2: three rules under every colouring; the mirror law</a></h2>
+<p>E1 asked for a principal-branch picture beside its repaired version under each angle colouring, and E3 changed that to three rules side by side, because the lift is another picture and not a repair. The cell scores scene A (600 px against 1200 px) under the lift, the principal rule and the c-anchored rule with every colouring, then looks at the real axis, where the two halves of a c-plane picture meet, and at circles far from the set, where the seams can be counted one by one.</p>
+<details class="nb-code">
+<summary>Code · 108 lines <span class="nb-hint">P2, P3, P4: scene A under the lift, the principal rule and the c-anchored rule.</span></summary>
+<pre><code class="language-python"># P2, P3, P4: scene A under the lift, the principal rule and the c-anchored rule.
+RULES = ("lift", "principal", "c")
+RNAME = {"lift": "lift", "principal": "principal", "c": "c-anchored"}
+c12, _ = sl.scene_grid("A", 1200)
+FA, PA = {}, {}
+for rule in RULES:
+    lo = sl.lift_fields(np.log(c6), P, 200, rule=rule, trap=TRAP)
+    hi = sl.lift_fields(np.log(c12), P, 200, rule=rule, trap=TRAP)
+    FA[rule] = (lo, hi)
+    PA[rule] = (sl.picture_fields(lo, P, rule, 1.0 / c6, 4.0 / 600), sl.picture_fields(hi, P, rule, 1.0 / c12, 4.0 / 1200))
+print("scene A, 600 px against 1200 px: cut edges of the picture (eligible edges in thousands; cut edges on the negative real axis)")
+print("%-15s" % "colouring" + "".join("%26s" % RNAME[r] for r in RULES))
+tabA = {}
+for cn, spec in COLS.items():
+    line = "%-15s" % cn
+    for rule in RULES:
+        m = score(PA[rule][0], PA[rule][1], spec)
+        ax_ = int(m["cut_v"][299, :300].sum())
+        tabA[cn + " | " + rule] = {"cut_edges": m["cut_edges"], "eligible_edges": m["eligible_edges"], "on_axis": ax_}
+        line += "%12d (%4dk, %3d)" % (m["cut_edges"], m["eligible_edges"] // 1000, ax_)
+    print(line)
+mu_metric = {r: sl.cut_metric(FA[r][0]["mu"], FA[r][1]["mu"])["cut_edges"] for r in RULES}
+print("%-15s" % "E1's metric of mu" + "".join("%26d" % mu_metric[r] for r in RULES))
+print("%-15s" % "seam edges (E3)" + "".join("%26s" % v for v in ("6,277", "56,363", "101,801")))
+mph = score(PA["lift"][0], PA["lift"][1], {"base": "phase"})
+print("the phase colouring cannot be scored at this size: %d of %d exterior edges are eligible (the hue turns too fast)" % (mph["eligible_edges"], mph["exterior_edges"]))
+
+# the mirror law on the real axis: rows 299 and 300 are conjugate
+print("\nconjugate rows 299 and 300: fields, and the jump of the colour across the negative real axis (x &lt; 0, both pixels escaped)")
+mirror = {}
+for rule in RULES:
+    lo = FA[rule][0]
+    both = (lo["n"][299] &gt; 0) &amp; (lo["n"][300] &gt; 0)
+    mirror[rule] = {"n_equal": bool(np.array_equal(lo["n"][299], lo["n"][300])), "t_plus_t": float(np.nanmax(np.abs(lo["t"][299] + lo["t"][300])[both])),
+                    "k_minus_k": bool(np.array_equal(lo["klo"][299], -lo["klo"][300]))}
+    print("   %-10s escape index equal: %s; t' = -t to %.0e turns; k' = -k: %s" % (RNAME[rule], mirror[rule]["n_equal"], mirror[rule]["t_plus_t"], mirror[rule]["k_minus_k"]))
+axis = {}
+for cn, spec in dict(COLS, phase={"base": "phase"}).items():
+    line = "   %-15s" % cn
+    for rule in RULES:
+        img = sl.colour_fields(PA[rule][0], spec, None)
+        d = np.abs(img[300, :300] - img[299, :300]).max(axis=1)
+        ok = np.isfinite(d)
+        axis[cn + " | " + rule] = {"pairs": int(ok.sum()), "median": float(np.median(d[ok])), "share_above": float((d[ok] &gt; 8 / 255).mean())}
+        line += "   %s: %3d pairs, %5.1f %% above 8/255" % (RNAME[rule][:6], ok.sum(), 100 * (d[ok] &gt; 8 / 255).mean())
+    print(line)
+print("far out, just above and just below the negative real axis (the same c on two sheets): unrolled angle at escape, above minus below")
+farout = []
+for r in (1e8, 1e4, 100.0, 10.0):
+    a = sl.lift_fields(np.array([math.log(r) + 1j * math.pi]), P, 60)
+    b = sl.lift_fields(np.array([math.log(r) - 1j * math.pi]), P, 60)
+    N = int(a["n"][0])
+    d = (int(a["klo"][0]) - int(b["klo"][0])) + (a["t"][0] - b["t"][0])
+    farout.append({"r": r, "N": N, "turns": float(d), "power": P ** (N - 1), "twist_of_sheet_1": float(sl.sheet_twists(1, P, N)[N - 2] % 1.0)})
+    print("   |c| = %-6g escape level %d: %.6f turns; p^(N-1) = %.6f; fractional parts %.4f and %.4f (the twist of sheet 1 at that level: %.4f)"
+          % (r, N, d, P ** (N - 1), d % 1.0, (P ** (N - 1)) % 1.0, farout[-1]["twist_of_sheet_1"]))
+
+# seams on circles
+print("\ncircles |c| = R, 400,000 steps: discontinuities of the angle of z at escape, of its sine, of its cosine, of mu")
+M = 400000
+th = -math.pi + (np.arange(M) + 0.5) * TWO_PI / M
+circles = {}
+for R in (2.0, 3.0, 10.0):
+    line = "   R = %-3g" % R
+    for rule in RULES:
+        fr = sl.lift_fields(math.log(R) + 1j * th, P, 60, rule=rule)
+        cnt = {"level": int(fr["n"][0]), "levels_differ": bool(np.unique(fr["n"]).size &gt; 1), "angle": int((circ(np.diff(fr["t"])) &gt; 0.02).sum()),
+               "sin": int((np.abs(np.diff(np.sin(TWO_PI * fr["t"]))) &gt; 0.1).sum()), "cos": int((np.abs(np.diff(np.cos(TWO_PI * fr["t"]))) &gt; 0.1).sum()),
+               "mu": int((np.abs(np.diff(fr["mu"])) &gt; 1e-3).sum())}
+        circles["%g | %s" % (R, rule)] = cnt
+        line += " | %s (level %d): %d, %d, %d, %d" % (RNAME[rule], cnt["level"], cnt["angle"], cnt["sin"], cnt["cos"], cnt["mu"])
+    print(line)
+# across a cut of the principal rule the orbit continues as its mirror image, shifted by 2i Im c
+fr = sl.lift_fields(math.log(2.0) + 1j * th, P, 60, rule="principal")
+cuts = np.flatnonzero(circ(np.diff(fr["t"])) &gt; 0.02)
+defect = np.abs(fr["t"][cuts] + fr["t"][cuts + 1])
+print("principal rule on |c| = 2: %d cuts; across a cut t' + t is %.1e turns (median), %.4f at most" % (cuts.size, np.median(defect), defect.max()))
+ident_rows = []
+for k in (cuts[np.argmax(defect)], cuts[len(cuts) // 3]):
+    lo_, hi_ = th[k], th[k + 1]
+    while hi_ - lo_ &gt; 1e-12:                       # bisect to the cut
+        mid = 0.5 * (lo_ + hi_)
+        tm = sl.lift_fields(np.array([math.log(2.0) + 1j * mid]), P, 60, rule="principal")["t"][0]
+        if circ(tm - fr["t"][k]) &lt; circ(tm - fr["t"][k + 1]):
+            lo_ = mid
+        else:
+            hi_ = mid
+    ca, cb = 2.0 * cmath.exp(1j * lo_), 2.0 * cmath.exp(1j * hi_)
+    za, zb = sl.principal_orbit_np(np.array([ca]), P, 6)[:, 0], sl.principal_orbit_np(np.array([cb]), P, 6)[:, 0]
+    m = next(q for q in range(6) if za[q].real &lt; 0 and za[q].imag * zb[q].imag &lt; 0)          # z_(m+1) is the one on the cut
+    res_ = abs(zb[m + 1] - (np.conj(za[m + 1]) + 2j * ca.imag)) / abs(za[m + 1])
+    ident_rows.append({"theta_deg": math.degrees(lo_), "level": m + 1, "residual": float(res_), "modulus_ratio": float(abs(zb[m + 1]) / abs(za[m + 1]))})
+    print("   cut at %.4f degrees, of level %d: z_%d on the two sides is %s and %s; |z' - (conj(z) + 2i Im c)| / |z| = %.1e"
+          % (math.degrees(lo_), m + 1, m + 2, np.round(za[m + 1], 4), np.round(zb[m + 1], 4), res_))
+E9["scene_A"] = {"cut_edges": tabA, "mu_metric": mu_metric, "phase_eligible": [mph["eligible_edges"], mph["exterior_edges"]], "mirror": mirror,
+                 "axis": axis, "far_out": farout, "circles": circles, "principal_cuts_R2": int(cuts.size),
+                 "mirror_defect": [float(np.median(defect)), float(defect.max())], "mirror_identity": ident_rows}
+
+fig, axes = plt.subplots(3, 4, figsize=(16, 12.4))
+panel = (("count", COLS["count"]), ("stripes, odd", COLS["stripes, odd"]), ("stripes, even", COLS["stripes, even"]), ("sheet", COLS["sheet"]))
+for row, rule in enumerate(RULES):
+    for col, (cn, spec) in enumerate(panel):
+        axes[row, col].imshow(sl.colour_fields(PA[rule][0], spec), origin="lower", extent=extA, interpolation="nearest")
+        axes[row, col].set_title("%s, %s: %d cut edges" % (RNAME[rule], cn, tabA[cn + " | " + rule]["cut_edges"]), fontsize=10)
+        axes[row, col].set_xticks([]); axes[row, col].set_yticks([])
+fig.suptitle(r"Scene A, $z^{2.5} + c$: three rules (rows) under four colourings (columns)", fontsize=11)
+fig.tight_layout(h_pad=2.0)
+_ = sl.show_as_jpeg(fig, "E9_scene_A")
+</code></pre>
+</details>
+<pre class="nb-stream">
+scene A, 600 px against 1200 px: cut edges of the picture (eligible edges in thousands; cut edges on the negative real axis)
+colouring                            lift                 principal                c-anchored
+count                   729 ( 630k,   0)         168 ( 578k,   0)          15 ( 578k,   0)
+stripes, even             0 ( 474k,   0)           6 ( 473k,   0)        6638 ( 467k,   0)
+stripes, odd            102 ( 475k, 102)        8683 ( 469k,  78)        7478 ( 467k,  69)
+sheet                    66 ( 241k,  43)       12589 ( 167k,   7)        7191 ( 170k,  16)
+sheet, even              12 ( 227k,   0)           0 ( 192k,   0)        1405 ( 156k,   0)
+trap                      0 ( 532k,   0)           0 ( 530k,   0)           0 ( 529k,   0)
+relief                  734 ( 630k,   0)         168 ( 579k,   0)          18 ( 579k,   0)
+E1's metric of mu                       813                       159                        17
+seam edges (E3)                     6,277                    56,363                   101,801
+the phase colouring cannot be scored at this size: 7571 of 682288 exterior edges are eligible (the hue turns too fast)
+
+conjugate rows 299 and 300: fields, and the jump of the colour across the negative real axis (x &lt; 0, both pixels escaped)
+   lift       escape index equal: True; t' = -t to 7e-10 turns; k' = -k: True
+   principal  escape index equal: True; t' = -t to 9e-05 turns; k' = -k: True
+   c-anchored escape index equal: True; t' = -t to 2e-09 turns; k' = -k: True
+   count             lift: 230 pairs,   0.0 % above 8/255   princi: 169 pairs,   0.0 % above 8/255   c-anch: 177 pairs,   0.0 % above 8/255
+   stripes, even     lift: 230 pairs,   0.0 % above 8/255   princi: 169 pairs,   0.0 % above 8/255   c-anch: 177 pairs,   0.0 % above 8/255
+   stripes, odd      lift: 230 pairs,  79.1 % above 8/255   princi: 169 pairs,  74.0 % above 8/255   c-anch: 177 pairs,  68.4 % above 8/255
+   sheet             lift: 230 pairs,  99.1 % above 8/255   princi: 169 pairs,  97.0 % above 8/255   c-anch: 177 pairs,  97.2 % above 8/255
+   sheet, even       lift: 230 pairs,   0.0 % above 8/255   princi: 169 pairs,   0.0 % above 8/255   c-anch: 177 pairs,   0.0 % above 8/255
+   trap              lift: 230 pairs,   0.0 % above 8/255   princi: 169 pairs,   0.0 % above 8/255   c-anch: 177 pairs,   0.0 % above 8/255
+   relief            lift: 230 pairs,  11.3 % above 8/255   princi: 169 pairs,   5.9 % above 8/255   c-anch: 177 pairs,  14.1 % above 8/255
+   phase             lift: 230 pairs,  97.0 % above 8/255   princi: 169 pairs,  95.9 % above 8/255   c-anch: 177 pairs,  95.5 % above 8/255
+far out, just above and just below the negative real axis (the same c on two sheets): unrolled angle at escape, above minus below
+   |c| = 1e+08  escape level 2: 2.500000 turns; p^(N-1) = 2.500000; fractional parts 0.5000 and 0.5000 (the twist of sheet 1 at that level: 0.5000)
+   |c| = 10000  escape level 3: 6.250001 turns; p^(N-1) = 6.250000; fractional parts 0.2500 and 0.2500 (the twist of sheet 1 at that level: 0.2500)
+   |c| = 100    escape level 4: 15.626989 turns; p^(N-1) = 15.625000; fractional parts 0.6270 and 0.6250 (the twist of sheet 1 at that level: 0.6250)
+   |c| = 10     escape level 5: 39.219735 turns; p^(N-1) = 39.062500; fractional parts 0.2197 and 0.0625 (the twist of sheet 1 at that level: 0.0625)
+
+circles |c| = R, 400,000 steps: discontinuities of the angle of z at escape, of its sine, of its cosine, of mu
+   R = 2   | lift (level 6): 0, 0, 0, 0 | principal (level 6): 60, 60, 0, 2 | c-anchored (level 6): 68, 66, 64, 0
+   R = 3   | lift (level 6): 0, 0, 0, 0 | principal (level 6): 60, 60, 0, 2 | c-anchored (level 6): 66, 66, 64, 0
+   R = 10  | lift (level 5): 0, 0, 0, 0 | principal (level 5): 22, 22, 0, 0 | c-anchored (level 5): 24, 24, 24, 0
+principal rule on |c| = 2: 60 cuts; across a cut t' + t is 1.3e-04 turns (median), 0.0012 at most
+   cut at -80.1545 degrees, of level 2: z_3 on the two sides is (0.342+52.8352j) and (0.342-56.7763j); |z' - (conj(z) + 2i Im c)| / |z| = 3.4e-12
+   cut at -70.2813 degrees, of level 5: z_6 on the two sides is (6.479584529660294e+18+9.716224662744628e+28j) and (2.110346627776299e+18-9.716224662921089e+28j); |z' - (conj(z) + 2i Im c)| / |z| = 4.8e-11</pre>
+
+<p class="nb-figure"><a href="img/e9-02.jpg" title="Open the original image (JPEG, 1571 × 1220, 502 KB)"><img src="img/e9-02.jpg" width="1571" height="1220" loading="lazy" alt="E9, figure 2"></a></p>
+
+<p>In the figure the rows are the rules and the columns the colourings; each title carries the cut edges of that picture.</p>
+<ul>
+<li><strong>The count reproduces E3.</strong> 729 / 168 / 15 cut edges for the lift, the principal rule and the c-anchored rule; E1's metric on <span class="nb-math">\mu</span> itself gives 813 / 159 / 17. Relief follows the count (734 / 168 / 18), as predicted.</li>
+<li><strong>An odd colouring turns the order over (P4: right for the lift, low for the other two).</strong> With the sine of the angle: 102 / 8,683 / 7,478. All 102 of the lift's lie on the negative real axis; elsewhere its picture has no resolved tear. Predicted: the lift under 1,500, the other two above 10,000, in the order of their seam counts. The principal rule has more than the c-anchored rule here, although it has half the seams.</li>
+<li><strong>An even colouring does not: 0 / 6 / 6,638.</strong> With the cosine of the angle the principal rule shows almost nothing. This was not predicted, and the reason is exact. On a cut <span class="nb-math">z_m \in \mathbb{R}^-</span> the principal power takes the two conjugate values <span class="nb-math">\lvert z_m\rvert^p e^{\pm i\pi p}</span>, so <span class="nb-math nb-display">z_{m+1}^- = \overline{z_{m+1}^+} + 2i\operatorname{Im}c.</span> Across a cut the orbit continues as its mirror image, shifted by <span class="nb-math">2i\operatorname{Im}c</span>, which is small against <span class="nb-math">\lvert z_{m+1}\rvert = \lvert c\rvert^{p^m}</span>. The last lines of the cell check it at two cuts: to <span class="nb-math">3\times10^{-12}</span> at a cut of level 2 and <span class="nb-math">5\times10^{-11}</span> at one of level 5. So everything that conjugation leaves alone is nearly continuous across every cut of the principal rule: the modulus and with it the count (this is where E1's law <span class="nb-math">\lvert c\rvert^{1-p^m}</span> for the jump of <span class="nb-math">\mu</span> comes from), the cosine of the angle, a symmetric orbit trap. E1's note for this entry, "a colouring that uses the angle exposes every locus", is true of odd colourings only.</li>
+<li><strong>The c-anchored rule has no such symmetry.</strong> Its cuts show under both parities (6,638 and 7,478) and only the count hides them (15).</li>
+<li><strong>Circles (P3: confirmed for the angle, refuted for an even colouring).</strong> The angle of <span class="nb-math">z</span> at escape jumps 60, 60, 22 times on <span class="nb-math">\lvert c\rvert = 2, 3, 10</span> under the principal rule, exactly the predicted numbers, never under the lift, and 68, 66, 24 times under the c-anchored rule. The sine sees the same (60, 60, 22 and 66, 66, 24). The cosine sees 0 of the principal rule's cuts and 64, 64, 24 of the c-anchored rule's. <span class="nb-math">\mu</span> sees 2, 2, 0 and none. At a cut of the principal rule the two angles add up to <span class="nb-math">1.3\times10^{-4}</span> of a turn (median), 0.0012 at most.</li>
+<li><strong>Mirror law (P2: confirmed).</strong> Two conjugate rows have the same escape index, <span class="nb-math">t' = -t</span> (to <span class="nb-math">7\times10^{-10}</span> of a turn under the lift, <span class="nb-math">9\times10^{-5}</span> under the principal rule, where rounding is amplified) and <span class="nb-math">k' = -k</span>. Across the negative real axis the count, the even stripes, the even sheet colouring and the trap change by more than 8/255 on 0 % of the 230 / 169 / 177 pixel pairs. The odd stripes do on 79 / 74 / 68 %, the phase on 97 / 96 / 96 %, the signed sheet colouring on 99 / 97 / 97 %. A relief is not mirror symmetric (the light comes from one side) but it is continuous there; its 6 to 14 % are steep pixels next to the set.</li>
+<li><strong>The two sides of the axis are one sheet apart.</strong> Far out the unrolled angles at escape differ by 2.500000 turns at <span class="nb-math">\lvert c\rvert = 10^8</span> and 6.250001 at <span class="nb-math">10^4</span>: <span class="nb-math">p^{N-1}</span>, whose fractional parts 0.5 and 0.25 are the twists of sheet 1 (E6). At <span class="nb-math">\lvert c\rvert = 100</span> it is 15.627 against 15.625. At <span class="nb-math">\lvert c\rvert = 10</span> it is 39.22 against 39.06: the prediction named 10 as the radius from which this holds, and it holds from about 100.</li>
+<li><strong>The sheet colouring belongs to the lift.</strong> Under the lift it has 66 cut edges, 43 of them on the axis. Under the other two rules it has thousands (12,589 and 7,191): they keep no sheet index, the colouring reads sheet 0 everywhere and draws the cut of <span class="nb-math">\operatorname{Log}z_N</span> itself.</li>
+<li><strong>The orbit trap shows nothing: 0 / 0 / 0.</strong> The cross of arm 1 is reached by the first levels of an orbit only, which are continuous across the cuts of later levels, and it is symmetric. For a bounded symmetric trap E1's expectation fails.</li>
+<li><strong>The phase colouring cannot be scored at this size.</strong> Its hue turns <span class="nb-math">p^{N-1}</span> times around the set; 7,571 of 682,288 exterior edges are eligible.</li>
+</ul>
+<h2 id="results-3-five-rules-on-the-window-of-e4"><a class="header" href="#results-3-five-rules-on-the-window-of-e4">Results 3: five rules on the window of E4</a></h2>
+<p>E4 and E5 asked for two more rules under the angle colourings: the branch continued along rays from infinity (a slit behind every centre, faint in the escape count) and the z form of perturbation from a bounded reference (about 140,000 seam edges that the count does not show). Both are the lift plus an itinerary, so they run through the same kernel: the marched branch with its 27 levels of itinerary, continued to the fine grid by <code>sl.refine_branch</code>, and the z form with the full itinerary of 199 levels that <code>sl.perturb_escape</code> returns.</p>
+<details class="nb-code">
+<summary>Code · 57 lines <span class="nb-hint">P4: the pointwise rules, the rays from infinity of E4 and a z form of E5, all through one …</span></summary>
+<pre><code class="language-python"># P4: the pointwise rules, the rays from infinity of E4 and a z form of E5, all through one kernel.
+g6w, extW = window_grid(600)
+g12w, _ = window_grid(1200)
+FW = {}
+for rule in RULES:
+    FW[RNAME[rule]] = (sl.lift_fields(g6w, P, 200, rule=rule, trap=TRAP), sl.lift_fields(g12w, P, 200, rule=rule, trap=TRAP), rule)
+t0 = time.time()
+tree = sl.tree_sweep(g6w.shape, "left")            # every pixel continued from its right neighbour (E4, variant 2)
+mrc = sl.march_branch(g6w, P, 28, tree[0], tree[1], budget=FULL)
+fine = sl.refine_branch(mrc["gamma"], mrc["itin"], g12w, P, n_trust_lo=mrc["n_trust"], budget=FULL)
+FW["rays"] = (sl.lift_fields(mrc["gamma"], P, 200, itin=mrc["itin"], trap=TRAP), sl.lift_fields(fine["gamma"], P, 200, itin=fine["itin"], trap=TRAP), "branch")
+be = sl.branch_escape(mrc["gamma"], P, mrc["itin"], 200)
+rays_same = {k: bool(np.array_equal(be[k], FW["rays"][0][k], equal_nan=True)) for k in ("mu", "n", "rho", "t", "b")}
+print("rays from infinity: lift_fields with the itinerary against branch_escape, bit for bit: %s   [%.0f s]" % (rays_same, time.time() - t0))
+GREF = -0.699 + 1.501j                             # the trapped reference of E5
+ref = sl.ref_orbit(GREF, P, 200)
+zf, z_equal = [], []
+for g in (g6w, g12w):
+    pe = sl.perturb_escape(g, P, 200, ref, form="eps", rule="z", n_itin=199)
+    fz = sl.lift_fields(g, P, 200, itin=pe["itin"], trap=TRAP)
+    z_equal.append([int((fz["n"] == pe["n"]).sum()), int(g.size)])
+    zf.append(fz)
+    del pe
+FW["z form"] = (zf[0], zf[1], "branch")
+print("z form from the trapped reference: lift_fields with its itinerary of 199 levels has the escape index of perturb_escape on %d of %d pixels (600 px) and %d of %d (1200 px)"
+      % (z_equal[0][0], z_equal[0][1], z_equal[1][0], z_equal[1][1]))
+ORDER = ("lift", "principal", "c-anchored", "rays", "z form")
+PW = {k: (sl.picture_fields(FW[k][0], P, FW[k][2], 1.0, 1.3 / 600), sl.picture_fields(FW[k][1], P, FW[k][2], 1.0, 1.3 / 1200)) for k in ORDER}
+WCOLS = {k: COLS[k] for k in ("count", "stripes, even", "stripes, odd", "sheet", "trap")}
+print("\nE4 window, 600 x 785 against 1200 x 1570: cut edges of the picture (eligible edges in thousands)")
+print("%-15s" % "colouring" + "".join("%18s" % r for r in ORDER))
+tabW = {}
+for cn, spec in WCOLS.items():
+    line = "%-15s" % cn
+    for k in ORDER:
+        m = score(PW[k][0], PW[k][1], spec)
+        tabW[cn + " | " + k] = {"cut_edges": m["cut_edges"], "eligible_edges": m["eligible_edges"]}
+        line += "%10d (%4dk)" % (m["cut_edges"], m["eligible_edges"] // 1000)
+    print(line)
+mu_w = {k: sl.cut_metric(FW[k][0]["mu"], FW[k][1]["mu"])["cut_edges"] for k in ORDER}
+esc_w = {k: float((FW[k][0]["n"] &gt; 0).mean()) for k in ORDER}
+print("%-15s" % "E1's metric of mu" + "".join("%18d" % mu_w[k] for k in ORDER))
+print("%-15s" % "seams in use" + "".join("%18s" % v for v in ("23,448", "146,945", "145,765", "150,214", "136,693")) + "   (E4, E5)")
+print("%-15s" % "escaping share" + "".join("%17.1f%%" % (100 * esc_w[k]) for k in ORDER))
+E9["window"] = {"cut_edges": tabW, "mu_metric": mu_w, "escaping_share": esc_w, "rays_equal_branch_escape": rays_same, "z_form_equal": z_equal,
+                "reference_gamma": GREF}
+
+fig, axes = plt.subplots(3, 5, figsize=(16, 12.9))
+for col, k in enumerate(ORDER):
+    for row, cn in enumerate(("count", "stripes, odd", "stripes, even")):
+        axes[row, col].imshow(sl.colour_fields(PW[k][0], COLS[cn]), origin="lower", extent=extW, interpolation="nearest")
+        axes[row, col].set_title("%s, %s: %d" % (k, cn, tabW[cn + " | " + k]["cut_edges"]), fontsize=10)
+        axes[row, col].set_xticks([]); axes[row, col].set_yticks([])
+fig.suptitle(r"The window of E4 ($z^{2.5} + c$, unrolled plane): five rules (columns) under three colourings (rows), with the cut edges of each picture", fontsize=11)
+fig.tight_layout(h_pad=2.0)
+_ = sl.show_as_jpeg(fig, "E9_five_rules")
+del FW, zf, fine, mrc
+</code></pre>
+</details>
+<pre class="nb-stream">
+rays from infinity: lift_fields with the itinerary against branch_escape, bit for bit: {'mu': True, 'n': True, 'rho': True, 't': True, 'b': True}   [7 s]
+z form from the trapped reference: lift_fields with its itinerary of 199 levels has the escape index of perturb_escape on 470998 of 471000 pixels (600 px) and 1883975 of 1884000 (1200 px)
+
+E4 window, 600 x 785 against 1200 x 1570: cut edges of the picture (eligible edges in thousands)
+colouring                    lift         principal        c-anchored              rays            z form
+count                3535 ( 812k)       548 ( 395k)       108 ( 411k)      3590 ( 694k)       275 ( 416k)
+stripes, even         171 ( 273k)        27 ( 203k)      2993 ( 196k)       559 ( 240k)      3723 ( 196k)
+stripes, odd          186 ( 274k)      4588 ( 199k)      3376 ( 196k)       599 ( 241k)      4593 ( 198k)
+sheet                 291 ( 162k)      1985 (  23k)       410 (  22k)       316 ( 138k)       820 (  26k)
+trap                  194 ( 577k)         5 ( 313k)         6 ( 328k)      1941 ( 546k)        10 ( 329k)
+E1's metric of mu              3857               608                87              3243               281
+seams in use               23,448           146,945           145,765           150,214           136,693   (E4, E5)
+escaping share              98.6%             54.5%             55.3%             99.8%             55.5%</pre>
+
+<p class="nb-figure"><a href="img/e9-03.jpg" title="Open the original image (JPEG, 1578 × 1269, 566 KB)"><img src="img/e9-03.jpg" width="1578" height="1269" loading="lazy" alt="E9, figure 3"></a></p>
+
+<ul>
+<li><strong>One kernel for all five.</strong> With the itinerary of the row march <code>sl.lift_fields</code> is <code>sl.branch_escape</code> bit for bit. With the itinerary of the z form it has the escape index of <code>sl.perturb_escape</code> on 470,998 of 471,000 pixels (1,883,975 of 1,884,000 at 1200 px). Every rule of E3 to E5 is the lift plus an itinerary, at full depth.</li>
+<li><strong>The count:</strong> 3,535 / 548 / 108 / 3,590 / 275 for the lift, principal, c-anchored, rays and the z form. E1's metric on <span class="nb-math">\mu</span> gives 3,857 / 608 / 87 / 3,243 / 281, the numbers of E4 and E5.</li>
+<li><strong>Odd stripes: 186 / 4,588 / 3,376 / 599 / 4,593.</strong> The lift has the fewest, as predicted, by a factor of 3 to 25.</li>
+<li><strong>Even stripes: 171 / 27 / 2,993 / 559 / 3,723.</strong> Here the principal rule has the fewest, by the mirror law of Results 2. The second half of P4 ("the lift has the fewest under every angle colouring") is refuted for the even one.</li>
+<li><strong>The z form shows under both parities</strong> (3,723 and 4,593). Its cuts are where <span class="nb-math">z_n/Z_n</span> is negative real: a reflection in the direction of the reference orbit, not in the real axis, so no parity hides it. Under the count it has 275.</li>
+<li><strong>The rays.</strong> Their slits are plain in the figure under either parity, as E4 expected. The metric counts 559 and 599 of them against 3,590 under the count, and the same holds for the lift (171 and 186 against 3,535). That is eligibility, not continuity: near the set the stripes are finer than a pixel, and the eligible edges fall from 812,000 to 273,000. Compare the rules within one row of the table, not the rows with each other.</li>
+<li><strong>The trap sees the slits</strong> (1,941 for the rays; 194 or fewer for the others): behind a centre <span class="nb-math">z_{m+1}</span> is near <span class="nb-math">c</span>, inside the reach of the trap, and it jumps there.</li>
+<li><strong>The sets differ</strong> as before: 98.6 % of the window escapes under the lift, 99.8 % along the rays, 54.5 to 55.5 % under the other three.</li>
+</ul>
+<p>So the answer to E1's question has three cases. A colouring that conjugation leaves alone (count, relief, even stripes) shows the seams of the lift and of a continued branch and hides the cuts of the principal rule. An odd one shows every cut of every rule, and under it the lift is the cleanest picture. The c-anchored rule and the z form are hidden by the count alone.</p>
+<h2 id="results-4-the-distance-estimate"><a class="header" href="#results-4-the-distance-estimate">Results 4: the distance estimate</a></h2>
+<p>In the <span class="nb-math">\gamma</span>-plane the distance estimate is <span class="nb-math">DE = \operatorname{Re}B/\lvert B'\rvert</span>; times <span class="nb-math">\lvert c\rvert</span> it is the estimate in the c-plane. Two statements can be proved. If <span class="nb-math">B</span> is analytic with a positive real part on a disc of radius <span class="nb-math">d</span> around a point, the Schwarz–Pick lemma gives <span class="nb-math">\lvert B'\rvert \le 2\operatorname{Re}B/d</span> there: <span class="nb-math">d \le 2\,DE</span>. If moreover <span class="nb-math">B</span> maps the exterior conformally onto a half plane, as it does for an integer exponent, Koebe's theorem gives <span class="nb-math">d \ge DE/2</span>. For the lift the first needs the disc to be free of seams, and the second has no proof. The cell measures distances with a distance transform: for <span class="nb-math">p = 2</span> at points where the distance is known, and on a window; for the lift of <span class="nb-math">5/2</span> on the window of E4 and on a window that holds the body of the set, with the seams found by side codes (200 levels) and by continuation (28 levels).</p>
+<details class="nb-code">
+<summary>Code · 112 lines <span class="nb-hint">P5: DE = Re B / |B'| in the gamma-plane.</span></summary>
+<pre><code class="language-python"># P5: DE = Re B / |B'| in the gamma-plane.
+print("p = 2, real c = -2 - s: the distance to the set is known (the tip of the antenna); d / DE in the gamma-plane")
+tip = []
+for s in (1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0, 1e3):
+    ft = sl.lift_fields(np.array([cmath.log(complex(-2.0 - s))]), 2.0, 20000, q_max=0)
+    tip.append({"s": s, "ratio": float(math.log1p(s / 2.0) / math.exp(ft["lde"][0])), "n": int(ft["n"][0])})
+print("   " + "   ".join("s = %g: %.4f" % (r["s"], r["ratio"]) for r in tip))
+
+
+def de_table(label, g, f, seam_px=None, lo_px=3.0, hi_px=150.0):
+    """d / DE on a grid: d from the nearest non-escaping pixel, or a pixel that DE puts within half a pixel of the set (a filament),
+    or a seam pixel; only pixels whose disc of radius 2 DE lies inside the window."""
+    h = (g[0, 1] - g[0, 0]).real
+    esc = f["n"] &gt; 0
+    de = np.exp(f["lde"]) / h
+    ny, nx = esc.shape
+    jj, ii = np.mgrid[0:ny, 0:nx]
+    room = np.minimum(np.minimum(jj, ny - 1 - jj), np.minimum(ii, nx - 1 - ii)) + 0.5
+    d_pix = ndimage.distance_transform_edt(esc)
+    d_set = ndimage.distance_transform_edt(~(~esc | (de &lt; 0.5)))
+    d_min = d_set if seam_px is None else np.minimum(d_set, ndimage.distance_transform_edt(~seam_px))
+    ok = esc &amp; (d_min &gt;= lo_px) &amp; (d_set &lt;= hi_px) &amp; np.isfinite(de) &amp; (2.0 * de &lt; room)
+    r = d_min[ok] / de[ok]
+    okp = esc &amp; (d_pix &gt;= lo_px) &amp; (d_pix &lt;= hi_px) &amp; np.isfinite(de)
+    row = {"pixels": int(ok.sum()), "upper": float((r &lt;= 2.0).mean()), "largest": float(r.max()), "lower": float((r &gt;= 0.5).mean()),
+           "median": float(np.median(r)), "q01": float(np.quantile(r, 0.01)), "q99": float(np.quantile(r, 0.99)),
+           "lower_against_pixels": float((d_pix[okp] / de[okp] &gt;= 0.5).mean()), "pixels_against_pixels": int(okp.sum())}
+    print("%s: %d pixels; d &lt;= 2 DE on %.4f %% (largest d / DE %.2f); d &gt;= DE / 2 on %.4f %%; d / DE: median %.3f, 1 %% to 99 %%: %.3f to %.3f"
+          % (label, row["pixels"], 100 * row["upper"], row["largest"], 100 * row["lower"], row["median"], row["q01"], row["q99"]))
+    return row, ok, d_set, de
+
+
+t0 = time.time()
+g2w, _ = sl.grid_gamma((-1.2, 0.8), (1.2, 3.1), 1200)
+f2w = sl.lift_fields(g2w, 2.0, 800, q_max=0)
+de2, *_ = de_table("p = 2, Re gamma in [-1.2, 0.8], Im gamma in [1.2, 3.1], %d x %d px, 800 levels" % (g2w.shape[1], g2w.shape[0]), g2w, f2w)
+print("   against the non-escaping pixels alone (no filaments, any distance to the edge): d &gt;= DE / 2 on %.4f %% of %d pixels   [%.0f s]"
+      % (100 * de2["lower_against_pixels"], de2["pixels_against_pixels"], time.time() - t0))
+E9["de"] = {"tip": tip, "p2": de2, "lift": {}}
+del f2w
+DEPIC = {}
+for label, win in (("E4 window", WINDOW), ("coast window", COAST)):
+    g, ext = window_grid(1200, win)
+    fl = sl.lift_fields(g, P, 200)
+    codes = sl.lift_side_codes(g, P, 200, backend="exact")
+    lh, lv = sl.first_crossing_level(codes)
+    del codes
+    se = sl.branch_seam_levels(g, P, np.zeros(g.shape + (27,), dtype=np.int8), budget=FULL)
+    sh, sv = (lh &gt; 0) | (se["lvl_h"] &gt; 0), (lv &gt; 0) | (se["lvl_v"] &gt; 0)
+    seam_px = sl.edge_pixels(sh, sv)
+    cls = sl.lift_classify(fl)
+    esc = fl["n"] &gt; 0
+    print("\nlift of 5/2, %s, %d x %d px: trapped %.2f %%, escaping %.2f %%, winding %.2f %%; seam pixels %.2f %% (side codes to 200 levels and continuation to 28)"
+          % (label, g.shape[1], g.shape[0], 100 * (cls == 0).mean(), 100 * (cls == 1).mean(), 100 * (cls == 2).mean(), 100 * seam_px.mean()))
+    r_set, *_ = de_table("   boundary = the set", g, fl)
+    r_all, ok, d_set, de = de_table("   boundary = the set or a seam", g, fl, seam_px)
+    d_seam = ndimage.distance_transform_edt(~seam_px)
+    bad = ok &amp; (d_set / de &lt; 0.5)
+    near = float((d_seam[bad] &lt;= d_set[bad] + 2).mean())
+    free = int((esc &amp; (d_set &gt;= 3) &amp; (d_seam &gt; 2 * d_set)).sum())
+    print("   the set is nearer than DE / 2 on %d of these pixels (%.1f %%); a seam is as near as the set at %.2f %% of them; pixels with no seam within twice the distance to the set: %d"
+          % (bad.sum(), 100 * bad.sum() / ok.sum(), 100 * near, free))
+    row = {"set_only": r_set, "set_or_seam": r_all, "lower_bound_fails": int(bad.sum()), "seam_as_near": near, "seam_free_pixels": free, "classes": {}}
+    for name, k in (("trapped", 0), ("winding", 2)):
+        nb = ndimage.binary_dilation(cls == k, structure=np.ones((3, 3), bool)) &amp; esc
+        eh = ((cls[:, :-1] == k) &amp; esc[:, 1:]) | (esc[:, :-1] &amp; (cls[:, 1:] == k))
+        ev = ((cls[:-1, :] == k) &amp; esc[1:, :]) | (esc[:-1, :] &amp; (cls[1:, :] == k))
+        n_e = int(eh.sum() + ev.sum())
+        if n_e:
+            row["classes"][name] = {"edges": n_e, "seam_edges": int((eh &amp; sh).sum() + (ev &amp; sv).sum()), "de_median_px": float(np.nanmedian(de[nb])),
+                                    "de_below_1px": float((de[nb] &lt; 1).mean()), "escape_index_median": float(np.median(fl["n"][nb]))}
+            print("   edges between a %s and an escaping pixel: %d, seam edges among them %d (%.1f %%); next to that class DE is %.1f px (median), below 1 px on %.1f %%; escape index %d (median)"
+                  % (name, n_e, row["classes"][name]["seam_edges"], 100 * row["classes"][name]["seam_edges"] / n_e, row["classes"][name]["de_median_px"],
+                     100 * row["classes"][name]["de_below_1px"], row["classes"][name]["escape_index_median"]))
+    if label == "E4 window":
+        wind = cls == 2
+        lab, nlab = ndimage.label(wind)
+        sizes = ndimage.sum(wind, lab, index=np.arange(1, nlab + 1))
+        big = np.argsort(-sizes)[:8] + 1
+        spread = [float(np.ptp(fl["b"].imag[lab == q])) for q in big]
+        row["winding"] = {"pixels": int(wind.sum()), "patches": int(nlab), "re_b_max": float(np.abs(fl["b"].real[wind]).max()), "spread_of_im_b": spread,
+                          "distinct_values": int(len(np.unique(np.round(fl["b"].imag[wind], 12))))}
+        print("   B on the winding set: %d pixels in %d patches, |Re B| below %.0e; on the eight largest patches Im B varies by %s; %d distinct values in all"
+              % (wind.sum(), nlab, row["winding"]["re_b_max"], ", ".join("%.0e" % v for v in spread), row["winding"]["distinct_values"]))
+    E9["de"]["lift"][label] = row
+    DEPIC[label] = (g, ext, fl, np.where(ok, d_set / de, np.nan))
+    del se, lh, lv
+gstar = 2j * math.pi / 3.0
+centre = []
+for r in (1e-1, 1e-2, 1e-3, 1e-4, 1e-6):
+    fr = sl.lift_fields(gstar + r * np.exp(1j * np.linspace(0, TWO_PI, 720, endpoint=False)), P, 200)
+    centre.append({"r": r, "escaping": float((fr["n"] &gt; 0).mean()), "db_median": float(np.median(np.abs(fr["db"]))), "de_median": float(np.median(np.exp(fr["lde"])))})
+print("\ncircles around the level-2 centre gamma* = 2 pi i / 3: |B'| (median) " + ", ".join("%.4f at r = %g" % (c_["db_median"], c_["r"]) for c_ in centre)
+      + "; DE %.3f at r = 1e-6" % centre[-1]["de_median"])
+E9["de"]["centre"] = centre
+
+g, ext, fl, ratio_map = DEPIC["coast window"]
+pfc = sl.picture_fields(fl, P, "lift", 1.0, 0.8 / 1200)
+fig, axes = plt.subplots(1, 4, figsize=(18, 5.2))
+axes[0].imshow(sl.colour_fields(pfc, {"base": "count"}), origin="lower", extent=ext); axes[0].set_title("count", fontsize=10)
+axes[1].imshow(sl.colour_fields(pfc, {"base": "count", "shade": "de", "glow": 4.0}), origin="lower", extent=ext); axes[1].set_title("darkened where DE is below 4 px", fontsize=10)
+axes[2].imshow(sl.colour_fields(pfc, {"base": "count", "shade": "relief", "height": 8.0}), origin="lower", extent=ext); axes[2].set_title("relief, height 8", fontsize=10)
+im = axes[3].imshow(np.log2(ratio_map), origin="lower", extent=ext, cmap="coolwarm", vmin=-4, vmax=4)
+axes[3].set_title(r"$\log_2(d / DE)$, $d$ to the set or a seam; white: not scored", fontsize=10)
+fig.colorbar(im, ax=axes[3], fraction=0.046)
+for ax in axes:
+    ax.set_xlabel(r"Re $\gamma$")
+axes[0].set_ylabel(r"Im $\gamma$")
+fig.suptitle(r"Lift of $z^{2.5} + c$, the body of the set and its decorations (Re $\gamma \in [-0.9, -0.1]$, Im $\gamma \in [0.5, 1.3]$)", fontsize=11)
+fig.tight_layout()
+_ = sl.show_as_jpeg(fig, "E9_distance_estimate")
+del DEPIC
+</code></pre>
+</details>
+<pre class="nb-stream">
+p = 2, real c = -2 - s: the distance to the set is known (the tip of the antenna); d / DE in the gamma-plane
+   s = 0.0001: 0.5001   s = 0.001: 0.5006   s = 0.01: 0.5042   s = 0.1: 0.5274   s = 1: 0.6238   s = 10: 0.7677   s = 1000: 0.9002
+p = 2, Re gamma in [-1.2, 0.8], Im gamma in [1.2, 3.1], 1200 x 1140 px, 800 levels: 251092 pixels; d &lt;= 2 DE on 100.0000 % (largest d / DE 1.73); d &gt;= DE / 2 on 100.0000 %; d / DE: median 0.957, 1 % to 99 %: 0.644 to 1.360
+   against the non-escaping pixels alone (no filaments, any distance to the edge): d &gt;= DE / 2 on 100.0000 % of 340314 pixels   [9 s]
+
+lift of 5/2, E4 window, 1200 x 1570 px: trapped 1.21 %, escaping 98.62 %, winding 0.18 %; seam pixels 4.12 % (side codes to 200 levels and continuation to 28)
+   boundary = the set: 657625 pixels; d &lt;= 2 DE on 99.8238 % (largest d / DE 18.52); d &gt;= DE / 2 on 90.6733 %; d / DE: median 0.852, 1 % to 99 %: 0.128 to 1.373
+   boundary = the set or a seam: 606898 pixels; d &lt;= 2 DE on 100.0000 % (largest d / DE 1.65); d &gt;= DE / 2 on 85.6065 %; d / DE: median 0.829, 1 % to 99 %: 0.059 to 1.289
+   the set is nearer than DE / 2 on 37737 of these pixels (6.2 %); a seam is as near as the set at 100.00 % of them; pixels with no seam within twice the distance to the set: 7
+   edges between a trapped and an escaping pixel: 415, seam edges among them 415 (100.0 %); next to that class DE is 24.2 px (median), below 1 px on 15.4 %; escape index 35 (median)
+   edges between a winding and an escaping pixel: 4035, seam edges among them 3363 (83.3 %); next to that class DE is 6.2 px (median), below 1 px on 29.4 %; escape index 108 (median)
+   B on the winding set: 3311 pixels in 479 patches, |Re B| below 3e-78; on the eight largest patches Im B varies by 2e-16, 0e+00, 5e-05, 0e+00, 0e+00, 1e-15, 0e+00, 0e+00; 146 distinct values in all
+
+lift of 5/2, coast window, 1200 x 1200 px: trapped 49.08 %, escaping 50.92 %, winding 0.00 %; seam pixels 3.41 % (side codes to 200 levels and continuation to 28)
+   boundary = the set: 295115 pixels; d &lt;= 2 DE on 98.2681 % (largest d / DE 31.50); d &gt;= DE / 2 on 79.5158 %; d / DE: median 0.835, 1 % to 99 %: 0.059 to 2.555
+   boundary = the set or a seam: 261116 pixels; d &lt;= 2 DE on 100.0000 % (largest d / DE 1.59); d &gt;= DE / 2 on 70.4629 %; d / DE: median 0.788, 1 % to 99 %: 0.037 to 1.324
+   the set is nearer than DE / 2 on 44064 of these pixels (16.9 %); a seam is as near as the set at 100.00 % of them; pixels with no seam within twice the distance to the set: 0
+   edges between a trapped and an escaping pixel: 2546, seam edges among them 2546 (100.0 %); next to that class DE is 67.3 px (median), below 1 px on 8.4 %; escape index 27 (median)
+   edges between a winding and an escaping pixel: 24, seam edges among them 21 (87.5 %); next to that class DE is 0.6 px (median), below 1 px on 63.6 %; escape index 169 (median)
+
+circles around the level-2 centre gamma* = 2 pi i / 3: |B'| (median) 0.0941 at r = 0.1, 0.0995 at r = 0.01, 0.0998 at r = 0.001, 0.0998 at r = 0.0001, 0.0998 at r = 1e-06; DE 0.485 at r = 1e-6</pre>
+
+<p class="nb-figure"><a href="img/e9-04.jpg" title="Open the original image (JPEG, 1790 × 527, 155 KB)"><img src="img/e9-04.jpg" width="1790" height="527" loading="lazy" alt="E9, figure 4"></a></p>
+
+<p>The figure shows the second window: the count, the same darkened where <span class="nb-math">DE</span> is below 4 px, with relief, and the ratio <span class="nb-math">d/DE</span>.</p>
+<ul>
+<li><strong>The estimate is right, and sharp.</strong> On the real axis left of <span class="nb-math">c = -2</span> the distance to the Mandelbrot set is known. <span class="nb-math">d/DE</span> is 0.5001 at <span class="nb-math">s = 10^{-4}</span> from the tip, Koebe's constant at the end of a slit, and 0.90 at <span class="nb-math">s = 1000</span>, on its way to 1.</li>
+<li><strong><span class="nb-math">p = 2</span> on a window (P5: confirmed, 100 % where 99 % was predicted).</strong> Both bounds hold on 251,092 of 251,092 pixels; <span class="nb-math">d/DE</span> has the median 0.957, lies between 0.644 and 1.360 on 98 % of them and reaches 1.73. Two things had to be learned first. A filament of the set contains no pixel that fails to escape, so the set must also be marked by the pixels that <span class="nb-math">DE</span> itself puts within half a pixel of it; with non-escaping pixels alone "<span class="nb-math">d \le 2\,DE</span>" held on 62 %. And the nearest point of the set can lie outside the window: the disc of radius <span class="nb-math">2\,DE</span> must fit inside.</li>
+<li><strong>The lift, upper bound: a seam counts as boundary.</strong> With the set alone <span class="nb-math">d \le 2\,DE</span> holds on 99.82 % and 98.27 % of the pixels of the two windows, with ratios up to 18.5 and 31.5. With the seams added it holds on 100.0000 % (largest ratio 1.65 and 1.59). The lemma needs <span class="nb-math">B</span> analytic, and the seams are where it is not.</li>
+<li><strong>The lift, lower bound: it fails, and always at a seam.</strong> The set is nearer than <span class="nb-math">DE/2</span> on 6.2 % and 16.9 % of the pixels. A seam is as near as the set at 100.00 % of them (predicted: at least 90 %). There is no place to test the bound without seams: 7 and 0 pixels have no seam within twice their distance to the set.</li>
+<li><strong>The body of the lifted set ends at seams, not at a coast.</strong> Every edge between a trapped and an escaping pixel is a seam edge: 415 of 415 and 2,546 of 2,546. Next to the body the distance estimate is 24 px and 67 px (median) and the escape index 35 and 27: the potential has a cliff there. P5 said this of the winding set; it holds for the body as well, and for the same reason: <span class="nb-math">B \equiv 0</span> on the trapped set, an analytic function cannot leave that value without a seam. Of the edges between a winding and an escaping pixel 83 % are found as seam edges (3,363 of 4,035; the two detectors together do not find every seam).</li>
+<li><strong><span class="nb-math">B</span> on the winding set is constant on patches.</strong> 3,311 winding pixels in 479 patches, <span class="nb-math">\lvert\operatorname{Re}B\rvert &lt; 3\times10^{-78}</span>. On seven of the eight largest patches <span class="nb-math">\operatorname{Im}B</span> varies by <span class="nb-math">2\times10^{-16}</span> or by nothing, on one by <span class="nb-math">5\times10^{-5}</span> (two patches that touch). The whole winding set takes 146 values.</li>
+<li><strong>No hot spots.</strong> Around the level-2 centre <span class="nb-math">\gamma^* = 2\pi i/3</span>, <span class="nb-math">\lvert B'\rvert</span> tends to 0.0998 and <span class="nb-math">DE</span> to 0.485: at a centre <span class="nb-math">z_{m+1} = c</span> and <span class="nb-math">W'_{m+1} = 1</span>, the orbit starts again.</li>
+</ul>
+<p>For drawing: shading by <span class="nb-math">DE</span> outlines the decorations, where the potential does go to zero, and leaves the body and the winding patches without an outline. Relief works everywhere and shows the cliffs as steps.</p>
+<h2 id="results-5-sampling"><a class="header" href="#results-5-sampling">Results 5: sampling</a></h2>
+<p>What a pixel should show is the mean of the picture over its square. Four ways to place <span class="nb-math">S</span> samples in it are compared at equal <span class="nb-math">S</span>: the regular grid; the first <span class="nb-math">S</span> points of Roberts' R2, the same in every pixel or moved in each pixel by a hashed shift; white jitter; and a rank-1 lattice, <span class="nb-math">((i + \tfrac12)/S,\ (i g \bmod S + \tfrac12)/S)</span>, which was added after the first results (for a Fibonacci number <span class="nb-math">S</span> it is the Fibonacci lattice). Three kinds of picture: planted figures whose answer is known, the hash walk of E8, and scene A under the lift with the count colouring. Errors are RMS differences in linear light.</p>
+<details class="nb-code">
+<summary>Code · 60 lines <span class="nb-hint">P7: planted figures. P6: the hash walk.</span></summary>
+<pre><code class="language-python"># P7: planted figures. P6: the hash walk.
+NXP = 256
+yy, xx = np.mgrid[0:NXP, 0:NXP]
+X0, Y0 = (xx + 0.5) / NXP - 0.5, (yy + 0.5) / NXP - 0.5
+PLANTED = {
+    "disc": lambda dx, dy, i: (((X0 + dx / NXP) ** 2 + (Y0 + dy / NXP) ** 2) &lt; 0.37 ** 2).astype(np.float64),
+    "edge along an axis": lambda dx, dy, i: ((X0 + dx / NXP) &lt; 0.0137 + (Y0 + dy / NXP) / 256.0).astype(np.float64),
+    "edge at 45 degrees": lambda dx, dy, i: ((X0 + dx / NXP) + (Y0 + dy / NXP) &lt; 0.0137).astype(np.float64),
+    "smooth wave": lambda dx, dy, i: 0.5 + 0.5 * np.sin(TWO_PI * (3.3 * (X0 + dx / NXP) + 2.1 * (Y0 + dy / NXP))),
+}
+SAMPLERS = (("grid", "grid", None, (4, 16, 64)), ("lattice", "lattice", None, (5, 13, 34)), ("r2, one pattern", "r2", None, (4, 16, 64)),
+            ("r2, hashed shift", "r2", "hash", (4, 16, 64)), ("white", "white", None, (4, 16, 64)))
+print("planted figures, 256 x 256 px: RMS error on the pixels that the edge crosses (every pixel for the wave); in brackets RMSE x S^(3/4)")
+planted = {}
+for kind, fn in PLANTED.items():
+    ref = estimate(fn, (NXP, NXP), 4096, "grid")
+    mask = (ref &gt; 1e-9) &amp; (ref &lt; 1 - 1e-9) if kind != "smooth wave" else np.ones((NXP, NXP), bool)
+    planted[kind] = {"pixels": int(mask.sum()), "centre": rmse(fn(0.0, 0.0, 0), ref, mask)}
+    print("%s (%d pixels; one sample at the centre: %.4f)" % (kind, mask.sum(), planted[kind]["centre"]))
+    for label, sampler, shift, sizes in SAMPLERS:
+        row = []
+        for s in sizes:
+            seeds = range(3) if (sampler == "white" or shift) else range(1)
+            row.append(float(np.mean([rmse(estimate(fn, (NXP, NXP), s, sampler, shift, sd), ref, mask) ** 2 for sd in seeds]) ** 0.5))
+        planted[kind][label] = dict(zip(map(str, sizes), row))
+        print("   %-17s " % label + "   ".join("S = %2d: %.4f (%.3f)" % (s, v, v * s ** 0.75) for s, v in zip(sizes, row))
+              + "   slope %.2f" % (math.log(row[-1] / row[0]) / math.log(sizes[-1] / sizes[0])))
+cols_ = {}
+for s in (4, 16, 64):
+    xs = sl.roberts(s, 2, start=0)
+    rng = np.random.default_rng(0)
+    a, u = rng.random(400000), rng.random(400000)
+    cols_[s] = [float(0.408248 / np.sqrt(((((xs[:, q][None, :] + u[:, None]) % 1.0 &lt; a[:, None]).mean(axis=1) - a) ** 2).mean())) for q in (0, 1)]
+print("the first S points of R2 as seen by an edge along an axis: effective columns and rows (0.408 / RMSE): "
+      + "; ".join("S = %d: %.1f and %.1f" % (s, v[0], v[1]) for s, v in cols_.items()) + "   (4 alpha_1 = %.4f, 7 alpha_2 = %.4f)" % (4 * sl.roberts_alpha(2)[0], 7 * sl.roberts_alpha(2)[1]))
+planted["r2_effective_columns_rows"] = {str(k): v for k, v in cols_.items()}
+
+ch, _ = sl.grid_c(0j, 2.2, 120)
+hh = 2.2 / 120
+
+
+def walk(dx, dy, i, base=0):
+    """One sample of the hash walk of E8: the branch of every level from a hash of pixel, level and seed."""
+    n = sl.profile_escape(np.log(ch + (dx + 1j * dy) * hh), P, 200, index="pixel_hash", seed=base + i, full=False)["n"]
+    return sl.srgb_to_linear(sl.count_rgb(n, period=32.0))
+
+
+t0 = time.time()
+ref_w = estimate(lambda dx, dy, i: walk(dx, dy, i, 100000), ch.shape, 1024, "r2", "hash", seed=5)
+one = rmse(walk(0.0, 0.0, 0, 5000), ref_w)
+print("\nthe hash walk, 120 px, 200 levels; reference: 1,024 samples; one sample: RMSE %.4f   [%.0f s]" % (one, time.time() - t0))
+walk_rows = {}
+for label, sampler, shift, _ in SAMPLERS:
+    row = [float(np.mean([rmse(estimate(lambda dx, dy, i: walk(dx, dy, i, 7000 * (k + 1) + 300 * s), ch.shape, s, sampler, shift, seed=k), ref_w) for k in range(2)]))
+           for s in (4, 16, 36)]
+    walk_rows[label] = row
+    print("   %-17s RMSE sqrt(S) at S = 4, 16, 36: %.4f  %.4f  %.4f   slope %.3f" % (label, row[0] * 2, row[1] * 4, row[2] * 6, math.log(row[2] / row[0]) / math.log(9.0)))
+allv = np.array([[r[k] * math.sqrt(s) for k, s in enumerate((4, 16, 36))] for r in walk_rows.values()])
+print("   RMSE sqrt(S) over five samplers and three sample counts: %.4f to %.4f, a spread of %.1f %%" % (allv.min(), allv.max(), 100 * (allv.max() / allv.min() - 1)))
+E9["sampling"] = {"planted": planted, "walk": {"one_sample": one, "rmse": walk_rows, "spread": float(allv.max() / allv.min() - 1)}}
+</code></pre>
+</details>
+<pre class="nb-stream">
+planted figures, 256 x 256 px: RMS error on the pixels that the edge crosses (every pixel for the wave); in brackets RMSE x S^(3/4)
+disc (748 pixels; one sample at the centre: 0.2612)
+   grid              S =  4: 0.0854 (0.242)   S = 16: 0.0292 (0.234)   S = 64: 0.0098 (0.221)   slope -0.78
+   lattice           S =  5: 0.0874 (0.292)   S = 13: 0.0395 (0.270)   S = 34: 0.0203 (0.286)   slope -0.76
+   r2, one pattern   S =  4: 0.1537 (0.435)   S = 16: 0.0695 (0.556)   S = 64: 0.0202 (0.457)   slope -0.73
+   r2, hashed shift  S =  4: 0.1274 (0.360)   S = 16: 0.0536 (0.429)   S = 64: 0.0175 (0.397)   slope -0.72
+   white             S =  4: 0.1857 (0.525)   S = 16: 0.0961 (0.769)   S = 64: 0.0472 (1.069)   slope -0.49
+edge along an axis (253 pixels; one sample at the centre: 0.2904)
+   grid              S =  4: 0.1453 (0.411)   S = 16: 0.0715 (0.572)   S = 64: 0.0360 (0.815)   slope -0.50
+   lattice           S =  5: 0.0582 (0.195)   S = 13: 0.0227 (0.155)   S = 34: 0.0095 (0.133)   slope -0.95
+   r2, one pattern   S =  4: 0.1383 (0.391)   S = 16: 0.1028 (0.822)   S = 64: 0.0225 (0.508)   slope -0.66
+   r2, hashed shift  S =  4: 0.1045 (0.295)   S = 16: 0.0735 (0.588)   S = 64: 0.0187 (0.423)   slope -0.62
+   white             S =  4: 0.2118 (0.599)   S = 16: 0.1040 (0.832)   S = 64: 0.0514 (1.163)   slope -0.51
+edge at 45 degrees (505 pixels; one sample at the centre: 0.1251)
+   grid              S =  4: 0.1211 (0.343)   S = 16: 0.0586 (0.469)   S = 64: 0.0273 (0.619)   slope -0.54
+   lattice           S =  5: 0.0751 (0.251)   S = 13: 0.0291 (0.199)   S = 34: 0.0131 (0.184)   slope -0.91
+   r2, one pattern   S =  4: 0.1211 (0.343)   S = 16: 0.0416 (0.333)   S = 64: 0.0195 (0.442)   slope -0.66
+   r2, hashed shift  S =  4: 0.1345 (0.381)   S = 16: 0.0542 (0.433)   S = 64: 0.0167 (0.378)   slope -0.75
+   white             S =  4: 0.1713 (0.485)   S = 16: 0.0857 (0.685)   S = 64: 0.0416 (0.942)   slope -0.51
+smooth wave (65536 pixels; one sample at the centre: 0.0001)
+   grid              S =  4: 0.0000 (0.000)   S = 16: 0.0000 (0.000)   S = 64: 0.0000 (0.000)   slope -1.01
+   lattice           S =  5: 0.0001 (0.000)   S = 13: 0.0000 (0.000)   S = 34: 0.0000 (0.000)   slope -0.85
+   r2, one pattern   S =  4: 0.0060 (0.017)   S = 16: 0.0032 (0.026)   S = 64: 0.0009 (0.020)   slope -0.70
+   r2, hashed shift  S =  4: 0.0027 (0.008)   S = 16: 0.0016 (0.013)   S = 64: 0.0004 (0.010)   slope -0.66
+   white             S =  4: 0.0049 (0.014)   S = 16: 0.0024 (0.020)   S = 64: 0.0012 (0.028)   slope -0.50
+the first S points of R2 as seen by an edge along an axis: effective columns and rows (0.408 / RMSE): S = 4: 4.0 and 3.0; S = 16: 5.6 and 7.5; S = 64: 22.8 and 21.8   (4 alpha_1 = 3.0195, 7 alpha_2 = 3.9889)
+
+the hash walk, 120 px, 200 levels; reference: 1,024 samples; one sample: RMSE 0.1461   [9 s]
+   grid              RMSE sqrt(S) at S = 4, 16, 36: 0.1472  0.1470  0.1491   slope -0.494
+   lattice           RMSE sqrt(S) at S = 4, 16, 36: 0.1470  0.1463  0.1482   slope -0.496
+   r2, one pattern   RMSE sqrt(S) at S = 4, 16, 36: 0.1481  0.1469  0.1480   slope -0.500
+   r2, hashed shift  RMSE sqrt(S) at S = 4, 16, 36: 0.1470  0.1470  0.1490   slope -0.494
+   white             RMSE sqrt(S) at S = 4, 16, 36: 0.1478  0.1469  0.1471   slope -0.502
+   RMSE sqrt(S) over five samplers and three sample counts: 0.1463 to 0.1491, a spread of 1.9 %</pre>
+
+<details class="nb-code">
+<summary>Code · 86 lines <span class="nb-hint">P8: scene A under the lift, count colouring, 400 px, against the regular 16 x 16 grid.</span></summary>
+<pre><code class="language-python"># P8: scene A under the lift, count colouring, 400 px, against the regular 16 x 16 grid.
+NXS = 400
+cS, extS = sl.grid_c(0j, 4.0, NXS)
+hS = 4.0 / NXS
+
+
+def scene(dx, dy, i=0):
+    c = cS + (dx + 1j * dy) * hS
+    return sl.srgb_to_linear(sl.colour_fields(sl.picture_fields(sl.lift_fields(np.log(c), P, 200), P, "lift", 1.0 / c, hS)))
+
+
+t0 = time.time()
+sub = np.zeros((16, 16) + cS.shape, dtype=np.float32)       # luminance of the 256 sub-samples, to sort the pixels
+ref_s = np.zeros(cS.shape + (3,))
+for q, (bx, by) in enumerate(sl.sample_offsets(256, "grid")):
+    im = scene(float(bx), float(by))
+    ref_s += im
+    sub[q // 16, q % 16] = im.mean(axis=2)
+ref_s /= 256.0
+jx, jy = np.abs(np.diff(sub, axis=1)) &gt; 0.02, np.abs(np.diff(sub, axis=0)) &gt; 0.02
+rough = (jx.sum(axis=(0, 1)) + jy.sum(axis=(0, 1))) / 480.0
+kind = np.where(rough == 0, 0, np.where(rough &lt;= 0.2, 1, 2))          # smooth, crossed by an edge, not resolved
+KIND = ("smooth", "edge", "unresolved")
+ref_r2 = sum(scene(float(a), float(b)) for a, b in sl.sample_offsets(256, "r2")) / 256.0
+centre_img = scene(0.0, 0.0)
+print("scene A, lift, count, 400 px: reference = the 16 x 16 grid   [%.0f s]" % (time.time() - t0))
+print("   pixels: " + ", ".join("%s %.2f %%" % (KIND[k], 100 * (kind == k).mean()) for k in range(3))
+      + "; the reference against 256 points of R2: %.5f; one sample at the centre: %.4f" % (rmse(ref_s, ref_r2), rmse(centre_img, ref_s)))
+SCENE_RUNS = (("grid", "grid", None, (4, 9, 16, 36)), ("grid, hashed shift", "grid", "hash", (4, 16)), ("lattice", "lattice", None, (5, 8, 13, 21, 34)),
+              ("lattice, hashed shift", "lattice", "hash", (13,)), ("r2, one pattern", "r2", None, (4, 16)), ("r2, hashed shift", "r2", "hash", (2, 4, 8, 16, 21)),
+              ("r2, blue shift", "r2", "blue", (4, 16)), ("white", "white", None, (4, 16, 36)))
+scene_rows, EST = {}, {}
+print("   %-22s %3s  %8s  %9s   %s   %s   %s" % ("pattern", "S", "RMSE", "x S^0.66", "per class (smooth, edge, unresolved)", "share of the squared error", "after a 2 x 2 box"))
+b2 = lambda a: 0.25 * (a[0::2, 0::2] + a[1::2, 0::2] + a[0::2, 1::2] + a[1::2, 1::2])
+for label, sampler, shift, sizes in SCENE_RUNS:
+    for s in sizes:
+        est = estimate(scene, cS.shape, s, sampler, shift, seed=1)
+        e2 = ((est - ref_s) ** 2).mean(axis=2)
+        r = float(np.sqrt(e2.mean()))
+        per = [float(np.sqrt(e2[kind == k].mean())) for k in range(3)]
+        share = [float(e2[kind == k].sum() / e2.sum()) for k in range(3)]
+        box = float(np.sqrt(((b2(est) - b2(ref_s)) ** 2).mean()) / r)
+        scene_rows["%s | %d" % (label, s)] = {"rmse": r, "per_class": per, "share": share, "box": box}
+        if (label, s) in (("grid", 4), ("lattice", 5), ("r2, hashed shift", 4), ("r2, blue shift", 4), ("white", 4), ("r2, one pattern", 4), ("grid", 16), ("lattice", 13)):
+            EST[(label, s)] = est
+        print("   %-22s %3d  %.5f  %.4f     %.5f %.4f %.4f               %.2f %.2f %.2f              %.3f"
+              % (label, s, r, r * s ** 0.66, per[0], per[1], per[2], share[0], share[1], share[2], box))
+slope = {lab: math.log(scene_rows[lab + " | %d" % b]["per_class"][2] / scene_rows[lab + " | %d" % a]["per_class"][2]) / math.log(b / a)
+         for lab, a, b in (("grid", 4, 36), ("lattice", 5, 34), ("r2, hashed shift", 4, 16), ("white", 4, 36))}
+print("   slope of the error on the unresolved pixels: " + ", ".join("%s %.2f" % kv for kv in slope.items()))
+g16, r16, w16, l13 = (scene_rows[k]["rmse"] for k in ("grid | 16", "r2, hashed shift | 16", "white | 16", "lattice | 13"))
+print("   at S = 16: r2 with a hashed shift / grid = %.2f, / white = %.2f; grid with a hashed shift / grid = %.2f; lattice (13) x 13^0.66 / grid (16) x 16^0.66 = %.2f"
+      % (r16 / g16, r16 / w16, scene_rows["grid, hashed shift | 16"]["rmse"] / g16, l13 * 13 ** 0.66 / (g16 * 16 ** 0.66)))
+fy_, fx_ = np.meshgrid(np.fft.fftfreq(NXS), np.fft.fftfreq(NXS), indexing="ij")
+lowf = np.hypot(fx_, fy_) &lt; 0.1
+struct = {}
+for key in (("grid", 4), ("lattice", 5), ("r2, one pattern", 4), ("r2, hashed shift", 4), ("r2, blue shift", 4), ("white", 4)):
+    e = (EST[key] - ref_s).mean(axis=2)
+    e = e - e.mean()
+    pw = np.abs(np.fft.fft2(e)) ** 2
+    struct["%s | %d" % key] = {"neighbour_correlation": float((e[:, 1:] * e[:, :-1]).mean() / (e ** 2).mean()), "low_frequency_share": float(pw[lowf].sum() / pw.sum())}
+print("   the error picture at 4 or 5 samples, correlation between neighbours and share of its power below 0.1 cycles per pixel (white noise: 0.031): "
+      + "; ".join("%s %+.3f, %.3f" % (k.split(" | ")[0], v["neighbour_correlation"], v["low_frequency_share"]) for k, v in struct.items()))
+E9["sampling"]["scene"] = {"classes": [float((kind == k).mean()) for k in range(3)], "reference_against_r2": rmse(ref_s, ref_r2), "centre": rmse(centre_img, ref_s),
+                           "rows": scene_rows, "unresolved_slope": slope, "error_structure": struct}
+
+fig, ax = plt.subplots(1, 2, figsize=(13, 4.6))
+for label, style in (("grid", "o-"), ("lattice", "s-"), ("r2, hashed shift", "^-"), ("white", "x-")):
+    pts = sorted((int(k.split(" | ")[1]), v["rmse"], v["per_class"][2]) for k, v in scene_rows.items() if k.split(" | ")[0] == label)
+    ax[0].loglog([p_[0] for p_ in pts], [p_[1] for p_ in pts], style, label=label)
+    ax[1].loglog([p_[0] for p_ in pts], [p_[2] for p_ in pts], style, label=label)
+for a_, title in zip(ax, ("scene A, every pixel", "the pixels that the picture does not resolve")):
+    a_.set_xlabel("samples per pixel"); a_.set_ylabel("RMS error (linear light)"); a_.set_title(title, fontsize=10); a_.legend(fontsize=9); a_.grid(alpha=0.3, which="both")
+fig.tight_layout()
+sl.save_fig(fig, "E9_sampling_rmse")
+display(fig)
+plt.close(fig)
+# a crop at exact pixels, three times enlarged: one sample, four patterns at 4 or 5 samples, the reference; below it the errors, times 6 about mid grey
+j0, i0, sz = 205, 90, 96
+keys = (("grid", 4), ("lattice", 5), ("r2, hashed shift", 4), ("white", 4))
+top = [centre_img] + [EST[k] for k in keys] + [ref_s]
+row1 = np.concatenate([sl.linear_to_srgb(t[j0:j0 + sz, i0:i0 + sz]) for t in top], axis=1)
+row2 = np.concatenate([np.clip(0.5 + 6.0 * (t - ref_s)[j0:j0 + sz, i0:i0 + sz], 0, 1) for t in top], axis=1)
+print("crops of 96 px, three times enlarged. Top, from the left: one sample; grid 4; lattice 5; R2 4 with a hashed shift; white 4; the reference. Bottom: their errors, six times, about mid grey")
+sl.show_image(np.concatenate([row2, row1], axis=0), "E9_sampling_crops", scale=3)
+del sub, EST
+</code></pre>
+</details>
+<pre class="nb-stream">
+scene A, lift, count, 400 px: reference = the 16 x 16 grid   [36 s]
+   pixels: smooth 96.23 %, edge 2.04 %, unresolved 1.74 %; the reference against 256 points of R2: 0.00144; one sample at the centre: 0.0370
+   pattern                  S      RMSE   x S^0.66   per class (smooth, edge, unresolved)   share of the squared error   after a 2 x 2 box
+   grid                     4  0.01476  0.0368     0.00030 0.0465 0.1000               0.00 0.20 0.80              0.501
+   grid                     9  0.00886  0.0378     0.00018 0.0274 0.0603               0.00 0.19 0.80              0.496
+   grid                    16  0.00588  0.0367     0.00014 0.0181 0.0401               0.00 0.19 0.81              0.513
+   grid                    36  0.00361  0.0384     0.00005 0.0104 0.0250               0.00 0.17 0.83              0.513
+   grid, hashed shift       4  0.01921  0.0480     0.00284 0.0720 0.1213               0.02 0.29 0.69              0.504
+   grid, hashed shift      16  0.00860  0.0536     0.00142 0.0343 0.0526               0.03 0.32 0.65              0.504
+   lattice                  5  0.01382  0.0400     0.00051 0.0444 0.0931               0.00 0.21 0.79              0.481
+   lattice                  8  0.01040  0.0410     0.00035 0.0331 0.0702               0.00 0.21 0.79              0.467
+   lattice                 13  0.00734  0.0399     0.00021 0.0230 0.0498               0.00 0.20 0.80              0.492
+   lattice                 21  0.00523  0.0390     0.00025 0.0166 0.0354               0.00 0.21 0.79              0.486
+   lattice                 34  0.00392  0.0402     0.00017 0.0115 0.0270               0.00 0.18 0.82              0.502
+   lattice, hashed shift   13  0.00744  0.0405     0.00049 0.0233 0.0504               0.00 0.20 0.80              0.499
+   r2, one pattern          4  0.01947  0.0486     0.00264 0.0719 0.1240               0.02 0.28 0.70              0.523
+   r2, one pattern         16  0.00888  0.0554     0.00141 0.0339 0.0555               0.02 0.30 0.68              0.548
+   r2, hashed shift         2  0.02960  0.0468     0.00358 0.1101 0.1885               0.01 0.28 0.70              0.499
+   r2, hashed shift         4  0.01784  0.0445     0.00177 0.0633 0.1160               0.01 0.26 0.73              0.503
+   r2, hashed shift         8  0.01154  0.0455     0.00123 0.0414 0.0746               0.01 0.26 0.73              0.501
+   r2, hashed shift        16  0.00745  0.0465     0.00091 0.0268 0.0481               0.01 0.26 0.72              0.509
+   r2, hashed shift        21  0.00634  0.0473     0.00079 0.0228 0.0408               0.02 0.26 0.72              0.512
+   r2, blue shift           4  0.01733  0.0433     0.00176 0.0605 0.1133               0.01 0.25 0.74              0.500
+   r2, blue shift          16  0.00733  0.0457     0.00094 0.0265 0.0472               0.02 0.27 0.72              0.499
+   white                    4  0.02268  0.0566     0.00304 0.0836 0.1446               0.02 0.28 0.71              0.492
+   white                   16  0.01136  0.0708     0.00146 0.0431 0.0717               0.02 0.29 0.69              0.486
+   white                   36  0.00763  0.0812     0.00097 0.0281 0.0487               0.02 0.28 0.71              0.488
+   slope of the error on the unresolved pixels: grid -0.63, lattice -0.65, r2, hashed shift -0.64, white -0.50
+   at S = 16: r2 with a hashed shift / grid = 1.27, / white = 0.66; grid with a hashed shift / grid = 1.46; lattice (13) x 13^0.66 / grid (16) x 16^0.66 = 1.09
+   the error picture at 4 or 5 samples, correlation between neighbours and share of its power below 0.1 cycles per pixel (white noise: 0.031): grid -0.021, 0.024; lattice -0.053, 0.029; r2, one pattern +0.016, 0.051; r2, hashed shift +0.012, 0.035; r2, blue shift -0.006, 0.030; white -0.008, 0.031</pre>
+
+<p class="nb-figure"><a href="img/e9-05.png" title="Open the original image (PNG, 1289 × 449, 85 KB)"><img src="img/e9-05.png" width="1289" height="449" loading="lazy" alt="E9, figure 5"></a></p>
+
+<pre class="nb-stream">
+crops of 96 px, three times enlarged. Top, from the left: one sample; grid 4; lattice 5; R2 4 with a hashed shift; white 4; the reference. Bottom: their errors, six times, about mid grey</pre>
+
+<p class="nb-figure"><a href="img/e9-06.png" title="Open the original image (PNG, 1728 × 576, 144 KB)"><img src="img/e9-06.png" width="1728" height="576" loading="lazy" alt="E9, figure 6"></a></p>
+
+<p>The plot shows the error against the number of samples; the crops below it are exact pixels, three times enlarged, with their errors in the lower row.</p>
+<ul>
+<li><strong>The null test (P6: confirmed).</strong> On the hash walk <span class="nb-math">\text{RMSE}\,\sqrt S</span> lies between 0.1463 and 0.1491 for five samplers and <span class="nb-math">S = 4, 16, 36</span>: a spread of 1.9 %, slopes <span class="nb-math">-0.494</span> to <span class="nb-math">-0.502</span>. Where a sample sits does not matter when the picture is a hash.</li>
+<li><strong>Planted edges (P7: right for white and for the grid on an axis, wrong about R2 and about the grid on a disc).</strong> White jitter: 0.186 / 0.096 / 0.047 on the disc at <span class="nb-math">S = 4, 16, 64</span>, within 9 % of <span class="nb-math">0.408/\sqrt S</span>. The grid on an edge along an axis: 0.1453 / 0.0715 / 0.0360, which is <span class="nb-math">0.289/\sqrt S</span> to three digits. On the disc, where every direction occurs, the grid is the best pattern of all: 0.029 at <span class="nb-math">S = 16</span>, half of the estimate, against 0.054 for R2 and 0.096 for white.</li>
+<li><strong>Sixteen points of R2 have 5.6 columns.</strong> On the edge along an axis R2 was to be "unchanged" (about 0.058 at <span class="nb-math">S = 16</span>). It has 0.0735, no better than the grid. The reason is arithmetic: <span class="nb-math">4\alpha_1 = 3.0195</span>, so every fourth point returns to almost the same column, and 16 points have 5.6 effective columns and 7.5 rows (<span class="nb-math">7\alpha_2 = 3.989</span>). At <span class="nb-math">S = 64</span> they have 22.8 and 21.8. On a smooth field R2 has the slope <span class="nb-math">-0.66</span>, not <span class="nb-math">-1</span>: its prefix is not centred on the pixel.</li>
+<li><strong>The lattice has <span class="nb-math">S</span> columns and <span class="nb-math">S</span> rows.</strong> On the edge along an axis: 0.058 / 0.023 / 0.0095 at <span class="nb-math">S = 5, 13, 34</span> (slope <span class="nb-math">-0.95</span>), three times better than the grid at 16. On the disc 0.040 at <span class="nb-math">S = 13</span>.</li>
+<li><strong>Scene A (P8: the first clause right, the others wrong).</strong> 96.2 % of the pixels are smooth, 2.0 % are crossed by an edge, 1.7 % are not resolved, and those hold 65 to 83 % of the squared error. But they are not like a hash: their error falls with the slope <span class="nb-math">-0.63</span> (grid), <span class="nb-math">-0.65</span> (lattice), <span class="nb-math">-0.64</span> (R2), and <span class="nb-math">-0.50</span> only for white. A boundary of dimension <span class="nb-math">D</span> inside a pixel gives <span class="nb-math">S^{-1/2-(2-D)/4}</span> for a regular pattern; <span class="nb-math">-0.64</span> means <span class="nb-math">D \approx 1.45</span>. At <span class="nb-math">S = 16</span> the grid has 0.0401 there, R2 0.0481, white 0.0717: not "equal to 10 %".</li>
+<li><strong>In total at <span class="nb-math">S = 16</span>:</strong> grid 0.00588, R2 with a hashed shift 0.00745, white 0.01136. R2 is 34 % below white, as predicted, and 27 % above the grid, where "within 10 %" was predicted.</li>
+<li><strong>A fixed pattern beats the same pattern shifted at random.</strong> Grid: 0.00588, with a hashed shift 0.00860 (46 % more). A shift turns the deterministic error of a regular rule into variance: on an edge that costs <span class="nb-math">\sqrt2</span>, the same two numbers <span class="nb-math">1/\sqrt{12}</span> and <span class="nb-math">1/\sqrt6</span> as rounding and dither in Results 6. The lattice loses 1 % (0.00734 and 0.00744 at 13). For R2 a shift helps (0.00888 to 0.00745) only because its prefix is off centre.</li>
+<li><strong>After a 2 × 2 box</strong> the error is 0.47 to 0.55 of what it was for every pattern. Hashed shifts: 0.50 to 0.51, as predicted. The shared R2 pattern: 0.52 and 0.55 (predicted above 0.55 on edge pixels; a weak effect). A blue-noise shift: 0.50, no gain, and its error picture is as white as the others (3.0 % of its power below 0.1 cycles per pixel).</li>
+<li><strong>The lattice against the grid.</strong> <span class="nb-math">\text{RMSE}\cdot S^{0.66}</span> is 0.039 to 0.041 for the lattice at <span class="nb-math">S = 5 \dots 34</span> and 0.037 to 0.038 for the grid: at equal cost the lattice is 6 to 10 % behind on this scene, and three times ahead where an edge runs along an axis. A lifted picture has such edges: the level-1 seam on the real axis, and the seams along <span class="nb-math">\operatorname{Im}\gamma = \text{const}</span> of an unrolled view.</li>
+<li><strong>The reference.</strong> The 16 × 16 grid differs from 256 points of R2 by 0.00144. Against a jittered reference of 1,024 samples (exploration) the ranking is the same: grid 0.00583, lattice (13) 0.00712, R2 with a hashed shift 0.00744, white 0.01134.</li>
+</ul>
+<p>The default of <code>sl.render</code> is therefore the lattice, one pattern for all pixels, with 5, 8, 13, 21 or 34 samples. For a Fibonacci number <span class="nb-math">S = F_k</span> its generator is <span class="nb-math">F_{k-2}</span>: it is Roberts' R1 sequence <span class="nb-math">\operatorname{fract}(i/\varphi)</span> drawn against its index, with the rotation number rounded to the fraction <span class="nb-math">F_{k-1}/F_k</span>, the integer form of Results 7 in two dimensions. R2 itself is "hard to beat" as a sequence that can be extended one point at a time; as a fixed set of 16 it is beaten by a grid.</p>
+<h2 id="results-6-dither"><a class="header" href="#results-6-dither">Results 6: dither</a></h2>
+<p>A picture leaves the pipeline as <span class="nb-math">\lfloor 255\,v + d\rfloor</span>: rounding is <span class="nb-math">d = \tfrac12</span>, a dither is a number <span class="nb-math">d</span> in <span class="nb-math">[0, 1)</span> that changes from pixel to pixel. Any uniform <span class="nb-math">d</span> makes the expectation of the output equal to the input; the dithers differ in where the error goes. Three sources: a hash (white), the R2 mask <span class="nb-math">\operatorname{fract}(\alpha_1x + \alpha_2y)</span>, and a 64 × 64 blue-noise mask made by void and cluster. The test picture is a ramp of 7.65 levels over 1,024 pixels, the kind of gradient that the far exterior of a fractal is.</p>
+<details class="nb-code">
+<summary>Code · 86 lines <span class="nb-hint">P9, P10: quantising a smooth gradient to 8 bits.</span></summary>
+<pre><code class="language-python"># P9, P10: quantising a smooth gradient to 8 bits.
+DITHERS = ("none", "white", "r2", "blue")
+ramp = np.linspace(0.20, 0.23, 1024)[None, :] * np.ones((256, 1))          # 7.65 levels across 1,024 px
+fy_, fx_ = np.meshgrid(np.fft.fftfreq(256), np.fft.fftfreq(1024), indexing="ij")
+rad = np.hypot(fx_, fy_)
+print("a ramp of 7.65 levels over 1,024 px (256 rows): the error q - 255 v in levels")
+print("   %-7s %9s  %7s  %7s  %7s   %s   %s" % ("dither", "per pixel", "blur 1", "blur 2", "blur 4", "power below 0.1 c/px", "PNG bit per pixel"))
+dith = {}
+for d in DITHERS:
+    q = sl.quantise(ramp, d)
+    e = q.astype(np.float64) - 255.0 * ramp
+    bl = [float(np.sqrt((ndimage.gaussian_filter(e, s_, mode="wrap")[32:-32, 64:-64] ** 2).mean())) for s_ in (1.0, 2.0, 4.0)]
+    pw = np.abs(np.fft.fft2(e - e.mean())) ** 2
+    dith[d] = {"per_pixel": float(np.sqrt((e ** 2).mean())), "blur": bl, "low_share": float(pw[rad &lt; 0.1].sum() / pw.sum()), "png_bits": 8.0 * len(sl.png_bytes(q)) / q.size}
+    print("   %-7s %9.4f  %7.4f  %7.4f  %7.4f   %20.5f   %17.3f" % (d, dith[d]["per_pixel"], bl[0], bl[1], bl[2], dith[d]["low_share"], dith[d]["png_bits"]))
+print("   predicted: per pixel 1 / sqrt(12) = %.4f without, 1 / sqrt(6) = %.4f with a dither; blur 1 and 2: white %.4f and %.4f; entropy of a dithered pixel: %.3f bit"
+      % (12 ** -0.5, 6 ** -0.5, 6 ** -0.5 / math.sqrt(4 * math.pi), 6 ** -0.5 / math.sqrt(16 * math.pi), 0.5 / math.log(2.0)))
+# the line spectrum of the R2 mask: a flat picture at the level 100.37
+flat = np.full((512, 512), 100.37 / 255.0)
+a1, a2 = sl.roberts_alpha(2)
+f5y, f5x = np.meshgrid(np.fft.fftfreq(512), np.fft.fftfreq(512), indexing="ij")
+r5 = np.hypot(f5x, f5y)
+SPEC = {}
+print("a flat picture at the level 100.37: its error is the mask thresholded at 0.63")
+lines = {}
+for d in ("white", "r2", "blue"):
+    e = sl.quantise(flat, d).astype(np.float64) - 100.37
+    pw = np.abs(np.fft.fft2(e - e.mean())) ** 2
+    pw /= pw.sum()
+    SPEC[d] = np.array([pw[(r5 &gt;= lo) &amp; (r5 &lt; lo + 0.02)].mean() * 512 * 512 for lo in np.arange(0.0, 0.5, 0.02)])
+    lines[d] = {"mean": float(e.mean()), "rms": float(np.sqrt((e ** 2).mean())), "low_share": float(pw[r5 &lt; 0.1].sum()), "top_18_bins": float(np.sort(pw.ravel())[::-1][:18].sum())}
+    print("   %-6s mean error %+.4f, rms %.4f (sqrt(0.37 x 0.63) = 0.4828); power below 0.1 c/px %.5f; the 18 strongest of 262,144 bins hold %.3f"
+          % (d, lines[d]["mean"], lines[d]["rms"], lines[d]["low_share"], lines[d]["top_18_bins"]))
+    if d == "r2":
+        harm = []
+        for m in (1, 2, 4, 12):
+            fxm, fym = (m * a1 + 0.5) % 1.0 - 0.5, (m * a2 + 0.5) % 1.0 - 0.5
+            jj, ii = int(round(fym * 512)) % 512, int(round(fxm * 512)) % 512
+            got = float(pw[jj - 2:jj + 3, ii - 2:ii + 3].sum())
+            pred = math.sin(math.pi * m * 0.37) ** 2 / (math.pi ** 2 * m ** 2 * 0.37 * 0.63)
+            harm.append({"m": m, "f": [fxm, fym], "measured": got, "predicted": pred})
+        print("      its lines sit at m (alpha_1, alpha_2) mod 1: " + "; ".join("m = %d at (%+.3f, %+.3f): %.4f of the power, predicted %.4f" % (h["m"], h["f"][0], h["f"][1], h["measured"], h["predicted"]) for h in harm))
+        lines[d]["harmonics"] = harm
+lowm = [m for m in range(1, 400) if math.hypot((m * a1 + 0.5) % 1.0 - 0.5, (m * a2 + 0.5) % 1.0 - 0.5) &lt; 0.1]
+print("   harmonics of the R2 mask below 0.1 cycles per pixel: %s ...; their weights 6 / (pi^2 m^2) sum to %.5f" % (lowm[:8], sum(6 / (math.pi ** 2 * m * m) for m in lowm)))
+# a picture: scene A, 5 samples
+rA = sl.render({"name": "E9_tmp", "p": "5/2", "size": [600, 600], "samples": 5, "dither": "none"}, cache=False)
+imgA = sl.linear_to_srgb(rA["linear"])
+pic = {}
+print("scene A (600 px, 5 samples), 8 bits: error after a blur of 2 px, and the size of the PNG")
+for d in DITHERS:
+    q = sl.quantise(imgA, d)
+    e = q.astype(np.float64) - 255.0 * imgA
+    eb = np.stack([ndimage.gaussian_filter(e[..., c_], 2.0) for c_ in range(3)], axis=2)
+    pic[d] = {"per_pixel": float(np.sqrt((e ** 2).mean())), "blurred": float(np.sqrt((eb ** 2).mean())), "blurred_far_field": float(np.sqrt((eb[:120] ** 2).mean())),
+              "png_bytes": len(sl.png_bytes(q))}
+    print("   %-6s per pixel %.4f; blurred %.4f (the far-field strip at the bottom: %.4f); PNG %d bytes" % (d, pic[d]["per_pixel"], pic[d]["blurred"], pic[d]["blurred_far_field"], pic[d]["png_bytes"]))
+jpeg = {}
+for d in DITHERS:
+    q = sl.quantise(np.stack([ramp] * 3, axis=2), d)
+    buf = io.BytesIO()
+    Image.fromarray(q).save(buf, format="jpeg", quality=90)
+    back = np.asarray(Image.open(io.BytesIO(buf.getvalue()))).astype(np.float64)[..., 0]
+    jpeg[d] = float(np.sqrt((ndimage.gaussian_filter(back - 255.0 * ramp, 2.0, mode="wrap") ** 2).mean()))
+print("the ramp saved as JPEG (quality 90) and read back: error after a blur of 2 px: " + ", ".join("%s %.3f" % kv for kv in jpeg.items()))
+E9["dither"] = {"ramp": dith, "flat": lines, "low_harmonics": lowm[:10], "scene_A": pic, "jpeg_blur2": jpeg}
+
+fig, ax = plt.subplots(1, 1, figsize=(7.5, 4.2))
+fr_ = np.arange(0.0, 0.5, 0.02) + 0.01
+for d, style in (("white", "x-"), ("r2", "^-"), ("blue", "o-")):
+    ax.semilogy(fr_, SPEC[d], style, label=d)
+ax.set_xlabel("frequency (cycles per pixel)"); ax.set_ylabel("power of the error, radial mean (white = 1)"); ax.grid(alpha=0.3, which="both"); ax.legend()
+ax.set_title("the error of a flat picture at the level 100.37", fontsize=10)
+fig.tight_layout()
+sl.save_fig(fig, "E9_dither_spectra")
+display(fig)
+plt.close(fig)
+strip = np.linspace(0.15, 0.45, 512)[None, :] * np.ones((40, 1))
+print("a ramp quantised to 4 bits so that the dither can be seen, twice enlarged. From the top: none, white, r2, blue")
+sl.show_image(np.concatenate([sl.quantise(strip, d, bits=4) for d in DITHERS[::-1]], axis=0), "E9_dither_4bit", scale=2)
+rF = sl.render({"name": "E9_tmp", "p": "5/2", "view": {"kind": "c", "center": [2.3, 1.7], "width": 0.5}, "size": [512, 64], "samples": 5, "dither": "none"}, cache=False)
+red = sl.linear_to_srgb(rF["linear"])[..., 0]      # the red channel of a piece of the far field, where the colour hardly changes
+lo_, hi_ = red.min(), red.max()
+print("a far-field strip of z^2.5 + c (centre 2.3 + 1.7i, width 0.5), its red channel at 8 bits: %.1f levels across 512 px; contrast stretched %.0f times so that single levels show. From the top: none, white, r2, blue"
+      % (255 * (hi_ - lo_), 1.0 / (hi_ - lo_)))
+sl.show_image(np.concatenate([np.clip((sl.quantise(red, d) / 255.0 - lo_) / (hi_ - lo_), 0, 1) for d in DITHERS[::-1]], axis=0), "E9_dither_far_field", scale=2)
+</code></pre>
+</details>
+<pre class="nb-stream">
+a ramp of 7.65 levels over 1,024 px (256 rows): the error q - 255 v in levels
+   dither  per pixel   blur 1   blur 2   blur 4   power below 0.1 c/px   PNG bit per pixel
+   none       0.2920   0.2790   0.2712   0.2565                0.95469               0.021
+   white      0.4095   0.1146   0.0575   0.0291                0.03115               1.558
+   r2         0.4100   0.0407   0.0132   0.0077                0.00133               0.146
+   blue       0.4099   0.0384   0.0110   0.0048                0.00110               1.233
+   predicted: per pixel 1 / sqrt(12) = 0.2887 without, 1 / sqrt(6) = 0.4082 with a dither; blur 1 and 2: white 0.1152 and 0.0576; entropy of a dithered pixel: 0.721 bit
+a flat picture at the level 100.37: its error is the mask thresholded at 0.63
+   white  mean error -0.0004, rms 0.4827 (sqrt(0.37 x 0.63) = 0.4828); power below 0.1 c/px 0.03110; the 18 strongest of 262,144 bins hold 0.001
+   r2     mean error +0.0000, rms 0.4828 (sqrt(0.37 x 0.63) = 0.4828); power below 0.1 c/px 0.00017; the 18 strongest of 262,144 bins hold 0.739
+      its lines sit at m (alpha_1, alpha_2) mod 1: m = 1 at (-0.245, -0.430): 0.3228 of the power, predicted 0.3661; m = 2 at (-0.490, +0.140): 0.0530 of the power, predicted 0.0577; m = 4 at (+0.020, +0.279): 0.0270 of the power, predicted 0.0271; m = 12 at (+0.059, -0.162): 0.0029 of the power, predicted 0.0029
+   blue   mean error +0.0001, rms 0.4828 (sqrt(0.37 x 0.63) = 0.4828); power below 0.1 c/px 0.00060; the 18 strongest of 262,144 bins hold 0.037
+   harmonics of the R2 mask below 0.1 cycles per pixel: [49, 65, 86, 114, 151, 200, 265, 302] ...; their weights 6 / (pi^2 m^2) sum to 0.00059
+scene A (600 px, 5 samples), 8 bits: error after a blur of 2 px, and the size of the PNG
+   none   per pixel 0.2803; blurred 0.0955 (the far-field strip at the bottom: 0.1102); PNG 153882 bytes
+   white  per pixel 0.3981; blurred 0.0563 (the far-field strip at the bottom: 0.0569); PNG 288344 bytes
+   r2     per pixel 0.3981; blurred 0.0326 (the far-field strip at the bottom: 0.0258); PNG 249709 bytes
+   blue   per pixel 0.3983; blurred 0.0325 (the far-field strip at the bottom: 0.0302); PNG 299920 bytes
+the ramp saved as JPEG (quality 90) and read back: error after a blur of 2 px: none 0.279, white 0.258, r2 0.300, blue 0.300</pre>
+
+<p class="nb-figure"><a href="img/e9-07.png" title="Open the original image (PNG, 740 × 409, 53 KB)"><img src="img/e9-07.png" width="740" height="409" loading="lazy" alt="E9, figure 7"></a></p>
+
+<pre class="nb-stream">
+a ramp quantised to 4 bits so that the dither can be seen, twice enlarged. From the top: none, white, r2, blue</pre>
+
+<p class="nb-figure"><a href="img/e9-08.png" title="Open the original image (PNG, 1024 × 320, 10 KB)"><img src="img/e9-08.png" width="1024" height="320" loading="lazy" alt="E9, figure 8"></a></p>
+
+<pre class="nb-stream">
+a far-field strip of z^2.5 + c (centre 2.3 + 1.7i, width 0.5), its red channel at 8 bits: 6.8 levels across 512 px; contrast stretched 38 times so that single levels show. From the top: none, white, r2, blue</pre>
+
+<p class="nb-figure"><a href="img/e9-09.png" title="Open the original image (PNG, 1024 × 512, 16 KB)"><img src="img/e9-09.png" width="1024" height="512" loading="lazy" alt="E9, figure 9"></a></p>
+
+<p>The plot is the spectrum of the error of a flat picture. The two strips below it are exact pixels: a ramp at 4 bits, where a dither can be seen, and the red channel of a far-field strip of <span class="nb-math">z^{2.5} + c</span> at 8 bits (7 levels across 512 px) with its contrast stretched.</p>
+<ul>
+<li><strong>Size (P9: confirmed, one number 30 % off).</strong> Per pixel the error is 0.292 levels with rounding and 0.410 with any dither (<span class="nb-math">1/\sqrt{12}</span> and <span class="nb-math">1/\sqrt6</span>). After a blur of 1 px: none 0.279, white 0.1146 (predicted 0.115), R2 0.041 (0.04). After 2 px: none 0.271, white 0.0575 (0.058), R2 0.0132 (0.010). The error of rounding is banding, which a blur does not remove; a dither pays <span class="nb-math">\sqrt2</span> per pixel to move the error where a blur, or an eye, removes it.</li>
+<li><strong>Blue noise is not between R2 and white:</strong> 0.038 and 0.011, a little below R2.</li>
+<li><strong>Shape (P10: confirmed in the lines, 0.13 % where under 0.1 % was predicted).</strong> The error of the R2 mask is a comb. On a flat picture its line of <span class="nb-math">m = 1</span> at <span class="nb-math">(-0.245, -0.430)</span> holds 32 % of the power (predicted 36.6 %, the rest leaks to neighbouring bins), <span class="nb-math">m = 2</span> 5.3 % (5.8), <span class="nb-math">m = 4</span> 2.70 % (2.71), <span class="nb-math">m = 12</span> 0.29 % (0.29); the 18 strongest of 262,144 bins hold 74 % (blue 3.7 %, white 0.1 %). The harmonics below 0.1 cycles per pixel are 49, 65, 86, 114, 151, 200, as derived, with weights that sum to 0.059 %. Power below 0.1 cycles per pixel: white 3.1 %; R2 0.017 % on the flat picture and 0.13 % on the ramp; blue 0.06 % and 0.11 %.</li>
+<li><strong>PNG cost.</strong> The ramp takes 0.02 bit per pixel without a dither, 0.15 with R2, 1.23 with blue noise and 1.56 with white (the entropy of a dithered pixel is 0.72 bit). The R2 pattern is quasi-periodic, and a compressor finds its repeats. On a real picture the margin is smaller: scene A takes 154 kB without, 250 kB with R2, 288 kB with white, 300 kB with blue noise.</li>
+<li><strong>On scene A</strong> the error after a blur of 2 px is 0.096 without a dither (0.110 in the far-field strip), 0.056 with white, 0.033 with R2 and with blue noise.</li>
+<li><strong>JPEG removes a dither.</strong> Saved at quality 90 and read back, the ramp has an error after the blur of 0.26 to 0.30 for every dither: the banding is back.</li>
+</ul>
+<p>The default is the R2 mask, with the three channels a third of a turn apart: as good as blue noise after a blur, no table to make or tile, and the cheapest to store. Its weakness is that the error is a regular weave (a line spectrum, the same property that disqualified the sin-hash in E8, here pushed to high frequencies by the choice of <span class="nb-math">\alpha</span>); blue noise is the alternative where that shows. A dithered picture must be stored as PNG.</p>
+<h2 id="results-7-the-roberts-sequence-by-integer-addition"><a class="header" href="#results-7-the-roberts-sequence-by-integer-addition">Results 7: the Roberts sequence by integer addition</a></h2>
+<p>Screenshot 0.2 mentions floating-point and fixed-point "integer add" versions of the Roberts sequence. In integers the sequence is <span class="nb-math">x_n = (x_{n-1} + A) \bmod 2^B</span> with <span class="nb-math">A = \operatorname{round}(\alpha\,2^B)</span>: one addition, and the wrap of the integer does the <span class="nb-math">\operatorname{fract}</span>. The cell compares it with <span class="nb-math">\operatorname{fract}(\tfrac12 + n\alpha)</span> in float64 and float32, against the sequence computed with 256 bits.</p>
+<details class="nb-code">
+<summary>Code · 87 lines <span class="nb-hint">P11: x &lt;- x + A mod 2^B against the float forms.</span></summary>
+<pre><code class="language-python"># P11: x &lt;- x + A mod 2^B against the float forms.
+BITS = 256
+with mp.workdps(120):
+    A_BIG = int(mp.nint(mp.mpf(2) ** BITS * 2 / (1 + mp.sqrt(5))))          # alpha = 1 / phi to 256 bits
+A32 = sl.roberts_constants(1, 32)[0]
+A64 = sl.roberts_constants(1, 64)[0]
+alpha = 1.0 / sl.PHI
+d32 = float(Fraction(A_BIG, 1 &lt;&lt; BITS) - Fraction(A32, 1 &lt;&lt; 32))
+d64 = float(Fraction(A_BIG, 1 &lt;&lt; BITS) - Fraction(A64, 1 &lt;&lt; 64))
+print("R1: A32 = round(2^32 / phi) = %s; sl.HASH_GOLD = %s; alpha - A32 / 2^32 = %.4e; alpha - A64 / 2^64 = %.2e" % (hex(A32), hex(sl.HASH_GOLD), d32, d64))
+print("R2: A32 = %s" % sl.roberts_constants(2, 32))
+
+
+def exact_r1(ns):
+    """fract(1/2 + n / phi), correct to the last bit of the float."""
+    half, mod = 1 &lt;&lt; (BITS - 1), 1 &lt;&lt; BITS
+    return np.array([float(Fraction((half + int(n) * A_BIG) % mod, mod)) for n in ns])
+
+
+def forms(n):
+    """The four forms of R1 at the integers n."""
+    with np.errstate(over="ignore"):
+        u64 = (n.astype(np.uint64) * np.uint64(A64) + np.uint64(1 &lt;&lt; 63)) / 2.0 ** 64
+        u32 = ((n.astype(np.uint64) * np.uint64(A32) + np.uint64(1 &lt;&lt; 31)) &amp; np.uint64(0xFFFFFFFF)) / 2.0 ** 32
+    f32 = ((np.float32(0.5) + n.astype(np.float32) * np.float32(alpha)) % np.float32(1.0)).astype(np.float64)
+    return (0.5 + n * alpha) % 1.0, u64, u32, f32
+
+
+rng = np.random.default_rng(1)
+print("largest error against the exact sequence over 2,000 random n in [N / 2, N)")
+print("   %10s  %10s  %10s  %10s  %10s" % ("N", "float64", "uint64 add", "uint32 add", "float32"))
+drift = []
+for N in (10 ** 3, 10 ** 4, 10 ** 5, 10 ** 6, 10 ** 7, 10 ** 8, 10 ** 9):
+    ns = rng.integers(N // 2, N, 2000).astype(np.int64)
+    ex = exact_r1(ns)
+    row = [float(circ(v - ex).max()) for v in forms(ns)]
+    drift.append({"N": N, "float64": row[0], "uint64": row[1], "uint32": row[2], "float32": row[3]})
+    print("   %10d  %10.2e  %10.2e  %10.2e  %10.2e" % (N, row[0], row[1], row[2], row[3]))
+print("   predicted at N: n alpha 2^-53 = %.1e N, n |alpha - A64 / 2^64| = %.1e N, n |alpha - A32 / 2^32| = %.2e N, n 2^-24 = %.1e N" % (alpha * 2.0 ** -53, abs(d64), abs(d32), 2.0 ** -24))
+f32_values = {}
+for k in (16, 20, 24):
+    ns = np.arange(2 ** k - 4096, 2 ** k, dtype=np.float32)
+    f32_values[k] = int(len(np.unique((np.float32(0.5) + ns * np.float32(alpha)) % np.float32(1.0))))
+print("float32: distinct values among 4,096 consecutive terms below n = 2^16, 2^20, 2^24: %d, %d, %d" % (f32_values[16], f32_values[20], f32_values[24]))
+print("star discrepancy of the first N points")
+print("   %9s  %10s  %10s  %10s  %10s   uint32 / float64" % ("N", "float64", "uint64", "uint32", "float32"))
+disc = []
+for k in (10, 12, 14, 16, 18, 20, 22):
+    n = np.arange(1, 2 ** k + 1, dtype=np.int64)
+    d = [sl.star_discrepancy_1d(np.clip(v, 0.0, 1.0)) for v in forms(n)]
+    disc.append({"N": 2 ** k, "float64": d[0], "uint64": d[1], "uint32": d[2], "float32": d[3]})
+    print("   %9d  %10.3e  %10.3e  %10.3e  %10.3e   %.3f" % (2 ** k, d[0], d[1], d[2], d[3], d[2] / d[0]))
+
+
+def cf(fr, n=120):
+    out = []
+    for _ in range(n):
+        a = fr.numerator // fr.denominator
+        out.append(a)
+        fr = fr - a
+        if fr == 0:
+            break
+        fr = 1 / fr
+    return out
+
+
+c32, c64 = cf(Fraction(A32, 1 &lt;&lt; 32)), cf(Fraction(A64, 1 &lt;&lt; 64))
+ones32 = next(i for i, v in enumerate(c32[1:]) if v != 1)
+ones64 = next(i for i, v in enumerate(c64[1:]) if v != 1)
+k0, k1 = 1, 0
+dens = []
+for a in c32:
+    k0, k1 = k1, a * k1 + k0
+    dens.append(k1)
+print("continued fraction of A32 / 2^32: %d ones, then %s; the last convergent it shares with 1 / phi has the denominator %d. A64 / 2^64: %d ones"
+      % (ones32, c32[ones32 + 1:ones32 + 6], dens[ones32], ones64))
+nn = np.arange(1, 200001, dtype=np.uint64)
+with np.errstate(over="ignore"):
+    hsh = ((nn * np.uint64(A32)) &amp; np.uint64(0xFFFFFFFF)) &gt;&gt; np.uint64(22)
+buck = np.floor(1024.0 * ((nn.astype(np.float64) * A32 / 2.0 ** 32) % 1.0)).astype(np.uint64)
+l2 = [sl.l2_star_discrepancy(sl.roberts(1000, 2)), sl.l2_star_discrepancy(sl.roberts_int(1000, 2, 32) / 2.0 ** 32),
+      sl.l2_star_discrepancy(np.clip(sl.roberts_int(1000, 2, 64) / 2.0 ** 64, 0.0, 1.0))]
+print("Fibonacci hashing: (n A32 mod 2^32) &gt;&gt; 22 = floor(1024 fract(n A32 / 2^32)) on %d of %d integers" % ((hsh == buck).sum(), nn.size))
+print("R2 in two dimensions, L2 star discrepancy of 1,000 points: float64 %.5f, uint32 %.5f, uint64 %.5f" % tuple(l2))
+E9["roberts_int"] = {"A32": A32, "A32_hex": hex(A32), "alpha_minus_A32": d32, "alpha_minus_A64": d64, "drift": drift, "float32_distinct_values": f32_values,
+                     "star_discrepancy": disc, "cf_ones_32": ones32, "cf_next_32": c32[ones32 + 1:ones32 + 6], "last_shared_denominator": dens[ones32],
+                     "cf_ones_64": ones64, "fibonacci_hashing_equal": int((hsh == buck).sum()), "l2_star_1000": l2}
+</code></pre>
+</details>
+<pre class="nb-stream">
+R1: A32 = round(2^32 / phi) = 0x9e3779b9; sl.HASH_GOLD = 0x9e3779b9; alpha - A32 / 2^32 = 1.1577e-10; alpha - A64 / 2^64 = -2.62e-21
+R2: A32 = [3242174889, 2447445414]
+largest error against the exact sequence over 2,000 random n in [N / 2, N)
+            N     float64  uint64 add  uint32 add     float32
+         1000    1.13e-13    1.11e-16    1.16e-07    4.59e-05
+        10000    1.02e-12    1.11e-16    1.16e-06    3.95e-04
+       100000    9.07e-12    3.33e-16    1.16e-05    3.52e-03
+      1000000    1.14e-10    2.66e-15    1.16e-04    4.75e-02
+     10000000    1.00e-09    2.63e-14    1.16e-03    4.10e-01
+    100000000    9.24e-09    2.62e-13    1.16e-02    5.00e-01
+   1000000000    1.15e-07    2.62e-12    1.16e-01    4.99e-01
+   predicted at N: n alpha 2^-53 = 6.9e-17 N, n |alpha - A64 / 2^64| = 2.6e-21 N, n |alpha - A32 / 2^32| = 1.16e-10 N, n 2^-24 = 6.0e-08 N
+float32: distinct values among 4,096 consecutive terms below n = 2^16, 2^20, 2^24: 256, 16, 1
+star discrepancy of the first N points
+           N     float64      uint64      uint32     float32   uint32 / float64
+        1024   2.358e-03   2.358e-03   2.358e-03   2.319e-03   1.000
+        4096   6.007e-04   6.007e-04   6.003e-04   7.324e-04   0.999
+       16384   1.533e-04   1.533e-04   1.547e-04   5.493e-04   1.010
+       65536   4.446e-05   4.446e-05   4.147e-05   1.831e-03   0.933
+      262144   1.027e-05   1.027e-05   1.083e-05   7.206e-03   1.055
+     1048576   3.406e-06   3.406e-06   3.305e-06   2.879e-02   0.970
+     4194304   9.446e-07   9.448e-07   1.294e-06   1.152e-01   1.369
+continued fraction of A32 / 2^32: 22 ones, then [2, 4, 1, 1, 25]; the last convergent it shares with 1 / phi has the denominator 28657. A64 / 2^64: 49 ones
+Fibonacci hashing: (n A32 mod 2^32) &gt;&gt; 22 = floor(1024 fract(n A32 / 2^32)) on 200000 of 200000 integers
+R2 in two dimensions, L2 star discrepancy of 1,000 points: float64 0.00171, uint32 0.00171, uint64 0.00171</pre>
+
+<ul>
+<li><strong>The constant is a hash constant.</strong> <span class="nb-math">A_{32} = \operatorname{round}(2^{32}/\varphi) = \texttt{0x9E3779B9}</span>, the number that E8's integer hash carries as <code>sl.HASH_GOLD</code>. Multiplicative ("Fibonacci") hashing is R1 in integers: <span class="nb-math">(nA \bmod 2^{32}) \gg 22</span> is <span class="nb-math">\lfloor 1024\operatorname{fract}(nA/2^{32})\rfloor</span> on 200,000 of 200,000 integers. What makes <code>sl.int_hash</code> a hash is the folding that follows the multiplication.</li>
+<li><strong>The integer form is exact, and it is another rotation.</strong> It has no rounding at any <span class="nb-math">n</span>, but its rotation number is <span class="nb-math">A/2^B</span>, not <span class="nb-math">\alpha</span>. With 64 bits the difference is <span class="nb-math">2.6\times10^{-21}</span> and the sequence stays within <span class="nb-math">2.7\times10^{-15}</span> of the exact one at <span class="nb-math">n = 10^6</span> and <span class="nb-math">2.6\times10^{-12}</span> at <span class="nb-math">10^9</span>; float64 is at <span class="nb-math">1.1\times10^{-10}</span> and <span class="nb-math">1.2\times10^{-7}</span>, forty thousand times worse at every <span class="nb-math">n</span>. With 32 bits the drift is <span class="nb-math">1.158\times10^{-10}\,n</span>, as predicted: <span class="nb-math">1.2\times10^{-4}</span> at <span class="nb-math">10^6</span> and 0.12 at <span class="nb-math">10^9</span>.</li>
+<li><strong>float32 is the horizon of E3 at depth one.</strong> <span class="nb-math">n\alpha</span> uses its 24 bits for the integer part: 256 distinct values are left near <span class="nb-math">n = 2^{16}</span>, 16 near <span class="nb-math">2^{20}</span>, and one from <span class="nb-math">2^{24}</span> on. The integer add is E3's remedy in its simplest form: never form the integer part.</li>
+<li><strong>Does it "match" (P11: confirmed up to <span class="nb-math">2^{14}</span>, 7 % off at <span class="nb-math">2^{16}</span>)?</strong> As a sequence of numbers the 32-bit form does not, beyond a few thousand terms. As a low-discrepancy sequence it does while it shares its convergents with <span class="nb-math">1/\varphi</span>: the continued fraction of <span class="nb-math">A_{32}/2^{32}</span> begins with 22 ones, then 2, 4, 1, 1, 25; the last common denominator is 28,657. The star discrepancy of the first <span class="nb-math">N</span> points, relative to float64: 1.000, 0.999, 1.010 at <span class="nb-math">N = 2^{10}, 2^{12}, 2^{14}</span>; 0.933 at <span class="nb-math">2^{16}</span> (better, where "within 2 %" was predicted); 1.055, 0.970 and 1.369 at <span class="nb-math">2^{18}, 2^{20}, 2^{22}</span>. The 64-bit form (49 ones) equals float64 to four digits throughout.</li>
+<li><strong>Two dimensions.</strong> The <span class="nb-math">L_2</span> star discrepancy of 1,000 points of R2 is 0.00171 in float64, in 32 and in 64 bits.</li>
+</ul>
+<p>So: use 64 bits, or 32 bits for fewer than about 30,000 points. The lattice of Results 5 is the same idea with the modulus <span class="nb-math">F_k</span> in place of <span class="nb-math">2^B</span>.</p>
+<h2 id="results-8-renderparams"><a class="header" href="#results-8-renderparams">Results 8: <code>render(params)</code></a></h2>
+<p><code>sl.render(params)</code> puts the pieces together. For every sample: the grid of the view, moved by the sample's offset (<code>sl.view_grid</code>, <code>sl.pixel_offsets</code>); the fields from the kernel of the map (<code>sl.render_fields</code>); colours (<code>sl.colour_fields</code>); linear light. Then the mean, back to sRGB, dither, 8 bits (<code>sl.quantise</code>). The fields do not depend on the colouring and are cached in <code>results/gallery/&lt;name&gt;-&lt;key&gt;.npz</code>. The first cell times it; the second makes one picture per map family and view.</p>
+<details class="nb-code">
+<summary>Code · 40 lines <span class="nb-hint">P12: the cache, the cost, linear light.</span></summary>
+<pre><code class="language-python"># P12: the cache, the cost, linear light.
+base = {"name": "E9_demo", "p": "5/2", "rule": "lift", "size": [600, 600], "samples": 13, "colour": {"base": "stripes", "shade": "relief"}}
+for old in sl.GALLERY.glob("E9_demo-*.npz"):
+    os.remove(str(old))
+t0 = time.time(); r_cold = sl.render(base); t_cold = time.time() - t0
+t0 = time.time(); r_hit = sl.render(base); t_hit = time.time() - t0
+t0 = time.time(); r_new = sl.render(dict(base, colour={"base": "sheet", "shade": "relief"}, dither="blue")); t_new = time.time() - t0
+t0 = time.time(); r_off = sl.render(base, cache=False); t_off = time.time() - t0
+cache_mb = os.path.getsize(str(sl.ROOT / r_cold["info"]["file"])) / 1e6
+print("600 x 600 px, 13 samples (the lattice): cold %.2f s (fields %.2f s, colour %.2f s); from the cache %.2f s (%s); another colouring and dither from the cache %.2f s (%s); without a cache %.2f s"
+      % (t_cold, r_cold["info"]["seconds_fields"], r_cold["info"]["seconds_colour"], t_hit, r_hit["info"]["cache"], t_new, r_new["info"]["cache"], t_off))
+print("   the same bytes from the cache: %s, and without it: %s; a hit is %.1f times faster; the cache file has %.0f MB = %.0f bytes per pixel and sample"
+      % (np.array_equal(r_cold["image"], r_hit["image"]), np.array_equal(r_cold["image"], r_off["image"]), t_cold / t_hit, cache_mb, cache_mb * 1e6 / (600 * 600 * 13)))
+key_same = sl.render_key(dict(base, colour=None, dither="none", name="other")) == r_cold["info"]["key"]
+print("   the key %s depends on the compute parameters only: the same for another colouring: %s; for 201 levels: %s"
+      % (r_cold["info"]["key"], key_same, sl.render_key(dict(base, max_iter=201)) == r_cold["info"]["key"]))
+os.remove(str(sl.ROOT / r_cold["info"]["file"]))
+r_miss = sl.render(base)
+print("   with the file deleted the picture is computed again (%s) and is the same: %s" % (r_miss["info"]["cache"], np.array_equal(r_miss["image"], r_cold["image"])))
+os.remove(str(sl.ROOT / r_miss["info"]["file"]))
+lin_acc, cod_acc = np.zeros((600, 600, 3)), np.zeros((600, 600, 3))
+for i in range(13):
+    pf, _ = sl.render_fields(base, sl.pixel_offsets((600, 600), i, 13, "lattice", None))
+    rgb = sl.colour_fields(pf, {"base": "count"})
+    lin_acc += sl.srgb_to_linear(rgb)
+    cod_acc += rgb
+dd = 255.0 * np.abs(sl.linear_to_srgb(lin_acc / 13) - cod_acc / 13).max(axis=2)
+darker = bool((cod_acc / 13 &lt;= sl.linear_to_srgb(lin_acc / 13) + 1e-9).all())
+print("averaging the sRGB codes instead of linear light: half black and half white gives 128 instead of %d; on scene A (count, 13 samples) %.2f %% of the pixels change by more than 8 levels, the largest by %.0f; never brighter: %s"
+      % (round(255 * float(sl.linear_to_srgb(0.5))), 100 * (dd &gt; 8).mean(), dd.max(), darker))
+t0 = time.time()
+r_big = sl.render(dict(base, name="E9_big", size=[1920, 1200], samples=8, view={"kind": "c", "center": [0.0, 0.0], "width": 6.4}), cache=False)
+t_big = time.time() - t0
+rate = 1920 * 1200 * 8 / t_big / 1e6
+print("1920 x 1200 px, 8 samples, not cached: %.1f s (fields %.1f s, colour %.1f s), %.1f million samples per second; 3840 x 2400 with 13 samples would take about %.0f s"
+      % (t_big, r_big["info"]["seconds_fields"], r_big["info"]["seconds_colour"], rate, 3840 * 2400 * 13 / rate / 1e6))
+E9["pipeline"] = {"seconds": {"cold": t_cold, "hit": t_hit, "recolour": t_new, "no_cache": t_off, "fields": r_cold["info"]["seconds_fields"], "colour": r_cold["info"]["seconds_colour"]},
+                  "same_bytes": bool(np.array_equal(r_cold["image"], r_hit["image"])), "speed_up": t_cold / t_hit, "cache_mb": cache_mb,
+                  "bytes_per_pixel_sample": cache_mb * 1e6 / (600 * 600 * 13), "linear_light": {"share_above_8": float((dd &gt; 8).mean()), "largest": float(dd.max()), "never_brighter": darker},
+                  "full_size": {"seconds": t_big, "million_samples_per_second": rate}}
+</code></pre>
+</details>
+<pre class="nb-stream">
+600 x 600 px, 13 samples (the lattice): cold 2.22 s (fields 1.72 s, colour 0.45 s); from the cache 0.49 s (hit); another colouring and dither from the cache 0.53 s (hit); without a cache 2.17 s
+   the same bytes from the cache: True, and without it: True; a hit is 4.5 times faster; the cache file has 201 MB = 43 bytes per pixel and sample
+   the key 5397e256643e depends on the compute parameters only: the same for another colouring: True; for 201 levels: False
+   with the file deleted the picture is computed again (miss) and is the same: True
+averaging the sRGB codes instead of linear light: half black and half white gives 128 instead of 188; on scene A (count, 13 samples) 1.97 % of the pixels change by more than 8 levels, the largest by 72; never brighter: True
+1920 x 1200 px, 8 samples, not cached: 6.5 s (fields 4.6 s, colour 1.8 s), 2.8 million samples per second; 3840 x 2400 with 13 samples would take about 42 s</pre>
+
+<details class="nb-code">
+<summary>Code · 55 lines <span class="nb-hint">One parameter set per map family and view; gallery candidates.</span></summary>
+<pre><code class="language-python"># One parameter set per map family and view; gallery candidates.
+SHOW = {
+    "E9_silk": ({"p": "5/2", "rule": "lift", "view": {"kind": "c", "center": [-0.25, 0.0], "width": 3.4}, "size": [800, 640], "samples": 8,
+                 "colour": {"base": "sheet", "shade": "relief", "height": 3.0, "bands": 0.25}},
+                "z^2.5 + c under the lift, coloured by the value noise of the unrolled angle of z at escape: a colour hashed from every sheet, blended by Perlin's fade. "
+                "The level-1 seam on the negative real axis is the edge between two sheets of gamma."),
+    "E9_rays": ({"p": "5/2", "rule": "lift", "view": {"kind": "c", "center": [-0.25, 0.0], "width": 3.4}, "size": [800, 640], "samples": 8,
+                 "colour": {"base": "stripes", "depth": 0.7, "shade": "relief", "height": 4.0}},
+                "The same picture with stripes of the angle (even, so that the real axis shows no seam) and relief from the distance estimate."),
+    "E9_cliffs": ({"p": "5/2", "rule": "lift", "view": {"kind": "gamma", "re": [-0.9, -0.1], "im": [0.5, 1.3]}, "size": [640, 640], "samples": 8,
+                   "colour": {"base": "count", "shade": "relief", "height": 8.0, "phase": 0.3}},
+                  "The body of the lifted set in the unrolled plane, with relief: it ends at seams, where the potential has a cliff, not at a coast."),
+    "E9_trap_rings": ({"p": "5/2", "rule": "lift", "trap": ["circle", 1.0], "view": {"kind": "c", "center": [-0.25, 0.0], "width": 3.4}, "size": [800, 640], "samples": 8,
+                       "colour": {"base": "trap", "trap_scale": 0.4, "trap_span": 1.2, "palette": "ember"}},
+                      "An orbit trap (the unit circle) on the lifted orbit: glowing curves where some z_n has modulus one."),
+    "E9_phi_spiral": ({"p": "phi", "rule": "lift", "view": {"kind": "spiral", "center": [0.0, 0.0], "width": 2.0, "x0": -0.9, "dx": 1.6, "gamma_a": 0.7}, "size": [640, 640],
+                       "samples": 8, "colour": {"base": "sheet", "shade": "relief", "height": 3.0}},
+                      "The spiral view of z^phi + c with the sheet colouring; teal: winding orbits whose z converges (the Pisot class of E6)."),
+    "E9_principal_odd": ({"p": "5/2", "rule": "principal", "view": {"kind": "c", "center": [-0.25, 0.0], "width": 3.4}, "size": [800, 640], "samples": 8,
+                          "colour": {"base": "stripes", "odd": True, "depth": 0.8}},
+                         "The principal rule under an odd colouring of the angle: every cut out to the escape radius. The even colouring of the same picture shows none."),
+    "E9_tetration": ({"map": "tetration", "view": {"kind": "kappa", "re": [-3.0, 3.6], "im": [-3.141592653589793, 3.141592653589793]}, "size": [800, None],
+                      "samples": 5, "max_iter": 600, "tol": 1e-6},
+                     "Tetration in the chart kappa = log log c through the same pipeline (the period colouring of E7)."),
+    "E9_circle": ({"map": "circle", "K": 1.0, "view": {"kind": "omega", "center": [0.0, 0.0], "width": 1.0}, "size": [640, 640], "samples": 5, "max_iter": 1500,
+                   "tol": 1e-8},
+                  "The circle map over complex Omega at K = 1 through the same pipeline (the colouring of E8)."),
+}
+t0 = time.time()
+shown_imgs = {}
+for name, (prm, note) in SHOW.items():
+    t1 = time.time()
+    r = sl.render(dict(prm, name=name), cache=False)
+    shown_imgs[name] = r["image"]
+    print("%-17s %4d x %4d px, %2d samples, %.1f s" % (name, r["image"].shape[1], r["image"].shape[0], r["info"]["samples"], time.time() - t1))
+print("eight renders in %.0f s" % (time.time() - t0))
+for name in ("E9_silk", "E9_cliffs", "E9_trap_rings", "E9_phi_spiral"):
+    prm, note = SHOW[name]
+    sl.add_candidate(name, "E9", dict(prm, name=name, kernel="sl.render(params)"), thumb(shown_imgs[name], name.replace("E9_", "E9_cand_"), (480, 384) if prm["size"][0] == 800 else (480, 480)), note)
+E9["renders"] = {name: {"params": prm, "note": note} for name, (prm, note) in SHOW.items()}
+E9["defaults"] = {"sampler": "lattice (rank-1, sl.lattice_generator), one pattern for all pixels; 5, 8, 13, 21 or 34 samples",
+                  "shift": "None; 'hash' only where a fixed pattern shows a moire",
+                  "average": "linear light", "dither": "r2 (sl.r2_mask, channels a third of a turn apart); blue is as good and costs more bytes",
+                  "file_format": "PNG; JPEG removes the dither", "cache": "results/gallery/&lt;name&gt;-&lt;key&gt;.npz, 43 bytes per pixel and sample, off above 768 MB",
+                  "colouring": "continuous in the orbit (band blend); even in the angle for a c-plane picture, or the level-1 seam shows"}
+sl.save_result("E9", E9)
+print("wrote results/E9.json and four gallery candidates")
+print("\nE9_silk and E9_trap_rings")
+sl.show_image(np.concatenate([shown_imgs["E9_silk"], shown_imgs["E9_trap_rings"]], axis=1), "E9_renders_1")
+print("E9_rays and E9_principal_odd")
+sl.show_image(np.concatenate([shown_imgs["E9_rays"], shown_imgs["E9_principal_odd"]], axis=1), "E9_renders_2")
+print("E9_cliffs, E9_phi_spiral and E9_circle")
+sl.show_image(np.concatenate([shown_imgs["E9_cliffs"], shown_imgs["E9_phi_spiral"], shown_imgs["E9_circle"]], axis=1), "E9_renders_3")
+print("E9_tetration")
+sl.show_image(shown_imgs["E9_tetration"], "E9_renders_4")
+</code></pre>
+</details>
+<pre class="nb-stream">
+E9_silk            800 x  640 px,  8 samples, 2.3 s
+E9_rays            800 x  640 px,  8 samples, 2.3 s
+E9_cliffs          640 x  640 px,  8 samples, 3.3 s
+E9_trap_rings      800 x  640 px,  8 samples, 2.2 s
+E9_phi_spiral      640 x  640 px,  8 samples, 4.1 s
+E9_principal_odd   800 x  640 px,  8 samples, 2.7 s
+E9_tetration       800 x  762 px,  5 samples, 3.8 s
+E9_circle          640 x  640 px,  5 samples, 3.5 s
+eight renders in 24 s
+wrote results/E9.json and four gallery candidates
+
+E9_silk and E9_trap_rings</pre>
+
+<p class="nb-figure"><a href="img/e9-10.png" title="Open the original image (PNG, 1600 × 640, 1.4 MB)"><img src="img/e9-10.preview.jpg" width="1600" height="640" loading="lazy" alt="E9, figure 10"></a></p>
+
+<pre class="nb-stream">
+E9_rays and E9_principal_odd</pre>
+
+<p class="nb-figure"><a href="img/e9-11.png" title="Open the original image (PNG, 1600 × 640, 1.2 MB)"><img src="img/e9-11.preview.jpg" width="1600" height="640" loading="lazy" alt="E9, figure 11"></a></p>
+
+<pre class="nb-stream">
+E9_cliffs, E9_phi_spiral and E9_circle</pre>
+
+<p class="nb-figure"><a href="img/e9-12.png" title="Open the original image (PNG, 1920 × 640, 1.7 MB)"><img src="img/e9-12.preview.jpg" width="1600" height="533" loading="lazy" alt="E9, figure 12"></a></p>
+
+<pre class="nb-stream">
+E9_tetration</pre>
+
+<p class="nb-figure"><a href="img/e9-13.png" title="Open the original image (PNG, 800 × 762, 479 KB)"><img src="img/e9-13.preview.jpg" width="800" height="762" loading="lazy" alt="E9, figure 13"></a></p>
+
+<p>The pictures are exact pixels (PNG), 5 to 8 samples on the lattice, R2 dither.</p>
+<ul>
+<li><strong>The cache (P12: the same bytes, four times faster, not ten).</strong> A hit returns the picture byte for byte; so does a render without the cache, and one after the file was deleted. But a hit is only 4 to 5 times faster than a cold render: the kernels do 2 to 3 million samples per second, so the fields are four fifths of a cold render and the colour stage is what remains. The cache costs 43 bytes per pixel and sample (201 MB for 600 × 600 with 13 samples). Its key changes with the compute parameters and not with the colouring or the dither.</li>
+<li><strong>Cost.</strong> The fields kernel takes about the time of <code>sl.lifted_escape</code> (1.11 of it here). A picture of 1920 × 1200 with 8 samples takes 6.5 s; 3840 × 2400 with 13 samples would take about a minute and needs no cache (it would be 5 GB, above the limit of 768 MB, so <code>render</code> streams it sample by sample).</li>
+<li><strong>Linear light.</strong> A pixel that is half black and half white is 188; the mean of the codes is 128. On scene A with 13 samples, averaging the codes changes 2 % of the pixels by more than 8 levels, up to 72, and never to the brighter side: the fine structure next to the set comes out too dark.</li>
+<li><strong>One pipeline for every map and view.</strong> The lift in the c-plane (<code>E9_silk</code>, <code>E9_rays</code>, <code>E9_trap_rings</code>), the principal rule (<code>E9_principal_odd</code>), the unrolled plane (<code>E9_cliffs</code>), the spiral with an irrational exponent (<code>E9_phi_spiral</code>), tetration in the chart <span class="nb-math">\kappa</span> and the circle map over complex <span class="nb-math">\Omega</span> with the colourings of E7 and E8.</li>
+</ul>
+<p><strong>Verdict.</strong></p>
+<p><strong>How should lifted fractals be drawn? With one kernel, a colouring that is continuous where the orbit is, a lattice of samples averaged in linear light, and a dither; and with the parity of the colouring chosen on purpose.</strong></p>
+<ul>
+<li><strong>P1, the fields: confirmed.</strong> The kernel is <code>sl.lifted_escape</code> bit for bit and about as dear (1.11 of its time here, 0.94 in the session's own run; the prediction allowed 1.5); the count is the potential (<span class="nb-math">3\times10^{-14}</span>); the band blend makes an angle texture continuous (0 false cut edges on twelve integer fields, 7 for the odd stripes). A sharp binary decomposition (65,087) and an orbit trap in deep zooms (1,529) fail the control.</li>
+<li><strong>P2, mirror law: confirmed</strong>, and valid from <span class="nb-math">\lvert c\rvert = 100</span>, not 10, in its far-field form.</li>
+<li><strong>P3, seams on circles: confirmed for the angle (60, 60, 22; lift 0), refuted for an even colouring (0).</strong> Across a cut of the principal rule the orbit is mirrored: <span class="nb-math">z_{m+1}^- = \overline{z_{m+1}^+} + 2i\operatorname{Im}c</span>.</li>
+<li><strong>P4, the reversal: confirmed for an odd colouring</strong> (scene A: lift 102, principal 8,683, c-anchored 7,478; the count: 729, 168, 15), <strong>refuted for an even one</strong> (0, 6, 6,638) and for the bounded trap (0, 0, 0). The magnitudes for the principal and the c-anchored rule were predicted above 10,000.</li>
+<li><strong>P5, the distance estimate: confirmed</strong>, and extended: the trapped body of the lift ends at seams as the winding set does (415 of 415 and 2,546 of 2,546 edges), with a cliff in the potential.</li>
+<li><strong>P6, null test: confirmed</strong> (spread 1.9 %).</li>
+<li><strong>P7, planted figures: partly.</strong> White jitter and the grid on an axis as derived; the grid on a disc twice as good as estimated; R2 no better than the grid on an axis at 16 samples (<span class="nb-math">4\alpha_1 = 3.02</span>).</li>
+<li><strong>P8, fractal scenes: mostly refuted.</strong> Unresolved pixels hold most of the error, but samplers differ there by a factor 1.8; R2 is 27 % behind the grid; a fixed pattern beats a shifted one; a blue-noise shift gains nothing.</li>
+<li><strong>P9, P10, dither: confirmed</strong> within 30 % (0.0132 for 0.010; 0.13 % for under 0.1 %); blue noise is slightly better than R2 after a blur, and five to eight times dearer in a PNG of a gradient.</li>
+<li><strong>P11, integer add: confirmed</strong>, with a discrepancy 7 % better than float64's at <span class="nb-math">2^{16}</span> where equality was predicted.</li>
+<li><strong>P12, pipeline: the bytes and the cost confirmed, the speed-up refuted</strong> (4, not 10).</li>
+</ul>
+<p><strong>Refuted and abandoned.</strong></p>
+<ul>
+<li><em>E1's hand-on that every angle colouring exposes the cuts.</em> Only odd ones do; the principal rule's cuts are mirrors.</li>
+<li><em>The lift as the rule with the fewest cut edges under every angle colouring</em> (P4): under even stripes the principal rule has fewer (27 against 171 on the window of E4).</li>
+<li><em>R2 jitter as the default sampler</em> (the plan of F2). The first 16 points of R2 are 27 % behind a regular grid on scene A and no better on an edge along an axis. The default is a rank-1 lattice.</li>
+<li><em>A hashed or blue-noise shift per pixel as an improvement.</em> It costs up to 46 % (grid) and gains nothing after a 2 × 2 box.</li>
+<li><em>"Unresolved pixels are like a hash"</em> (P8): slope <span class="nb-math">-0.64</span>, not <span class="nb-math">-0.5</span>.</li>
+<li><em>The speed-up of 10 from the cache</em> (P12).</li>
+<li><em>An unbounded orbit trap, and a palette of <span class="nb-math">-\ln d</span>:</em> lines thinner than a pixel over the whole exterior, and a pole on the trap; 1,821 false cut edges on the Mandelbrot set in exploration.</li>
+<li><em>A sharp binary decomposition as a scored colouring</em> (65,087 false cut edges); the soft odd stripes replace it.</li>
+<li><em>The phase colouring in the metric</em> (1 % of the edges eligible).</li>
+<li><em>The distance to the nearest non-escaping pixel as the distance to the set:</em> filaments have none; and the nearest point may lie outside the window.</li>
+<li><em>The cusp of the cardioid as a point of known distance:</em> the real axis beyond <span class="nb-math">c = \tfrac14</span> runs in a valley between two lobes, and the set is far nearer than the cusp. The tip at <span class="nb-math">-2</span> was used.</li>
+<li><em>The far field of scene A as a banding test at 600 px:</em> its colour changes by a quarter of a level per pixel there; a zoom of the far field was used.</li>
+<li>Not run: stripe-average colouring; error diffusion and triangular dither; a reconstruction filter wider than a pixel; the 4-D Roberts sequence; a marched branch at gallery size (the itinerary hook of <code>sl.render</code> is tested, not used); a rotation-number colouring of the circle map.</li>
+</ul>
+<p><strong>Carried forward.</strong></p>
+<ul>
+<li><strong>The pipeline.</strong> <code>sl.render(params)</code> with the defaults of <code>results/E9.json</code> (<code>defaults</code>): the lattice with one pattern for all pixels and 5, 8, 13, 21 or 34 samples; linear light; R2 dither; PNG. <code>sl.lift_fields</code> is the one kernel of the power map: rules <code>lift</code>, <code>principal</code>, <code>c</code>, and any branch through its itinerary.</li>
+<li><strong>For the final solution (F1).</strong> The colouring is a parameter with a parity. Even (count, relief, even stripes, even sheet): hides the cuts of the principal rule and the level-1 seam of a c-plane picture, shows the seams of the lift. Odd (odd stripes, phase) or on the cover (sheet): shows every cut; under it the lift is the cleanest rule. The comparison table of F1 needs the column "cut edges under odd stripes" beside the count: scene A 102 / 8,683 / 7,478; window of E4 186 / 4,588 / 3,376 / 599 / 4,593. The limits section must say: the body of the lifted set is bounded by seams, with a cliff in the potential, so the distance estimate outlines the decorations only; <span class="nb-math">d \le 2\,DE</span> holds with seams counted as boundary, <span class="nb-math">d \ge DE/2</span> does not hold; the principal rule's cut is a mirror, <span class="nb-math">z^- = \overline{z^+} + 2i\operatorname{Im}c</span>; an orbit trap must be bounded.</li>
+<li><strong>For the gallery (F2).</strong> Candidates <code>E9_silk</code>, <code>E9_cliffs</code>, <code>E9_trap_rings</code>, <code>E9_phi_spiral</code>. Render at 3840 × 2400 with 13 samples on the lattice (about a minute, no cache), <code>sampler="lattice"</code>, <code>shift=None</code>, <code>dither="r2"</code>; embed as PNG, because JPEG removes the dither. Use <code>sl.show_image</code>, not matplotlib, to show a render. A c-plane picture with an odd or a cover colouring has the level-1 seam on the negative real axis: take an even colouring, or a view that leaves the axis out, or show it on purpose.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../notebook/e8.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../notebook/part-3.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../notebook/e8.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../notebook/part-3.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../theme/notebook-673710d9.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

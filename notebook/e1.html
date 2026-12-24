@@ -1,0 +1,1013 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>E1. Baseline: cuts, scenes, cut metric - Sheet dynamics</title>
+
+
+        <!-- Custom HTML head -->
+        <!-- KaTeX, vendored in src/assets/katex/. theme/notebook.js renders the formulas with it. -->
+        <link rel="stylesheet" href="../assets/katex/katex.min.css">
+        <script defer src="../assets/katex/katex.min.js"></script>
+
+        <meta name="description" content="Escape-time fractals of multivalued maps on the universal cover: the notebook, page by page.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/notebook-2527448a.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-97ab50c4.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-0cb772f8.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Sheet dynamics</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/valera-rozuvan/fractal-math-001" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <!-- Generated by docs/nb2book.py from jupyter-notebook/sheet_dynamics.ipynb. Do not edit. -->
+<h1 id="e1--baseline-principal-branch-cuts-scenes-cut-metric"><a class="header" href="#e1--baseline-principal-branch-cuts-scenes-cut-metric">E1 — Baseline: principal-branch cuts, scenes, cut metric</a></h1>
+<p><strong>Question.</strong> What exactly goes wrong today? This is Rychveldir's starting point in screenshot 0.1: "functions that have branch cuts" show cuts in the picture. Before anything is repaired, this entry draws the damage, says where it lies and why, and builds the yardstick that every later entry is measured with.</p>
+<p><strong>Prediction</strong> (claim C3, copied from the plan before running): the cuts of the ordinary iteration <span class="nb-math">z \leftarrow \exp(p \operatorname{Log} z) + c</span> are the curves where some <span class="nb-math">z_n(c)</span> is negative real; they run out to infinity; integer <span class="nb-math">p</span> has none.</p>
+<p>Four sharper predictions were derived on paper at the start of this session, before any picture was drawn:</p>
+<ol>
+<li><strong>Mirror symmetry hides the first seam.</strong> For real <span class="nb-math">p</span> the iteration commutes with complex conjugation, so <span class="nb-math">\mu(\bar c) = \mu(c)</span>. The seam of level 1 (the negative real axis, where <span class="nb-math">\operatorname{Log} c</span> jumps) therefore cannot show in the smooth count <span class="nb-math">\mu</span>. For <span class="nb-math">p = 2 + 0.3i</span> the symmetry is gone and the seam should show, with a jump that fades only like <span class="nb-math">1/\ln\lvert c\rvert</span>.</li>
+<li><strong>Tetration has one seam and hides it the same way.</strong> <span class="nb-math">z \leftarrow \exp(z \operatorname{Log} c)</span> contains a single branch choice, <span class="nb-math">\operatorname{Log} c</span>, and is also mirror-symmetric. The cut metric on the tetration scene should be near zero.</li>
+<li><strong>Where the cuts start.</strong> For <span class="nb-math">p = 2.5</span> the level-2 cuts start at the zeros of <span class="nb-math">z_2 = c\,(c^{1.5} + 1)</span>, which are <span class="nb-math">c = e^{\pm 2\pi i/3}</span>, and leave towards infinity in the directions <span class="nb-math">\pm 180^\circ / p = \pm 72^\circ</span>.</li>
+<li><strong>Cuts reach infinity as jumps of the orbit, not of the colour.</strong> Across a level-<span class="nb-math">m</span> cut <span class="nb-math">z_m^p</span> is multiplied by <span class="nb-math">e^{\pm 2\pi i p}</span>, at any distance. The escape count only sees <span class="nb-math">\lvert z\rvert</span>, and far out <span class="nb-math">z_{m+1} = z_m^p + c</span> is dominated by <span class="nb-math">z_m^p</span>, so the jump in <span class="nb-math">\mu</span> should decay like <span class="nb-math">\lvert c\rvert^{\,1 - p^m} / \ln\lvert c\rvert</span>.</li>
+</ol>
+<p>What was already known when these were written: an in-memory probe during planning had counted cut edges under the metric of the plan (122 for <span class="nb-math">p = 2.5</span>, none for <span class="nb-math">p = 2</span> and <span class="nb-math">p = 3</span>). No picture, no locus and no far-field number had been seen.</p>
+<p><strong>Method.</strong></p>
+<ol>
+<li>Render the principal branch for <span class="nb-math">p \in \{2,\ 2.5,\ \varphi,\ 3.7,\ 2 + 0.3i\}</span> and principal-branch tetration.</li>
+<li>Compute the predicted cut loci directly from their definition. <code>principal_side_codes</code> records, for each pixel and each level <span class="nb-math">n</span>, on which side of the negative real axis <span class="nb-math">z_n</span> lies. <code>first_crossing_level</code> then finds, for each pair of neighbouring pixels, the first level at which the two lie on opposite sides. Up to that level the orbit is continuous along the edge, so that level is the one that creates the cut.</li>
+<li>Follow the loci outward on circles <span class="nb-math">\lvert c\rvert = r</span> and compare the measured jump of <span class="nb-math">\mu</span> with a one-step prediction that has no free parameter.</li>
+<li>Implement the cut metric, test it on integer <span class="nb-math">p</span> (where every cut it reports is false) and on a planted step (where every cut is known).</li>
+<li>Freeze benchmark scenes A to D and record their baseline.</li>
+</ol>
+<details class="nb-code">
+<summary>Code · 1 line</summary>
+<pre><code class="language-python">sl.show_source(sl.principal_side_codes, sl.first_crossing_level)
+</code></pre>
+</details>
+<details class="nb-code nb-source">
+<summary>Library source: <code>principal_side_codes</code> · 23 lines</summary>
+<pre><code class="language-python">def principal_side_codes(c, p, n_levels):
+    """Which side of the negative real axis z_n lies on, for n = 1 .. L.
+
+    Returns int8 of shape (L,) + c.shape: +1 where Re z_n &lt; 0 and Im z_n &gt;= 0
+    (arg z_n near +pi), -1 where Re z_n &lt; 0 and Im z_n &lt; 0 (arg z_n near -pi),
+    0 where Re z_n &gt;= 0. From the level at
+    which the orbit escapes on (|z_n| &gt; exp(ESCAPE_RHO)) the code is 0, because
+    that z_n is never raised to the power p.
+    """
+    c = np.asarray(c, dtype=np.complex128)
+    codes = np.zeros((int(n_levels),) + c.shape, dtype=np.int8)
+    z = c.copy()
+    alive = np.ones(c.shape, dtype=bool)
+    r_esc = math.exp(ESCAPE_RHO)
+    for n in range(int(n_levels)):
+        with np.errstate(all="ignore"):
+            alive = alive &amp; (np.abs(z) &lt;= r_esc)
+            side = np.where(np.signbit(z.imag), -1, 1)     # as np.log: Im = -0.0 is below the cut
+            codes[n] = np.where(alive &amp; (z.real &lt; 0), side, 0)
+            zn = np.exp(p * np.log(z)) + c
+        zn = np.where(z == 0, c, zn)
+        z = np.where(alive, zn, z)
+    return codes
+</code></pre>
+</details>
+<details class="nb-code nb-source">
+<summary>Library source: <code>first_crossing_level</code> · 16 lines</summary>
+<pre><code class="language-python">def first_crossing_level(codes):
+    """Predicted cut locus of the principal branch, per 4-neighbour pixel edge.
+
+    codes: output of principal_side_codes, shape (L, ny, nx).
+    Returns (lvl_h, lvl_v): lvl_h[j, i] is the first n at which pixels (j, i)
+    and (j, i+1) have z_n on opposite sides of the negative real axis (codes
+    +1 and -1), 0 if there is no such level; lvl_v[j, i] likewise for (j, i)
+    and (j+1, i). Up to its first crossing level the orbit is continuous along
+    the edge, so the first level is the one that creates the cut.
+    """
+    codes = np.asarray(codes)
+    out = []
+    for a, b in ((codes[:, :, :-1], codes[:, :, 1:]), (codes[:, :-1, :], codes[:, 1:, :])):
+        cross = (a.astype(np.int16) * b) == -1
+        out.append(np.where(cross.any(axis=0), cross.argmax(axis=0) + 1, 0).astype(np.int32))
+    return out[0], out[1]
+</code></pre>
+</details>
+<h2 id="results-1-the-six-maps-on-the-principal-branch"><a class="header" href="#results-1-the-six-maps-on-the-principal-branch">Results 1: the six maps on the principal branch</a></h2>
+<p>The same window for the five power maps (centre 0, width 4) and a wider one for tetration (centre 0, width 8). 200 iterations, escape at <span class="nb-math">\lvert z\rvert &gt; 10^{20}</span>, coloured by the smooth count, black where the orbit has not escaped.</p>
+<details class="nb-code">
+<summary>Code · 19 lines</summary>
+<pre><code class="language-python">MAPS = [("$p = 2$", 2), ("$p = 2.5$", 2.5), (r"$p = \varphi$", sl.PHI),
+        ("$p = 3.7$", 3.7), ("$p = 2 + 0.3i$", 2 + 0.3j), ("tetration $c^z$", None)]
+
+fig, axes = plt.subplots(2, 3, figsize=(13.5, 9.3))
+for ax, (label, p) in zip(axes.ravel(), MAPS):
+    if p is None:
+        c, extent = sl.grid_c(0j, 8.0, 480)
+        mu, n = sl.tetration_escape(c, 200)
+    else:
+        c, extent = sl.grid_c(0j, 4.0, 480)
+        mu, n = sl.principal_escape(c, p, 200)
+    ax.imshow(sl.palette(mu, period=12), origin="lower", extent=extent, interpolation="nearest")
+    ax.set_title("%s, principal branch (%.0f%% escaped)" % (label, 100 * (n &gt; 0).mean()))
+    ax.set_xlabel("Re c")
+    ax.set_ylabel("Im c")
+fig.tight_layout()
+sl.save_fig(fig, "E1_six_maps")
+display(fig)
+plt.close(fig)
+</code></pre>
+</details>
+<p class="nb-figure"><a href="img/e1-01.png" title="Open the original image (PNG, 1346 × 906, 606 KB)"><img src="img/e1-01.preview.jpg" width="1346" height="906" loading="lazy" alt="E1, figure 1"></a></p>
+
+<p>Reading the panels:</p>
+<ul>
+<li><span class="nb-math">p = 2</span> is the Mandelbrot set, with no cut anywhere.</li>
+<li><span class="nb-math">p = 2.5</span>: two straight-looking tears leave the upper and lower antennae towards the upper right and lower right. Decorations on one side of each tear have no partner on the other.</li>
+<li><span class="nb-math">p = \varphi</span>: two long tears run to the upper left and lower left corners and are visible all the way to the edge of the window; more tears sit close to the set.</li>
+<li><span class="nb-math">p = 3.7</span> looks clean at this scale. Its cuts exist (57 cut edges in the last table of this entry) but are too faint to see here.</li>
+<li><span class="nb-math">p = 2 + 0.3i</span>: the exterior is cut into shards, and the negative real axis is a hard edge.</li>
+<li>Tetration: mirror-symmetric, and only about a tenth of the window escapes at all.</li>
+</ul>
+<h2 id="results-2-the-predicted-loci"><a class="header" href="#results-2-the-predicted-loci">Results 2: the predicted loci</a></h2>
+<p>The overlay marks every pixel edge on which <span class="nb-math">z_n</span> crosses the negative real axis for the first time at level <span class="nb-math">n</span>, for <span class="nb-math">n = 1 \dots 5</span>, as long as neither pixel has escaped by then (an escaped <span class="nb-math">z_n</span> is never raised to the power <span class="nb-math">p</span>, so its sign no longer matters). Nothing in the overlay is fitted to the picture.</p>
+<details class="nb-code">
+<summary>Code · 32 lines</summary>
+<pre><code class="language-python">LEVEL_COLOURS = {1: (1.0, 1.0, 1.0), 2: (1.0, 0.15, 0.15), 3: (1.0, 0.85, 0.1), 4: (0.2, 1.0, 0.3), 5: (1.0, 0.3, 1.0)}
+
+
+def loci(c, p, n, levels):
+    """First crossing level per pixel edge, kept only where it precedes the escape of both pixels."""
+    lvl_h, lvl_v = sl.first_crossing_level(sl.principal_side_codes(c, p, levels))
+    alive = np.where(n == 0, 10 ** 6, n)
+    lvl_h = np.where(lvl_h &lt; np.minimum(alive[:, :-1], alive[:, 1:]), lvl_h, 0)
+    lvl_v = np.where(lvl_v &lt; np.minimum(alive[:-1, :], alive[1:, :]), lvl_v, 0)
+    return lvl_h, lvl_v
+
+
+fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.9))
+for ax, (label, p) in zip(axes, [MAPS[1], MAPS[2], MAPS[4]]):
+    c, extent = sl.grid_c(0j, 4.0, 640)
+    mu, n = sl.principal_escape(c, p, 200)
+    rgb = sl.palette(mu, period=12)
+    lvl_h, lvl_v = loci(c, p, n, 5)
+    for level in (5, 4, 3, 2, 1):
+        rgb[sl.edge_pixels(lvl_h == level, lvl_v == level)] = LEVEL_COLOURS[level]
+    ax.imshow(rgb, origin="lower", extent=extent, interpolation="nearest")
+    ax.set_title("%s: loci $z_n \\in \\mathbb{R}^-$, $n = 1 \\dots 5$" % label)
+    ax.set_xlabel("Re c")
+axes[0].set_ylabel("Im c")
+fig.tight_layout()
+sl.save_fig(fig, "E1_loci")
+display(fig)
+plt.close(fig)
+print("level 1 white, 2 red, 3 yellow, 4 green, 5 magenta")
+for label, p in (("p = 2.5", 2.5), ("p = phi", sl.PHI)):
+    print("%s: zeros of z_2 on the principal sheet at arg c = +-%.1f deg%s; level-2 asymptote +-%.1f deg"
+          % (label, 180 / (p - 1), "" if 180 / (p - 1) &lt;= 180 else " (none: beyond 180 deg)", 180 / p))
+</code></pre>
+</details>
+<p class="nb-figure"><a href="img/e1-02.png" title="Open the original image (PNG, 1346 × 461, 385 KB)"><img src="img/e1-02.preview.jpg" width="1346" height="461" loading="lazy" alt="E1, figure 2"></a></p>
+
+<pre class="nb-stream">
+level 1 white, 2 red, 3 yellow, 4 green, 5 magenta
+p = 2.5: zeros of z_2 on the principal sheet at arg c = +-120.0 deg; level-2 asymptote +-72.0 deg
+p = phi: zeros of z_2 on the principal sheet at arg c = +-291.2 deg (none: beyond 180 deg); level-2 asymptote +-111.2 deg</pre>
+
+<p>Reading the overlay:</p>
+<ul>
+<li>Every tear visible in Results 1 lies on a predicted locus. For <span class="nb-math">p = 2.5</span> the red level-2 curve starts inside the period-2 bulb at <span class="nb-math">c = e^{2\pi i/3} \approx -0.5 + 0.87i</span>, passes the antenna and leaves towards <span class="nb-math">72^\circ</span>, exactly where the tear is. For <span class="nb-math">p = \varphi</span> the zeros of <span class="nb-math">z_2</span> would sit at <span class="nb-math">\pm 291^\circ</span>, off the principal sheet, so the red curve has no end point there and runs on into the origin.</li>
+<li>Most loci are invisible in the picture. The plane is covered by them (dozens at level 5), yet only a few show. Results 3 explains why.</li>
+<li>The loci pass through the interior of the set as well, where there is no escape count for them to disturb.</li>
+<li>For <span class="nb-math">p = 2 + 0.3i</span> the loci are no longer mirror-symmetric, and nearly every one of them is visible.</li>
+</ul>
+<h2 id="results-3-do-the-cuts-run-out-to-infinity"><a class="header" href="#results-3-do-the-cuts-run-out-to-infinity">Results 3: do the cuts run out to infinity?</a></h2>
+<p>Walk around the circle <span class="nb-math">\lvert c\rvert = r</span> with 200,000 samples and stop at every crossing of level <span class="nb-math">m \le 3</span>. Three numbers are recorded there:</p>
+<ul>
+<li>the measured jump of <span class="nb-math">\mu</span> between the two neighbouring samples,</li>
+<li>a prediction for it: take <span class="nb-math">z_m</span> on the negative real axis, form <span class="nb-math">z_{m+1}</span> once with <span class="nb-math">z_m^p = \lvert z_m\rvert^p e^{+i\pi p}</span> and once with <span class="nb-math">e^{-i\pi p}</span>, and convert the difference of <span class="nb-math">\ln\lvert z_{m+1}\rvert</span> into a difference of <span class="nb-math">\mu</span> by dividing by <span class="nb-math">\ln\lvert z_{m+1}\rvert \cdot \ln\lvert p\rvert</span> (later iterations multiply both by the same factor),</li>
+<li>the jump of the orbit itself, <span class="nb-math">\lvert \Delta z_{m+1}\rvert / \lvert z_{m+1}\rvert</span>, which should equal <span class="nb-math">\lvert 1 - e^{2\pi i p}\rvert</span> at every radius.</li>
+</ul>
+<details class="nb-code">
+<summary>Code · 93 lines</summary>
+<pre><code class="language-python">def circle_jumps(p, r, samples=200000, levels=6, max_iter=200):
+    """Crossings of level &lt;= 3 on the circle |c| = r.
+
+    Returns (rows, floor). rows: (level, angle, mu jump, predicted, orbit jump). The mu jump is the
+    difference between the two samples either side of the locus, minus the smooth change per sample
+    estimated from the next pair on each side. floor: median of the same quantity where there is
+    no locus, that is the typical size of rounding noise in the measurement.
+    """
+    theta = (np.arange(samples) + 0.5) * (2 * np.pi / samples)        # the seam at 180 deg is interior
+    c = r * np.exp(1j * theta)
+    mu, n = sl.principal_escape(c, p, max_iter)
+    z = sl.principal_orbit_np(c, p, levels)
+    lvl = sl.first_crossing_level(sl.principal_side_codes(c[None, :], p, levels))[0][0]
+    alive = np.where(n == 0, 10 ** 6, n)
+    step = np.diff(mu)
+    jump = np.full(step.shape, np.nan)
+    jump[1:-1] = np.abs(step[1:-1] - 0.5 * (step[:-2] + step[2:]))
+    crossing = (lvl &gt; 0) &amp; (lvl &lt; np.minimum(alive[:-1], alive[1:]))
+    quiet = ~crossing &amp; np.isfinite(jump)
+    quiet[1:] &amp;= ~crossing[:-1]
+    quiet[:-1] &amp;= ~crossing[1:]
+    rows = []
+    for i in np.nonzero(crossing &amp; (lvl &lt;= 3))[0]:
+        m = int(lvl[i])
+        ln_zm = math.log(abs(0.5 * (z[m - 1, i] + z[m - 1, i + 1])))
+        c_mid = 0.5 * (c[i] + c[i + 1])
+        rho_plus = math.log(abs(cmath.exp(p * complex(ln_zm, math.pi)) + c_mid))
+        rho_minus = math.log(abs(cmath.exp(p * complex(ln_zm, -math.pi)) + c_mid))
+        predicted = abs(rho_plus - rho_minus) / (0.5 * (rho_plus + rho_minus) * math.log(abs(p)))
+        za, zb = z[m, i], z[m, i + 1]
+        rows.append((m, math.degrees(theta[i]), float(jump[i]), predicted,
+                     abs(za - zb) / max(abs(za), abs(zb))))
+    return rows, float(np.median(jump[quiet]))
+
+
+RADII = (1.5, 2.0, 3.0, 5.0, 10.0, 30.0, 100.0)
+far = []
+floors = {}
+for label, p in (("2.5", 2.5), ("phi", sl.PHI), ("2+0.3i", 2 + 0.3j)):
+    for r in RADII:
+        rows, floor = circle_jumps(p, r)
+        floors[(label, r)] = floor
+        for m, deg, dmu, pred, orbit in rows:
+            far.append({"p": label, "r": r, "level": m, "angle_deg": deg, "dmu": dmu, "dmu_predicted": pred,
+                        "orbit_jump": orbit})
+noise_floor = max(floors.values())
+
+fig, ax = plt.subplots(figsize=(9, 5.2))
+styles = {("2.5", 2): ("C0", "o"), ("2.5", 3): ("C0", "s"), ("phi", 2): ("C1", "o"), ("phi", 3): ("C1", "s"),
+          ("2+0.3i", 1): ("C2", "^"), ("2+0.3i", 2): ("C2", "o")}
+print("largest jump of mu at each level, measured / predicted, and the orbit jump at r = 100")
+print("  p       level    r=1.5              r=3                r=10               r=100            orbit jump")
+for (label, m), (colour, marker) in styles.items():
+    xs, measured, predicted, orbit = [], [], [], []
+    for r in RADII:
+        sel = [f for f in far if f["p"] == label and f["level"] == m and f["r"] == r and np.isfinite(f["dmu"])]
+        if sel:
+            best = max(sel, key=lambda f: f["dmu"])
+            xs.append(r)
+            measured.append(best["dmu"])
+            predicted.append(best["dmu_predicted"])
+            orbit.append(best["orbit_jump"])
+    ax.loglog(xs, predicted, "-", color=colour, lw=1, alpha=0.7)
+    ax.loglog(xs, measured, marker, color=colour, ms=6, mfc="none" if m == 3 else colour,
+              label="p = %s, level %d" % (label, m))
+    cells = ["%.1e / %.1e" % (measured[xs.index(r)], predicted[xs.index(r)]) if r in xs else "      -          "
+             for r in (1.5, 3.0, 10.0, 100.0)]
+    print("  %-7s %d      %s   %.3f" % (label, m, "  ".join(cells), orbit[-1]))
+ax.axhline(0.25, color="k", ls="--", lw=0.8)
+ax.text(1.55, 0.03, "metric threshold 0.25", fontsize=8)
+ax.axhspan(1e-15, noise_floor, color="0.85")
+ax.text(1.55, noise_floor * 0.2, "rounding noise of the measurement", fontsize=8, color="0.35")
+ax.set_ylim(1e-14, 1e3)
+ax.set_xlabel(r"radius $|c|$")
+ax.set_ylabel(r"jump of $\mu$ across the cut")
+ax.set_title("Markers: measured. Lines: one-step prediction, no free parameter")
+ax.legend(fontsize=8, ncol=3, loc="upper right")
+fig.tight_layout()
+sl.save_fig(fig, "E1_far_field")
+display(fig)
+plt.close(fig)
+
+print("\nrounding noise (median of the same statistic away from every locus), largest over all circles: %.1e"
+      % noise_floor)
+print("orbit jump expected, |1 - exp(2 pi i p)|: 2.5 -&gt; %.3f, phi -&gt; %.3f, 2+0.3i -&gt; %.3f"
+      % tuple(abs(1 - cmath.exp(2j * math.pi * p)) for p in (2.5, sl.PHI, 2 + 0.3j)))
+print("\ndirection of the level-2 crossings, against the asymptote 180/p:")
+for label, p in (("2.5", 2.5), ("phi", sl.PHI)):
+    found = []
+    for r in (100.0, 1e4):
+        angles = [min(deg, 360 - deg) for m, deg, _, _, _ in circle_jumps(p, r)[0] if m == 2]
+        found.append("r = %g: +-%.2f deg (%d crossings)" % (r, min(angles), len(angles)))
+    print("  p = %-4s %s; asymptote +-%.2f deg" % (label, "; ".join(found), 180 / p))
+</code></pre>
+</details>
+<pre class="nb-stream">
+largest jump of mu at each level, measured / predicted, and the orbit jump at r = 100
+  p       level    r=1.5              r=3                r=10               r=100            orbit jump
+  2.5     2      2.4e-01 / 2.4e-01  1.2e-03 / 1.2e-03  8.4e-07 / 8.4e-07  2.3e-12 / 2.3e-12   2.000
+  2.5     3      2.7e-01 / 2.8e-01  4.9e-08 / 4.9e-08  1.3e-15 / 0.0e+00  1.3e-15 / 0.0e+00   2.000
+  phi     2      7.7e-01 / 7.1e-01  1.4e-01 / 1.3e-01  1.2e-02 / 1.2e-02  1.7e-04 / 1.7e-04   1.863
+  phi     3      1.3e-01 / 1.2e-01  9.1e-03 / 8.9e-03  1.4e-04 / 1.4e-04  5.6e-08 / 5.6e-08   1.864
+  2+0.3i  1      2.5e+00 / 5.4e+00  3.5e+00 / 2.5e+00  7.1e-01 / 6.5e-01  3.2e-01 / 2.9e-01   0.849
+  2+0.3i  2      9.9e+00 / 1.3e+00  8.9e-01 / 7.7e-01  3.4e-01 / 3.2e-01  1.5e-01 / 1.5e-01   0.848</pre>
+
+<p class="nb-figure"><a href="img/e1-03.png" title="Open the original image (PNG, 889 × 509, 56 KB)"><img src="img/e1-03.png" width="889" height="509" loading="lazy" alt="E1, figure 3"></a></p>
+
+<pre class="nb-stream">
+rounding noise (median of the same statistic away from every locus), largest over all circles: 1.6e-13
+orbit jump expected, |1 - exp(2 pi i p)|: 2.5 -&gt; 2.000, phi -&gt; 1.864, 2+0.3i -&gt; 0.848
+
+direction of the level-2 crossings, against the asymptote 180/p:
+  p = 2.5  r = 100: +-72.02 deg (2 crossings); r = 10000: +-72.00 deg (2 crossings); asymptote +-72.00 deg
+  p = phi  r = 100: +-113.14 deg (2 crossings); r = 10000: +-111.36 deg (2 crossings); asymptote +-111.25 deg</pre>
+
+<p>The loci are still there at <span class="nb-math">r = 100</span>, and the orbit jumps across them by the same factor <span class="nb-math">\lvert 1 - e^{2\pi i p}\rvert</span> as close to the set. Their direction settles on the predicted asymptote: <span class="nb-math">72.02^\circ</span> at <span class="nb-math">r = 100</span> and <span class="nb-math">72.00^\circ</span> at <span class="nb-math">r = 10^4</span> for <span class="nb-math">p = 2.5</span>. The jump of the escape count does not survive the trip:</p>
+<ul>
+<li><span class="nb-math">p = 2.5</span>, level 2: 0.24 at <span class="nb-math">r = 1.5</span>, then about two orders of magnitude lost per doubling of the radius, down to <span class="nb-math">2 \times 10^{-12}</span> at <span class="nb-math">r = 100</span>. Measurement and prediction agree to two digits over eleven orders of magnitude. Level 3 falls faster still, as <span class="nb-math">r^{1 - p^3}</span>.</li>
+<li><span class="nb-math">p = \varphi</span>, level 2: the exponent is only <span class="nb-math">1 - \varphi^2 = -1.62</span>, which is why its tear was visible to the edge of the window.</li>
+<li><span class="nb-math">p = 2 + 0.3i</span>: here <span class="nb-math">\lvert z^p\rvert = e^{\operatorname{Re} p \cdot \rho - \operatorname{Im} p \cdot \theta}</span> depends on the angle, so the modulus itself jumps by <span class="nb-math">e^{2\pi \operatorname{Im} p} \approx 6.6</span> across every cut. The jump of <span class="nb-math">\mu</span> falls only logarithmically: for level 1, the negative real axis, it is still 0.32 at <span class="nb-math">r = 100</span>. The one-step prediction is within about 10 % from <span class="nb-math">r = 10</span> outward. Close to the set (<span class="nb-math">r \le 3</span>) it is off by up to a factor of 8, because later crossings add their own jumps.</li>
+</ul>
+<h2 id="results-4-the-cut-metric"><a class="header" href="#results-4-the-cut-metric">Results 4: the cut metric</a></h2>
+<p>The plan (section 7.2) defined a <strong>cut edge</strong> as a pair of neighbouring pixels at 600 px, both escaped, whose jump <span class="nb-math">J</span> exceeds 0.25 and persists at 1200 px (a true discontinuity keeps its size under refinement, a resolved gradient halves), with pixels above the scene's 90th percentile of the escape count excluded so that legitimate boundary detail is not counted.</p>
+<p>That last rule did not survive testing, and is replaced here. The control is simple: for integer <span class="nb-math">p</span> there is no branch at all, so every cut edge the metric reports is false. On the full view the percentile rule passes. In zoomed windows it fails badly, because the 90th percentile of a window full of boundary detail lies deep inside that detail. The replacement is a local test of whether the picture is resolved around the edge, shown below as <code>roughness</code>: the share of fine pixels in a 12 × 12 neighbourhood whose jump to a neighbour exceeds <span class="nb-math">J_\text{min}/2</span>. A single cut through that neighbourhood marks about a tenth of it; unresolved detail or a steep gradient marks nearly all of it. Edges are eligible where the roughness is below 0.25.</p>
+<details class="nb-code">
+<summary>Code · 1 line</summary>
+<pre><code class="language-python">sl.show_source(sl.roughness, sl.cut_metric)
+</code></pre>
+</details>
+<details class="nb-code nb-source">
+<summary>Library source: <code>roughness</code> · 32 lines</summary>
+<pre><code class="language-python">def roughness(mu_hi, tau=0.125, win=12):
+    """Local roughness of the fine field, one value per coarse pixel, in [0, 1].
+
+    A fine pixel is ROUGH when its jump to the right or to the upper neighbour
+    exceeds tau, or when that neighbour did not escape. The result is the share
+    of rough pixels among the escaped fine pixels in a win x win fine window,
+    averaged over the four fine pixels of each coarse pixel (1 where the window
+    holds no escaped pixel).
+
+    A single cut crossing the window marks at most about 1.4 / win of it. Where
+    the picture is not resolved (boundary detail finer than a pixel, or a
+    gradient steeper than tau per fine pixel) nearly every pixel is rough.
+    """
+    from scipy.ndimage import uniform_filter
+
+    mu_hi = np.asarray(mu_hi, dtype=np.float64)
+    esc = np.isfinite(mu_hi)
+    jr = np.zeros(mu_hi.shape)
+    ju = np.zeros(mu_hi.shape)
+    with np.errstate(invalid="ignore"):
+        d = np.abs(np.diff(mu_hi, axis=1))
+        jr[:, :-1] = np.where(np.isnan(d), np.inf, d)
+        jr[:, -1] = jr[:, -2]                    # the last column has no right neighbour
+        d = np.abs(np.diff(mu_hi, axis=0))
+        ju[:-1, :] = np.where(np.isnan(d), np.inf, d)
+        ju[-1, :] = ju[-2, :]                    # the top row has no upper neighbour
+    rough = esc &amp; ((jr &gt; tau) | (ju &gt; tau))
+    num = uniform_filter(rough.astype(np.float64), size=int(win), mode="nearest")
+    den = uniform_filter(esc.astype(np.float64), size=int(win), mode="nearest")
+    with np.errstate(invalid="ignore", divide="ignore"):
+        f = np.where(den &gt; 1e-12, num / den, 1.0)
+    return 0.25 * (f[0::2, 0::2] + f[1::2, 0::2] + f[0::2, 1::2] + f[1::2, 1::2])
+</code></pre>
+</details>
+<details class="nb-code nb-source">
+<summary>Library source: <code>cut_metric</code> · 63 lines</summary>
+<pre><code class="language-python">def cut_metric(mu_lo, mu_hi, j_min=0.25, persist=0.7, rough_max=0.25, rough_win=12, pct=None, cap=None):
+    """Cut metric (plan section 7.2 as amended in session E1).
+
+    mu_lo: smooth count on the benchmark grid, shape (ny, nx); mu_hi: the same
+    window at exactly twice the resolution, shape (2ny, 2nx). NaN = not escaped.
+
+    A 4-neighbour edge of the coarse grid is a CUT EDGE when
+      * both pixels escaped,
+      * both pixels are ELIGIBLE: roughness(mu_hi, j_min / 2, rough_win) is
+        below rough_max at each, so the picture around them is resolved,
+      * its jump J = |mu_a - mu_b| exceeds j_min, and
+      * the largest jump between adjacent fine pixels inside the 2 x 4 block of
+        fine pixels covering the two coarse pixels exceeds persist * J.
+    A true discontinuity keeps its size under refinement; a resolved gradient
+    halves.
+
+    The original rule of section 7.2 used a global cap instead of the local
+    roughness: pass rough_max=None and pct=90 (or an explicit cap) to get it.
+    It is kept for comparison only: in zoomed windows it lets unresolved
+    boundary detail through as false cuts (notebook entry E1).
+
+    Returns a dict: cut_edges, exterior_edges (both pixels escaped),
+    eligible_edges, candidate_edges (eligible and J &gt; j_min),
+    cut_fraction = cut_edges / exterior_edges, the parameters, the boolean edge
+    masks cut_h, elig_h (ny, nx-1) and cut_v, elig_v (ny-1, nx), and `rough`
+    (ny, nx), or None when the roughness rule is off.
+    """
+    mu_lo = np.asarray(mu_lo, dtype=np.float64)
+    mu_hi = np.asarray(mu_hi, dtype=np.float64)
+    ny, nx = mu_lo.shape
+    if mu_hi.shape != (2 * ny, 2 * nx):
+        raise ValueError("mu_hi must have exactly twice the resolution of mu_lo")
+    if cap is None and pct is not None:
+        cap = float(np.nanpercentile(mu_lo, pct)) if np.isfinite(mu_lo).any() else float("inf")
+    rough = None if rough_max is None else roughness(mu_hi, 0.5 * j_min, rough_win)
+    ok = np.ones((ny, nx), dtype=bool)
+    if rough is not None:
+        ok &amp;= rough &lt; rough_max
+    if cap is not None:
+        with np.errstate(invalid="ignore"):
+            ok &amp;= mu_lo &lt;= cap
+    cuts, eligs = [], []
+    counts = np.zeros(4, dtype=np.int64)
+    for lo, hi, good in ((mu_lo, mu_hi, ok), (mu_lo.T, mu_hi.T, ok.T)):
+        with np.errstate(invalid="ignore"):
+            jump = np.abs(lo[:, :-1] - lo[:, 1:])
+            ext = np.isfinite(jump)
+            elig = ext &amp; good[:, :-1] &amp; good[:, 1:]
+            cand = elig &amp; (jump &gt; j_min)
+            cut = cand &amp; (_fine_block_max(hi, lo.shape[1]) &gt; persist * jump)
+        counts += (cut.sum(), ext.sum(), elig.sum(), cand.sum())
+        cuts.append(cut)
+        eligs.append(elig)
+    return {
+        "cut_edges": int(counts[0]), "exterior_edges": int(counts[1]),
+        "eligible_edges": int(counts[2]), "candidate_edges": int(counts[3]),
+        "cut_fraction": float(counts[0]) / max(1, int(counts[1])),
+        "j_min": float(j_min), "persist": float(persist),
+        "rough_max": None if rough_max is None else float(rough_max), "rough_win": int(rough_win),
+        "cap": None if cap is None else float(cap),
+        "cut_h": cuts[0], "cut_v": cuts[1].T, "elig_h": eligs[0], "elig_v": eligs[1].T,
+        "rough": rough,
+    }
+</code></pre>
+</details>
+<details class="nb-code">
+<summary>Code · 46 lines</summary>
+<pre><code class="language-python">CONTROL_WINDOWS = [("full view", 0j, 4.0, 200), ("scene B window", -0.15 + 1.10j, 0.5, 300),
+                   ("antenna of p = 2.5", -0.02 + 1.30j, 0.5, 300), ("bulb edge of p = 2.5", -0.2 + 0.98j, 0.3, 300),
+                   ("seahorse valley", -0.75 + 0.1j, 0.1, 500), ("mini-set at -1.76", -1.76 + 0j, 0.08, 500)]
+
+
+def fields(p, centre, width, max_iter):
+    lo = sl.principal_escape(sl.grid_c(centre, width, 600)[0], p, max_iter)[0]
+    hi = sl.principal_escape(sl.grid_c(centre, width, 1200)[0], p, max_iter)[0]
+    return lo, hi
+
+
+t0 = time.time()
+control_fields = {}
+controls = []
+print("false cut edges for integer p (every reported edge is false)")
+print("  window                  p   exterior edges   percentile rule (7.2)   roughness rule")
+for name, centre, width, max_iter in CONTROL_WINDOWS:
+    for p in (2, 3):
+        lo, hi = fields(p, centre, width, max_iter)
+        control_fields[(name, p)] = (lo, hi)
+        old = sl.cut_metric(lo, hi, rough_max=None, pct=90)
+        new = sl.cut_metric(lo, hi)
+        controls.append({"window": name, "centre": centre, "width": width, "max_iter": max_iter, "p": p,
+                         "exterior_edges": new["exterior_edges"], "percentile_rule": old["cut_edges"],
+                         "roughness_rule": new["cut_edges"], "eligible_edges": new["eligible_edges"]})
+        print("  %-22s  %d   %10d   %8d (%6.3f%%)     %6d" % (name, p, new["exterior_edges"], old["cut_edges"],
+                                                              100 * old["cut_fraction"], new["cut_edges"]))
+print("  total over %d fields: percentile rule %d, roughness rule %d   (%.0f s)"
+      % (len(controls), sum(r["percentile_rule"] for r in controls), sum(r["roughness_rule"] for r in controls),
+         time.time() - t0))
+
+# Positive control: plant a step of 0.5 along a circle in the p = 2 full view and look for it.
+planted = {}
+for nx in (600, 1200):
+    c, extent = sl.grid_c(0j, 4.0, nx)
+    inside = np.abs(c + 0.3) &lt; 1.9
+    planted[nx] = (control_fields[("full view", 2)][0 if nx == 600 else 1] + 0.5 * inside, inside)
+found = sl.cut_metric(planted[600][0], planted[1200][0])
+inside = planted[600][1]
+want_h = (inside[:, :-1] != inside[:, 1:]) &amp; found["elig_h"]
+want_v = (inside[:-1, :] != inside[1:, :]) &amp; found["elig_v"]
+positive = {"step": 0.5, "edges_across_the_step": int(want_h.sum() + want_v.sum()),
+            "found": int((found["cut_h"] &amp; want_h).sum() + (found["cut_v"] &amp; want_v).sum()),
+            "reported_elsewhere": int((found["cut_h"] &amp; ~want_h).sum() + (found["cut_v"] &amp; ~want_v).sum())}
+print("\nplanted step of 0.5 on a circle in the p = 2 picture: %d eligible edges cross it, %d found, %d reported elsewhere"
+      % (positive["edges_across_the_step"], positive["found"], positive["reported_elsewhere"]))
+</code></pre>
+</details>
+<pre class="nb-stream">
+false cut edges for integer p (every reported edge is false)
+  window                  p   exterior edges   percentile rule (7.2)   roughness rule
+  full view               2       648787          0 ( 0.000%)          0
+  full view               3       635742          0 ( 0.000%)          0
+  scene B window          2       714032        393 ( 0.055%)          0
+  scene B window          3       467229      11548 ( 2.472%)          0
+  antenna of p = 2.5      2       718796          0 ( 0.000%)          0
+  antenna of p = 2.5      3       618968       1980 ( 0.320%)          0
+  bulb edge of p = 2.5    2       697810      12893 ( 1.848%)          0
+  bulb edge of p = 2.5    3       345958      28982 ( 8.377%)          0
+  seahorse valley         2       194169      37653 (19.392%)          0
+  seahorse valley         3       718800          0 ( 0.000%)          0
+  mini-set at -1.76       2       659345      10308 ( 1.563%)          0
+  mini-set at -1.76       3       718800          0 ( 0.000%)          0
+  total over 12 fields: percentile rule 103757, roughness rule 0   (16 s)
+
+planted step of 0.5 on a circle in the p = 2 picture: 1964 eligible edges cross it, 1964 found, 0 reported elsewhere</pre>
+
+<details class="nb-code">
+<summary>Code · 42 lines <span class="nb-hint">Sensitivity: change one parameter at a time. Signal = scenes A and B (p = 2.5), noise = …</span></summary>
+<pre><code class="language-python"># Sensitivity: change one parameter at a time. Signal = scenes A and B (p = 2.5), noise = the 12 control fields.
+signal_fields = {"A": fields(2.5, 0j, 4.0, 200), "B": fields(2.5, -0.15 + 1.10j, 0.5, 300)}
+SETTINGS = [("default", {}), ("rough_max 0.15", {"rough_max": 0.15}), ("rough_max 0.35", {"rough_max": 0.35}),
+            ("rough_win 8", {"rough_win": 8}), ("rough_win 24", {"rough_win": 24}),
+            ("j_min 0.15", {"j_min": 0.15}), ("j_min 0.40", {"j_min": 0.40}),
+            ("persist 0.6", {"persist": 0.6}), ("persist 0.8", {"persist": 0.8}),
+            ("no roughness, no cap", {"rough_max": None})]
+sensitivity = []
+print("setting                 A (p=2.5)   B (p=2.5 zoom)   false, all 12 controls   worst control")
+for name, kw in SETTINGS:
+    a = sl.cut_metric(*signal_fields["A"], **kw)["cut_edges"]
+    b = sl.cut_metric(*signal_fields["B"], **kw)["cut_edges"]
+    false = [sl.cut_metric(lo, hi, **kw)["cut_edges"] for lo, hi in control_fields.values()]
+    sensitivity.append({"setting": name, "A": a, "B": b, "false_total": int(sum(false)), "false_worst": int(max(false))})
+    print("%-22s  %8d   %10d   %16d   %12d" % (name, a, b, sum(false), max(false)))
+
+# The failure of the percentile rule, seen: p = 3 has no cuts, in the window next to the bulb of p = 2.5.
+name, centre, width, max_iter = CONTROL_WINDOWS[3]
+lo, hi = control_fields[(name, 3)]
+extent = sl.grid_c(centre, width, 600)[1]
+old = sl.cut_metric(lo, hi, rough_max=None, pct=90)
+new = sl.cut_metric(lo, hi)
+fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.8))
+for ax, res, title in ((axes[0], old, "percentile rule: %d false cut edges" % old["cut_edges"]),
+                       (axes[1], new, "roughness rule: %d cut edges" % new["cut_edges"])):
+    rgb = sl.palette(lo, period=12)
+    rgb[sl.edge_pixels(res["cut_h"], res["cut_v"])] = (0.0, 1.0, 0.0)
+    ax.imshow(rgb, origin="lower", extent=extent, interpolation="nearest")
+    ax.set_title("$p = 3$, " + title)
+    ax.set_xlabel("Re c")
+im = axes[2].imshow(np.where(np.isfinite(lo), new["rough"], np.nan), origin="lower", extent=extent,
+                    cmap="magma", vmin=0, vmax=1, interpolation="nearest")
+centres = sl.grid_c(centre, width, 600)[0]
+axes[2].contour(centres.real[0], centres.imag[:, 0], new["rough"], levels=[0.25], colors="c", linewidths=0.8)
+axes[2].set_title("roughness (eligible where below 0.25, cyan line)")
+axes[2].set_xlabel("Re c")
+fig.colorbar(im, ax=axes[2], fraction=0.046, pad=0.02)
+axes[0].set_ylabel("Im c")
+fig.tight_layout()
+sl.save_fig(fig, "E1_metric_validation")
+display(fig)
+plt.close(fig)
+</code></pre>
+</details>
+<pre class="nb-stream">
+setting                 A (p=2.5)   B (p=2.5 zoom)   false, all 12 controls   worst control
+default                      159         1753                  0              0
+rough_max 0.15               132         1054                  0              0
+rough_max 0.35               194         2021                  0              0
+rough_win 8                  167         1706                  0              0
+rough_win 24                 154         1777                  0              0
+j_min 0.15                   199         1605                  0              0
+j_min 0.40                   147         1796                  0              0
+persist 0.6                  159         1753                  0              0
+persist 0.8                  159         1749                  0              0
+no roughness, no cap       23617        55087             382758          63086</pre>
+
+<p class="nb-figure"><a href="img/e1-04.png" title="Open the original image (PNG, 1340 × 443, 205 KB)"><img src="img/e1-04.png" width="1340" height="443" loading="lazy" alt="E1, figure 4"></a></p>
+
+<p>The metric as frozen: <span class="nb-math">J_\text{min} = 0.25</span>, persistence 0.7, roughness window 12 fine pixels, roughness limit 0.25, measured at 600 px against 1200 px. With these values it reports no false cut on any of the twelve integer-<span class="nb-math">p</span> fields, finds the planted step completely, and its count on scenes A and B moves by a modest amount when any single parameter is changed while the controls stay at zero. The last row of the sensitivity table is the reason some eligibility rule is needed at all.</p>
+<h2 id="results-5-the-benchmark-scenes-and-their-baseline"><a class="header" href="#results-5-the-benchmark-scenes-and-their-baseline">Results 5: the benchmark scenes and their baseline</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Scene</th><th>Map</th><th>View</th><th>Window</th><th>Iterations</th></tr>
+</thead>
+<tbody>
+<tr><td>A</td><td><span class="nb-math">z^{2.5} + c</span></td><td>c-plane</td><td>centre 0, width 4</td><td>200</td></tr>
+<tr><td>B</td><td><span class="nb-math">z^{2.5} + c</span></td><td>c-plane, zoom on the level-2 cut where it slices the decorations beside the upper antenna</td><td>centre <span class="nb-math">-0.15 + 1.10i</span>, width 0.5</td><td>300</td></tr>
+<tr><td>C</td><td><span class="nb-math">z^{\varphi} + c</span></td><td>unrolled γ-plane, four sheets</td><td><span class="nb-math">\operatorname{Re}\gamma \in [-2.5, 1.5]</span>, <span class="nb-math">\operatorname{Im}\gamma \in [-\pi, 7\pi]</span></td><td>200</td></tr>
+<tr><td>D</td><td>tetration <span class="nb-math">c^z</span></td><td>c-plane</td><td>centre 0, width 8</td><td>200</td></tr>
+</tbody>
+</table>
+</div>
+<p>A, C and D are as the plan proposed. B was chosen among six candidate zooms as the one where cuts cross well-resolved structure and the baseline is large. The scenes live in <code>sl.SCENES</code>; <code>sl.scene_grid</code> and <code>sl.scene_principal</code> turn a name into a grid and its principal-branch baseline.</p>
+<details class="nb-code">
+<summary>Code · 63 lines</summary>
+<pre><code class="language-python">from scipy.ndimage import binary_dilation
+
+baseline = {}
+shown = {}
+print("scene   pixels        escaped   exterior edges   eligible   cut edges   cut fraction   percentile rule   on a predicted crossing")
+for name in ("A", "B", "C", "D"):
+    sc = sl.SCENES[name]
+    t0 = time.time()
+    lo, n, extent = sl.scene_principal(name, 600)
+    hi = sl.scene_principal(name, 1200)[0]
+    res = sl.cut_metric(lo, hi)
+    old = sl.cut_metric(lo, hi, rough_max=None, pct=90)
+    row = {"definition": sc, "shape": list(lo.shape), "escaped_share": float((n &gt; 0).mean()),
+           "exterior_edges": res["exterior_edges"], "eligible_edges": res["eligible_edges"],
+           "cut_edges": res["cut_edges"], "cut_fraction": res["cut_fraction"],
+           "percentile_rule_cut_edges": old["cut_edges"], "percentile_rule_cap": old["cap"]}
+    predicted_text = "n/a (one seam, see below)"
+    if sc["map"] == "power":
+        grid = sl.scene_grid(name, 600)[0]
+        c = np.exp(grid) if sc["view"] == "gamma" else grid
+        lvl_h, lvl_v = loci(c, sc["p"], n, 30)
+        levels = np.concatenate([lvl_h[res["cut_h"]], lvl_v[res["cut_v"]]])
+        row["on_predicted_crossing"] = int((levels &gt; 0).sum())
+        row["by_level"] = {int(k): int(v) for k, v in zip(*np.unique(levels, return_counts=True))}
+        predicted_text = "%d of %d" % (row["on_predicted_crossing"], res["cut_edges"])
+    row["seconds"] = time.time() - t0
+    baseline[name] = row
+    shown[name] = (lo, extent, res)
+    print("  %s   %4d x %-4d   %5.1f%%   %12d   %6.1f%%   %8d   %10.4f%%   %12d      %s"
+          % (name, lo.shape[1], lo.shape[0], 100 * row["escaped_share"], res["exterior_edges"],
+             100.0 * res["eligible_edges"] / res["exterior_edges"], res["cut_edges"], 100 * res["cut_fraction"],
+             old["cut_edges"], predicted_text))
+
+print("\ncut edges by the level of the crossing they lie on (0 = no crossing found up to level 30):")
+for name in ("A", "B", "C"):
+    print("  %s: %s" % (name, baseline[name]["by_level"]))
+
+fig = plt.figure(figsize=(13.5, 7.6))
+grid_spec = fig.add_gridspec(2, 3, height_ratios=[4.3, 2.3])
+for k, name in enumerate(("A", "B", "D")):
+    lo, extent, res = shown[name]
+    rgb = sl.palette(lo, period=12)
+    rgb[binary_dilation(sl.edge_pixels(res["cut_h"], res["cut_v"]))] = (0.0, 1.0, 0.0)
+    ax = fig.add_subplot(grid_spec[0, k])
+    ax.imshow(rgb, origin="lower", extent=extent, interpolation="nearest")
+    ax.set_title("scene %s: %d cut edges" % (name, res["cut_edges"]))
+    ax.set_xlabel("Re c")
+    ax.set_ylabel("Im c")
+lo, extent, res = shown["C"]
+rgb = sl.palette(lo, period=12)
+rgb[binary_dilation(sl.edge_pixels(res["cut_h"], res["cut_v"]), iterations=2)] = (0.0, 1.0, 0.0)
+ax = fig.add_subplot(grid_spec[1, :])
+ax.imshow(np.transpose(rgb, (1, 0, 2))[:, ::2], origin="lower", aspect="equal",
+          extent=(extent[2] / math.pi, extent[3] / math.pi, extent[0], extent[1]), interpolation="nearest")
+ax.set_aspect(1 / math.pi)
+ax.set_title("scene C, shown on its side: %d cut edges. The principal branch ignores the sheet, so the four sheets are copies"
+             % res["cut_edges"])
+ax.set_xlabel(r"Im $\gamma$ / $\pi$")
+ax.set_ylabel(r"Re $\gamma$")
+fig.tight_layout()
+sl.save_fig(fig, "E1_scenes")
+display(fig)
+plt.close(fig)
+</code></pre>
+</details>
+<pre class="nb-stream">
+scene   pixels        escaped   exterior edges   eligible   cut edges   cut fraction   percentile rule   on a predicted crossing
+  A    600 x 600     88.1%         631528     92.9%        159       0.0252%            122      159 of 159
+  B    600 x 600     96.8%         695026     85.2%       1753       0.2522%           9970      1750 of 1753
+  C    600 x 3770    61.8%        2781482     92.5%       9552       0.3434%           8456      9542 of 9552
+  D    600 x 600     10.7%          52476     63.1%         51       0.0972%           2189      n/a (one seam, see below)
+
+cut edges by the level of the crossing they lie on (0 = no crossing found up to level 30):
+  A: {2: 84, 3: 53, 4: 17, 5: 3, 6: 2}
+  B: {0: 3, 2: 752, 4: 385, 5: 179, 6: 176, 7: 94, 8: 53, 9: 32, 10: 25, 11: 12, 12: 19, 13: 3, 14: 13, 15: 1, 16: 2, 24: 4}
+  C: {0: 10, 2: 2596, 3: 926, 4: 1518, 5: 1540, 6: 830, 7: 436, 8: 764, 9: 48, 10: 306, 11: 218, 12: 210, 13: 28, 14: 44, 17: 60, 18: 4, 21: 4, 24: 2, 25: 8}</pre>
+
+<p class="nb-figure"><a href="img/e1-05.png" title="Open the original image (PNG, 1339 × 740, 521 KB)"><img src="img/e1-05.preview.jpg" width="1339" height="740" loading="lazy" alt="E1, figure 5"></a></p>
+
+<details class="nb-code">
+<summary>Code · 76 lines <span class="nb-hint">Mirror symmetry (predictions 1 and 2) and the seam on the negative real axis.</span></summary>
+<pre><code class="language-python"># Mirror symmetry (predictions 1 and 2) and the seam on the negative real axis.
+symmetry = {}
+print("map            cut edges across the negative real axis / exterior edges there   largest jump there   max |mu(c) - mu(conj c)| on eligible pixels")
+for label, name, p in (("p = 2.5 (A)", "A", None), ("tetration (D)", "D", None), ("p = 2+0.3i", None, 2 + 0.3j)):
+    if name is not None:
+        lo, extent, res = shown[name]
+        c = sl.scene_grid(name, 600)[0]
+    else:
+        c = sl.grid_c(0j, 4.0, 600)[0]
+        lo, hi = fields(p, 0j, 4.0, 200)
+        res = sl.cut_metric(lo, hi)
+    row = c.shape[0] // 2 - 1                              # rows `row` and `row + 1` straddle the real axis
+    left = c[row].real &lt; 0
+    jump = np.abs(lo[row] - lo[row + 1])
+    eligible = (res["rough"] &lt; 0.25) &amp; (res["rough"][::-1] &lt; 0.25) &amp; np.isfinite(lo) &amp; np.isfinite(lo[::-1])
+    symmetry[label] = {"seam_cut_edges": int((res["cut_v"][row] &amp; left).sum()),
+                       "seam_exterior_edges": int((np.isfinite(jump) &amp; left).sum()),
+                       "seam_max_jump": float(np.nanmax(jump[left])),
+                       "mirror_max_difference": float(np.abs(lo - lo[::-1])[eligible].max()),
+                       "cut_edges": res["cut_edges"]}
+    s = symmetry[label]
+    print("%-14s %6d / %-6d %36.2e %30.2e" % (label, s["seam_cut_edges"], s["seam_exterior_edges"],
+                                              s["seam_max_jump"], s["mirror_max_difference"]))
+
+# What the cut edges of the tetration scene are: refine 10,000 times across each of them.
+lo, extent, res = shown["D"]
+c = sl.scene_grid("D", 600)[0]
+kinds = {"continuous": 0, "non_escaping_points_between": 0, "still_a_jump": 0}
+for mask, dj, di in ((res["cut_h"], 0, 1), (res["cut_v"], 1, 0)):
+    for j, i in zip(*np.nonzero(mask)):
+        a, b = c[j, i], c[j + dj, i + di]
+        mu_line = sl.tetration_escape(a + (b - a) * np.linspace(0.0, 1.0, 10001), 200)[0]
+        if np.isnan(mu_line).any():
+            kinds["non_escaping_points_between"] += 1
+        elif np.abs(np.diff(mu_line)).max() &lt; 0.05:
+            kinds["continuous"] += 1
+        else:
+            kinds["still_a_jump"] += 1
+print("\nscene D, its %d cut edges refined 10,000 x: %d continuous (a cliff, no jump), %d with non-escaping points "
+      "between the two pixels, %d still a jump" % (res["cut_edges"], kinds["continuous"],
+                                                   kinds["non_escaping_points_between"], kinds["still_a_jump"]))
+
+# The five exponents on the common window, for the record.
+per_p = {}
+print("\nexponent     cut edges   cut fraction   on a predicted crossing")
+for label, p in (("2", 2), ("2.5", 2.5), ("phi", sl.PHI), ("3", 3), ("3.7", 3.7), ("2+0.3i", 2 + 0.3j)):
+    c = sl.grid_c(0j, 4.0, 600)[0]
+    lo, hi = fields(p, 0j, 4.0, 200)
+    n = sl.principal_escape(c, p, 200)[1]
+    res = sl.cut_metric(lo, hi)
+    lvl_h, lvl_v = loci(c, p, n, 30)
+    hit = int((lvl_h[res["cut_h"]] &gt; 0).sum() + (lvl_v[res["cut_v"]] &gt; 0).sum())
+    per_p[label] = {"cut_edges": res["cut_edges"], "exterior_edges": res["exterior_edges"],
+                    "cut_fraction": res["cut_fraction"], "on_predicted_crossing": hit}
+    print("  %-8s %9d   %10.4f%%   %8d" % (label, res["cut_edges"], 100 * res["cut_fraction"], hit))
+
+# Gallery candidate: scene B is the place where a repaired picture has the most to show.
+from PIL import Image
+
+thumb = (255 * sl.palette(shown["B"][0], period=12)[::-1]).astype(np.uint8)
+Image.fromarray(thumb).resize((300, 300), Image.LANCZOS).save(str(sl.FIG / "E1_cand_sceneB.png"))
+sl.add_candidate("E1_sceneB", "E1", {"map": "power", "p": 2.5, "view": "c", "center": [-0.15, 1.10], "width": 0.5,
+                                     "max_iter": 300, "branch": "principal (the before picture)"},
+                 "results/fig/E1_cand_sceneB.png",
+                 "Decorations beside the upper antenna of z^2.5 + c, sliced by the level-2 cut. "
+                 "Worth rendering again once the cut is gone, as a before/after pair.")
+
+sl.save_result("E1", {
+    "session": "E1", "date": "2026-12-17",
+    "metric": {"j_min": 0.25, "persist": 0.7, "rough_tau": 0.125, "rough_win": 12, "rough_max": 0.25,
+               "resolution": [600, 1200], "denominator": "exterior edges (both pixels escaped)"},
+    "validation": {"controls": controls, "positive_control": positive, "sensitivity": sensitivity},
+    "scenes": baseline, "per_exponent_full_view": per_p, "symmetry": symmetry,
+    "tetration_cut_edges_refined": kinds, "far_field": far,
+})
+print("\nwrote results/E1.json and one gallery candidate")
+</code></pre>
+</details>
+<pre class="nb-stream">
+map            cut edges across the negative real axis / exterior edges there   largest jump there   max |mu(c) - mu(conj c)| on eligible pixels
+p = 2.5 (A)         0 / 169                                2.35e-05                       4.44e-14
+tetration (D)       0 / 86                                 4.76e-09                       2.22e-10
+p = 2+0.3i        122 / 145                                1.85e+02                       1.47e+01
+
+scene D, its 51 cut edges refined 10,000 x: 38 continuous (a cliff, no jump), 13 with non-escaping points between the two pixels, 0 still a jump
+
+exponent     cut edges   cut fraction   on a predicted crossing
+  2                0       0.0000%          0
+  2.5            159       0.0252%        159
+  phi           1536       0.2212%       1536
+  3                0       0.0000%          0
+  3.7             57       0.0089%         57
+  2+0.3i        4992       0.8292%       4991
+
+wrote results/E1.json and one gallery candidate</pre>
+
+<p>Reading the tables:</p>
+<ul>
+<li><strong>The detected cuts are the predicted ones.</strong> In scenes A, B and C together 11,451 of 11,464 cut edges (99.9 %) lie on an edge where some <span class="nb-math">z_n</span> crosses the negative real axis before either pixel escapes. On the full view the same holds for <span class="nb-math">\varphi</span> (1,536 of 1,536), 3.7 (57 of 57) and <span class="nb-math">2 + 0.3i</span> (4,991 of 4,992). Integer <span class="nb-math">p</span> gives none.</li>
+<li><strong>Level 2 does most of the damage, deeper levels the rest.</strong> In scene A 84 of 159 cut edges are level 2 and 53 level 3. In the zoom B levels 4 to 16 contribute more than half.</li>
+<li><strong>The seam on the negative real axis.</strong> For <span class="nb-math">p = 2.5</span> not one of the 169 exterior edges across it is a cut edge, and <span class="nb-math">\mu(c)</span> equals <span class="nb-math">\mu(\bar c)</span> to <span class="nb-math">4 \times 10^{-14}</span> wherever the picture is resolved. For tetration: none of 86. For <span class="nb-math">p = 2 + 0.3i</span>: 122 of 145.</li>
+<li><strong>Scene D's 51 cut edges are not branch cuts.</strong> Refined 10,000 times, 38 of them turn out to be continuous: cliffs where <span class="nb-math">\ln\lvert z_n\rvert = \operatorname{Re}(z_{n-1} \operatorname{Log} c)</span> falls from an astronomically large value to the escape threshold within a fraction of a pixel. The other 13 have non-escaping points between the two pixels. This is a property of exponential maps under an escape test on <span class="nb-math">\lvert z\rvert</span> (a huge <span class="nb-math">\lvert z\rvert</span> can be followed by a tiny one), and it sets a floor for the metric on that scene.</li>
+</ul>
+<p><strong>Verdict: C3, the part tested here, is confirmed with one correction.</strong></p>
+<ul>
+<li><em>Cuts are the curves where some <span class="nb-math">z_n(c)</span> is negative real.</em> Confirmed: every visible tear lies on a predicted locus and 99.9 % of the detected cut edges do.</li>
+<li><em>Integer <span class="nb-math">p</span> has none.</em> Confirmed: 0 cut edges for <span class="nb-math">p = 2</span> and <span class="nb-math">p = 3</span>, on the full view and in five zooms.</li>
+<li><em>They run out to infinity.</em> True of the orbit, not of the picture. The loci continue outward for as long as <span class="nb-math">z_n</span> is still inside the escape radius, and the orbit jumps across them by the fixed factor <span class="nb-math">\lvert 1 - e^{2\pi i p}\rvert</span>. The jump of the smooth escape count decays like <span class="nb-math">\lvert c\rvert^{1 - p^m} / \ln\lvert c\rvert</span>, so for real <span class="nb-math">p</span> the visible tears are a phenomenon of the neighbourhood of the set. The plan's wording did not make this distinction.</li>
+</ul>
+<p>The four sharper predictions:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>#</th><th>Prediction</th><th>Outcome</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>Mirror symmetry hides the level-1 seam for real <span class="nb-math">p</span>; complex <span class="nb-math">p</span> shows it, fading like <span class="nb-math">1 / \ln\lvert c\rvert</span></td><td>Confirmed: 0 of 169 against 122 of 145; jump 0.71 at <span class="nb-math">r = 10</span>, 0.32 at <span class="nb-math">r = 100</span></td></tr>
+<tr><td>2</td><td>Tetration has one seam, hidden by symmetry; its metric is near zero</td><td>Half right. The seam is hidden (0 of 86). The metric is not zero (51) because of the cliffs described above</td></tr>
+<tr><td>3</td><td>For <span class="nb-math">p = 2.5</span> level-2 cuts start at <span class="nb-math">e^{\pm 2\pi i/3}</span> and leave at <span class="nb-math">\pm 72^\circ</span></td><td>Direction confirmed (<span class="nb-math">72.00^\circ</span> at <span class="nb-math">r = 10^4</span>). The starting point agrees with the picture; the exact check belongs to E2</td></tr>
+<tr><td>4</td><td>The jump of <span class="nb-math">\mu</span> decays like <span class="nb-math">\lvert c\rvert^{1 - p^m} / \ln\lvert c\rvert</span> while the orbit jump stays fixed</td><td>Confirmed to two digits from 0.24 down to <span class="nb-math">2 \times 10^{-12}</span></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Refuted and abandoned along the way.</strong></p>
+<ul>
+<li><em>The 90th-percentile cap of plan section 7.2.</em> It gives no false cut on the full view, which is all the plan asked for, but 103,757 false cut edges over the twelve integer-<span class="nb-math">p</span> control fields, up to 19 % of all exterior edges in one window. It cannot be used on a zoom, and scene B is a zoom.</li>
+<li><em>No eligibility rule at all:</em> 382,758 false cut edges on the controls.</li>
+<li><em>A "smooth on both sides" filter</em> (tried in the planning probe: require the two edges next to a candidate to carry less than half its jump). It cut the false edges for <span class="nb-math">p = 2</span> about fifteenfold but still left 886, and removed most true ones. Dropped.</li>
+<li><em>The expectation that scene A would give a large baseline.</em> It gives 159 cut edges. Most of what the eye sees as damage near the set lies where the picture is not resolved at 600 px, and a metric that must stay at zero for integer <span class="nb-math">p</span> cannot count it. Scene B, the zoom, carries that measurement with 1,753.</li>
+</ul>
+<p><strong>What the metric is, and is not.</strong> It counts resolved, visible tears: jumps above 0.25 in a neighbourhood that is otherwise smooth at 1200 px. It is blind to cuts in unresolved regions (7 to 15 % of the exterior edges of scenes A to C are not eligible) and to the many loci whose jump is below the threshold. It is a lower bound on the damage, with a false-positive count of zero on every control tried. One caveat for complex <span class="nb-math">p</span>: the smooth count divides by <span class="nb-math">\ln\lvert p\rvert</span> although <span class="nb-math">\ln\lvert z\rvert</span> grows by the factor <span class="nb-math">\operatorname{Re} p</span>, which leaves a step of at most 0.03 at each escape-band edge for <span class="nb-math">p = 2 + 0.3i</span> (measured on five rays). That is far below the threshold.</p>
+<p><strong>Carried forward.</strong></p>
+<ul>
+<li><strong>Scenes A to D are frozen</strong> in <code>sl.SCENES</code>; use <code>sl.scene_grid(name, nx)</code> and <code>sl.scene_principal(name, nx)</code>.</li>
+<li><strong>The metric is <code>sl.cut_metric(mu_600, mu_1200)</code> with its defaults.</strong> Baselines to beat: A 159, B 1,753, C 9,552 cut edges. Report <code>eligible_edges</code> next to <code>cut_edges</code>, because a method that changes the picture also changes where it is resolved. Scene D has a floor of 51 that no change of branch will remove.</li>
+<li><strong>The escape count cannot certify branch consistency.</strong> It only sees <span class="nb-math">\lvert z\rvert</span>, and most cuts leave <span class="nb-math">\lvert z\rvert</span> almost unchanged. E3 to E5 should also test a quantity that carries the angle (the lifted <span class="nb-math">w</span> itself, or <span class="nb-math">\operatorname{Im} B</span>) for continuity across neighbouring pixels.</li>
+<li><strong>Colouring decides how much of the damage shows.</strong> Any colouring that uses the angle (stripes, binary decomposition, orbit traps, as Calibas used for the tetration picture) will expose every locus out to the escape radius, not just the ones near the set. The repair matters most for those colourings (E9).</li>
+<li><strong>Complex exponents are the hardest case.</strong> The modulus jumps by <span class="nb-math">e^{2\pi \operatorname{Im} p}</span> across every cut, 4,992 cut edges on the standard window. The numbers for the five exponents on the common window are in <code>results/E1.json</code> under <code>per_exponent_full_view</code> (E7).</li>
+<li><strong>Tools for E2:</strong> <code>sl.principal_side_codes</code> and <code>sl.first_crossing_level</code> give every locus with its level; the centres that E2 looks for are where these curves end.</li>
+<li><strong>Tetration smooth count:</strong> <span class="nb-math">\mu = n - \ln(\rho_n / 46) / \ln(\rho_n / \rho_{n-1})</span>, the form of the power-map count that needs no exponent. <code>sl.tetration_escape</code> uses it (E7).</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../notebook/part-2.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../notebook/e2.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../notebook/part-2.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../notebook/e2.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../theme/notebook-673710d9.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

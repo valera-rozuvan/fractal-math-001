@@ -1,0 +1,1660 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>E6. Unrolled sheets - Sheet dynamics</title>
+
+
+        <!-- Custom HTML head -->
+        <!-- KaTeX, vendored in src/assets/katex/. theme/notebook.js renders the formulas with it. -->
+        <link rel="stylesheet" href="../assets/katex/katex.min.css">
+        <script defer src="../assets/katex/katex.min.js"></script>
+
+        <meta name="description" content="Escape-time fractals of multivalued maps on the universal cover: the notebook, page by page.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/notebook-2527448a.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-97ab50c4.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-0cb772f8.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Sheet dynamics</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/valera-rozuvan/fractal-math-001" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <!-- Generated by docs/nb2book.py from jupyter-notebook/sheet_dynamics.ipynb. Do not edit. -->
+<h1 id="e6--unrolled-sheets-periodicity-roberts-link-spiral-view"><a class="header" href="#e6--unrolled-sheets-periodicity-roberts-link-spiral-view">E6 — Unrolled sheets: periodicity, Roberts link, spiral view</a></h1>
+<p><strong>Question.</strong> What does the whole Riemann surface look like, and is the Roberts sequence really in it? Screenshot 0.1 asks for branch consistency; E1 to E5 looked at one sheet of <span class="nb-math">\gamma = \log c</span> at a time. Here every sheet is drawn. Screenshot 0.2 praises the Roberts sequence, <span class="nb-math">\operatorname{fract}(n\alpha)</span> with <span class="nb-math">\alpha</span> built from the golden ratio or the plastic number. Claim C6 says the same sequence orders the sheets of <span class="nb-math">z^p + c</span> when <span class="nb-math">p</span> is one of those numbers.</p>
+<p><strong>Prediction</strong> (C6, copied from the plan before running): sheet <span class="nb-math">k</span> of <span class="nb-math">\gamma</span> enters through the phase <span class="nb-math">e^{2\pi i p k}</span>: <span class="nb-math">z_2 = e^{2\pi i p k} c^p + c</span>. For rational <span class="nb-math">p = a/b</span> the depth-<span class="nb-math">n</span> picture has vertical period <span class="nb-math">2\pi b^{\,n-1}</span>; for irrational <span class="nb-math">p</span> it never repeats. The angle dynamics is multiplication by <span class="nb-math">p</span> on the line, a β-transformation. For <span class="nb-math">p = \varphi</span> the first-level sheet twists <span class="nb-math">\operatorname{fract}(k\varphi)</span> are Roberts' R1 sequence; for the plastic number the pair <span class="nb-math">(\operatorname{fract}(kp), \operatorname{fract}(kp^2))</span> is R2 up to an integer unimodular change of coordinates. Golden and plastic are Pisot numbers: sheet <span class="nb-math">F_m</span> (Fibonacci) should match sheet 0 down to depth about <span class="nb-math">m</span>.</p>
+<p>Eight sharper predictions were written into the session plan before anything was computed.</p>
+<ol>
+<li><strong>P1, twist identity.</strong> On sheet <span class="nb-math">k</span> write <span class="nb-math">w_n = 2\pi i\,p^{\,n-1}k + v_n</span>. Then <span class="nb-math">v</span> is the lift on the principal sheet of the non-autonomous map <span class="nb-math">\hat z \mapsto \hat z^{\,p} + c\,e^{-2\pi i \tau_n}</span> with <span class="nb-math">\tau_n = \operatorname{fract}(p^{\,n}k)</span>, and <span class="nb-math">\lvert z_n\rvert = \lvert\hat z_n\rvert</span>. So <span class="nb-math">z_2 = e^{2\pi i p k}c^p + c</span>, and the depth-<span class="nb-math">N</span> picture of a sheet is a function of its twist vector <span class="nb-math">(\tau_1, \dots, \tau_{N-1})</span> only.</li>
+<li><strong>P2, rational <span class="nb-math">p = a/b</span>.</strong> <span class="nb-math">z_n</span> of the pointwise lift has the vertical period of exactly <span class="nb-math">b^{\,n-1}</span> sheets at every radius. Sheets <span class="nb-math">k</span> and <span class="nb-math">k'</span> part at level <span class="nb-math">2 + j</span>, with <span class="nb-math">b^{\,j}</span> the largest power of <span class="nb-math">b</span> dividing <span class="nb-math">k - k'</span>. The full-depth picture is not periodic. Controls: the principal rule has period 1 sheet, the c-anchored rule <span class="nb-math">2/(p-1)</span> sheets.</li>
+<li><strong>P3, three continued objects.</strong> Continuation along rows from infinity has the period <span class="nb-math">b^{\,n-1}</span> at every <span class="nb-math">\operatorname{Re}\gamma</span>, by the identity theorem, but is another function behind the first seam. Only continuation along circles (columns) has the period <span class="nb-math">b</span> near <span class="nb-math">c = 0</span>.</li>
+<li><strong>P4, Roberts.</strong> For an algebraic integer of degree <span class="nb-math">d</span> the twist vector is a function of <span class="nb-math">(\operatorname{fract}(kp), \dots, \operatorname{fract}(kp^{\,d-1}))</span>. For <span class="nb-math">\varphi</span> it is a function of <span class="nb-math">x = \operatorname{fract}(k\varphi)</span> alone, <span class="nb-math">\tau_n = \operatorname{fract}(F_n x)</span>, and <span class="nb-math">\operatorname{fract}(k/\varphi) = \operatorname{fract}(k\varphi)</span> is R1. For the plastic number <span class="nb-math">g</span>: <span class="nb-math">(\operatorname{fract}(k/g), \operatorname{fract}(k/g^2)) = M\,(\operatorname{fract}(kg), \operatorname{fract}(kg^2)) \bmod 1</span> with <span class="nb-math">M = \begin{pmatrix} 0 &amp; 1 \\ 1 &amp; -1\end{pmatrix}</span>, which is R2. Discrepancy of order <span class="nb-math">\log N / N</span>.</li>
+<li><strong>P5, similarity.</strong> For <span class="nb-math">\varphi</span> the mismatch between sheets <span class="nb-math">k</span> and <span class="nb-math">k'</span> rises with <span class="nb-math">\lVert (k - k')\varphi\rVert</span>, the distance to the nearest integer, with little scatter. For <span class="nb-math">5/2</span> it is a function of <span class="nb-math">v_2(k - k')</span>, the number of factors 2.</li>
+<li><strong>P6, Fibonacci and Pisot.</strong> Sheet <span class="nb-math">F_m</span> first differs from sheet 0 at level <span class="nb-math">m + \log_\varphi(\sqrt5\,\mathrm{tol}) + 1</span>, slope 1 in <span class="nb-math">m</span>. The same law holds for <span class="nb-math">\sqrt3</span> at the denominators of its convergents, so the match is not a Pisot property. What Pisot adds is that the twists die out on every sheet, <span class="nb-math">\lvert\tau_n\rvert \le \lvert k\rvert\,\varphi^{-n}</span>, so every sheet of <span class="nb-math">\varphi</span> and of the plastic number keeps a body whose <span class="nb-math">z_n</span> converges, while for <span class="nb-math">5/2</span>, <span class="nb-math">7/3</span>, <span class="nb-math">3/2</span> and <span class="nb-math">\sqrt3</span> only sheet 0 does.</li>
+<li><strong>P7, the z-form of E5 on the unrolled plane.</strong> With <code>wrap_gamma=False</code> the sheet enters at level 1 only: period exactly <span class="nb-math">b</span> sheets for rational <span class="nb-math">p</span>, and a smooth function of <span class="nb-math">\operatorname{fract}(k\varphi)</span> for <span class="nb-math">\varphi</span>.</li>
+<li><strong>P8, β-transformation.</strong> Far out the principal rule's angle follows <span class="nb-math">\theta \mapsto \operatorname{wrap}(p\,\theta)</span>, and the cut directions of level <span class="nb-math">m</span> on a large circle number the solutions of <span class="nb-math">T^{m-1}\theta = \pi</span>: 2, 6, 14, 36 for <span class="nb-math">p = 2.5</span>.</li>
+</ol>
+<p>P2 contains a slip that was written down with the rest: the c-anchored period is <span class="nb-math">2\pi/(p-1)</span> in <span class="nb-math">\operatorname{Im}\gamma</span>, which is <span class="nb-math">1/(p-1)</span> sheets, not <span class="nb-math">2/(p-1)</span>.</p>
+<p>What was known when these were written: E2 had followed <span class="nb-math">z_n</span> around circles (it returns after <span class="nb-math">b^{\,n-1}</span> turns far out and after <span class="nb-math">b</span> turns near zero); E3 had found that for <span class="nb-math">5/2</span> sheet <span class="nb-math">k</span> parts from sheet 0 at level <span class="nb-math">2 + v_2(k)</span> and that the lift's picture of scene C does not repeat; E5 had left the z-form on the unrolled plane unexamined. No picture of more than four sheets existed.</p>
+<p>Decisions taken on paper.</p>
+<ul>
+<li><strong>A sheet is a phase sequence.</strong> The derivation behind P1 takes three lines. Put <span class="nb-math">\gamma = \gamma_0 + 2\pi i k</span> and <span class="nb-math">w_n = 2\pi i\,p^{\,n-1}k + v_n</span>. Then <span class="nb-math">X_n = c\,e^{-p w_n} = c\,e^{-p v_n}\,e^{-2\pi i p^{n} k}</span>, the principal logarithm <span class="nb-math">L_n = \operatorname{Log}(1 + X_n)</span> depends on <span class="nb-math">k</span> through <span class="nb-math">\operatorname{fract}(p^{\,n}k)</span> only, and <span class="nb-math">v_{n+1} = p\,v_n + L_n</span>. In <span class="nb-math">\hat z_n = e^{v_n}</span> this reads <span class="nb-math">\hat z_{n+1} = \hat z_n^{\,p} + c\,e^{-2\pi i\tau_n}</span>: the same map with the parameter turned by another angle at every level. So sheets are compared through their twists, and a kernel that takes any twist sequence draws them all.</li>
+<li><strong>Exponents.</strong> <span class="nb-math">5/2</span>, <span class="nb-math">3/2</span>, <span class="nb-math">7/3</span> (rational), <span class="nb-math">\varphi</span> and the plastic number (Pisot, Roberts' constants), and <span class="nb-math">\sqrt3</span> as the control that is irrational but not Pisot. Every picture uses an exact sheet index: <code>backend="exact"</code> for the rationals, <code>"fixed"</code> for the others.</li>
+<li><strong>Windows.</strong> <span class="nb-math">\operatorname{Re}\gamma</span> runs from below <span class="nb-math">\ln c^*</span>, inside which every orbit is bounded on every sheet, to above <span class="nb-math">\ln 2/(p-1)</span>, outside which the lift has no seam (E3).</li>
+<li><strong>Sheet <span class="nb-math">k</span></strong> is the strip <span class="nb-math">(2k-1)\pi &lt; \operatorname{Im}\gamma \le (2k+1)\pi</span>, and grids have the same rows on every sheet, so a shift by whole sheets is a shift by whole rows.</li>
+<li><strong>Mismatch</strong> of two sheets: the share of pixels whose escape index differs, at 200 levels.</li>
+<li><strong>Which object.</strong> Unless said otherwise the pointwise z-anchored lift. Continuation along rows and along columns (E4) is compared with it in Results 3.</li>
+</ul>
+<p><strong>Method.</strong></p>
+<ol>
+<li>Build the kernel with a twist sequence and check P1 against the lift, against <code>mpmath</code>, and for integer <span class="nb-math">p</span>.</li>
+<li>Draw five exponents on six sheets each, and two of them unrolled over eight sheets.</li>
+<li>Rational <span class="nb-math">p</span>: the exact period of <span class="nb-math">z_n</span> in sheets, the vertical autocorrelation of depth-capped and full pictures with two controls, and the three continued objects on sixteen sheets. Tests P2 and P3.</li>
+<li>The twists themselves: the Roberts identities and discrepancies. Tests P4.</li>
+<li>All pairs among 129 to 145 sheets: mismatch against the distance of the twists. The one-parameter family behind the sheets of <span class="nb-math">\varphi</span>. Tests P5.</li>
+<li>Best-return sheets against sheet 0, level by level; whether orbits that never escape settle down in <span class="nb-math">z</span>. Tests P6.</li>
+<li>The z-form on the unrolled plane, and the principal rule on large circles against the β-map. Tests P7 and P8.</li>
+<li>The spiral view of section 1.7.</li>
+</ol>
+<details class="nb-code">
+<summary>Code · 1 line</summary>
+<pre><code class="language-python">sl.show_source(sl.sheet_twists, sl.spiral_gamma)
+</code></pre>
+</details>
+<details class="nb-code nb-source">
+<summary>Library source: <code>sheet_twists</code> · 50 lines</summary>
+<pre><code class="language-python">def sheet_twists(k, p, n_levels, exact_p=None):
+    """The twists tau_n = (p^n - 1) k mod 1 of a shift by k sheets, n = 1 .. N - 1, as floats in (-1/2, 1/2].
+
+    k: the shift of Im gamma in units of 2 pi. For an integer k (a whole sheet) tau_n is
+    fract(p^n k); any real k is accepted (an int, a Fraction, or a float taken as the binary
+    number it is) and then describes the picture at gamma_0 + 2 pi i k against the one at
+    gamma_0. p real. exact_p as in lifted_escape: None (the float p as the binary number it
+    is), a Fraction, "phi", "plastic", or a function of no arguments returning an mpmath
+    real at the working precision. The products are formed exactly (Fractions) or with
+    enough bits (mpmath), so the values are right at any depth. Entry n - 1 belongs to
+    tau_n, the phase that enters z_(n+1).
+    """
+    from fractions import Fraction
+
+    n_lev = int(n_levels)
+    if n_lev &lt; 1:
+        raise ValueError("need at least one level")
+    pc = complex(p)
+    if pc.imag != 0.0:
+        raise ValueError("sheet_twists takes a real exponent")
+    out = np.zeros(max(0, n_lev - 1), dtype=np.float64)
+    half = Fraction(1, 2)
+    if exact_p is None or isinstance(exact_p, (int, Fraction)):
+        fr = Fraction(pc.real) if exact_p is None else Fraction(exact_p)
+        if abs(float(fr) - pc.real) &gt; 1e-12 * abs(pc.real):
+            raise ValueError("exact_p does not match p")
+        k_fr = Fraction(k)
+        x = k_fr
+        for n in range(1, n_lev):
+            x = x * fr
+            y = x - k_fr
+            out[n - 1] = float(y - math.ceil(y - half))
+        return out
+    import mpmath as mp
+
+    kf = Fraction(k)
+    size = max(1.0, abs(float(kf))) * max(1.0, abs(pc.real)) ** n_lev
+    bits = int(math.log2(size)) + 96
+    dps = int(bits * 0.30103) + 8
+    with mp.workdps(dps):
+        pm = _mp_exponent(pc.real, exact_p, dps)
+        if abs(float(pm) - pc.real) &gt; 1e-12 * abs(pc.real):
+            raise ValueError("exact_p does not match p")
+        k_mp = mp.mpf(kf.numerator) / mp.mpf(kf.denominator)
+        x = k_mp
+        for n in range(1, n_lev):
+            x = x * pm
+            y = x - k_mp
+            out[n - 1] = float(y - mp.ceil(y - mp.mpf(1) / 2))
+    return out
+</code></pre>
+</details>
+<details class="nb-code nb-source">
+<summary>Library source: <code>spiral_gamma</code> · 24 lines</summary>
+<pre><code class="language-python">def spiral_gamma(zeta, gamma_a, x0, dx):
+    """The spiral view (plan section 5.7): the point of the unrolled gamma-plane shown at an image point zeta.
+
+    The strip x0 &lt;= Re gamma &lt; x0 + dx, with all its sheets, is wrapped conformally into the
+    punctured zeta-plane: g = gamma_a + (1 - i dx / 2 pi) Log zeta, turn = floor((Re g - x0) / dx),
+    gamma = g - turn (dx + 2 pi i). gamma is continuous across the cut of Log zeta. Its only
+    jump is on the spiral where Re g - x0 is a multiple of dx: there the right edge of the
+    strip at one height meets the left edge 2 pi lower. Along a ray from the origin
+    successive turns are 2 pi + dx^2 / 2 pi apart in Im gamma, and a factor e^dx apart in |zeta|.
+
+    zeta: complex array (zeta = 0 gives a non-finite gamma, which the kernels take as
+    interior). Returns (gamma, turn) with turn an int32 array.
+    """
+    zeta = np.asarray(zeta, dtype=np.complex128)
+    dx = float(dx)
+    if dx &lt;= 0.0:
+        raise ValueError("dx must be positive")
+    with np.errstate(divide="ignore", invalid="ignore"):
+        big_l = np.log(zeta)
+        g = complex(gamma_a) + (1.0 - 1j * dx / TWO_PI) * big_l
+        good = np.isfinite(g.real) &amp; np.isfinite(g.imag)
+        turn = np.floor((np.where(good, g.real, 0.0) - float(x0)) / dx)
+        gamma = np.where(good, g - turn * (dx + 1j * TWO_PI), complex(np.nan, np.nan))
+    return gamma, turn.astype(np.int32)
+</code></pre>
+</details>
+<p><code>sheet_twists(k, p, n)</code> returns <span class="nb-math">\tau_n = (p^{\,n} - 1)\,k \bmod 1</span> for a shift by <span class="nb-math">k</span> sheets, computed exactly; for an integer <span class="nb-math">k</span> this is <span class="nb-math">\operatorname{fract}(p^{\,n}k)</span>. <code>spiral_gamma</code> is the map of section 1.7. Three more functions were added:</p>
+<ul>
+<li><code>sl.twisted_escape(gamma, p, max_iter, twist)</code> is the exact-index kernel of E3 with one line added: the phase <span class="nb-math">2\pi\,\tau_n</span> is taken off <span class="nb-math">X_n</span>. It draws the lift of <span class="nb-math">\hat z \mapsto \hat z^{\,p} + c\,e^{-2\pi i\tau_n}</span> for any sequence <span class="nb-math">\tau</span>.</li>
+<li><code>sl.sheet_grid(re_range, (k_lo, k_hi), nx, rows_per_sheet)</code> is an unrolled grid with the same rows on every sheet.</li>
+<li><code>sl.star_discrepancy_1d</code> and <code>sl.l2_star_discrepancy</code> measure how evenly a point set fills the unit interval or cube.</li>
+</ul>
+<h2 id="results-1-a-sheet-is-the-principal-sheet-with-a-rotating-parameter"><a class="header" href="#results-1-a-sheet-is-the-principal-sheet-with-a-rotating-parameter">Results 1: a sheet is the principal sheet with a rotating parameter</a></h2>
+<details class="nb-code">
+<summary>Code · 139 lines</summary>
+<pre><code class="language-python">import mpmath as mp
+from fractions import Fraction
+from PIL import Image
+from scipy import stats
+
+TWO_PI = 2.0 * math.pi
+MAX_ITER = 200                                     # depth of every full picture
+BROWN = (0.35, 0.18, 0.05)                         # non-escaping, angle outside the band ("winding"), as in E3 to E5
+TEAL = (0.0, 0.42, 0.45)                           # winding, but z_n converges (Results 6)
+SQRT3 = math.sqrt(3.0)
+# name -&gt; (p, backend, exact_p, window in Re gamma: from below ln c* to above the seam-free radius ln 2 / (p - 1))
+EXPS = {
+    "5/2": (2.5, "exact", Fraction(5, 2), (-1.4, 0.8)),
+    "3/2": (1.5, "exact", Fraction(3, 2), (-2.2, 1.8)),
+    "7/3": (7.0 / 3.0, "exact", Fraction(7, 3), (-1.5, 0.9)),
+    "phi": (sl.PHI, "fixed", "phi", (-2.5, 1.5)),
+    "plastic": (sl.PLASTIC, "fixed", "plastic", (-2.8, 2.6)),
+    "sqrt3": (SQRT3, "fixed", (lambda: mp.sqrt(3)), (-2.4, 1.4)),
+}
+LABEL = {"5/2": "5/2", "3/2": "3/2", "7/3": "7/3", "phi": r"$\varphi$", "plastic": "plastic", "sqrt3": r"$\sqrt{3}$"}
+E6 = {"session": "E6", "date": "2026-12-21", "max_iter": MAX_ITER}       # everything that goes to results/E6.json
+
+
+def lift(g, name, n=MAX_ITER, **kw):
+    """The pointwise z-anchored lift with an exact sheet index, for an exponent of the table."""
+    p, backend, ex, _ = EXPS[name]
+    return sl.lifted_escape(g, p, n, backend=backend, exact_p=ex, **kw)
+
+
+def twisted(g, name, twist, n=MAX_ITER, **kw):
+    p, backend, ex, _ = EXPS[name]
+    return sl.twisted_escape(g, p, n, twist, backend=backend, exact_p=ex, **kw)
+
+
+def twists(k, name, n=MAX_ITER):
+    return sl.sheet_twists(k, EXPS[name][0], n, exact_p=EXPS[name][2])
+
+
+def up(g, k):
+    """The grid moved up by k sheets."""
+    return g + TWO_PI * 1j * k
+
+
+def z_of(res):
+    """z at the last level reached, from the kernel's ln|z| and angle."""
+    return np.exp(np.minimum(res["rho"], 700.0) + TWO_PI * 1j * res["t"])
+
+
+def differs(za, zb, tol=1e-6):
+    """Share of pixels at which two fields of z differ by more than tol, relatively."""
+    return float((np.abs(za - zb) &gt; tol * (np.abs(za) + np.abs(zb))).mean())
+
+
+def circ(x):
+    """Distance to the nearest integer."""
+    return np.abs(x - np.round(x))
+
+
+def v_adic(k, b):
+    """The largest j with b^j dividing k (99 for k = 0)."""
+    if k == 0:
+        return 99
+    v = 0
+    while k % b == 0:
+        k //= b
+        v += 1
+    return v
+
+
+def class_picture(res, phase=0.0):
+    """Escape count in the palette; non-escaping pixels black where the angle stays in the band, brown where it winds."""
+    img = sl.palette(res["mu"], phase=phase)
+    img[sl.lift_classify(res) == 2] = BROWN
+    return img
+
+
+print("exponent   p          c* (ln)             seam-free radius (ln)     band half width    backend")
+E6["exponents"] = {}
+for name, (p, backend, ex, win) in EXPS.items():
+    cs = (p - 1.0) / p ** (p / (p - 1.0))
+    E6["exponents"][name] = {"p": p, "backend": backend, "window_re_gamma": list(win), "c_star": cs,
+                             "seam_free_radius": 2.0 ** (1.0 / (p - 1.0)), "band_half_width_sheets": 0.5 / (p - 1.0)}
+    print("%-9s  %.6f   %.4f (%+.3f)    %.3f (%+.3f)            %.3f sheets       %s"
+          % (name, p, cs, math.log(cs), 2.0 ** (1.0 / (p - 1.0)), math.log(2.0) / (p - 1.0), 0.5 / (p - 1.0), backend))
+
+# P1: a sheet is the principal sheet with a rotating parameter
+ident = []
+print("\nsheet k against the principal sheet with the twists fract(p^n k): pixels whose escape index differs, median |d mu|")
+for name, (p, backend, ex, win) in EXPS.items():
+    g, _ = sl.sheet_grid(win, (0, 0), 160, 256)
+    plain = lift(up(g, 3), name)
+    zero = twisted(up(g, 3), name, np.zeros(MAX_ITER - 1))
+    same_fields = all(np.array_equal(plain[key], zero[key], equal_nan=True) for key in ("mu", "n", "nw", "nu", "b", "rho", "t"))
+    row = {"p": name, "pixels": int(g.size), "zero_twist_is_the_lift": bool(same_fields), "sheets": []}
+    cells = []
+    for k in (1, 2, 5, -3, 34, 1000, Fraction(2, 3), 0.37):
+        a = lift(up(g, float(k)), name)
+        b = twisted(g, name, twists(k, name))
+        both = (a["n"] &gt; 0) &amp; (a["n"] == b["n"])
+        row["sheets"].append({"k": str(k), "n_differs": int((a["n"] != b["n"]).sum()),
+                              "median_dmu": float(np.median(np.abs(a["mu"][both] - b["mu"][both])))})
+        cells.append("%s: %d" % (k, row["sheets"][-1]["n_differs"]))
+    z2_err = 0.0
+    for k in (1, 2, 7):
+        z2 = z_of(lift(up(g, k), name, n=2))
+        pred = np.exp(TWO_PI * 1j * twists(k, name, 3)[0]) * np.exp(p * g) + np.exp(g)
+        z2_err = max(z2_err, float((np.abs(z2 - pred) / np.abs(pred)).max()))
+    row["z2_identity_max_relative_error"] = z2_err
+    row["median_dmu_max"] = max(s["median_dmu"] for s in row["sheets"])
+    ident.append(row)
+    print("  p = %-7s %d px; zero twist = lift, field by field: %s; shift k: pixels  %s;  largest median |d mu| %.1e;  z_2 identity to %.0e"
+          % (name, g.size, same_fields, "  ".join(cells), row["median_dmu_max"], z2_err))
+E6["identity"] = ident
+
+# the same against mpmath, and the integer-p control
+rng = np.random.default_rng(1)
+mp_rows = []
+for name, k, n_lev, dps in (("phi", 13, 80, 80), ("5/2", 5, 60, 80)):
+    p, backend, ex, win = EXPS[name]
+    pts = rng.uniform(win[0], win[1], 12) + 1j * rng.uniform(-math.pi, math.pi, 12)
+    res = twisted(pts[None, :], name, twists(k, name, n_lev), n=n_lev)
+    agree = 0
+    for q, gq in enumerate(pts):
+        ws = sl.lift_orbit_mp(complex(gq.real, gq.imag + TWO_PI * k), "phi" if name == "phi" else mp.mpf(5) / 2, n_lev, dps=dps)
+        agree += int((len(ws) if ws[-1].real &gt; sl.ESCAPE_RHO else 0) == res["n"][0, q])
+    mp_rows.append({"p": name, "sheet": k, "levels": n_lev, "points": 12, "escape_index_agrees": agree})
+    print("mpmath on sheet %d of p = %s, %d levels: the twisted kernel on the principal sheet has the same escape index at %d of 12 points"
+          % (k, name, n_lev, agree))
+E6["identity_mpmath"] = mp_rows
+g2, _ = sl.sheet_grid((-1.5, 1.0), (0, 0), 160, 256)
+int_rows = []
+for p_int in (2, 3):
+    ref_n = sl.lifted_escape(g2, p_int, MAX_ITER, backend="exact")["n"]
+    n_diff = sum(int((sl.lifted_escape(up(g2, k), p_int, MAX_ITER, backend="exact")["n"] != ref_n).sum()) for k in (1, 2, 5, 34))
+    tw_max = max(float(np.abs(sl.sheet_twists(k, p_int, 40)).max()) for k in (1, 2, 5, 34))
+    int_rows.append({"p": p_int, "largest_twist": tw_max, "pixels_that_differ": n_diff, "pixels_compared": 4 * int(g2.size)})
+    print("control p = %d: largest twist of sheets 1, 2, 5, 34: %.0e; pixels whose escape index differs from sheet 0: %d of %d"
+          % (p_int, tw_max, n_diff, 4 * g2.size))
+E6["identity_integer_p"] = int_rows
+</code></pre>
+</details>
+<pre class="nb-stream">
+exponent   p          c* (ln)             seam-free radius (ln)     band half width    backend
+5/2        2.500000   0.3257 (-1.122)    1.587 (+0.462)            0.333 sheets       exact
+3/2        1.500000   0.1481 (-1.910)    4.000 (+1.386)            1.000 sheets       exact
+7/3        2.333333   0.3027 (-1.195)    1.682 (+0.520)            0.375 sheets       exact
+phi        1.618034   0.1753 (-1.741)    3.070 (+1.122)            0.809 sheets       fixed
+plastic    1.324718   0.1031 (-2.272)    8.454 (+2.135)            1.540 sheets       fixed
+sqrt3      1.732051   0.1996 (-1.612)    2.578 (+0.947)            0.683 sheets       fixed
+
+sheet k against the principal sheet with the twists fract(p^n k): pixels whose escape index differs, median |d mu|
+  p = 5/2     40960 px; zero twist = lift, field by field: True; shift k: pixels  1: 0  2: 0  5: 0  -3: 0  34: 0  1000: 0  2/3: 0  0.37: 0;  largest median |d mu| 1.3e-13;  z_2 identity to 1e-13
+  p = 3/2     40960 px; zero twist = lift, field by field: True; shift k: pixels  1: 0  2: 0  5: 0  -3: 0  34: 0  1000: 0  2/3: 0  0.37: 0;  largest median |d mu| 6.0e-14;  z_2 identity to 2e-13
+  p = 7/3     40960 px; zero twist = lift, field by field: True; shift k: pixels  1: 0  2: 0  5: 0  -3: 0  34: 0  1000: 0  2/3: 0  0.37: 0;  largest median |d mu| 8.5e-14;  z_2 identity to 4e-13
+  p = phi     40960 px; zero twist = lift, field by field: True; shift k: pixels  1: 0  2: 0  5: 0  -3: 1  34: 0  1000: 0  2/3: 0  0.37: 0;  largest median |d mu| 7.3e-14;  z_2 identity to 6e-14
+  p = plastic 40960 px; zero twist = lift, field by field: True; shift k: pixels  1: 0  2: 0  5: 0  -3: 0  34: 0  1000: 0  2/3: 0  0.37: 0;  largest median |d mu| 4.6e-14;  z_2 identity to 9e-14
+  p = sqrt3   40960 px; zero twist = lift, field by field: True; shift k: pixels  1: 0  2: 0  5: 0  -3: 0  34: 0  1000: 0  2/3: 0  0.37: 0;  largest median |d mu| 8.1e-14;  z_2 identity to 4e-14
+mpmath on sheet 13 of p = phi, 80 levels: the twisted kernel on the principal sheet has the same escape index at 12 of 12 points
+mpmath on sheet 5 of p = 5/2, 60 levels: the twisted kernel on the principal sheet has the same escape index at 12 of 12 points
+control p = 2: largest twist of sheets 1, 2, 5, 34: 0e+00; pixels whose escape index differs from sheet 0: 1 of 163840
+control p = 3: largest twist of sheets 1, 2, 5, 34: 0e+00; pixels whose escape index differs from sheet 0: 0 of 163840</pre>
+
+<p>Reading the output:</p>
+<ul>
+<li><strong>P1 holds exactly.</strong> With all twists zero the new kernel returns the lift of E3 field by field, for six exponents. With the twists of sheet <span class="nb-math">k</span> it returns, on the principal sheet, the escape index of sheet <span class="nb-math">k</span> on every one of 40,960 pixels, for <span class="nb-math">k = 1, 2, 5, -3, 34, 1000</span> and all six exponents, with one exception (one pixel, <span class="nb-math">\varphi</span>, <span class="nb-math">k = -3</span>). The smooth count agrees to <span class="nb-math">1.3 \times 10^{-13}</span> in the median. The identity <span class="nb-math">z_2 = e^{2\pi i p k}c^p + c</span> of C6 holds to <span class="nb-math">4 \times 10^{-13}</span>.</li>
+<li><strong>It holds for a shift by any real number of sheets.</strong> The columns <span class="nb-math">2/3</span> and <span class="nb-math">0.37</span> move the grid up by that fraction of a sheet, which also turns <span class="nb-math">c</span>. The twists are then <span class="nb-math">\tau_n = \operatorname{fract}((p^{\,n} - 1)s)</span>, and the two kernels agree on every pixel. This was not in P1; it came out of the autocorrelation of Results 3 and is used there.</li>
+<li><strong><code>mpmath</code> agrees</strong> at 12 of 12 points on sheet 13 of <span class="nb-math">\varphi</span> and at 12 of 12 on sheet 5 of <span class="nb-math">5/2</span>.</li>
+<li><strong>Integer <span class="nb-math">p</span> is the control.</strong> Every twist is zero, and the escape index of sheets 1, 2, 5 and 34 equals that of sheet 0 on 163,839 of 163,840 pixels for <span class="nb-math">p = 2</span> and on all of them for <span class="nb-math">p = 3</span>.</li>
+</ul>
+<p>So the sheets of <span class="nb-math">z^p + c</span> are one map with a different sequence of rotations of <span class="nb-math">c</span>: nothing for integer <span class="nb-math">p</span>, a new rotation at every level otherwise. The rest of this entry is about those sequences.</p>
+<h2 id="results-2-five-exponents-six-sheets-and-two-friezes"><a class="header" href="#results-2-five-exponents-six-sheets-and-two-friezes">Results 2: five exponents, six sheets, and two friezes</a></h2>
+<details class="nb-code">
+<summary>Code · 61 lines <span class="nb-hint">Five exponents, six sheets each, drawn as six copies of the c-plane (the seam of each …</span></summary>
+<pre><code class="language-python"># Five exponents, six sheets each, drawn as six copies of the c-plane (the seam of each copy is the negative real axis).
+WIDTH = {"5/2": 4.4, "3/2": 9.0, "7/3": 4.6, "phi": 8.0, "plastic": 14.0}
+fig, axes = plt.subplots(5, 6, figsize=(13.2, 11.1))
+sheet_stats = {}
+for row, name in enumerate(("5/2", "3/2", "7/3", "phi", "plastic")):
+    c, ext = sl.grid_c(0, WIDTH[name], 220)
+    sheet_stats[name] = []
+    for k in range(6):
+        r = lift(up(np.log(c), k), name)
+        cls = sl.lift_classify(r)
+        sheet_stats[name].append([float((cls == v).mean()) for v in (1, 0, 2)])
+        ax = axes[row, k]
+        ax.imshow(class_picture(r), origin="lower", extent=ext, interpolation="bilinear")
+        ax.set_xticks([])
+        ax.set_yticks([])
+        if row == 0:
+            ax.set_title("sheet %d" % k, fontsize=9)
+        if k == 0:
+            ax.set_ylabel("p = %s   (width %g)" % (LABEL[name], WIDTH[name]), fontsize=9)
+fig.tight_layout(pad=0.3)
+_ = sl.show_as_jpeg(fig, "E6_sheets")
+print("share of each c-plane tile, sheets 0 .. 5: escaping / in the band / winding")
+for name, rows in sheet_stats.items():
+    print("  p = %-7s " % name + "   ".join("%.3f / %.3f / %.3f" % tuple(v) for v in rows))
+E6["sheets_c_plane"] = {"width": WIDTH, "escaping_band_winding": sheet_stats}
+
+# Where does the positive real axis of each sheet start to escape? (Im gamma = 2 pi k: the valleys of the picture below.)
+axis_rows = {}
+print("\nsmallest |c| that escapes on the positive real axis of sheet k (2001 points from the left edge of the window), against c*")
+for name, (p, backend, ex, win) in EXPS.items():
+    xr = np.linspace(win[0], win[1], 2001)
+    row = []
+    for k in range(8):
+        n_line = lift((xr + TWO_PI * 1j * k)[None, :], name, full=False)["n"][0]
+        row.append(float(np.exp(xr[np.argmax(n_line &gt; 0)])) if (n_line &gt; 0).any() else float("nan"))
+    axis_rows[name] = row
+    print("  p = %-7s c* = %.4f;  sheets 0 .. 7:  %s" % (name, E6["exponents"][name]["c_star"], "  ".join("%.4f" % v for v in row)))
+E6["positive_real_axis_threshold"] = axis_rows
+
+# The same surfaces unrolled: Im gamma runs to the right, one sheet per two units of pi.
+FRIEZE = {}
+fig, axes = plt.subplots(4, 1, figsize=(13.2, 8.4), gridspec_kw={"height_ratios": [4.0, 4.0, 2.2, 2.2]})
+for name, sheets, nx, rows_ax in (("phi", (-1, 6), 260, (0, 1)), ("5/2", (0, 7), 200, (2, 3))):
+    p, backend, ex, win = EXPS[name]
+    g, ext = sl.sheet_grid(win, sheets, nx)
+    res = lift(g, name)
+    img = class_picture(res)
+    FRIEZE[name] = {"img": img, "ext": ext, "sheets": sheets, "nx": nx}
+    half = img.shape[0] // 2
+    for part, ax_i in enumerate(rows_ax):
+        ax = axes[ax_i]
+        piece = img[part * half:(part + 1) * half]
+        y0 = ext[2] + part * (ext[3] - ext[2]) / 2.0
+        ax.imshow(np.transpose(piece, (1, 0, 2)), origin="lower", aspect="auto", interpolation="bilinear",
+                  extent=(y0 / math.pi, (y0 + (ext[3] - ext[2]) / 2.0) / math.pi, ext[0], ext[1]))
+        ax.set_ylabel(r"Re $\gamma$", fontsize=8)
+        ax.set_title(r"p = %s, sheets %d to %d" % (LABEL[name], sheets[0] + 4 * part, sheets[0] + 4 * part + 3), fontsize=9)
+        ax.tick_params(labelsize=7)
+axes[3].set_xlabel(r"Im $\gamma$ / $\pi$   (sheet $k$ is centred at $2k$)", fontsize=8)
+fig.tight_layout()
+_ = sl.show_as_jpeg(fig, "E6_friezes")
+</code></pre>
+</details>
+<p class="nb-figure"><a href="img/e6-01.jpg" title="Open the original image (JPEG, 1331 × 1119, 230 KB)"><img src="img/e6-01.jpg" width="1331" height="1119" loading="lazy" alt="E6, figure 1"></a></p>
+
+<pre class="nb-stream">
+share of each c-plane tile, sheets 0 .. 5: escaping / in the band / winding
+  p = 5/2     0.959 / 0.030 / 0.011   0.968 / 0.000 / 0.032   0.968 / 0.000 / 0.032   0.968 / 0.000 / 0.032   0.968 / 0.000 / 0.032   0.968 / 0.000 / 0.032
+  p = 3/2     0.994 / 0.006 / 0.000   0.995 / 0.003 / 0.002   0.997 / 0.000 / 0.003   0.997 / 0.000 / 0.003   0.997 / 0.000 / 0.003   0.997 / 0.000 / 0.003
+  p = 7/3     0.964 / 0.029 / 0.007   0.973 / 0.000 / 0.027   0.973 / 0.000 / 0.027   0.974 / 0.000 / 0.026   0.973 / 0.000 / 0.027   0.973 / 0.000 / 0.027
+  p = phi     0.986 / 0.010 / 0.004   0.986 / 0.002 / 0.012   0.987 / 0.000 / 0.013   0.986 / 0.000 / 0.014   0.986 / 0.000 / 0.014   0.986 / 0.000 / 0.014
+  p = plastic 0.998 / 0.002 / 0.001   0.997 / 0.002 / 0.001   0.997 / 0.000 / 0.003   0.997 / 0.000 / 0.003   0.997 / 0.000 / 0.003   0.997 / 0.000 / 0.003
+
+smallest |c| that escapes on the positive real axis of sheet k (2001 points from the left edge of the window), against c*
+  p = 5/2     c* = 0.3257;  sheets 0 .. 7:  0.3261  0.3725  0.3888  0.3725  0.4117  0.3808  0.3644  0.3867
+  p = 3/2     c* = 0.1481;  sheets 0 .. 7:  0.1487  0.2388  0.2521  0.2388  0.2360  0.2388  0.2803  0.2521
+  p = 7/3     c* = 0.3027;  sheets 0 .. 7:  0.3030  0.4225  0.4225  0.3694  0.4159  0.4225  0.3908  0.4190
+  p = phi     c* = 0.1753;  sheets 0 .. 7:  0.1759  0.1759  0.1759  0.1759  0.1759  0.1759  0.1759  0.1759
+  p = plastic c* = 0.1031;  sheets 0 .. 7:  0.1041  0.4850  0.1041  0.1041  0.1041  0.1041  0.1041  0.1041
+  p = sqrt3   c* = 0.1996;  sheets 0 .. 7:  0.2000  0.2594  0.2594  0.2594  0.2599  0.2594  0.3209  0.2599</pre>
+
+<p class="nb-figure"><a href="img/e6-02.jpg" title="Open the original image (JPEG, 1309 × 829, 203 KB)"><img src="img/e6-02.jpg" width="1309" height="829" loading="lazy" alt="E6, figure 2"></a></p>
+
+<p>Reading the output and the two figures. Black is a non-escaping pixel whose angle stays in the band <span class="nb-math">\lvert\Theta\rvert \le \pi/(p-1)</span>, brown one whose angle winds (E3).</p>
+<ul>
+<li><strong>Every sheet is another picture, and all of them are full planes.</strong> In the tiles each sheet is a copy of the c-plane with its seam on the negative real axis, where it is glued to the next. The body sits at the origin on every sheet. The black part exists only where the band reaches: sheet 0 for <span class="nb-math">5/2</span> and <span class="nb-math">7/3</span>, sheets 0 and 1 for <span class="nb-math">3/2</span>, <span class="nb-math">\varphi</span> and the plastic number, whose bands are 1.0, 0.81 and 1.54 sheets wide on each side.</li>
+<li><strong>For <span class="nb-math">5/2</span> and <span class="nb-math">7/3</span> the body is larger on sheet 0</strong> (4.1 % and 3.6 % of the tile against 3.2 % and 2.7 %). For <span class="nb-math">\varphi</span> it has the same size on every sheet (1.3 % to 1.4 %).</li>
+<li><strong>The positive real axis tells the two kinds of exponent apart.</strong> On sheet 0 a real <span class="nb-math">c &gt; 0</span> has a real orbit, which escapes exactly when <span class="nb-math">c &gt; c^* = (p-1)/p^{\,p/(p-1)}</span>. For <span class="nb-math">\varphi</span> the first point of the positive real axis that escapes within 200 levels is <span class="nb-math">c = 0.1759</span> on all eight sheets (<span class="nb-math">c^* = 0.1753</span>). For the plastic number it is 0.1041 on seven of eight (<span class="nb-math">c^* = 0.1031</span>; sheet 1 lies inside the band, where the orbit stays bounded up to 0.485). For <span class="nb-math">5/2</span>, <span class="nb-math">3/2</span>, <span class="nb-math">7/3</span> and <span class="nb-math">\sqrt3</span> only sheet 0 has it; the others begin to escape at 0.36 to 0.41, 0.24 to 0.28, 0.37 to 0.42 and 0.26 to 0.32.</li>
+<li><strong>The friezes show it.</strong> Unrolled, <span class="nb-math">z^{\varphi} + c</span> has a valley at every <span class="nb-math">\operatorname{Im}\gamma = 2\pi k</span>, down to <span class="nb-math">\operatorname{Re}\gamma \approx \ln c^* = -1.74</span>, and between two valleys the same hill with other decorations. The coastline has the period of one sheet; the decorations do not repeat. <span class="nb-math">z^{5/2} + c</span> has its one valley on sheet 0 and a ragged coast with no period elsewhere. Results 6 explains the difference.</li>
+<li><strong>The band is a matter of bookkeeping for <span class="nb-math">\varphi</span>.</strong> The black region of its frieze ends on the vertical lines <span class="nb-math">\operatorname{Im}\gamma = \pm 1.618\,\pi</span>, but the coast does not notice them.</li>
+</ul>
+<h2 id="results-3-periods"><a class="header" href="#results-3-periods">Results 3: periods</a></h2>
+<details class="nb-code">
+<summary>Code · 167 lines <span class="nb-hint">(i) The exact period of z_n in whole sheets, rational p = a / b.</span></summary>
+<pre><code class="language-python"># (i) The exact period of z_n in whole sheets, rational p = a / b.
+period_rows = []
+print("period of z_n in whole sheets (pointwise lift; smallest shift s with the same z_n on every sheet), predicted b^(n-1)")
+for name, n_max in (("5/2", 6), ("3/2", 6), ("7/3", 5)):
+    p, backend, ex, win = EXPS[name]
+    b = ex.denominator
+    g, _ = sl.sheet_grid(win, (0, 0), 64, 96)
+    for n in range(2, n_max + 1):
+        pred = b ** (n - 1)
+        big_k = 2 * pred + 2
+        zs = [z_of(lift(up(g, k), name, n=n)) for k in range(big_k)]
+        d = np.array([np.mean([differs(zs[k], zs[k + s]) for k in range(big_k - s)]) for s in range(1, pred + 1)])
+        hit = np.nonzero(d &lt; 1e-3)[0]
+        period = int(hit[0]) + 1 if hit.size else 0
+        other = float(d[:pred - 1].min()) if pred &gt; 1 else float("nan")
+        period_rows.append({"p": name, "level": n, "predicted": pred, "measured": period, "sheets_compared": big_k,
+                            "mismatch_at_the_period": float(d[pred - 1]), "smallest_mismatch_at_other_shifts": other})
+        print("  p = %s  z_%d: predicted %3d, measured %3d (%3d sheets compared; pixels that differ at the period %.4f, at any smaller shift at least %.3f)"
+              % (name, n, pred, period, big_k, d[pred - 1], other))
+    gl, _ = sl.sheet_grid((win[0], win[0] + 0.3), (0, 0), 16, 32)
+    part = []
+    for k in (1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 27, 32, 36, 64, 81):
+        first = next((n for n in range(2, 12) if differs(z_of(lift(up(gl, k), name, n=n)), z_of(lift(gl, name, n=n))) &gt; 0.5), 0)
+        part.append((k, first, 2 + v_adic(k, b)))
+    print("     first level at which sheet k differs from sheet 0, measured / 2 + v_%d(k):  " % b + "  ".join("%d: %d/%d" % r for r in part))
+    period_rows.append({"p": name, "first_level_that_differs": [list(r) for r in part],
+                        "all_equal_2_plus_valuation": bool(all(r[1] == r[2] for r in part))})
+E6["sheet_periods"] = period_rows
+
+
+# (ii) Vertical autocorrelation of the picture of ln|z_n|: the period of what an escape count can see.
+def autocorr(img, max_lag):
+    """Vertical autocorrelation of an image (rows run along Im gamma), column means removed, lags 0 .. max_lag rows."""
+    a = img - img.mean(axis=0, keepdims=True)
+    ny = a.shape[0]
+    out = np.empty(max_lag + 1)
+    for lag in range(max_lag + 1):
+        u, v = a[lag:], a[:ny - lag]
+        out[lag] = (u * v).sum() / math.sqrt((u * u).sum() * (v * v).sum())
+    return out
+
+
+def level_image(g, name, n, rule):
+    p = EXPS[name][0]
+    if rule == "principal":
+        img = np.log(np.abs(sl.principal_orbit_np(np.exp(g), p, n)[n - 1]))
+    elif rule == "c-anchored":
+        img = sl.lifted_escape(g, p, n, anchor="c")["rho"]
+    else:
+        img = lift(g, name, n=n)["rho"]
+    return np.clip(np.nan_to_num(img, nan=0.0, posinf=60.0), -60.0, 60.0)
+
+
+ROWS = 96                                           # rows per sheet: lags are resolved to 1/96 of a sheet
+ROWS_OF = {"5/2": 96, "3/2": 96, "7/3": 96, "phi": 89}   # 89 for phi: 144 rows are then 1.61798 sheets, 1 / (phi - 1) to 5e-5
+ac_rows, AC = [], {}
+print("\nvertical period of the picture of ln|z_n| (first lag above 0.2 sheets with autocorrelation &gt; 0.9999), in sheets; lags up to 22")
+for name in ("5/2", "3/2", "7/3", "phi"):
+    p, backend, ex, win = EXPS[name]
+    rows = ROWS_OF[name]
+    g, _ = sl.sheet_grid(win, (0, 31), 48, rows)
+    for n in (2, 3, 4, 5):
+        cells = []
+        for rule in (("lift", "principal", "c-anchored") if n == 4 else ("lift",)):
+            ac = autocorr(level_image(g, name, n, rule), 22 * rows)
+            AC[(name, n, rule)] = ac
+            hit = np.nonzero(ac[rows // 5:] &gt; 0.9999)[0]
+            first = (int(hit[0]) + rows // 5) / rows if hit.size else float("nan")
+            if name == "phi":
+                pred = {"lift": float("nan") if n &gt; 2 else 1.0 / (p - 1.0), "principal": 1.0, "c-anchored": 1.0 / (p - 1.0)}[rule]
+            else:
+                a_, b_ = ex.numerator, ex.denominator
+                pred = {"lift": b_ ** (n - 1) / (a_ - b_), "principal": 1.0, "c-anchored": 1.0 / (p - 1.0)}[rule]
+            best = int(np.argmax(ac[rows // 5:])) + rows // 5
+            ac_rows.append({"p": name, "level": n, "rule": rule, "first_lag": first, "predicted": pred,
+                            "largest_ac_beyond_0.2_sheets": float(ac[best]), "at_lag": best / rows})
+            cells.append("%s %.3f (predicted %.3f; largest %.4f at %.3f)" % (rule, first, pred, ac[best], best / rows))
+        print("  p = %-4s z_%d: %s" % (name, n, " | ".join(cells)))
+E6["autocorrelation"] = ac_rows
+
+# the same for the full escape picture (200 levels): peaks, but never 1
+FULL_AC = {}
+for name in ("5/2", "phi"):
+    g, _ = sl.sheet_grid(EXPS[name][3], (0, 47), 64, ROWS)
+    n_img = lift(g, name, full=False)["n"].astype(np.float64)
+    n_img[n_img == 0] = 60.0
+    FULL_AC[name] = autocorr(np.minimum(n_img, 60.0), 26 * ROWS)
+lag = np.arange(26 * ROWS + 1) / ROWS
+peaks = {}
+for name, lags in (("5/2", (2 / 3, 4 / 3, 8 / 3, 16 / 3, 32 / 3, 64 / 3, 1, 2, 4, 8, 16)), ("phi", (1.0 / (sl.PHI - 1.0), 1, 2, 3, 5, 8, 13, 21))):
+    peaks[name] = [[float(v), float(FULL_AC[name][int(round(v * ROWS))])] for v in lags]
+    print("full escape picture, p = %s: autocorrelation at the lags (sheets)  " % name
+          + "  ".join("%.3f: %.3f" % tuple(v) for v in peaks[name]))
+E6["autocorrelation_full_depth"] = peaks
+
+fig, axes = plt.subplots(1, 3, figsize=(13.2, 3.6))
+lag20 = np.arange(22 * ROWS + 1) / ROWS
+m_lag = np.arange(1, 33)                             # the candidates: multiples of 2/3 sheet = 64 rows
+for n, marker in ((2, "o"), (3, "s"), (4, "^"), (5, "x")):
+    axes[0].semilogy(m_lag * 2.0 / 3.0, np.maximum(1.0 - AC[("5/2", n, "lift")][m_lag * 64], 1e-9), marker, ms=4, ls="-", lw=0.5,
+                     label=r"$\ln|z_%d|$: period $2^{%d}/3$" % (n, n - 1))
+axes[0].set_ylim(3e-10, 3.0)
+axes[0].set_title("p = 5/2, lift: 1 - autocorrelation at multiples of 2/3 sheet", fontsize=9)
+axes[1].plot(lag20, AC[("5/2", 4, "principal")], lw=0.9, label="principal rule: 1 sheet")
+axes[1].plot(lag20, AC[("5/2", 4, "c-anchored")], lw=0.9, label="c-anchored: 2/3 sheet")
+axes[1].plot(lag20, AC[("5/2", 4, "lift")], lw=0.9, label="lift: 8/3 sheets")
+axes[1].set_xlim(0, 6)
+axes[1].set_title(r"p = 5/2, $\ln|z_4|$ under three rules", fontsize=9)
+axes[2].plot(lag, FULL_AC["5/2"], lw=0.8, label="p = 5/2")
+axes[2].plot(lag, FULL_AC["phi"], lw=0.8, label=r"p = $\varphi$")
+for v in (1, 2, 3, 5, 8, 13, 21):
+    axes[2].axvline(v, color="tab:orange", lw=0.5, ls=":")
+axes[2].set_title("escape index at 200 levels (dotted: Fibonacci lags)", fontsize=9)
+for ax in axes:
+    ax.set_xlabel("vertical lag in sheets", fontsize=8)
+    ax.legend(fontsize=7, loc="center right" if ax is axes[0] else "lower right")
+    ax.tick_params(labelsize=7)
+axes[1].set_ylabel("autocorrelation", fontsize=8)
+fig.tight_layout()
+sl.save_fig(fig, "E6_autocorrelation")
+display(fig)
+plt.close(fig)
+
+# (iii) Three objects on sixteen sheets: the pointwise lift, continuation along rows, continuation along columns.
+P = 2.5
+NX3, R3, SHEETS3, NL3 = 96, 256, 16, 8
+g3, ext3 = sl.sheet_grid((-1.6, 0.8), (0, SHEETS3 - 1), NX3, R3)
+OBJ = {"pointwise lift": {"gamma": g3, "itin": np.zeros(g3.shape + (NL3 - 1,), dtype=np.int8)}}
+for label, towards in (("rows from infinity", "left"), ("columns from below", "up")):
+    order, parent = sl.tree_sweep(g3.shape, towards)
+    t0 = time.time()
+    OBJ[label] = sl.march_branch(g3, P, NL3, order, parent, budget=1 &lt;&lt; 14)
+    OBJ[label]["seconds"] = time.time() - t0
+x3 = g3[0].real
+obj_rows = []
+print("\nperiod of z_n in whole sheets, by column (16 sheets of p = 5/2, %d x %d px, %d levels carried; 0 = none up to 8)" % (g3.shape[1], g3.shape[0], NL3))
+for label, m in OBJ.items():
+    unresolved = int((m["status"] == sl.MARCH_UNRESOLVED).sum()) if "status" in m else 0
+    off = float((m["itin"] != 0).any(axis=2).mean())
+    print("  %s: off the pointwise lift on %.3f of the pixels, unresolved edges %d" % (label, off, unresolved))
+    for n in (2, 3, 4):
+        r = sl.branch_escape(m["gamma"], P, m["itin"], n, backend="exact")
+        z = z_of(r)
+        m["rho%d" % n], m["t%d" % n] = r["rho"], r["t"]
+        per = np.zeros(NX3, dtype=int)
+        for s in (8, 4, 2, 1):
+            za, zb = z[s * R3:], z[:-s * R3]
+            per[(np.abs(za - zb) &gt; 1e-6 * (np.abs(za) + np.abs(zb))).mean(axis=0) &lt; 0.002] = s
+        runs, start = [], 0
+        for i in range(1, NX3 + 1):
+            if i == NX3 or per[i] != per[start]:
+                runs.append([int(per[start]), float(x3[start]), float(x3[i - 1])])
+                start = i
+        obj_rows.append({"object": label, "level": n, "runs_period_from_to": runs, "off_the_lift": off, "unresolved": unresolved})
+        print("     z_%d: " % n + ";  ".join("%d for Re gamma %.2f .. %.2f" % tuple(v) for v in runs))
+E6["three_objects"] = {"grid": [int(g3.shape[1]), int(g3.shape[0])], "re": [-1.6, 0.8], "sheets": SHEETS3, "levels": NL3, "rows": obj_rows}
+
+fig, axes = plt.subplots(3, 1, figsize=(13.2, 6.3))
+for ax, (label, m) in zip(axes, OBJ.items()):
+    rgb = sl.phase_rgb(m["rho4"][:8 * R3], TWO_PI * m["t4"][:8 * R3])
+    ax.imshow(np.transpose(rgb, (1, 0, 2)), origin="lower", extent=(-1, 15, ext3[0], ext3[1]), aspect="auto", interpolation="bilinear")
+    ax.set_title(r"%s: phase of $z_4$ on sheets 0 to 7" % label, fontsize=9)
+    ax.set_ylabel(r"Re $\gamma$", fontsize=8)
+    ax.tick_params(labelsize=7)
+axes[2].set_xlabel(r"Im $\gamma$ / $\pi$", fontsize=8)
+fig.tight_layout()
+_ = sl.show_as_jpeg(fig, "E6_three_objects")
+</code></pre>
+</details>
+<pre class="nb-stream">
+period of z_n in whole sheets (pointwise lift; smallest shift s with the same z_n on every sheet), predicted b^(n-1)
+  p = 5/2  z_2: predicted   2, measured   2 (  6 sheets compared; pixels that differ at the period 0.0000, at any smaller shift at least 1.000)
+  p = 5/2  z_3: predicted   4, measured   4 ( 10 sheets compared; pixels that differ at the period 0.0000, at any smaller shift at least 1.000)
+  p = 5/2  z_4: predicted   8, measured   8 ( 18 sheets compared; pixels that differ at the period 0.0000, at any smaller shift at least 1.000)
+  p = 5/2  z_5: predicted  16, measured  16 ( 34 sheets compared; pixels that differ at the period 0.0000, at any smaller shift at least 1.000)
+  p = 5/2  z_6: predicted  32, measured  32 ( 66 sheets compared; pixels that differ at the period 0.0000, at any smaller shift at least 1.000)
+     first level at which sheet k differs from sheet 0, measured / 2 + v_2(k):  1: 2/2  2: 3/3  3: 2/2  4: 4/4  6: 3/3  8: 5/5  9: 2/2  12: 4/4  16: 6/6  18: 3/3  27: 2/2  32: 7/7  36: 4/4  64: 8/8  81: 2/2
+  p = 3/2  z_2: predicted   2, measured   2 (  6 sheets compared; pixels that differ at the period 0.0000, at any smaller shift at least 1.000)
+  p = 3/2  z_3: predicted   4, measured   4 ( 10 sheets compared; pixels that differ at the period 0.0000, at any smaller shift at least 1.000)
+  p = 3/2  z_4: predicted   8, measured   8 ( 18 sheets compared; pixels that differ at the period 0.0000, at any smaller shift at least 1.000)
+  p = 3/2  z_5: predicted  16, measured  16 ( 34 sheets compared; pixels that differ at the period 0.0000, at any smaller shift at least 1.000)
+  p = 3/2  z_6: predicted  32, measured  32 ( 66 sheets compared; pixels that differ at the period 0.0000, at any smaller shift at least 1.000)
+     first level at which sheet k differs from sheet 0, measured / 2 + v_2(k):  1: 2/2  2: 3/3  3: 2/2  4: 4/4  6: 3/3  8: 5/5  9: 2/2  12: 4/4  16: 6/6  18: 3/3  27: 2/2  32: 7/7  36: 4/4  64: 8/8  81: 2/2
+  p = 7/3  z_2: predicted   3, measured   3 (  8 sheets compared; pixels that differ at the period 0.0000, at any smaller shift at least 1.000)
+  p = 7/3  z_3: predicted   9, measured   9 ( 20 sheets compared; pixels that differ at the period 0.0000, at any smaller shift at least 1.000)
+  p = 7/3  z_4: predicted  27, measured  27 ( 56 sheets compared; pixels that differ at the period 0.0000, at any smaller shift at least 1.000)
+  p = 7/3  z_5: predicted  81, measured  81 (164 sheets compared; pixels that differ at the period 0.0000, at any smaller shift at least 1.000)
+     first level at which sheet k differs from sheet 0, measured / 2 + v_3(k):  1: 2/2  2: 2/2  3: 3/3  4: 2/2  6: 3/3  8: 2/2  9: 4/4  12: 3/3  16: 2/2  18: 4/4  27: 5/5  32: 2/2  36: 4/4  64: 2/2  81: 6/6
+
+vertical period of the picture of ln|z_n| (first lag above 0.2 sheets with autocorrelation &gt; 0.9999), in sheets; lags up to 22
+  p = 5/2  z_2: lift 0.667 (predicted 0.667; largest 1.0000 at 1.333)
+  p = 5/2  z_3: lift 1.333 (predicted 1.333; largest 1.0000 at 6.667)
+  p = 5/2  z_4: lift 2.667 (predicted 2.667; largest 1.0000 at 2.667) | principal 1.000 (predicted 1.000; largest 1.0000 at 6.000) | c-anchored 0.667 (predicted 0.667; largest 1.0000 at 6.667)
+  p = 5/2  z_5: lift 5.333 (predicted 5.333; largest 1.0000 at 10.667)
+  p = 3/2  z_2: lift 2.000 (predicted 2.000; largest 1.0000 at 8.000)
+  p = 3/2  z_3: lift 4.000 (predicted 4.000; largest 1.0000 at 4.000)
+  p = 3/2  z_4: lift 8.000 (predicted 8.000; largest 1.0000 at 8.000) | principal 1.000 (predicted 1.000; largest 1.0000 at 1.000) | c-anchored 2.000 (predicted 2.000; largest 1.0000 at 2.000)
+  p = 3/2  z_5: lift 16.000 (predicted 16.000; largest 1.0000 at 16.000)
+  p = 7/3  z_2: lift 0.750 (predicted 0.750; largest 1.0000 at 11.250)
+  p = 7/3  z_3: lift 2.250 (predicted 2.250; largest 1.0000 at 13.500)
+  p = 7/3  z_4: lift 6.750 (predicted 6.750; largest 1.0000 at 20.250) | principal 1.000 (predicted 1.000; largest 1.0000 at 3.000) | c-anchored 0.750 (predicted 0.750; largest 1.0000 at 3.000)
+  p = 7/3  z_5: lift 20.250 (predicted 20.250; largest 1.0000 at 20.250)
+  p = phi  z_2: lift 1.618 (predicted 1.618; largest 1.0000 at 1.618)
+  p = phi  z_3: lift nan (predicted nan; largest 0.9870 at 21.011)
+  p = phi  z_4: lift nan (predicted nan; largest 0.9876 at 21.011) | principal 1.000 (predicted 1.000; largest 1.0000 at 13.000) | c-anchored 1.618 (predicted 1.618; largest 1.0000 at 1.618)
+  p = phi  z_5: lift nan (predicted nan; largest 0.9897 at 21.011)
+full escape picture, p = 5/2: autocorrelation at the lags (sheets)  0.667: 0.060  1.333: 0.118  2.667: 0.134  5.333: 0.202  10.667: 0.241  21.333: 0.312  1.000: 0.060  2.000: 0.076  4.000: 0.086  8.000: 0.140  16.000: 0.187
+full escape picture, p = phi: autocorrelation at the lags (sheets)  1.618: -0.340  1.000: 0.771  2.000: 0.801  3.000: 0.849  5.000: 0.875  8.000: 0.904  13.000: 0.928  21.000: 0.947</pre>
+
+<p class="nb-figure"><a href="img/e6-03.png" title="Open the original image (PNG, 1309 × 350, 159 KB)"><img src="img/e6-03.png" width="1309" height="350" loading="lazy" alt="E6, figure 3"></a></p>
+
+<pre class="nb-stream">
+period of z_n in whole sheets, by column (16 sheets of p = 5/2, 96 x 4096 px, 8 levels carried; 0 = none up to 8)
+  pointwise lift: off the pointwise lift on 0.000 of the pixels, unresolved edges 0
+     z_2: 2 for Re gamma -1.59 .. 0.79
+     z_3: 4 for Re gamma -1.59 .. 0.79
+     z_4: 8 for Re gamma -1.59 .. 0.79
+  rows from infinity: off the pointwise lift on 0.511 of the pixels, unresolved edges 0
+     z_2: 2 for Re gamma -1.59 .. 0.79
+     z_3: 4 for Re gamma -1.59 .. 0.79
+     z_4: 8 for Re gamma -1.59 .. 0.79
+  columns from below: off the pointwise lift on 0.847 of the pixels, unresolved edges 0
+     z_2: 2 for Re gamma -1.59 .. 0.79
+     z_3: 2 for Re gamma -1.59 .. -0.41;  0 for Re gamma -0.39 .. -0.39;  2 for Re gamma -0.36 .. -0.01;  4 for Re gamma 0.01 .. 0.79
+     z_4: 2 for Re gamma -1.59 .. -0.59;  4 for Re gamma -0.56 .. -0.41;  0 for Re gamma -0.39 .. -0.39;  4 for Re gamma -0.36 .. -0.01;  8 for Re gamma 0.01 .. 0.79</pre>
+
+<p class="nb-figure"><a href="img/e6-04.jpg" title="Open the original image (JPEG, 1310 × 620, 260 KB)"><img src="img/e6-04.jpg" width="1310" height="620" loading="lazy" alt="E6, figure 4"></a></p>
+
+<p>Reading the output and the figures:</p>
+<ul>
+<li><strong><span class="nb-math">z_n</span> has the period <span class="nb-math">b^{\,n-1}</span> sheets, exactly (P2).</strong> For <span class="nb-math">5/2</span> and <span class="nb-math">3/2</span>: 2, 4, 8, 16, 32 sheets at levels 2 to 6. For <span class="nb-math">7/3</span>: 3, 9, 27, 81 at levels 2 to 5. At the predicted shift no pixel differs; at every smaller shift every pixel does. Sheet <span class="nb-math">k</span> parts from sheet 0 at level <span class="nb-math">2 + v_b(k)</span> for all fifteen values of <span class="nb-math">k</span> tried, for the three exponents. The sheets of a rational exponent are ordered like <span class="nb-math">b</span>-adic numbers: two sheets agree to the depth to which <span class="nb-math">k - k'</span> is divisible by <span class="nb-math">b</span>.</li>
+<li><strong>What an escape count sees repeats sooner.</strong> The picture of <span class="nb-math">\ln\lvert z_n\rvert</span> has the vertical period <span class="nb-math">b^{\,n-1}/(a-b)</span> sheets: <span class="nb-math">2/3,\ 4/3,\ 8/3,\ 16/3</span> for <span class="nb-math">5/2</span> and <span class="nb-math">3/4,\ 9/4,\ 27/4,\ 81/4</span> for <span class="nb-math">7/3</span>, each found to the row. For <span class="nb-math">3/2</span>, <span class="nb-math">a - b = 1</span> and it is the sheet period. This was not predicted. It follows from the shift law of Results 1: moving up by <span class="nb-math">s</span> sheets leaves <span class="nb-math">\lvert z_1\rvert, \dots, \lvert z_n\rvert</span> alone exactly when <span class="nb-math">(p^{\,j} - 1)\,s</span> is an integer for every <span class="nb-math">j &lt; n</span>, and the smallest such <span class="nb-math">s</span> is <span class="nb-math">b^{\,n-1}/(a-b)</span>. A whole number of sheets is the special case in which <span class="nb-math">c</span> itself also returns. For integer <span class="nb-math">p</span> every level allows <span class="nb-math">s = 1/(p-1)</span>: the familiar <span class="nb-math">(p-1)</span>-fold symmetry of the Multibrot set. A non-integer exponent keeps that symmetry at level 2 and loses a factor <span class="nb-math">b</span> of it at each level after.</li>
+<li><strong>The controls.</strong> The principal rule has the period 1 sheet and the c-anchored rule <span class="nb-math">1/(p-1)</span> sheets (0.667, 2, 0.75, 1.618), at every level, as E1 and E3 found. The prediction's "<span class="nb-math">2/(p-1)</span>" was a slip in the units.</li>
+<li><strong>Irrational <span class="nb-math">p</span>: no period from level 3 on.</strong> For <span class="nb-math">\varphi</span>, <span class="nb-math">\ln\lvert z_2\rvert</span> has the period <span class="nb-math">1/(p-1) = 1.618</span> sheets. From <span class="nb-math">z_3</span> on nothing within 22 sheets reaches 0.9999; the best is 0.987 to 0.990 at 21.01 sheets, which is <span class="nb-math">34/\varphi</span>. The shift law says why: <span class="nb-math">(p-1)s</span> and <span class="nb-math">(p^2-1)s</span> are both integers only if <span class="nb-math">p + 1</span> is rational.</li>
+<li><strong>The full picture is not periodic, in two different ways.</strong> For <span class="nb-math">5/2</span> the autocorrelation of the escape index is small everywhere and climbs along the periods of the levels: 0.060, 0.118, 0.134, 0.202, 0.241, 0.312 at <span class="nb-math">2/3, 4/3, \dots, 64/3</span> sheets. The picture is a limit of periodic ones. For <span class="nb-math">\varphi</span> it is 0.77 at a lag of one sheet and rises along the Fibonacci lags: 0.80, 0.85, 0.87, 0.90, 0.93, 0.95 at 2, 3, 5, 8, 13, 21 sheets. At 1.618 sheets, the period of level 2, it is <span class="nb-math">-0.34</span>.</li>
+<li><strong>Three objects, two periods (P3).</strong> On sixteen sheets of <span class="nb-math">5/2</span> the pointwise lift and the continuation along rows from infinity have the same periods at every <span class="nb-math">\operatorname{Re}\gamma</span>: 2, 4, 8 sheets for <span class="nb-math">z_2, z_3, z_4</span>. They are different functions on 51 % of the pixels (the rows carry the slits of E4, vertical lines in the middle panel). The continuation along columns, which is E2's walk around a circle, has the period 2 at every level for <span class="nb-math">\operatorname{Re}\gamma &lt; -0.59</span>, 4 from there to 0 for <span class="nb-math">z_4</span>, and <span class="nb-math">2^{\,n-1}</span> only beyond <span class="nb-math">\lvert c\rvert = 1</span>. One column, at <span class="nb-math">\operatorname{Re}\gamma = -0.39</span>, shows no period up to 8 sheets; it was not looked into. So the line that E4 handed on, that a row march shows "the continued function whose period E2 measured on circles", is wrong: the period of E2 near zero belongs to the columns only.</li>
+</ul>
+<h2 id="results-4-the-twists-and-roberts-sequences"><a class="header" href="#results-4-the-twists-and-roberts-sequences">Results 4: the twists, and Roberts' sequences</a></h2>
+<details class="nb-code">
+<summary>Code · 122 lines <span class="nb-hint">The twists themselves, and Roberts' sequences.</span></summary>
+<pre><code class="language-python"># The twists themselves, and Roberts' sequences.
+NK, NLEV = 96, 25
+TW = {name: np.array([twists(k, name, NLEV) for k in range(NK)]) for name in EXPS}
+fib = [0, 1]
+while len(fib) &lt; 201:
+    fib.append(fib[-1] + fib[-2])
+
+# phi: the whole twist vector is a function of x = fract(k phi), tau_n = fract(F_n x); and it dies out
+with mp.workdps(60):
+    worst = 0.0
+    for k in range(1, 300):
+        x = k * mp.phi
+        x = x - mp.nint(x)
+        tw = twists(k, "phi", 41)
+        for n in range(1, 41):
+            v = fib[n] * x
+            worst = max(worst, float(circ(float(v - mp.nint(v)) - tw[n - 1])))
+decay_phi = max(abs(TW["phi"][k, n - 1]) * sl.PHI ** n / k for k in range(1, NK) for n in range(12, NLEV))
+print("phi: largest |tau_n(k) - fract(F_n fract(k phi))| over k &lt; 300, n &lt;= 40: %.1e;  largest |tau_n(k)| phi^n / k for n &gt;= 12: %.3f" % (worst, decay_phi))
+# plastic: g^n = A_n g^2 + B_n g + C_n with integers, so tau_n = fract(A_n x_2 + B_n x_1)
+coef, abc = {1: (0, 1, 0)}, (0, 1, 0)
+for n in range(2, 60):
+    abc = (abc[1], abc[0] + abc[2], abc[0])
+    coef[n] = abc
+with mp.workdps(60):
+    r69 = mp.sqrt(69)
+    g_mp = (mp.cbrt(9 + r69) + mp.cbrt(9 - r69)) / mp.cbrt(18)
+    worst_pl = 0.0
+    for k in range(1, 300):
+        x1, x2 = k * g_mp, k * g_mp * g_mp
+        x1, x2 = x1 - mp.nint(x1), x2 - mp.nint(x2)
+        tw = twists(k, "plastic", 41)
+        for n in range(1, 41):
+            v = coef[n][0] * x2 + coef[n][1] * x1
+            worst_pl = max(worst_pl, float(circ(float(v - mp.nint(v)) - tw[n - 1])))
+decay_pl = max(abs(TW["plastic"][k, n - 1]) * sl.PLASTIC ** (n / 2.0) / k for k in range(1, NK) for n in range(16, NLEV))
+print("plastic: largest |tau_n(k) - fract(A_n x_2 + B_n x_1)| over k &lt; 300, n &lt;= 40: %.1e;  largest |tau_n(k)| g^(n/2) / k for n &gt;= 16: %.3f" % (worst_pl, decay_pl))
+
+# Roberts: R1 is fract(1/2 + k / phi), R2 is fract(1/2 + k (1/g, 1/g^2))
+N_SEQ = 3000
+ks = np.arange(1, N_SEQ + 1)
+tw_phi = np.array([twists(int(q), "phi", 3)[0] for q in ks])
+tw_pl = np.array([twists(int(q), "plastic", 4)[:2] for q in ks])
+tw_s3 = np.array([twists(int(q), "sqrt3", 4)[:2] for q in ks])
+r1_err = float(circ((0.5 + tw_phi) % 1.0 - sl.roberts(N_SEQ, 1)[:, 0]).max())
+M = np.array([[0, 1], [1, -1]])
+mapped = (0.5 + tw_pl @ M.T) % 1.0
+r2_err = float(circ(mapped - sl.roberts(N_SEQ, 2)).max())
+print("R1: largest |fract(1/2 + tau_1(k)) - roberts(k)| over %d sheets: %.1e" % (N_SEQ, r1_err))
+print("R2: largest |fract(1/2 + M (tau_1, tau_2)(k)) - roberts(k)|: %.1e with M = %s, det M = %d" % (r2_err, M.tolist(), round(np.linalg.det(M))))
+
+rng = np.random.default_rng(7)
+seq1 = {"phi": tw_phi % 1.0, "sqrt3": tw_s3[:, 0] % 1.0, "plastic": tw_pl[:, 0] % 1.0, "5/2": (2.5 * ks) % 1.0, "7/3": ((7 * ks) % 3) / 3.0}
+NS = (10, 30, 100, 300, 1000, 3000)
+disc1 = {nm: [sl.star_discrepancy_1d(v[:n]) for n in NS] for nm, v in seq1.items()}
+disc1["random"] = [float(np.median([sl.star_discrepancy_1d(rng.random(n)) for _ in range(200)])) for n in NS]
+print("\nstar discrepancy of the first-level twists of sheets 1 .. N")
+for nm, v in disc1.items():
+    print("  %-8s " % nm + "  ".join("N = %d: %.4f" % (n, d) for n, d in zip(NS, v)))
+seq2 = {"plastic (tau_1, tau_2)": tw_pl % 1.0, "the same through M": mapped, "sl.r2": sl.roberts(N_SEQ, 2),
+        "phi": np.array([twists(int(q), "phi", 4)[:2] for q in ks[:1000]]) % 1.0,
+        "sqrt3": tw_s3[:1000] % 1.0, "5/2": np.array([twists(int(q), "5/2", 4)[:2] for q in ks[:1000]]) % 1.0}
+NS2 = (10, 100, 1000)
+disc2 = {nm: [sl.l2_star_discrepancy(v[:n]) for n in NS2] for nm, v in seq2.items()}
+disc2["random"] = [float(np.median([sl.l2_star_discrepancy(rng.random((n, 2))) for _ in range(100)])) for n in NS2]
+print("L2 star discrepancy of the pairs (tau_1, tau_2) of sheets 1 .. N")
+for nm, v in disc2.items():
+    print("  %-22s " % nm + "  ".join("N = %d: %.4f" % (n, d) for n, d in zip(NS2, v)))
+along = {}
+print("along the levels on sheet 1: star discrepancy of tau_1 .. tau_200, and the largest |tau_n| for n &gt; 100")
+for name in EXPS:
+    tw = twists(1, name, 201)
+    along[name] = {"star_discrepancy": sl.star_discrepancy_1d(tw % 1.0), "odd_levels_only": sl.star_discrepancy_1d(tw[0::2] % 1.0),
+                   "largest_after_level_100": float(np.abs(tw[100:]).max())}
+    print("  p = %-7s D* = %.3f (odd levels only %.3f)   largest |tau_n| beyond level 100: %.1e" % (name, along[name]["star_discrepancy"],
+          along[name]["odd_levels_only"], along[name]["largest_after_level_100"]))
+along["random_200_points_median"] = float(np.median([sl.star_discrepancy_1d(rng.random(200)) for _ in range(200)]))
+print("  200 random points: D* = %.3f (median of 200 trials)" % along["random_200_points_median"])
+E6["twists"] = {"phi_function_of_x_max_error": worst, "phi_decay_constant": decay_phi, "plastic_function_of_x1_x2_max_error": worst_pl,
+                "plastic_decay_constant": decay_pl, "r1_max_error": r1_err, "r2_max_error": r2_err, "r2_matrix": M.tolist(),
+                "N": list(NS), "star_discrepancy_level_1": disc1, "N_2d": list(NS2), "l2_star_discrepancy_levels_1_2": disc2,
+                "along_levels_sheet_1": along}
+
+fig = plt.figure(figsize=(13.2, 7.6))
+gs = fig.add_gridspec(2, 6, height_ratios=[1.25, 1.0])
+for col, name in enumerate(EXPS):
+    ax = fig.add_subplot(gs[0, col])
+    ax.imshow(TW[name], origin="lower", cmap="twilight", vmin=-0.5, vmax=0.5, aspect="auto", interpolation="nearest",
+              extent=(0.5, NLEV - 0.5, -0.5, NK - 0.5))
+    ax.set_title(r"p = %s: $\tau_n(k)$" % LABEL[name], fontsize=9)
+    ax.set_xlabel("level n", fontsize=8)
+    ax.tick_params(labelsize=7)
+    if col == 0:
+        ax.set_ylabel("sheet k", fontsize=8)
+ax = fig.add_subplot(gs[1, 0:2])
+ax.scatter(tw_pl[:400, 0] % 1.0, tw_pl[:400, 1] % 1.0, s=7, label=r"$(\tau_1, \tau_2)$ of sheets 1 to 400, plastic")
+ax.scatter(mapped[:400, 0], mapped[:400, 1], s=14, facecolors="none", edgecolors="tab:red", lw=0.5, label=r"mapped by $M$ and shifted by 1/2")
+ax.scatter(*sl.roberts(400, 2).T, s=2, color="k", label="Roberts R2")
+ax.set_aspect("equal")
+ax.legend(fontsize=6, loc="upper right")
+ax.tick_params(labelsize=7)
+ax = fig.add_subplot(gs[1, 2:4])
+for nm, style in (("phi", "o-"), ("sqrt3", "s-"), ("plastic", "^-"), ("5/2", "x--"), ("7/3", "+--"), ("random", "k:")):
+    ax.loglog(NS, disc1[nm], style, ms=3, lw=0.9, label=LABEL.get(nm, nm))
+ax.set_xlabel("sheets 1 .. N", fontsize=8)
+ax.set_title("star discrepancy of the first-level twists", fontsize=9)
+ax.legend(fontsize=7)
+ax.tick_params(labelsize=7)
+ax = fig.add_subplot(gs[1, 4:6])
+for name in EXPS:
+    lev = np.arange(1, 81, 2) if name == "sqrt3" else np.arange(1, 81)          # sqrt 3: even powers are integers, twist 0
+    ax.semilogy(lev, np.maximum(np.abs(twists(1, name, 81))[lev - 1], 1e-18), lw=0.9,
+                label=LABEL[name] + (" (odd levels)" if name == "sqrt3" else ""))
+ax.set_ylim(1e-17, 1.0)
+ax.set_xlabel("level n", fontsize=8)
+ax.set_title(r"$|\tau_n|$ on sheet 1", fontsize=9)
+ax.legend(fontsize=7, loc="lower left")
+ax.tick_params(labelsize=7)
+fig.tight_layout()
+sl.save_fig(fig, "E6_twists")
+display(fig)
+plt.close(fig)
+</code></pre>
+</details>
+<pre class="nb-stream">
+phi: largest |tau_n(k) - fract(F_n fract(k phi))| over k &lt; 300, n &lt;= 40: 0.0e+00;  largest |tau_n(k)| phi^n / k for n &gt;= 12: 1.000
+plastic: largest |tau_n(k) - fract(A_n x_2 + B_n x_1)| over k &lt; 300, n &lt;= 40: 0.0e+00;  largest |tau_n(k)| g^(n/2) / k for n &gt;= 16: 1.989
+R1: largest |fract(1/2 + tau_1(k)) - roberts(k)| over 3000 sheets: 2.8e-13
+R2: largest |fract(1/2 + M (tau_1, tau_2)(k)) - roberts(k)|: 3.3e-13 with M = [[0, 1], [1, -1]], det M = -1
+
+star discrepancy of the first-level twists of sheets 1 .. N
+  phi      N = 10: 0.0918  N = 30: 0.0508  N = 100: 0.0142  N = 300: 0.0059  N = 1000: 0.0013  N = 3000: 0.0007
+  sqrt3    N = 10: 0.1244  N = 30: 0.0461  N = 100: 0.0154  N = 300: 0.0099  N = 1000: 0.0020  N = 3000: 0.0009
+  plastic  N = 10: 0.2472  N = 30: 0.0921  N = 100: 0.0338  N = 300: 0.0108  N = 1000: 0.0028  N = 3000: 0.0013
+  5/2      N = 10: 0.5000  N = 30: 0.5000  N = 100: 0.5000  N = 300: 0.5000  N = 1000: 0.5000  N = 3000: 0.5000
+  7/3      N = 10: 0.3667  N = 30: 0.3333  N = 100: 0.3367  N = 300: 0.3333  N = 1000: 0.3337  N = 3000: 0.3333
+  random   N = 10: 0.2446  N = 30: 0.1498  N = 100: 0.0787  N = 300: 0.0471  N = 1000: 0.0268  N = 3000: 0.0154
+L2 star discrepancy of the pairs (tau_1, tau_2) of sheets 1 .. N
+  plastic (tau_1, tau_2) N = 10: 0.0740  N = 100: 0.0114  N = 1000: 0.0015
+  the same through M     N = 10: 0.1215  N = 100: 0.0088  N = 1000: 0.0017
+  sl.r2                  N = 10: 0.1215  N = 100: 0.0088  N = 1000: 0.0017
+  phi                    N = 10: 0.1130  N = 100: 0.1043  N = 1000: 0.1054
+  sqrt3                  N = 10: 0.1741  N = 100: 0.1734  N = 1000: 0.2622
+  5/2                    N = 10: 0.2722  N = 100: 0.2756  N = 1000: 0.2756
+  random                 N = 10: 0.1011  N = 100: 0.0333  N = 1000: 0.0104
+along the levels on sheet 1: star discrepancy of tau_1 .. tau_200, and the largest |tau_n| for n &gt; 100
+  p = 5/2     D* = 0.067 (odd levels only 0.083)   largest |tau_n| beyond level 100: 5.0e-01
+  p = 3/2     D* = 0.034 (odd levels only 0.070)   largest |tau_n| beyond level 100: 4.9e-01
+  p = 7/3     D* = 0.111 (odd levels only 0.121)   largest |tau_n| beyond level 100: 5.0e-01
+  p = phi     D* = 0.510 (odd levels only 0.947)   largest |tau_n| beyond level 100: 7.8e-22
+  p = plastic D* = 0.421 (odd levels only 0.424)   largest |tau_n| beyond level 100: 1.1e-06
+  p = sqrt3   D* = 0.503 (odd levels only 0.059)   largest |tau_n| beyond level 100: 4.8e-01
+  200 random points: D* = 0.059 (median of 200 trials)</pre>
+
+<p class="nb-figure"><a href="img/e6-05.png" title="Open the original image (PNG, 1309 × 750, 222 KB)"><img src="img/e6-05.png" width="1309" height="750" loading="lazy" alt="E6, figure 5"></a></p>
+
+<p>Reading the output and the figure. The top row shows <span class="nb-math">\tau_n(k)</span> for the first 96 sheets and 24 levels.</p>
+<ul>
+<li><strong>Three kinds of exponent, three kinds of table.</strong> Rational: every level is a new pattern in <span class="nb-math">k</span>, with the period <span class="nb-math">b^{\,n}</span>, and nothing fades. <span class="nb-math">\varphi</span>: the pattern is gone after a dozen levels. Plastic: it fades slowly. <span class="nb-math">\sqrt3</span>: every second level is zero, because <span class="nb-math">\sqrt3^{\,2} = 3</span>, and the others never fade.</li>
+<li><strong>For <span class="nb-math">\varphi</span> a sheet is one number.</strong> <span class="nb-math">\tau_n(k) = \operatorname{fract}(F_n\,x)</span> with <span class="nb-math">x = \operatorname{fract}(k\varphi)</span>, exactly (largest error 0 over 299 sheets and 40 levels), because <span class="nb-math">\varphi^n = F_n\varphi + F_{n-1}</span>. For the plastic number a sheet is two numbers: <span class="nb-math">\tau_n = \operatorname{fract}(A_n x_2 + B_n x_1)</span> with integers from <span class="nb-math">g^n = A_n g^2 + B_n g + C_n</span>, also exactly.</li>
+<li><strong>Those numbers are Roberts' sequences (P4).</strong> <span class="nb-math">\operatorname{fract}(\tfrac12 + \tau_1(k))</span> equals the R1 point number <span class="nb-math">k</span> to <span class="nb-math">2.8 \times 10^{-13}</span> for 3,000 sheets. For the plastic number <span class="nb-math">\operatorname{fract}(\tfrac12 + M(\tau_1, \tau_2))</span> equals the R2 point to <span class="nb-math">3.3 \times 10^{-13}</span> with <span class="nb-math">M = \begin{pmatrix}0 &amp; 1\\ 1 &amp; -1\end{pmatrix}</span>, <span class="nb-math">\det M = -1</span>. The reason is <span class="nb-math">1/g = g^2 - 1</span> and <span class="nb-math">1/g^2 = g - g^2 + 1</span>.</li>
+<li><strong>Discrepancy.</strong> Among 3,000 sheets the first-level twists of <span class="nb-math">\varphi</span> have the star discrepancy 0.0007, against 0.0154 for random points; <span class="nb-math">\sqrt3</span> has 0.0009 and the plastic number 0.0013. <span class="nb-math">5/2</span> stays at 0.5 and <span class="nb-math">7/3</span> at 1/3: two and three values. In two dimensions the pair <span class="nb-math">(\tau_1, \tau_2)</span> of the plastic number has the <span class="nb-math">L_2</span> star discrepancy 0.0015 at <span class="nb-math">N = 1000</span>, R2 has 0.0017, random points 0.0104. For <span class="nb-math">\varphi</span> and <span class="nb-math">\sqrt3</span> the pair lies on a line (0.105 and 0.262).</li>
+<li><strong>Low discrepancy at level 1 is not what sets the Pisot numbers apart.</strong> <span class="nb-math">\sqrt3</span> has it too. The difference is along the levels on one sheet (last panel). For <span class="nb-math">\varphi</span>, <span class="nb-math">\lvert\tau_n(k)\rvert \le k\,\varphi^{-n}</span>, with the constant 1.000 measured; beyond level 100 the largest twist of sheet 1 is <span class="nb-math">8 \times 10^{-22}</span>. For the plastic number the decay is <span class="nb-math">k\,g^{-n/2}</span> with the constant 1.99, and <span class="nb-math">10^{-6}</span> is left at level 100. For the others the twists of sheet 1 are as evenly spread along the levels as 200 random numbers: star discrepancy 0.067 (<span class="nb-math">5/2</span>), 0.034 (<span class="nb-math">3/2</span>), 0.111 (<span class="nb-math">7/3</span>), 0.059 (<span class="nb-math">\sqrt3</span>, odd levels), against 0.059 for random. <span class="nb-math">\operatorname{fract}(k\,(3/2)^n)</span> is the sequence of Mahler's problem.</li>
+</ul>
+<p>So the sheets of a golden or plastic exponent are a one- or two-parameter family of pictures, sampled at the points of R1 or R2, and each sheet is a finite disturbance of the principal one. The sheets of a rational exponent are indexed by <span class="nb-math">b</span>-adic digits, and each one is disturbed at every level.</p>
+<h2 id="results-5-how-alike-are-two-sheets"><a class="header" href="#results-5-how-alike-are-two-sheets">Results 5: how alike are two sheets?</a></h2>
+<details class="nb-code">
+<summary>Code · 92 lines <span class="nb-hint">How alike are two sheets? The share of pixels whose escape index differs, for every pair.</span></summary>
+<pre><code class="language-python"># How alike are two sheets? The share of pixels whose escape index differs, for every pair.
+SIM = {}
+sim_rows = {}
+for name, big_k in (("phi", 145), ("5/2", 129), ("sqrt3", 145), ("plastic", 145)):
+    p, backend, ex, win = EXPS[name]
+    g, _ = sl.sheet_grid(win, (0, 0), 120, 192)
+    flat = np.array([lift(up(g, k), name, full=False)["n"].ravel() for k in range(big_k)], dtype=np.int16)
+    D = np.array([(flat != flat[k]).mean(axis=1) for k in range(big_k)])
+    SIM[name] = {"D": D, "n0": flat[0].reshape(g.shape), "grid": g}
+    iu = np.triu_indices(big_k, 1)
+    dk = iu[1] - iu[0]
+    esc = (flat &gt; 0).mean(axis=1)
+    row = {"sheets": big_k, "pixels": int(g.size), "escaping_share_min_max": [float(esc.min()), float(esc.max())],
+           "mismatch_min_median_max": [float(D[iu].min()), float(np.median(D[iu])), float(D[iu].max())]}
+    print("p = %-7s %d sheets, %d px each: escaping share %.3f to %.3f; mismatch between two sheets %.4f to %.3f (median %.3f)"
+          % (name, big_k, g.size, esc.min(), esc.max(), D[iu].min(), D[iu].max(), np.median(D[iu])))
+    if name == "5/2":
+        vv = np.array([v_adic(int(q), 2) for q in dk])
+        row["by_valuation"] = []
+        for v in range(8):
+            sel = vv == v
+            if sel.any():
+                row["by_valuation"].append([v, int(sel.sum()), float(D[iu][sel].min()), float(D[iu][sel].max()), float(np.median(D[iu][sel]))])
+                print("     v_2(k - k') = %d: %4d pairs, mismatch %.3f to %.3f (median %.3f)" % tuple(row["by_valuation"][-1]))
+    else:
+        d1 = circ(dk * p)
+        row["rank_correlation_with_circular_distance"] = float(stats.spearmanr(d1, D[iu])[0])
+        print("     rank correlation of the mismatch with ||(k - k') p||: %.3f" % row["rank_correlation_with_circular_distance"])
+        if name == "plastic":
+            row["rank_correlation_with_torus_distance"] = float(stats.spearmanr(np.hypot(circ(dk * p), circ(dk * p * p)), D[iu])[0])
+            print("     with the distance of (k p, k p^2) on the 2-torus: %.3f" % row["rank_correlation_with_torus_distance"])
+        edges = np.array([0.0, 0.005, 0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.5001])
+        row["by_distance"] = []
+        for lo, hi in zip(edges[:-1], edges[1:]):
+            sel = (d1 &gt;= lo) &amp; (d1 &lt; hi)
+            if sel.any():
+                row["by_distance"].append([float(lo), float(hi), int(sel.sum()), float(D[iu][sel].min()), float(D[iu][sel].max()), float(np.median(D[iu][sel]))])
+                print("     ||.|| in [%.3f, %.3f): %4d pairs, mismatch %.3f to %.3f (median %.3f)" % tuple(row["by_distance"][-1]))
+    sim_rows[name] = row
+
+# The one-parameter family behind the sheets of phi: twists tau_n = fract(F_n x) for ANY x, not only x = fract(k phi).
+g_phi = SIM["phi"]["grid"]
+n0_phi = SIM["phi"]["n0"]
+
+
+def family_twists(x):
+    xf = Fraction(float(x))
+    half = Fraction(1, 2)
+    return np.array([float(fib[n] * xf - math.ceil(fib[n] * xf - half)) for n in range(1, MAX_ITER)])
+
+
+xs = np.linspace(-0.5, 0.5, 201)
+fx = np.array([(twisted(g_phi, "phi", family_twists(x), full=False)["n"] != n0_phi).mean() for x in xs])
+k_sheets = np.arange(1, 145)
+x_sheets = k_sheets * sl.PHI - np.round(k_sheets * sl.PHI)
+d_sheets = SIM["phi"]["D"][0, 1:]
+dev = np.abs(d_sheets - np.interp(x_sheets, xs, fx))
+far = np.abs(x_sheets) &gt; 0.01                                    # away from the cusp, where 201 samples resolve the curve
+print("\nfamily of phi: 201 members; mismatch with sheet 0 at x = 0.005, 0.05, 0.25, 0.5: %.3f %.3f %.3f %.3f"
+      % (fx[101], fx[110], fx[150], fx[200]))
+print("sheets 1 .. 144 against the curve at x = fract(k phi): largest deviation %.4f (%d sheets with |x| &gt; 0.01), median %.4f"
+      % (dev[far].max(), far.sum(), np.median(dev[far])))
+sim_rows["phi"]["family"] = {"members": 201, "curve_at_x_0.005_0.05_0.25_0.5": [float(fx[101]), float(fx[110]), float(fx[150]), float(fx[200])],
+                             "sheets_on_the_curve_max_deviation": float(dev[far].max()), "median_deviation": float(np.median(dev[far])),
+                             "sheets_compared": int(far.sum())}
+E6["similarity"] = sim_rows
+
+fig, axes = plt.subplots(1, 3, figsize=(13.2, 3.9))
+axes[0].plot(xs, fx, lw=0.8, color="0.45", label=r"the family: twists $\mathrm{fract}(F_n x)$")
+sc = axes[0].scatter(x_sheets, d_sheets, s=9, c=np.log10(k_sheets), cmap="viridis", zorder=3, label="sheets 1 to 144")
+fig.colorbar(sc, ax=axes[0], fraction=0.046, pad=0.02).set_label(r"$\log_{10} k$", fontsize=7)
+axes[0].set_xlabel(r"$x = k\varphi - \mathrm{round}(k\varphi)$", fontsize=8)
+axes[0].set_ylabel("share of pixels whose escape index differs from sheet 0", fontsize=8)
+axes[0].legend(fontsize=7, loc="lower right")
+iu = np.triu_indices(145, 1)
+axes[1].scatter(circ((iu[1] - iu[0]) * sl.PHI), SIM["phi"]["D"][iu], s=1, alpha=0.25, label=r"$\varphi$")
+axes[1].scatter(circ((iu[1] - iu[0]) * SQRT3), SIM["sqrt3"]["D"][iu], s=1, alpha=0.25, label=r"$\sqrt{3}$")
+axes[1].set_xscale("log")
+axes[1].set_xlabel(r"$\Vert (k - k')\,p \Vert$", fontsize=8)
+axes[1].set_ylabel("mismatch between sheets k and k'", fontsize=8)
+axes[1].legend(fontsize=7, markerscale=8)
+iu2 = np.triu_indices(129, 1)
+vv = np.array([v_adic(int(q), 2) for q in iu2[1] - iu2[0]])
+axes[2].scatter(vv + rng.uniform(-0.25, 0.25, vv.size), SIM["5/2"]["D"][iu2], s=1, alpha=0.3)
+axes[2].set_xlabel(r"$v_2(k - k')$, p = 5/2", fontsize=8)
+axes[2].set_ylabel("mismatch between sheets k and k'", fontsize=8)
+for ax in axes:
+    ax.tick_params(labelsize=7)
+fig.tight_layout()
+sl.save_fig(fig, "E6_similarity")
+display(fig)
+plt.close(fig)
+</code></pre>
+</details>
+<pre class="nb-stream">
+p = phi     145 sheets, 23040 px each: escaping share 0.554 to 0.561; mismatch between two sheets 0.0385 to 0.484 (median 0.386)
+     rank correlation of the mismatch with ||(k - k') p||: 0.797
+     ||.|| in [0.000, 0.005):    1 pairs, mismatch 0.039 to 0.039 (median 0.039)
+     ||.|| in [0.005, 0.010):  146 pairs, mismatch 0.048 to 0.091 (median 0.072)
+     ||.|| in [0.010, 0.020):  168 pairs, mismatch 0.082 to 0.134 (median 0.108)
+     ||.|| in [0.020, 0.040):  459 pairs, mismatch 0.111 to 0.206 (median 0.155)
+     ||.|| in [0.040, 0.080):  833 pairs, mismatch 0.168 to 0.307 (median 0.221)
+     ||.|| in [0.080, 0.160): 1720 pairs, mismatch 0.233 to 0.434 (median 0.302)
+     ||.|| in [0.160, 0.320): 3327 pairs, mismatch 0.301 to 0.482 (median 0.388)
+     ||.|| in [0.320, 0.500): 3786 pairs, mismatch 0.354 to 0.484 (median 0.442)
+p = 5/2     129 sheets, 23040 px each: escaping share 0.686 to 0.734; mismatch between two sheets 0.1586 to 0.582 (median 0.565)
+     v_2(k - k') = 0: 4160 pairs, mismatch 0.561 to 0.582 (median 0.574)
+     v_2(k - k') = 1: 2080 pairs, mismatch 0.365 to 0.442 (median 0.419)
+     v_2(k - k') = 2: 1040 pairs, mismatch 0.294 to 0.368 (median 0.353)
+     v_2(k - k') = 3:  520 pairs, mismatch 0.234 to 0.311 (median 0.277)
+     v_2(k - k') = 4:  260 pairs, mismatch 0.202 to 0.292 (median 0.235)
+     v_2(k - k') = 5:  130 pairs, mismatch 0.176 to 0.251 (median 0.204)
+     v_2(k - k') = 6:   65 pairs, mismatch 0.159 to 0.237 (median 0.183)
+     v_2(k - k') = 7:    1 pairs, mismatch 0.161 to 0.161 (median 0.161)
+p = sqrt3   145 sheets, 23040 px each: escaping share 0.581 to 0.640; mismatch between two sheets 0.1392 to 0.532 (median 0.470)
+     rank correlation of the mismatch with ||(k - k') p||: 0.902
+     ||.|| in [0.005, 0.010):  137 pairs, mismatch 0.139 to 0.216 (median 0.175)
+     ||.|| in [0.010, 0.020):  267 pairs, mismatch 0.170 to 0.257 (median 0.221)
+     ||.|| in [0.020, 0.040):  396 pairs, mismatch 0.210 to 0.313 (median 0.266)
+     ||.|| in [0.040, 0.080):  796 pairs, mismatch 0.241 to 0.375 (median 0.319)
+     ||.|| in [0.080, 0.160): 1697 pairs, mismatch 0.297 to 0.467 (median 0.389)
+     ||.|| in [0.160, 0.320): 3302 pairs, mismatch 0.357 to 0.525 (median 0.467)
+     ||.|| in [0.320, 0.500): 3845 pairs, mismatch 0.448 to 0.532 (median 0.501)
+p = plastic 145 sheets, 23040 px each: escaping share 0.613 to 0.680; mismatch between two sheets 0.1042 to 0.661 (median 0.512)
+     rank correlation of the mismatch with ||(k - k') p||: 0.560
+     with the distance of (k p, k p^2) on the 2-torus: 0.400
+     ||.|| in [0.000, 0.005):   68 pairs, mismatch 0.206 to 0.475 (median 0.335)
+     ||.|| in [0.005, 0.010):   28 pairs, mismatch 0.336 to 0.567 (median 0.427)
+     ||.|| in [0.010, 0.020):  244 pairs, mismatch 0.135 to 0.542 (median 0.319)
+     ||.|| in [0.020, 0.040):  405 pairs, mismatch 0.207 to 0.582 (median 0.424)
+     ||.|| in [0.040, 0.080):  887 pairs, mismatch 0.198 to 0.597 (median 0.425)
+     ||.|| in [0.080, 0.160): 1700 pairs, mismatch 0.104 to 0.610 (median 0.449)
+     ||.|| in [0.160, 0.320): 3280 pairs, mismatch 0.154 to 0.648 (median 0.520)
+     ||.|| in [0.320, 0.500): 3828 pairs, mismatch 0.247 to 0.661 (median 0.554)
+
+family of phi: 201 members; mismatch with sheet 0 at x = 0.005, 0.05, 0.25, 0.5: 0.049 0.184 0.361 0.380
+sheets 1 .. 144 against the curve at x = fract(k phi): largest deviation 0.0009 (141 sheets with |x| &gt; 0.01), median 0.0002</pre>
+
+<p class="nb-figure"><a href="img/e6-06.png" title="Open the original image (PNG, 1309 × 379, 96 KB)"><img src="img/e6-06.png" width="1309" height="379" loading="lazy" alt="E6, figure 6"></a></p>
+
+<p>Reading the output and the figure:</p>
+<ul>
+<li><strong>The sheets of <span class="nb-math">\varphi</span> lie on a curve (left panel).</strong> The grey line is the mismatch with sheet 0 of 201 members of the family with twists <span class="nb-math">\operatorname{fract}(F_n x)</span>, <span class="nb-math">x</span> on a regular grid. The dots are the true sheets 1 to 144, placed at <span class="nb-math">x = k\varphi - \operatorname{round}(k\varphi)</span>. They fall on the line: largest deviation 0.0009 over the 141 sheets with <span class="nb-math">\lvert x\rvert &gt; 0.01</span>, median 0.0002. Sheets are samples of one continuous family, taken at the points of R1.</li>
+<li><strong>The curve has a cusp at <span class="nb-math">x = 0</span></strong>: 0.049 at <span class="nb-math">x = 0.005</span>, 0.184 at 0.05, 0.361 at 0.25, 0.380 at 0.5. The mismatch grows like the share of pixels that escape late, which is a slow function of <span class="nb-math">x</span>.</li>
+<li><strong>Between two sheets the distance of their first twists orders the mismatch (P5)</strong>, with a rank correlation of 0.80 for <span class="nb-math">\varphi</span> and 0.90 for <span class="nb-math">\sqrt3</span>. The median runs from 0.072 at <span class="nb-math">\lVert(k-k')\varphi\rVert</span> between 0.005 and 0.01 to 0.442 above 0.32, and within one octave of the distance the values spread by a factor of up to 1.9. The mismatch is a function of the pair of points on the curve, not of their distance alone.</li>
+<li><strong><span class="nb-math">\sqrt3</span> sits above <span class="nb-math">\varphi</span> at every distance</strong> (middle panel): 0.175 against 0.072 in the first bin. Its closest pair differs on 13.9 % of the pixels, <span class="nb-math">\varphi</span>'s on 3.9 %.</li>
+<li><strong>The plastic number has no close sheets among the first 145.</strong> The rank correlation with <span class="nb-math">\lVert(k-k')p\rVert</span> is 0.56, and with the distance of the Roberts points on the torus only 0.40; the smallest mismatch is 0.104. The slow decay of Results 4 is the reason: two sheets that are close at levels 1 and 2 are far apart at levels 3 to 20.</li>
+<li><strong>For <span class="nb-math">5/2</span> the mismatch is ordered by <span class="nb-math">v_2(k - k')</span></strong> (right panel): medians 0.574, 0.419, 0.353, 0.277, 0.235, 0.204, 0.183 for 0 to 6 factors of 2, with some overlap between neighbours. It does not fall below 0.159.</li>
+<li><strong>The share of escaping pixels</strong> is the same on every sheet of <span class="nb-math">\varphi</span> (0.554 to 0.561) and not for the others (0.686 to 0.734 for <span class="nb-math">5/2</span>, 0.581 to 0.640 for <span class="nb-math">\sqrt3</span>).</li>
+</ul>
+<h2 id="results-6-fibonacci-sheets-and-what-a-pisot-number-does"><a class="header" href="#results-6-fibonacci-sheets-and-what-a-pisot-number-does">Results 6: Fibonacci sheets, and what a Pisot number does</a></h2>
+<details class="nb-code">
+<summary>Code · 127 lines <span class="nb-hint">Best-return sheets: Fibonacci numbers for phi, convergent denominators for sqrt 3, Perrin …</span></summary>
+<pre><code class="language-python"># Best-return sheets: Fibonacci numbers for phi, convergent denominators for sqrt 3, Perrin numbers for the plastic number, powers of 2 for 5/2.
+q3 = [1, 1]
+for i in range(2, 22):
+    q3.append((2 if i % 2 == 0 else 1) * q3[-1] + q3[-2])
+perrin = [3, 0, 2]
+while len(perrin) &lt; 60:
+    perrin.append(perrin[-2] + perrin[-3])
+RETURNS = {"phi": [fib[m] for m in (6, 9, 12, 15, 18, 21)], "sqrt3": [q3[m] for m in (5, 7, 9, 11, 13, 15)],
+           "plastic": [perrin[m] for m in (15, 20, 25, 30, 35, 40)], "5/2": [2 ** m for m in (3, 5, 7, 9, 11)]}
+LEVELS = np.arange(3, 60)
+ret_rows, RET = {}, {}
+print("best-return sheets against sheet 0: the share of pixels of each escape level N (on sheet 0) whose escape index changes")
+for name, sheets in RETURNS.items():
+    p, backend, ex, win = EXPS[name]
+    g, _ = sl.sheet_grid(win, (0, 0), 200, 320)
+    n0 = lift(g, name, full=False)["n"]
+    ret_rows[name], RET[name] = [], {}
+    for k in sheets:
+        diff = lift(up(g, k), name, full=False)["n"] != n0
+        share = np.array([diff[n0 == N].mean() if (n0 == N).sum() &gt;= 30 else np.nan for N in LEVELS])
+        RET[name][k] = share
+        above = LEVELS[np.isfinite(share) &amp; (share &gt; 0.25)]
+        depth = int(above[0]) if above.size else 0
+        ret_rows[name].append({"k": int(k), "log_p_k": math.log(k) / math.log(p), "circular_distance": float(circ(k * p)),
+                               "mismatch": float(diff.mean()), "first_level_with_a_quarter_changed": depth,
+                               "non_escaping_pixels_that_change": float(diff[n0 == 0].mean())})
+        print("  p = %-7s k = %6d (log_p k = %5.2f): changed overall %.4f; first level with more than a quarter changed: %2d; non-escaping pixels that change: %.4f"
+              % (name, k, math.log(k) / math.log(p), diff.mean(), depth, diff[n0 == 0].mean()))
+    ok = [r for r in ret_rows[name] if r["first_level_with_a_quarter_changed"] &gt; 0]
+    slope, icpt = np.polyfit([r["log_p_k"] for r in ok], [r["first_level_with_a_quarter_changed"] for r in ok], 1)
+    ret_rows[name].append({"fit_depth_against_log_p_k": [float(slope), float(icpt)], "sheets_in_fit": len(ok)})
+    print("     depth of the match = %.2f log_p k %+.1f   (%d sheets)" % (slope, icpt, len(ok)))
+
+
+# Do the orbits that never escape settle down in z? Compare the state at level 400 with levels 401 .. 406.
+def z_period(gk, name, n_base=400, q_max=6, tol=1e-8):
+    """Per pixel: 0 if it escapes, the smallest q &lt;= q_max with z_(N+q) = z_N to tol, or -1 if there is none. Also the level-N data."""
+    base = lift(gk, name, n=n_base)
+    per = np.where(base["n"] &gt; 0, 0, -1)
+    for q in range(1, q_max + 1):
+        r = lift(gk, name, n=n_base + q)
+        dt = base["t"] - r["t"]
+        d = np.hypot(base["rho"] - r["rho"], TWO_PI * (dt - np.round(dt)))
+        per[(per == -1) &amp; (r["n"] == 0) &amp; (d &lt; tol)] = q
+    return per, base
+
+
+conv_rows = []
+print("\nnon-escaping pixels at 400 levels: share whose z_n is periodic (period up to 6, to 1e-8), in the band / winding")
+for name in EXPS:
+    g, _ = sl.sheet_grid(EXPS[name][3], (0, 0), 120, 192)
+    cells = []
+    for k in (0, 1, 2, 3, 7, 20):
+        per, base = z_period(up(g, k), name)
+        band, wind = (base["n"] == 0) &amp; (base["nw"] == 0), (base["n"] == 0) &amp; (base["nw"] &gt; 0)
+        sb = float((per[band] &gt; 0).mean()) if band.any() else float("nan")
+        sw = float((per[wind] &gt; 0).mean()) if wind.any() else float("nan")
+        conv_rows.append({"p": name, "sheet": k, "non_escaping": float((base["n"] == 0).mean()), "in_band": float(band.mean()),
+                          "winding": float(wind.mean()), "periodic_in_band": sb, "periodic_winding": sw,
+                          "periods_among_winding": np.bincount(per[wind &amp; (per &gt; 0)], minlength=7)[1:].tolist()})
+        cells.append("%d: %.3f / %.3f" % (k, sb, sw))
+    print("  p = %-7s sheet  " % name + "   ".join(cells))
+E6["best_returns"] = ret_rows
+E6["z_convergence"] = conv_rows
+
+# The growing twists of a Fibonacci sheet are those of a vertical displacement by x / sqrt 5 sheets, up to a bounded remainder.
+disp_rows = []
+print("\nphi, sheet F_m: twists against those of a displacement by x / sqrt 5 sheets; mismatch with sheet 0 as it is and displaced")
+g, _ = sl.sheet_grid(EXPS["phi"][3], (0, 0), 200, 320)
+n0 = lift(g, "phi", full=False)["n"]
+with mp.workdps(50):
+    for m in (6, 9, 12, 15, 18):
+        k = fib[m]
+        x = k * mp.phi - mp.nint(k * mp.phi)
+        s1 = x / mp.sqrt(5)
+        rem = circ(twists(k, "phi", 120) - sl.sheet_twists(Fraction(int(mp.floor(s1 * 2 ** 200)), 2 ** 200), sl.PHI, 120, exact_p="phi"))
+        nk = lift(up(g, k), "phi", full=False)["n"]
+        nd = lift(up(g, float(s1)), "phi", full=False)["n"]
+        disp_rows.append({"m": m, "k": k, "x": float(x), "displacement_sheets": float(s1), "largest_twist": float(np.abs(twists(k, "phi", 120)).max()),
+                          "largest_remainder": float(rem.max()), "bound_1.62_x_over_sqrt5": 1.6181 * abs(float(s1)),
+                          "mismatch_with_sheet_0": float((nk != n0).mean()), "mismatch_with_displaced_sheet_0": float((nk != nd).mean())})
+        print("  F_%-2d = %5d: x = %+.2e; largest twist %.3f, largest remainder %.2e (bound %.2e); mismatch %.4f, against the displaced sheet %.4f"
+              % (m, k, float(x), disp_rows[-1]["largest_twist"], rem.max(), 1.6181 * abs(float(s1)), (nk != n0).mean(), (nk != nd).mean()))
+E6["fibonacci_displacement"] = disp_rows
+
+fig, axes = plt.subplots(1, 3, figsize=(13.2, 3.8))
+for ax, name in zip(axes[:2], ("phi", "sqrt3")):
+    for k, share in RET[name].items():
+        ok = np.isfinite(share)
+        ax.plot(LEVELS[ok], share[ok], lw=0.9, label="k = %d" % k)
+    ax.set_title(r"p = %s: pixels of escape level N that change" % LABEL[name], fontsize=9)
+    ax.set_xlabel("escape level N on sheet 0", fontsize=8)
+    ax.legend(fontsize=6)
+    ax.tick_params(labelsize=7)
+for name, marker in (("phi", "o"), ("sqrt3", "s"), ("plastic", "^"), ("5/2", "x")):
+    rows = [r for r in ret_rows[name] if "k" in r and r["first_level_with_a_quarter_changed"] &gt; 0]
+    slope, icpt = ret_rows[name][-1]["fit_depth_against_log_p_k"]
+    axes[2].plot([r["log_p_k"] for r in rows], [r["first_level_with_a_quarter_changed"] for r in rows], marker, ms=4, ls="-", lw=0.7,
+                 label="%s: slope %.2f" % (LABEL[name], slope))
+axes[2].set_xlabel(r"$\log_p k$", fontsize=8)
+axes[2].set_ylabel("first level with more than a quarter changed", fontsize=8)
+axes[2].set_title("depth to which a best-return sheet matches sheet 0", fontsize=9)
+axes[2].legend(fontsize=7)
+axes[2].tick_params(labelsize=7)
+fig.tight_layout()
+sl.save_fig(fig, "E6_returns")
+display(fig)
+plt.close(fig)
+
+# pictures: the body on sheets 0, 1 and a best-return sheet, coloured by what z_n does
+fig, axes = plt.subplots(2, 3, figsize=(11.4, 7.7))
+for row, (name, width, sheets) in enumerate((("phi", 2.6, (0, 1, 55)), ("sqrt3", 2.6, (0, 1, 56)))):
+    c, ext = sl.grid_c(0, width, 300)
+    for col, k in enumerate(sheets):
+        per, base = z_period(up(np.log(c), k), name)
+        img = sl.palette(base["mu"])
+        non = base["n"] == 0
+        img[non &amp; (base["nw"] == 0)] = (0.0, 0.0, 0.0)
+        img[non &amp; (base["nw"] &gt; 0) &amp; (per &gt; 0)] = TEAL
+        img[non &amp; (base["nw"] &gt; 0) &amp; (per &lt; 0)] = BROWN
+        axes[row, col].imshow(img, origin="lower", extent=ext, interpolation="bilinear")
+        axes[row, col].set_title(r"p = %s, sheet %d" % (LABEL[name], k), fontsize=9)
+        axes[row, col].tick_params(labelsize=7)
+fig.suptitle(r"non-escaping pixels at 400 levels — black: angle in the band; teal: winding, $z_n$ periodic; brown: winding, $z_n$ not periodic",
+             fontsize=9)
+fig.tight_layout()
+_ = sl.show_as_jpeg(fig, "E6_bodies")
+</code></pre>
+</details>
+<pre class="nb-stream">
+best-return sheets against sheet 0: the share of pixels of each escape level N (on sheet 0) whose escape index changes
+  p = phi     k =      8 (log_p k =  4.32): changed overall 0.1947; first level with more than a quarter changed: 11; non-escaping pixels that change: 0.0114
+  p = phi     k =     34 (log_p k =  7.33): changed overall 0.0842; first level with more than a quarter changed: 15; non-escaping pixels that change: 0.0056
+  p = phi     k =    144 (log_p k = 10.33): changed overall 0.0378; first level with more than a quarter changed: 21; non-escaping pixels that change: 0.0041
+  p = phi     k =    610 (log_p k = 13.33): changed overall 0.0203; first level with more than a quarter changed: 28; non-escaping pixels that change: 0.0042
+  p = phi     k =   2584 (log_p k = 16.33): changed overall 0.0124; first level with more than a quarter changed: 35; non-escaping pixels that change: 0.0030
+  p = phi     k =  10946 (log_p k = 19.33): changed overall 0.0077; first level with more than a quarter changed:  0; non-escaping pixels that change: 0.0023
+     depth of the match = 2.03 log_p k +1.0   (5 sheets)
+  p = sqrt3   k =     15 (log_p k =  4.93): changed overall 0.1981; first level with more than a quarter changed: 13; non-escaping pixels that change: 0.1367
+  p = sqrt3   k =     56 (log_p k =  7.33): changed overall 0.1456; first level with more than a quarter changed: 15; non-escaping pixels that change: 0.1377
+  p = sqrt3   k =    209 (log_p k =  9.73): changed overall 0.1153; first level with more than a quarter changed: 18; non-escaping pixels that change: 0.1357
+  p = sqrt3   k =    780 (log_p k = 12.12): changed overall 0.0985; first level with more than a quarter changed: 20; non-escaping pixels that change: 0.1380
+  p = sqrt3   k =   2911 (log_p k = 14.52): changed overall 0.0895; first level with more than a quarter changed: 22; non-escaping pixels that change: 0.1346
+  p = sqrt3   k =  10864 (log_p k = 16.92): changed overall 0.0831; first level with more than a quarter changed: 25; non-escaping pixels that change: 0.1358
+     depth of the match = 0.99 log_p k +8.0   (6 sheets)
+  p = plastic k =     68 (log_p k = 15.01): changed overall 0.3848; first level with more than a quarter changed: 11; non-escaping pixels that change: 0.0099
+  p = plastic k =    277 (log_p k = 20.00): changed overall 0.1787; first level with more than a quarter changed: 16; non-escaping pixels that change: 0.0067
+  p = plastic k =   1130 (log_p k = 25.00): changed overall 0.1072; first level with more than a quarter changed: 20; non-escaping pixels that change: 0.0055
+  p = plastic k =   4610 (log_p k = 30.00): changed overall 0.0872; first level with more than a quarter changed: 22; non-escaping pixels that change: 0.0063
+  p = plastic k =  18807 (log_p k = 35.00): changed overall 0.0762; first level with more than a quarter changed: 22; non-escaping pixels that change: 0.0068
+  p = plastic k =  76725 (log_p k = 40.00): changed overall 0.0542; first level with more than a quarter changed: 24; non-escaping pixels that change: 0.0064
+     depth of the match = 0.49 log_p k +5.8   (6 sheets)
+  p = 5/2     k =      8 (log_p k =  2.27): changed overall 0.2802; first level with more than a quarter changed: 10; non-escaping pixels that change: 0.1601
+  p = 5/2     k =     32 (log_p k =  3.78): changed overall 0.1910; first level with more than a quarter changed: 12; non-escaping pixels that change: 0.1651
+  p = 5/2     k =    128 (log_p k =  5.30): changed overall 0.1597; first level with more than a quarter changed: 14; non-escaping pixels that change: 0.1643
+  p = 5/2     k =    512 (log_p k =  6.81): changed overall 0.1405; first level with more than a quarter changed: 16; non-escaping pixels that change: 0.1606
+  p = 5/2     k =   2048 (log_p k =  8.32): changed overall 0.1273; first level with more than a quarter changed: 18; non-escaping pixels that change: 0.1619
+     depth of the match = 1.32 log_p k +7.0   (5 sheets)
+
+non-escaping pixels at 400 levels: share whose z_n is periodic (period up to 6, to 1e-8), in the band / winding
+  p = 5/2     sheet  0: 0.985 / 0.000   1: nan / 0.000   2: nan / 0.000   3: nan / 0.000   7: nan / 0.000   20: nan / 0.000
+  p = 3/2     sheet  0: 0.948 / 0.000   1: 0.994 / 0.000   2: nan / 0.000   3: nan / 0.000   7: nan / 0.000   20: nan / 0.000
+  p = 7/3     sheet  0: 0.983 / 0.000   1: nan / 0.000   2: nan / 0.000   3: nan / 0.000   7: nan / 0.000   20: nan / 0.000
+  p = phi     sheet  0: 0.971 / 0.153   1: 1.000 / 0.879   2: nan / 0.914   3: nan / 0.912   7: nan / 0.915   20: nan / 0.912
+  p = plastic sheet  0: 0.916 / 0.522   1: 0.988 / 0.790   2: 1.000 / 0.861   3: nan / 0.857   7: nan / 0.865   20: nan / 0.899
+  p = sqrt3   sheet  0: 0.980 / 0.000   1: 1.000 / 0.000   2: nan / 0.000   3: nan / 0.000   7: nan / 0.000   20: nan / 0.000
+
+phi, sheet F_m: twists against those of a displacement by x / sqrt 5 sheets; mismatch with sheet 0 as it is and displaced
+  F_6  =     8: x = -5.57e-02; largest twist 0.446, largest remainder 4.03e-02 (bound 4.03e-02); mismatch 0.1947, against the displaced sheet 0.1629
+  F_9  =    34: x = +1.32e-02; largest twist 0.447, largest remainder 9.52e-03 (bound 9.52e-03); mismatch 0.0842, against the displaced sheet 0.0785
+  F_12 =   144: x = -3.11e-03; largest twist 0.447, largest remainder 2.25e-03 (bound 2.25e-03); mismatch 0.0378, against the displaced sheet 0.0416
+  F_15 =   610: x = +7.33e-04; largest twist 0.447, largest remainder 5.31e-04 (bound 5.31e-04); mismatch 0.0203, against the displaced sheet 0.0237
+  F_18 =  2584: x = -1.73e-04; largest twist 0.447, largest remainder 1.25e-04 (bound 1.25e-04); mismatch 0.0124, against the displaced sheet 0.0151</pre>
+
+<p class="nb-figure"><a href="img/e6-07.png" title="Open the original image (PNG, 1310 × 370, 96 KB)"><img src="img/e6-07.png" width="1310" height="370" loading="lazy" alt="E6, figure 7"></a></p>
+
+<p class="nb-figure"><a href="img/e6-08.jpg" title="Open the original image (JPEG, 1118 × 764, 166 KB)"><img src="img/e6-08.jpg" width="1118" height="764" loading="lazy" alt="E6, figure 8"></a></p>
+
+<p>Reading the output and the two figures:</p>
+<ul>
+<li><strong>How deep does a best-return sheet match sheet 0?</strong> For each such sheet the first escape level at which more than a quarter of the pixels change: 11, 15, 21, 28, 35 for the Fibonacci sheets 8, 34, 144, 610, 2584 of <span class="nb-math">\varphi</span>; sheet 10946 never reaches a quarter. Against <span class="nb-math">\log_p k</span> the slope is 2.03. For <span class="nb-math">\sqrt3</span> at the denominators 15 to 10864 it is 13, 15, 18, 20, 22, 25: slope 0.99. For <span class="nb-math">5/2</span> at <span class="nb-math">2^3</span> to <span class="nb-math">2^{11}</span> it is 10, 12, 14, 16, 18: one level per factor 2. For the plastic number at the Perrin numbers 68 to 76725 it is 11, 16, 20, 22, 22, 24: slope 0.49.</li>
+<li><strong>So the claim of C6 is too modest for <span class="nb-math">\varphi</span>, and P6 is wrong.</strong> P6 expected slope 1 for <span class="nb-math">\varphi</span> and for <span class="nb-math">\sqrt3</span> alike. <span class="nb-math">\sqrt3</span> has it. <span class="nb-math">\varphi</span> matches twice as deep. With <span class="nb-math">\log_\varphi F_m = m - 1.67</span> the fit reads <span class="nb-math">2.0\,m - 2.4</span>: sheet <span class="nb-math">F_m</span> matches sheet 0 to depth about <span class="nb-math">2m</span>, not <span class="nb-math">m</span>.</li>
+<li><strong>Why.</strong> The twists of sheet <span class="nb-math">F_m</span> grow, <span class="nb-math">\tau_n = F_n x</span> with <span class="nb-math">x = \pm\varphi^{-m}</span>, up to 0.447 near level <span class="nb-math">m</span>. But a twist sequence <span class="nb-math">(\varphi^n - 1)\,s</span> is no change of the picture at all: by the shift law it is a vertical displacement by <span class="nb-math">s</span> sheets. With <span class="nb-math">s = x/\sqrt5</span> the difference is <span class="nb-math">\tau_n - (\varphi^n - 1)s = s\,(1 - \psi^n)</span>, <span class="nb-math">\psi = -1/\varphi</span>: bounded by <span class="nb-math">1.62\,\lvert s\rvert</span> at every level. The table confirms it to three digits (largest remainder 0.0403, 0.00952, …, equal to the bound). A Fibonacci sheet is sheet 0 moved by <span class="nb-math">\varphi^{-m}/\sqrt5</span> of a sheet and disturbed by twists of that same size at every level, and nothing in it grows. For <span class="nb-math">\sqrt3</span> no displacement absorbs the growth, because its other root is not inside the unit circle. Compensating for the displacement changes the mismatch little (0.163 against 0.195 for <span class="nb-math">F_6</span>, 0.024 against 0.020 for <span class="nb-math">F_{15}</span>): the displacement and the remainder are of one size.</li>
+<li><strong>The body is the same on every best-return sheet of a Pisot number.</strong> The non-escaping pixels that change are 0.2 % to 1.1 % for <span class="nb-math">\varphi</span> and 0.5 % to 1.0 % for the plastic number, against 13.5 % to 13.8 % for <span class="nb-math">\sqrt3</span> and 16.0 % to 16.5 % for <span class="nb-math">5/2</span>.</li>
+<li><strong>Orbits that wind settle down in <span class="nb-math">z</span>, for a Pisot number and for no other.</strong> The second table takes the pixels that have not escaped at 400 levels and asks whether <span class="nb-math">z_n</span> is periodic. In the band it is, for every exponent (92 % to 100 %). Outside the band, on any sheet: 0.000 for <span class="nb-math">5/2</span>, <span class="nb-math">3/2</span>, <span class="nb-math">7/3</span> and <span class="nb-math">\sqrt3</span>. For <span class="nb-math">\varphi</span> 88 % to 92 % on sheets 1 to 20, for the plastic number 79 % to 90 %, almost all with period 1. (On sheet 0, where the winding set is small, 15 % and 52 %.)</li>
+<li><strong>Why.</strong> On a winding orbit the sheet index <span class="nb-math">K_n</span> of <span class="nb-math">z_n</span> grows like <span class="nb-math">p^{\,n}</span>, and the next power takes the phase <span class="nb-math">e^{2\pi i p K_n}</span>. <span class="nb-math">z_n</span> can converge only if those phases do, which needs <span class="nb-math">K_{n+1} - p\,K_n</span> to converge for a sequence of integers. For <span class="nb-math">\varphi</span> any sequence with <span class="nb-math">K_{n+2} = K_{n+1} + K_n</span> does it, because <span class="nb-math">\varphi F_j</span> is within <span class="nb-math">\varphi^{-j}</span> of an integer; on paper, at small <span class="nb-math">\lvert c\rvert</span>, the indices on sheet 1 run 1, 1, 2, 3, 5. For <span class="nb-math">5/2</span> the phase is <span class="nb-math">\pm1</span> according to the parity of <span class="nb-math">K_n</span>, for ever. For an algebraic <span class="nb-math">p</span> such a sequence can exist only if <span class="nb-math">p</span> is a Pisot number: this is the theorem of Pisot and Vijayaraghavan, applied to <span class="nb-math">K_{n+1} - K_n</span>.</li>
+<li><strong>The pictures.</strong> For <span class="nb-math">\varphi</span> sheets 1 and 55 carry a teal body of the shape of sheet 0's black one: the same attractor, reached while the angle runs away. For <span class="nb-math">\sqrt3</span> sheets 1 and 56 carry a brown disc, smaller and of another shape, in which <span class="nb-math">z_n</span> never repeats. This is also why the positive real axis of every sheet of <span class="nb-math">\varphi</span> begins to escape at <span class="nb-math">c^*</span> (Results 2): after a few levels the orbit there follows the real one.</li>
+<li><strong>What failed in P6, in detail.</strong> Its second half holds as written: a body whose <span class="nb-math">z_n</span> converges exists on every sheet of the two Pisot numbers and on sheet 0 only of the others. The mechanism I expected does not: the <em>reduced</em> angle <span class="nb-math">\Theta_n - 2\pi p^{\,n-1}k</span> does not stay in the band on any sheet but 0, for any exponent (in exploration: less than 0.005 % of the pixels on each of 40 sheets). It carries the integers <span class="nb-math">K_n</span>. The test of the first half was wrong as well: on a patch of bounded orbits <span class="nb-math">\ln\lvert z_n\rvert</span> of sheet 987 and beyond never differed from sheet 0 by <span class="nb-math">10^{-3}</span> at any of 60 levels, because a stable orbit forgets the twists. The share of changed pixels per escape level replaced it.</li>
+</ul>
+<h2 id="results-7-the-z-form-on-the-unrolled-plane-and-the-β-map"><a class="header" href="#results-7-the-z-form-on-the-unrolled-plane-and-the-β-map">Results 7: the z-form on the unrolled plane, and the β-map</a></h2>
+<details class="nb-code">
+<summary>Code · 70 lines <span class="nb-hint">(a) The z-form of E5 on the unrolled plane (wrap_gamma=False): how the sheet enters.</span></summary>
+<pre><code class="language-python"># (a) The z-form of E5 on the unrolled plane (wrap_gamma=False): how the sheet enters.
+zform_rows = []
+print("z-form of perturbation on sheets 1 .. 8 against sheet 0: share of pixels whose escape index differs")
+for name, gref in (("5/2", math.log(0.3)), ("7/3", math.log(0.3)), ("3/2", math.log(0.12)), ("5/2", complex(-0.699, 1.501)), ("phi", math.log(0.15))):
+    p, backend, ex, win = EXPS[name]
+    g, _ = sl.sheet_grid(win, (0, 0), 160, 256)
+    ref = sl.ref_orbit(gref, p, MAX_ITER, rule="principal", exact_p=ex)
+    base = sl.perturb_escape(g, p, MAX_ITER, ref, form="eps", rule="z", wrap_gamma=False)
+    row = [float((sl.perturb_escape(up(g, k), p, MAX_ITER, ref, form="eps", rule="z", wrap_gamma=False)["n"] != base["n"]).mean()) for k in range(1, 9)]
+    same_as_principal = float((base["n"] == sl.principal_escape(np.exp(g), p, MAX_ITER)[1]).mean())
+    zform_rows.append({"p": name, "reference_gamma": [complex(gref).real, complex(gref).imag], "sheets_1_to_8": row,
+                       "sheet_0_equals_principal_rule": same_as_principal, "flagged": int((base["nu"] &gt; 0).sum())})
+    print("  p = %-4s reference gamma = %s: %s   (sheet 0 is the principal rule on %.4f of the pixels)"
+          % (name, np.round(gref, 3), " ".join("%.4f" % v for v in row), same_as_principal))
+g, _ = sl.sheet_grid(EXPS["phi"][3], (0, 0), 160, 256)
+ref = sl.ref_orbit(math.log(0.15), sl.PHI, MAX_ITER, rule="principal", exact_p="phi")
+base = sl.perturb_escape(g, sl.PHI, MAX_ITER, ref, form="eps", rule="z", wrap_gamma=False)["n"]
+n0 = lift(g, "phi", full=False)["n"]
+fib_rows = []
+for k in (1, 3, 8, 21, 55, 144, 377):
+    zf = float((sl.perturb_escape(up(g, k), sl.PHI, MAX_ITER, ref, form="eps", rule="z", wrap_gamma=False)["n"] != base).mean())
+    lf = float((lift(up(g, k), "phi", full=False)["n"] != n0).mean())
+    fib_rows.append([k, float(circ(k * sl.PHI)), zf, lf])
+print("  phi, Fibonacci sheets: k, ||k phi||, mismatch with sheet 0 under the z-form and under the lift:  "
+      + "  ".join("%d: %.1e %.3f %.3f" % tuple(r) for r in fib_rows))
+E6["z_form_unrolled"] = {"rows": zform_rows, "phi_fibonacci_k_distance_zform_lift": fib_rows}
+
+
+# (b) Far out, the principal rule's angle is the map T(theta) = wrap(p theta): a beta-transformation.
+def cut_crossings(z):
+    """Places on a closed circle where z crosses the negative real axis continuously (z given as unit phasors)."""
+    a, b = z, np.roll(z, -1)
+    return int(((a.imag * b.imag &lt; 0) &amp; (a.real &lt; 0) &amp; (b.real &lt; 0) &amp; (np.abs(b - a) &lt; 0.5)).sum())
+
+
+def principal_angles(c, p, n_levels):
+    """arg z_n of the principal rule along an array of c, carried as logarithms so that nothing overflows."""
+    w = np.log(c)
+    out = [w.imag.copy()]
+    lc = np.log(c)
+    for _ in range(n_levels - 1):
+        u = p * w
+        s = np.maximum(u.real, lc.real)
+        w = np.log(np.exp(u - s) + np.exp(lc - s)) + s
+        out.append(w.imag.copy())
+    return out
+
+
+M_S = 400000
+theta = -np.pi + (np.arange(M_S) + 0.5) * TWO_PI / M_S
+beta_rows = []
+print("\ncuts met on a circle |c| = R, per level (principal rule), against the map theta -&gt; wrap(p theta)")
+for name in ("5/2", "7/3", "phi"):
+    p = EXPS[name][0]
+    orbit = [theta]
+    for _ in range(7):
+        t = p * orbit[-1]
+        orbit.append(t - TWO_PI * np.ceil((t - np.pi) / TWO_PI))
+    beta_counts = [cut_crossings(np.exp(1j * o)) for o in orbit]
+    row = {"p": name, "beta_map_levels_1_to_8": beta_counts, "circles": []}
+    print("  p = %-4s beta map: %s" % (name, beta_counts))
+    for big_r in (2.0, 3.0, 10.0, 100.0, 1e4, 1e8):
+        ang = principal_angles(big_r * np.exp(1j * theta), p, 8)
+        counts = [cut_crossings(np.exp(1j * a)) for a in ang]
+        dev = [float(np.percentile(np.abs(np.angle(np.exp(1j * (a - o)))), 99)) for a, o in zip(ang, orbit)]
+        row["circles"].append({"R": big_r, "cuts_levels_1_to_8": counts, "angle_deviation_99th_percentile": dev})
+        print("     R = %-6g %s   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: %.1e %.1e %.1e"
+              % (big_r, counts, dev[1], dev[3], dev[7]))
+    beta_rows.append(row)
+E6["beta_map"] = beta_rows
+</code></pre>
+</details>
+<pre class="nb-stream">
+z-form of perturbation on sheets 1 .. 8 against sheet 0: share of pixels whose escape index differs
+  p = 5/2  reference gamma = -1.204: 0.4195 0.0004 0.4195 0.0005 0.4195 0.0005 0.4195 0.0005   (sheet 0 is the principal rule on 0.9997 of the pixels)
+  p = 7/3  reference gamma = -1.204: 0.4265 0.4265 0.0003 0.4265 0.4265 0.0004 0.4265 0.4265   (sheet 0 is the principal rule on 0.9998 of the pixels)
+  p = 3/2  reference gamma = -2.12: 0.5476 0.0000 0.5476 0.0000 0.5476 0.0000 0.5476 0.0000   (sheet 0 is the principal rule on 1.0000 of the pixels)
+  p = 5/2  reference gamma = (-0.699+1.501j): 0.4784 0.0000 0.4784 0.0001 0.4784 0.0001 0.4784 0.0001   (sheet 0 is the principal rule on 0.7968 of the pixels)
+  p = phi  reference gamma = -1.897: 0.4618 0.4348 0.3501 0.4233 0.2846 0.4615 0.4690 0.2263   (sheet 0 is the principal rule on 1.0000 of the pixels)
+  phi, Fibonacci sheets: k, ||k phi||, mismatch with sheet 0 under the z-form and under the lift:  1: 3.8e-01 0.462 0.386  3: 1.5e-01 0.350 0.300  8: 5.6e-02 0.226 0.194  21: 2.1e-02 0.131 0.111  55: 8.1e-03 0.072 0.063  144: 3.1e-03 0.042 0.038  377: 1.2e-03 0.027 0.023
+
+cuts met on a circle |c| = R, per level (principal rule), against the map theta -&gt; wrap(p theta)
+  p = 5/2  beta map: [1, 2, 6, 14, 36, 88, 222, 552]
+     R = 2      [1, 2, 6, 14, 38, 92, 232, 576]   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: 3.6e-01 2.2e+00 3.1e+00
+     R = 3      [1, 2, 6, 14, 38, 90, 228, 564]   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: 1.9e-01 2.4e+00 3.1e+00
+     R = 10     [1, 2, 6, 14, 36, 90, 222, 556]   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: 3.2e-02 1.4e+00 3.1e+00
+     R = 100    [1, 2, 6, 14, 36, 88, 222, 552]   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: 1.0e-03 6.2e-03 1.5e+00
+     R = 10000  [1, 2, 6, 14, 36, 88, 222, 552]   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: 1.0e-06 6.2e-06 2.4e-04
+     R = 1e+08  [1, 2, 6, 14, 36, 88, 222, 552]   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: 1.0e-12 6.2e-12 2.4e-10
+  p = 7/3  beta map: [1, 2, 4, 10, 24, 55, 128, 300]
+     R = 2      [1, 2, 7, 10, 24, 60, 136, 314]   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: 4.1e-01 2.8e+00 3.1e+00
+     R = 3      [1, 2, 5, 10, 24, 58, 132, 308]   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: 2.3e-01 2.7e+00 3.1e+00
+     R = 10     [1, 2, 4, 10, 24, 56, 128, 302]   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: 4.6e-02 1.6e+00 3.1e+00
+     R = 100    [1, 2, 4, 10, 24, 57, 128, 300]   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: 2.2e-03 1.2e-02 1.8e+00
+     R = 10000  [1, 2, 4, 10, 24, 55, 128, 300]   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: 4.6e-06 2.5e-05 7.5e-04
+     R = 1e+08  [1, 2, 4, 10, 24, 55, 128, 300]   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: 2.2e-11 1.2e-10 3.5e-09
+  p = phi  beta map: [1, 2, 4, 7, 12, 20, 33, 54]
+     R = 2      [1, 2, 5, 6, 8, 18, 34, 47]   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: 6.7e-01 2.8e+00 3.1e+00
+     R = 3      [1, 2, 4, 6, 10, 18, 35, 46]   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: 5.2e-01 3.1e+00 3.1e+00
+     R = 10     [1, 2, 4, 6, 12, 18, 32, 51]   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: 2.4e-01 3.0e+00 3.0e+00
+     R = 100    [1, 2, 4, 7, 12, 20, 32, 54]   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: 5.8e-02 2.6e+00 3.1e+00
+     R = 10000  [1, 2, 4, 7, 12, 20, 33, 54]   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: 3.4e-03 8.8e-03 2.3e+00
+     R = 1e+08  [1, 2, 4, 7, 12, 20, 33, 54]   99th percentile of |arg z_m - T^(m-1) theta| at levels 2, 4, 8: 1.1e-05 3.0e-05 2.0e-04</pre>
+
+<p>Reading the output:</p>
+<ul>
+<li><strong>The z-form has the period <span class="nb-math">b</span> sheets (P7).</strong> E5 handed on the guess that the z-form of perturbation, which keeps every <span class="nb-math">w_n</span> within <span class="nb-math">\pi</span> of one reference orbit, has no vertical period. It has: 2 sheets for <span class="nb-math">5/2</span> and <span class="nb-math">3/2</span>, 3 for <span class="nb-math">7/3</span>. On those sheets 0.00 % to 0.05 % of the pixels differ from sheet 0, on the others 42 % to 55 %. The sheet enters through <span class="nb-math">z_2 = e^{2\pi i p k}c^p + c</span> and nowhere else. A trapped reference off the real axis gives the same period. From a real positive reference sheet 0 is the principal rule (99.97 % to 100 % of the pixels), so this is the principal rule with a twisted first step.</li>
+<li><strong>For <span class="nb-math">\varphi</span> it has no period</strong>, and it depends on <span class="nb-math">x = \operatorname{fract}(k\varphi)</span> only. It is no gentler than the lift near <span class="nb-math">x = 0</span>: on the Fibonacci sheets 1 to 377 the mismatch with sheet 0 falls from 0.462 to 0.027, the lift's from 0.386 to 0.023.</li>
+<li><strong>Far out the principal rule is the β-map (P8).</strong> Along a circle <span class="nb-math">\lvert c\rvert = R</span> the number of places where <span class="nb-math">z_m</span> crosses the negative real axis is, for <span class="nb-math">5/2</span>: 1, 2, 6, 14, 36, 88, 222, 552 at levels 1 to 8. The map <span class="nb-math">T(\theta) = \operatorname{wrap}(p\,\theta)</span> gives the same eight numbers, and the principal rule equals them for <span class="nb-math">R \ge 100</span>. For <span class="nb-math">7/3</span> (1, 2, 4, 10, 24, 55, 128, 300) and <span class="nb-math">\varphi</span> (1, 2, 4, 7, 12, 20, 33, 54, which is <span class="nb-math">F_{m+2} - 1</span>) they are equal for <span class="nb-math">R \ge 10^4</span>. At <span class="nb-math">R = 10^8</span> the angle of <span class="nb-math">z_m</span> follows the β-orbit to <span class="nb-math">10^{-12}</span> at level 2 and <span class="nb-math">2 \times 10^{-10}</span> at level 8 for <span class="nb-math">5/2</span>.</li>
+<li><strong>Near the set it is not.</strong> At <span class="nb-math">R = 2</span> and 3 the counts of <span class="nb-math">5/2</span> are 38 at level 5 instead of 36, and more at every level after. E2 counted 60 seams of the principal rule on those circles and 22 on <span class="nb-math">\lvert c\rvert = 10</span>: these are <span class="nb-math">2 + 6 + 14 + 38</span> and <span class="nb-math">2 + 6 + 14</span>.</li>
+<li><strong>Where the β-transformation is, and where it is not.</strong> The sentence of C6 has two halves. On the cover the angle is multiplied by <span class="nb-math">p</span> and nothing is wrapped: this is the lift, and it gives <span class="nb-math">\operatorname{Im}B</span> of E3. Wrapped to one turn it is the β-map, and that is the principal rule. The twists of a sheet are neither: they are <span class="nb-math">k\,p^{\,n} \bmod 1</span>, the multiplication on the line read at integer points.</li>
+</ul>
+<h2 id="results-8-the-spiral-view"><a class="header" href="#results-8-the-spiral-view">Results 8: the spiral view</a></h2>
+<details class="nb-code">
+<summary>Code · 31 lines <span class="nb-hint">The spiral view: the strip x0 &lt;= Re gamma &lt; x0 + dx with all its sheets, wrapped into one …</span></summary>
+<pre><code class="language-python"># The spiral view: the strip x0 &lt;= Re gamma &lt; x0 + dx with all its sheets, wrapped into one picture.
+SPIRALS = {}
+fig, axes = plt.subplots(1, 2, figsize=(13.2, 6.7))
+for ax, (name, x0, dx) in zip(axes, (("5/2", -1.25, 2.0), ("phi", -0.9, 1.6))):
+    zeta, zext = sl.grid_c(0, 2.0, 800)
+    gamma, turn = sl.spiral_gamma(zeta, x0 + dx, x0, dx)          # the right edge of turn 0 passes through zeta = 1
+    res = lift(gamma, name)
+    phase = 0.3 if name == "5/2" else 0.0                        # 5/2: shift the palette so that the far exterior is not brown
+    img = class_picture(res, phase=phase)
+    SPIRALS[name] = {"img": img, "x0": x0, "dx": dx, "palette_phase": phase, "turns": [int(turn.min()), int(turn.max())],
+                     "sheets": [float(np.nanmin(gamma.imag) / TWO_PI), float(np.nanmax(gamma.imag) / TWO_PI)]}
+    ax.imshow(img, origin="lower", extent=zext, interpolation="bilinear")
+    ax.set_title(r"p = %s: strip %.2f $\leq$ Re $\gamma$ &lt; %.2f; a turn outwards is %.2f sheets down and a factor %.1f in size"
+                 % (LABEL[name], x0, x0 + dx, 1.0 + (dx / TWO_PI) ** 2, math.exp(dx)), fontsize=9)
+    ax.tick_params(labelsize=7)
+    # checks: continuity across the cut of Log zeta, and the jump on the spiral edge
+    r_test = np.exp(np.linspace(-5.0, 0.6, 4001))
+    g_up, t_up = sl.spiral_gamma(-r_test + 1e-12j, x0 + dx, x0, dx)
+    g_dn, t_dn = sl.spiral_gamma(-r_test - 1e-12j, x0 + dx, x0, dx)
+    inner = np.minimum(g_up.real - x0, x0 + dx - g_up.real) &gt; 1e-6
+    SPIRALS[name]["jump_across_the_cut_of_log"] = float(np.abs(g_up - g_dn)[inner].max())
+    r_edge = np.exp(-dx * np.arange(0, 4))                       # the spiral edge crosses the positive real axis at e^(-m dx)
+    jumps = sl.spiral_gamma(r_edge * (1.0 - 1e-9), x0 + dx, x0, dx)[0] - sl.spiral_gamma(r_edge * (1.0 + 1e-9), x0 + dx, x0, dx)[0]
+    SPIRALS[name]["jump_on_the_spiral_edge"] = [float(jumps.real.mean()), float(jumps.imag.mean())]
+    print("p = %-4s turns %d .. %d in view, Im gamma from %.1f to %.1f sheets; largest jump of gamma across the cut of Log zeta: %.1e; "
+          "on the spiral edge gamma jumps by %.3f + %.3f i (dx = %.2f, 2 pi = %.3f)"
+          % (name, turn.min(), turn.max(), SPIRALS[name]["sheets"][0], SPIRALS[name]["sheets"][1], SPIRALS[name]["jump_across_the_cut_of_log"],
+             SPIRALS[name]["jump_on_the_spiral_edge"][0], SPIRALS[name]["jump_on_the_spiral_edge"][1], dx, TWO_PI))
+fig.tight_layout()
+_ = sl.show_as_jpeg(fig, "E6_spirals")
+E6["spiral"] = {name: {key: v for key, v in sp.items() if key != "img"} for name, sp in SPIRALS.items()}
+</code></pre>
+</details>
+<pre class="nb-stream">
+p = 5/2  turns -3 .. 1 in view, Im gamma from -1.2 to 3.4 sheets; largest jump of gamma across the cut of Log zeta: 3.1e-10; on the spiral edge gamma jumps by 2.000 + 6.283 i (dx = 2.00, 2 pi = 6.283)
+p = phi  turns -4 .. 1 in view, Im gamma from -1.2 to 4.1 sheets; largest jump of gamma across the cut of Log zeta: 3.1e-10; on the spiral edge gamma jumps by 1.600 + 6.283 i (dx = 1.60, 2 pi = 6.283)</pre>
+
+<p class="nb-figure"><a href="img/e6-09.jpg" title="Open the original image (JPEG, 1310 × 647, 180 KB)"><img src="img/e6-09.jpg" width="1310" height="647" loading="lazy" alt="E6, figure 9"></a></p>
+
+<p>In the figure the strip <span class="nb-math">x_0 \le \operatorname{Re}\gamma &lt; x_0 + \Delta x</span> is wrapped with all its sheets into one plane. <span class="nb-math">\gamma</span> is continuous across the cut of <span class="nb-math">\operatorname{Log}\zeta</span> (to <span class="nb-math">3 \times 10^{-10}</span> at the points tested). Its one jump is on the spiral edge, where the right edge of the strip meets the left edge one sheet lower: <span class="nb-math">\Delta x + 2\pi i</span>, measured as <span class="nb-math">2.000 + 6.283\,i</span> and <span class="nb-math">1.600 + 6.283\,i</span>. Two things in section 1.7 need a correction. A turn does not climb exactly one sheet: along a ray successive turns are <span class="nb-math">2\pi + \Delta x^2/2\pi</span> apart, 1.10 and 1.06 sheets here, and the edge supplies the rest. And the view is a logarithmic spiral, so a turn is <span class="nb-math">e^{\Delta x}</span> times smaller than the one outside it: 7.4 and 5.0 here, which leaves three to four turns in a picture. The map is <span class="nb-math">\zeta = (c/c_a)^{1/\kappa}</span> with <span class="nb-math">\kappa = 1 - i\Delta x/2\pi</span>, a complex power, the map of a Droste picture with the sheet in place of the picture inside the picture. For many sheets at once the frieze of Results 2 is the better view.</p>
+<details class="nb-code">
+<summary>Code · 31 lines <span class="nb-hint">Hand-over files.</span></summary>
+<pre><code class="language-python"># Hand-over files.
+def thumb(rgb, name, size):
+    img = Image.fromarray((255 * np.clip(rgb, 0, 1)).astype(np.uint8)[::-1])
+    img.resize(size, Image.LANCZOS).save(str(sl.FIG / (name + ".png")))
+    return "results/fig/%s.png" % name
+
+
+fr = FRIEZE["phi"]
+strip = np.transpose(fr["img"], (1, 0, 2))
+sl.add_candidate("E6_frieze_phi", "E6",
+                 {"map": "power", "p": "phi", "view": "gamma (unrolled, shown on its side)", "re": list(EXPS["phi"][3]),
+                  "sheets": list(fr["sheets"]), "max_iter": MAX_ITER, "branch": "z-anchored lift, pointwise", "backend": "fixed",
+                  "colouring": "smooth escape count; non-escaping black (angle in the band) and brown (winding)",
+                  "grid": "sl.sheet_grid(re, sheets, nx)"},
+                 thumb(strip, "E6_cand_frieze_phi", (1280, int(round(1280 * strip.shape[0] / strip.shape[1])))),
+                 "Eight sheets of z^phi + c side by side: a frieze that never repeats. The arches come back every 1.618 sheets, "
+                 "the decorations follow fract(k phi), and the black body lives where the angle stays in the band.")
+for name, cid, note in (("5/2", "E6_spiral_5_2", "The spiral view of z^2.5 + c: every turn inwards climbs 1.1 sheets. The black body belongs to the principal "
+                         "sheet; the other turns carry the brown winding body. A Droste map with the sheet in place of the picture in the picture."),
+                        ("phi", "E6_spiral_phi", "The spiral view of z^phi + c, strip 0.41 &lt; |c| &lt; 2.0: a nautilus whose chambers are the sheets.")):
+    sp = SPIRALS[name]
+    sl.add_candidate(cid, "E6",
+                     {"map": "power", "p": name, "view": "spiral (sl.spiral_gamma)", "x0": sp["x0"], "dx": sp["dx"], "gamma_a": sp["x0"] + sp["dx"],
+                      "zeta_center": [0.0, 0.0], "zeta_width": 2.0, "max_iter": MAX_ITER, "branch": "z-anchored lift, pointwise",
+                      "backend": EXPS[name][1], "colouring": "smooth escape count, sl.palette(mu, phase=%g); non-escaping black and brown" % sp["palette_phase"]},
+                     thumb(sp["img"], "E6_cand_spiral_%s" % name.replace("/", "_"), (480, 480)), note)
+E6["defaults"] = {"unrolled_grid": "sl.sheet_grid(re_range, (k_lo, k_hi), nx, rows_per_sheet)", "sheet_as_twists": "sl.sheet_twists(k, p, n, exact_p)",
+                  "family_renderer": "sl.twisted_escape(gamma, p, n, twist, backend, exact_p)", "spiral": "sl.spiral_gamma(zeta, gamma_a, x0, dx)",
+                  "backend_rational_p": "exact", "backend_other_real_p": "fixed"}
+sl.save_result("E6", E6)
+print("wrote results/E6.json and three gallery candidates")
+</code></pre>
+</details>
+<pre class="nb-stream">
+wrote results/E6.json and three gallery candidates</pre>
+
+<p><strong>Verdict.</strong></p>
+<p><strong>What does the whole Riemann surface look like? One map, drawn with a different sequence of rotations of <span class="nb-math">c</span> on every sheet.</strong></p>
+<ul>
+<li><em>The rule.</em> Moving up by <span class="nb-math">s</span> sheets is the same as turning <span class="nb-math">c</span> by <span class="nb-math">\tau_n = \operatorname{fract}((p^{\,n} - 1)s)</span> of a turn at level <span class="nb-math">n</span>; for a whole sheet <span class="nb-math">k</span> this is <span class="nb-math">\operatorname{fract}(p^{\,n}k)</span>. In 48 comparisons of 40,960 pixels each, one pixel differs; against <code>mpmath</code> it holds at 24 of 24 points. For integer <span class="nb-math">p</span> all twists vanish.</li>
+<li><em>Rational <span class="nb-math">p = a/b</span>: limit-periodic.</em> <span class="nb-math">z_n</span> repeats every <span class="nb-math">b^{\,n-1}</span> sheets exactly (14 cases), and what the escape count sees repeats every <span class="nb-math">b^{\,n-1}/(a-b)</span> sheets. Two sheets agree to the depth to which their difference is divisible by <span class="nb-math">b</span>. The full picture has no period: its autocorrelation climbs from 0.06 to 0.31 along the periods of the levels. Only sheet 0 has the principal body.</li>
+<li><em><span class="nb-math">\varphi</span> and the plastic number: quasi-periodic, and every sheet is nearly the principal one.</em> Nothing repeats from level 3 on. For <span class="nb-math">\varphi</span> the coast has the period of one sheet (autocorrelation 0.77, against 0.06 for <span class="nb-math">5/2</span>). The positive real axis begins to escape at <span class="nb-math">c^*</span> on all eight sheets of <span class="nb-math">\varphi</span> and on seven of eight of the plastic number. The body is that of sheet 0, reached by orbits whose angle runs away while <span class="nb-math">z_n</span> converges (88 % to 92 % and 79 % to 90 % of the winding pixels; none for the four other exponents).</li>
+<li><em><span class="nb-math">\sqrt3</span>: irrational, not Pisot.</em> No period, no shared body, and the nearest sheets differ on 14 % of the pixels where <span class="nb-math">\varphi</span>'s differ on 4 %.</li>
+</ul>
+<p><strong>Is the Roberts sequence really in it? Yes, exactly, and it indexes a family of pictures.</strong></p>
+<ul>
+<li><span class="nb-math">\operatorname{fract}(\tfrac12 + \tau_1(k))</span> is R1 for <span class="nb-math">\varphi</span>, and <span class="nb-math">\operatorname{fract}(\tfrac12 + M(\tau_1, \tau_2)(k))</span> is R2 for the plastic number, to <span class="nb-math">3 \times 10^{-13}</span> for 3,000 sheets, with <span class="nb-math">M = \begin{pmatrix}0 &amp; 1\\ 1 &amp; -1\end{pmatrix}</span>.</li>
+<li>The whole twist vector is a function of that point: <span class="nb-math">\tau_n = \operatorname{fract}(F_n x)</span> for <span class="nb-math">\varphi</span>. So the sheets are samples of a one-parameter (two-parameter) family of pictures at the points of R1 (R2). For <span class="nb-math">\varphi</span> the true sheets 1 to 144 lie on the mismatch curve of that family to 0.0009.</li>
+<li>The low discrepancy is real (0.0007 against 0.0154 for random points among 3,000 sheets), but <span class="nb-math">\sqrt3</span> has it as well. What the two Roberts constants have and <span class="nb-math">\sqrt3</span> has not is the Pisot property, and it is the Pisot property that shows in the pictures.</li>
+</ul>
+<p><strong>Claims.</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Clause of C6</th><th>Outcome</th></tr>
+</thead>
+<tbody>
+<tr><td>Sheet <span class="nb-math">k</span> enters through <span class="nb-math">e^{2\pi i p k}</span>: <span class="nb-math">z_2 = e^{2\pi i p k}c^p + c</span></td><td>Confirmed to <span class="nb-math">4 \times 10^{-13}</span>, and extended: it enters at every level, through <span class="nb-math">\operatorname{fract}(p^{\,n}k)</span>, as a rotation of <span class="nb-math">c</span></td></tr>
+<tr><td>For rational <span class="nb-math">p = a/b</span> the depth-<span class="nb-math">n</span> picture has vertical period <span class="nb-math">2\pi b^{\,n-1}</span></td><td>Confirmed for <span class="nb-math">z_n</span> (14 of 14 cases, exact). Corrected for the picture of <span class="nb-math">\lvert z_n\rvert</span>: <span class="nb-math">2\pi b^{\,n-1}/(a-b)</span>. It is the period of the lift and of the rows from infinity; continuation along circles has <span class="nb-math">2\pi b</span> near <span class="nb-math">c = 0</span></td></tr>
+<tr><td>For irrational <span class="nb-math">p</span> it never repeats</td><td>Confirmed for <span class="nb-math">\varphi</span> from level 3 on (best autocorrelation 0.990 within 22 sheets), with the reason: <span class="nb-math">(p-1)s</span> and <span class="nb-math">(p^2-1)s</span> are both integers only for rational <span class="nb-math">p</span>. Level 2 alone has the period <span class="nb-math">2\pi/(p-1)</span></td></tr>
+<tr><td>The angle dynamics is multiplication by <span class="nb-math">p</span> on the line, a β-transformation</td><td>Confirmed in two halves: multiplication without a wrap on the cover (the lift), the β-map for the principal rule far out (cut counts equal for <span class="nb-math">R \ge 100</span> to <span class="nb-math">10^4</span>). Near the set the counts differ</td></tr>
+<tr><td>For <span class="nb-math">\varphi</span> the first-level twists are R1</td><td>Confirmed to <span class="nb-math">2.8 \times 10^{-13}</span></td></tr>
+<tr><td>For the plastic number the pair is R2 up to a unimodular map</td><td>Confirmed to <span class="nb-math">3.3 \times 10^{-13}</span>, <span class="nb-math">M = \begin{pmatrix}0 &amp; 1\\ 1 &amp; -1\end{pmatrix}</span>, <span class="nb-math">\det M = -1</span></td></tr>
+<tr><td>Sheet <span class="nb-math">F_m</span> matches sheet 0 down to depth about <span class="nb-math">m</span></td><td>Corrected: to about <span class="nb-math">2m</span> for <span class="nb-math">\varphi</span> (slope 2.03 against <span class="nb-math">\log_p k</span>). The depth-<span class="nb-math">m</span> law is that of <span class="nb-math">\sqrt3</span> (0.99) and of <span class="nb-math">5/2</span>. For the plastic number at Perrin numbers it is half of <span class="nb-math">\log_p k</span> (0.49)</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>#</th><th>Prediction</th><th>Outcome</th></tr>
+</thead>
+<tbody>
+<tr><td>P1</td><td>A sheet is the principal sheet of the map with twists <span class="nb-math">\operatorname{fract}(p^{\,n}k)</span></td><td>Confirmed on every pixel but one. Extended to real shifts: <span class="nb-math">\operatorname{fract}((p^{\,n}-1)s)</span></td></tr>
+<tr><td>P2</td><td><span class="nb-math">z_n</span> has the period <span class="nb-math">b^{\,n-1}</span> sheets; sheets part at level <span class="nb-math">2 + v_b(k - k')</span>; controls 1 and <span class="nb-math">2/(p-1)</span> sheets</td><td>Confirmed, with a correction and a slip. Not predicted: <span class="nb-math">\lvert z_n\rvert</span> has the period <span class="nb-math">b^{\,n-1}/(a-b)</span>. The c-anchored control is <span class="nb-math">1/(p-1)</span> sheets</td></tr>
+<tr><td>P3</td><td>Rows have the lift's period everywhere; only columns have the period <span class="nb-math">b</span> near zero</td><td>Confirmed: 2, 4, 8 for lift and rows at every column; columns 2 up to <span class="nb-math">\operatorname{Re}\gamma = -0.59</span></td></tr>
+<tr><td>P4</td><td>Twist vector a function of the Roberts point; R1 and R2; <span class="nb-math">\log N/N</span></td><td>Confirmed</td></tr>
+<tr><td>P5</td><td>Mismatch rises with <span class="nb-math">\lVert(k-k')\varphi\rVert</span>; for <span class="nb-math">5/2</span> a function of <span class="nb-math">v_2</span></td><td>Confirmed for <span class="nb-math">\varphi</span> (rank correlation 0.80; sheets on the family's curve) and for <span class="nb-math">5/2</span> (ordered medians, bands overlap). Not foreseen: the plastic number has no close sheets (0.56; 0.40 with the torus distance)</td></tr>
+<tr><td>P6</td><td>Depth of match <span class="nb-math">m</span> for <span class="nb-math">\varphi</span> and for <span class="nb-math">\sqrt3</span> alike; Pisot gives a converging body on every sheet</td><td>First half refuted: <span class="nb-math">2m</span> for <span class="nb-math">\varphi</span>, and the Pisot property is the reason. Second half confirmed (88 % to 92 %, 79 % to 90 %, against 0), by another mechanism than the one expected</td></tr>
+<tr><td>P7</td><td>z-form: period <span class="nb-math">b</span>; a smooth function of <span class="nb-math">\operatorname{fract}(k\varphi)</span></td><td>Confirmed: 2, 2, 3 sheets. A function of <span class="nb-math">x</span>, but as steep at <span class="nb-math">x = 0</span> as the lift</td></tr>
+<tr><td>P8</td><td>Principal rule far out is <span class="nb-math">\theta \mapsto \operatorname{wrap}(p\theta)</span>; counts 2, 6, 14, 36</td><td>Confirmed for <span class="nb-math">R \ge 100</span>; 38 instead of 36 at <span class="nb-math">R = 2, 3</span></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Refuted and abandoned along the way.</strong></p>
+<ul>
+<li><em>P6, first half</em>, and with it the sentence "the match is not a Pisot property". The growing twists of a Fibonacci sheet are a displacement; what is left is bounded.</li>
+<li><em>The first level at which <span class="nb-math">z_n</span> differs on a patch of bounded orbits</em> as the measure of "matches down to depth". A stable orbit forgets a twist. Replaced by the share of changed pixels per escape level.</li>
+<li><em>"The reduced angle stays in the band" as the sign of a body on a high sheet.</em> It never does. Replaced by the periodicity of <span class="nb-math">z_n</span>.</li>
+<li><em>Compensating the displacement</em> as a better comparison for Fibonacci sheets: no gain beyond <span class="nb-math">F_9</span>.</li>
+<li><em>The line handed on by E4</em>, that a row march shows the function whose period E2 measured on circles near zero. The rows have the lift's period.</li>
+<li><em>The guess handed on by E5</em>, that the z-form has no vertical period. It has the period <span class="nb-math">b</span>.</li>
+<li><em>"<span class="nb-math">2/(p-1)</span> sheets"</em> for the c-anchored control: a slip for <span class="nb-math">2\pi/(p-1)</span>.</li>
+<li><em>Counting cut directions by jumps of the angle larger than <span class="nb-math">\pi</span>.</em> It counts the discontinuities inherited from lower levels as well (1, 2, 7, 16, 42 for <span class="nb-math">5/2</span> in exploration). Replaced by continuous crossings of the negative real axis.</li>
+<li><em>Grids with a row on a seam.</em> An odd number of rows per sheet puts one on the real axis (24 of 6,984 pixels differed at an exact period in exploration), and 628 rows put one on the level-2 seam of <span class="nb-math">7/3</span> (80 pixels). The entry uses 96, 192, 256 and 320 rows.</li>
+<li><em>96 rows per sheet for the autocorrelation of <span class="nb-math">\varphi</span></em>: 1.618 sheets is then not a whole number of rows. 89 rows are used, of which 144 are 1.61798 sheets.</li>
+<li><em>An equal-width spiral</em>, to show more sheets in one picture: not built. It cannot be conformal, and the frieze does the job.</li>
+<li><em>Not run:</em> a distance on whole twist vectors for the plastic number; a random twist sequence beside a high sheet of <span class="nb-math">5/2</span> (left to E8); complex exponents, whose twists are complex (E7).</li>
+</ul>
+<p><strong>Carried forward.</strong></p>
+<ul>
+<li><strong>The tools.</strong> <code>sl.sheet_grid(re_range, (k_lo, k_hi), nx, rows_per_sheet)</code> for unrolled pictures; <code>sl.sheet_twists(k, p, n, exact_p)</code> and <code>sl.twisted_escape(gamma, p, max_iter, twist, backend, exact_p)</code> for a sheet as a phase sequence, or any phase sequence; <code>sl.spiral_gamma(zeta, gamma_a, x0, dx)</code>; <code>sl.star_discrepancy_1d</code>, <code>sl.l2_star_discrepancy</code>. Real exponents only.</li>
+<li><strong>For the final solution (F1).</strong> "Sheet offset" and "twist profile" are one parameter: a sequence of rotations of <span class="nb-math">c</span>, one per level. A sheet <span class="nb-math">k</span>, a shift by a real <span class="nb-math">s</span>, and a member <span class="nb-math">x</span> of the golden family are three ways to choose it. The limits section must say: for rational <span class="nb-math">p</span> the escape picture of depth <span class="nb-math">n</span> has the period <span class="nb-math">b^{\,n-1}/(a-b)</span> sheets and the full picture none; for irrational <span class="nb-math">p</span> nothing repeats from level 3; only a Pisot exponent has the principal body on every sheet. C5 needs one more word: outside the band the angle runs away, but for a Pisot exponent <span class="nb-math">z_n</span> converges all the same.</li>
+<li><strong>For E7.</strong> <code>sl.sheet_grid</code> gives the strips <span class="nb-math">k = -2 \dots 2</span> with aligned rows. For a complex exponent the shift <span class="nb-math">2\pi i\,p^{\,n-1}k</span> has a real part, so a sheet changes the modulus as well as the phase; the twist kernel does not cover that.</li>
+<li><strong>For E8.</strong> The hash along <span class="nb-math">n</span> exists and has a name: on sheet 1 of <span class="nb-math">5/2</span> the twists <span class="nb-math">\operatorname{fract}(k\,p^{\,n})</span> are as evenly spread as random numbers (star discrepancy 0.067 against 0.059 for 200 terms), on sheet 1 of <span class="nb-math">\varphi</span> they are gone after a dozen levels. <code>sl.twisted_escape</code> takes any sequence, so a random, a Roberts and a hashed twist sequence can be drawn side by side. E3's finding that the winding region is coherent but never settles is a statement about <span class="nb-math">5/2</span>; for <span class="nb-math">\varphi</span> the winding region converges.</li>
+<li><strong>For E9.</strong> A third interior class: winding with <span class="nb-math">z_n</span> periodic (teal in this entry), from two runs of the kernel a few levels apart (<code>z_period</code> above). The spiral view is a pointwise map of the image plane, so it is supersampled by plain sampling. The two discrepancy functions are there for the sampling comparison.</li>
+<li><strong>Gallery candidates:</strong> <code>E6_frieze_phi</code> (eight sheets of <span class="nb-math">z^{\varphi} + c</span> on their side), <code>E6_spiral_5_2</code> and <code>E6_spiral_phi</code> (the spiral view). The body pictures of Results 6 (sheets 0, 1 and 55 of <span class="nb-math">\varphi</span> with the teal class) would make a fourth.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../notebook/e5.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../notebook/e7.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../notebook/e5.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../notebook/e7.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../theme/notebook-673710d9.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

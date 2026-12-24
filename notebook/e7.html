@@ -1,0 +1,1425 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>E7. Tetration, exponentials, complex exponents - Sheet dynamics</title>
+
+
+        <!-- Custom HTML head -->
+        <!-- KaTeX, vendored in src/assets/katex/. theme/notebook.js renders the formulas with it. -->
+        <link rel="stylesheet" href="../assets/katex/katex.min.css">
+        <script defer src="../assets/katex/katex.min.js"></script>
+
+        <meta name="description" content="Escape-time fractals of multivalued maps on the universal cover: the notebook, page by page.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/notebook-2527448a.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-97ab50c4.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-0cb772f8.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Sheet dynamics</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/valera-rozuvan/fractal-math-001" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <!-- Generated by docs/nb2book.py from jupyter-notebook/sheet_dynamics.ipynb. Do not edit. -->
+<h1 id="e7--tetration-exponentials-complex-exponents"><a class="header" href="#e7--tetration-exponentials-complex-exponents">E7 — Tetration, exponentials, complex exponents</a></h1>
+<p><strong>Question.</strong> Why do the tetration and the exponential picture of screenshot 0.1 look alike, and what do the other branches look like? Calibas posts the two and cannot tell them apart; Rychveldir answers that tetration is repeated exponentials. Tetration <span class="nb-math">z \mapsto c^z</span> has a branch choice in it, <span class="nb-math">\operatorname{Log} c</span>, so it belongs to the subject of this notebook. The second half of the entry is the power map with a complex exponent, where the sheet changes the size of <span class="nb-math">z^p</span> and not just its direction.</p>
+<p><strong>Prediction</strong> (C7 and the E7 spec, copied from the plan before running): identical escape data under <span class="nb-math">c = e^\gamma</span> on the principal strip; other strips differ. For complex <span class="nb-math">p</span>, <span class="nb-math">\lvert z^p\rvert = e^{\operatorname{Re}p\,\rho - \operatorname{Im}p\,\Theta}</span>, so the sheet index changes the modulus and the picture becomes strongly asymmetric.</p>
+<p>Eleven sharper predictions were written into the session plan before anything was computed.</p>
+<p><em>Tetration.</em></p>
+<ol>
+<li><strong>P1, the lift is entire.</strong> With <span class="nb-math">w_n = \log z_n</span> the map is <span class="nb-math">w_{n+1} = \gamma\,e^{w_n}</span>. There is no logarithm in it. The only branch choice is the strip <span class="nb-math">k</span> of <span class="nb-math">\gamma</span>, and <span class="nb-math">w_{n+1}</span> depends on <span class="nb-math">w_n</span> through <span class="nb-math">z_n</span> alone. So the sheet index <span class="nb-math">k_n = \operatorname{round}(\operatorname{Im}w_n/2\pi)</span> is an output and is never fed back: no twist identity, and no float64 horizon (a phase is needed beyond <span class="nb-math">\lvert\operatorname{Im}w\rvert = e^{28}</span> on fewer than <span class="nb-math">10^{-4}</span> of the pixels).</li>
+<li><strong>P2, charts.</strong> With <span class="nb-math">\kappa = \log\gamma</span> and <span class="nb-math">E_\kappa(v) = e^v + \kappa</span>: <span class="nb-math">w_n = E_\kappa^{\,n}(\kappa) - \kappa</span>. Tetration escapes at level <span class="nb-math">n</span> exactly when <span class="nb-math">\operatorname{Re}E_\kappa^{\,n}(\kappa) &gt; 46 + \operatorname{Re}\kappa</span>. Branch <span class="nb-math">k</span> of <span class="nb-math">c^z</span> is the region <span class="nb-math">(2k-1)\pi &lt; \operatorname{Im}e^\kappa \le (2k+1)\pi</span> of one period of the <span class="nb-math">\kappa</span>-plane. <code>sl.tetration_escape</code> at <span class="nb-math">c = \exp(\exp\kappa)</span> equals the <span class="nb-math">\kappa</span>-picture inside <span class="nb-math">\lvert\operatorname{Im}e^\kappa\rvert &lt; \pi</span> and not outside.</li>
+<li><strong>P3, strips.</strong> <span class="nb-math">z_2</span> on strip <span class="nb-math">k</span> is <span class="nb-math">z_2</span> on strip 0 times <span class="nb-math">e^{2\pi i k c}</span>: a twist that depends on <span class="nb-math">c</span>, with the modulus factor <span class="nb-math">e^{-2\pi k \operatorname{Im}c}</span>. Strip <span class="nb-math">-k</span> is the mirror image of strip <span class="nb-math">k</span>. A single branch <span class="nb-math">k \ne 0</span> is not mirror symmetric and shows its seam on <span class="nb-math">c \in \mathbb{R}^-</span>. No exact vertical period; whether a correlation peak shows at whole sheets was left to the measurement.</li>
+<li><strong>P4, the convergent tower.</strong> The parameters with an attracting fixed point are <span class="nb-math">\gamma = t\,e^{-t}</span>, <span class="nb-math">\lvert t\rvert &lt; 1</span>, and <span class="nb-math">\max\lvert\operatorname{Im}\gamma\rvert = 2.107 &lt; \pi</span> there. So no strip <span class="nb-math">k \ne 0</span> has a period-1 pixel. Period 2 on strip <span class="nb-math">k</span> only where about <span class="nb-math">\lvert\gamma\rvert^2\lvert c\rvert &lt; 1</span>.</li>
+<li><strong>P5, capture replaces winding.</strong> Far out the fate is set at the first level with <span class="nb-math">\lvert\operatorname{Re}w_n\rvert</span> large. Positive: radial escape. Negative: <span class="nb-math">z_n \approx 0</span>, then <span class="nb-math">z_{n+1} \approx 1 = z_0</span>, an attracting cycle of period <span class="nb-math">n + 1</span> whose sheet indices repeat. Tetration has no winding class.</li>
+</ol>
+<p><em>Complex exponent</em> (<span class="nb-math">p = 2 + 0.3i</span> from E1 and E3, and <span class="nb-math">2 + i</span> as the second one).</p>
+<ol start="6">
+<li><strong>P6, the direction of <span class="nb-math">w</span> turns.</strong> Under the lift <span class="nb-math">w_n \approx p^{\,n-1}\gamma</span> far out, so the direction of <span class="nb-math">w</span> turns by <span class="nb-math">\arg p</span> per level. A pixel escapes iff some <span class="nb-math">m \ge 0</span> with <span class="nb-math">\arg\gamma + m\arg p &lt; \pi/2</span> has <span class="nb-math">\lvert p\rvert^m\lvert\gamma\rvert\cos(\arg\gamma + m\arg p) &gt; 46</span>. Otherwise <span class="nb-math">z_n = c</span> for ever, with the angle growing like <span class="nb-math">(\operatorname{Re}p)^n</span>. So every pixel that does not escape and whose angle runs away ends at <span class="nb-math">z = c</span>.</li>
+<li><strong>P7, the band is tilted.</strong> For <span class="nb-math">\lvert c^{\,p-1}\rvert \ll 1</span> and <span class="nb-math">\Lambda = (p-1)\gamma</span>: trapped for <span class="nb-math">\lvert\operatorname{Im}\Lambda\rvert &lt; \pi</span>, stuck at <span class="nb-math">c</span> above it, radial escape below it (for <span class="nb-math">\operatorname{Im}p &gt; 0</span>). In the c-plane the borders are logarithmic spirals, and an escaping arm reaches <span class="nb-math">c = 0</span>: the whole circle escapes for <span class="nb-math">\lvert c\rvert &lt; \exp(-2\pi(\operatorname{Re}p - 1)/\operatorname{Im}p)</span>, which is <span class="nb-math">8 \times 10^{-10}</span> for <span class="nb-math">2 + 0.3i</span> and 0.0019 for <span class="nb-math">2 + i</span>. The principal rule has no such arm.</li>
+<li><strong>P8, sheets.</strong> <span class="nb-math">z_2 = e^{2\pi i p k}c^p + c</span>; the escaping share is monotone in <span class="nb-math">k</span>; the level-2 centres are <span class="nb-math">\gamma_j = i\pi(2j+1)/(p-1)</span>; the picture of <span class="nb-math">\bar p</span> is the mirror image of that of <span class="nb-math">p</span>.</li>
+<li><strong>P9, the c-anchored rule.</strong> It is a function of <span class="nb-math">\lambda = c^{\,p-1}</span> only, so its unrolled picture has the complex period <span class="nb-math">2\pi i/(p-1)</span>, which is <span class="nb-math">1.729 + 5.764i</span> for <span class="nb-math">2 + 0.3i</span>: 0 pixels differ.</li>
+<li><strong>P10, the smooth count.</strong> The kernel's <span class="nb-math">\mu</span> steps by <span class="nb-math">1 - \ln(\operatorname{Re}p - \operatorname{Im}p\tan\theta_n)/\ln\lvert p\rvert</span> at the edge of an escape band, <span class="nb-math">\theta_n = \arg w_n</span>: more than the cut metric's 0.25 once <span class="nb-math">\theta_n &gt; 45°</span>. The count <span class="nb-math">\mu_{\mathrm{abs}} = 1 - \ln(\lvert B\rvert/46)/\ln\lvert p\rvert</span> is continuous there. So part of the lift's 895 cut edges (E3) are band edges.</li>
+<li><strong>P11, seams spiral.</strong> Around a centre the seams of the next level follow <span class="nb-math">\operatorname{Re}p\,\phi + \operatorname{Im}p\,\ln r = \text{const}</span>: the slope <span class="nb-math">d\phi/d\ln r = -\operatorname{Im}p/\operatorname{Re}p</span>, which is <span class="nb-math">-0.5</span> for <span class="nb-math">2 + i</span> and <span class="nb-math">-0.15</span> for <span class="nb-math">2 + 0.3i</span>. The cuts of the principal rule stay straight.</li>
+</ol>
+<p>What was known when these were written. E1 had the principal-branch tetration kernel: 10.7 % of scene D escapes, its one seam is invisible in the escape count, and its 51 cut edges are cliffs of the exponential map, not branch cuts. E3 had drawn <span class="nb-math">2 + 0.3i</span> under three rules: cut edges 4,992 (principal), 895 (lift), 2,692 (c-anchored), and under the lift 78.5 % of the upper half plane was called winding. E6 had the twist identity for real exponents and expected none for tetration. No lifted kernel for tetration existed.</p>
+<p>Decisions taken on paper.</p>
+<ul>
+<li><strong>Tetration on the cover.</strong> <span class="nb-math">z_{n+1} = e^{\gamma z_n}</span> gives <span class="nb-math">w_{n+1} = \log z_{n+1} = \gamma z_n = \gamma\,e^{w_n}</span>, with nothing to choose. Compare the power map, <span class="nb-math">w_{n+1} = p\,w_n + \operatorname{Log}(1 + X_n)</span>: there the angle of <span class="nb-math">z_n</span> is multiplied by <span class="nb-math">p</span>, and a whole turn of it becomes <span class="nb-math">p</span> turns. Here a whole turn of <span class="nb-math">z_n</span> changes nothing.</li>
+<li><strong>The third chart.</strong> Put <span class="nb-math">v_n = w_{n+1} + \kappa</span> with <span class="nb-math">\kappa = \log\gamma</span>. Then <span class="nb-math">v_n = \gamma e^{w_n} + \kappa = e^{w_n + \kappa} + \kappa = e^{v_{n-1}} + \kappa</span>, and <span class="nb-math">v_0 = \gamma + \kappa = E_\kappa(\kappa)</span>: the orbit of the singular value <span class="nb-math">\kappa</span> of <span class="nb-math">E_\kappa</span>. Any branch of <span class="nb-math">\log\gamma</span> gives the same orbit, so the <span class="nb-math">\kappa</span>-picture has the period <span class="nb-math">2\pi i</span>.</li>
+<li><strong>Three classes for tetration.</strong> Escaped at level <span class="nb-math">n</span>: <span class="nb-math">\rho_n = \operatorname{Re}w_n &gt; 46</span>, as in E1. Captured at level <span class="nb-math">n</span>: <span class="nb-math">\rho_n &lt; -46</span>, so <span class="nb-math">z_n</span> is zero and <span class="nb-math">z_{n+1}</span> is <span class="nb-math">z_0 = 1</span> to <span class="nb-math">10^{-20}</span>. Otherwise the kernel looks for a cycle, <span class="nb-math">w_{N+q} = w_N</span> with <span class="nb-math">q \le 64</span>. The orbit is run on through a capture, so that "period <span class="nb-math">= n + 1</span>" is a measurement.</li>
+<li><strong>Colouring.</strong> Nine tenths of scene D do not escape. Those pixels are coloured by the period of their cycle, darker where the cycle attracts more strongly (<span class="nb-math">\ln\lvert\text{multiplier}\rvert = \sum(\rho_j + \ln\lvert\gamma\rvert)</span> over the cycle), and dark grey where no cycle was found.</li>
+<li><strong>Complex exponent.</strong> Every lifted picture uses the exact sheet index (<code>backend="exact"</code>, the real part of both exponents is 2). Classes are read from the last state: escaped; angle bounded (the body); angle run away with <span class="nb-math">z_N = c</span> (stuck at <span class="nb-math">c</span>); angle run away with <span class="nb-math">z_N \ne c</span> (predicted empty).</li>
+<li><strong>Not done.</strong> The stretch goal <span class="nb-math">z \mapsto z^z + c</span> was left out.</li>
+</ul>
+<p><strong>Method.</strong></p>
+<ol>
+<li>Build the lifted exponential kernel and check it against E1's kernel, against <code>mpmath</code>, and for precision. Tests P1.</li>
+<li>Draw the strips <span class="nb-math">k = -2 \dots 2</span> unrolled and as five c-plane pictures; periods, capture, likeness of neighbouring strips. Tests P3, P4, P5.</li>
+<li>The <span class="nb-math">\kappa</span> chart with the borders of the branches, and the side-by-side of the chat at three magnifications. Tests P2.</li>
+<li>Two complex exponents under the principal rule, the lift and the c-anchored rule; the direction rule; the smooth count. Tests P6, P10.</li>
+<li>The same exponents on seven sheets; the tilted band; the origin; the c-anchored period. Tests P7, P8, P9.</li>
+<li>Seams around a centre. Tests P11.</li>
+<li>Every branch of tetration in one picture.</li>
+</ol>
+<details class="nb-code">
+<summary>Code · 1 line</summary>
+<pre><code class="language-python">sl.show_source(sl.exp_escape_kernel, sl.lift_mu_modulus)
+</code></pre>
+</details>
+<details class="nb-code nb-source">
+<summary>Library source: <code>exp_escape_kernel</code> · 73 lines</summary>
+<pre><code class="language-python">@njit(parallel=True, cache=True)
+def exp_escape_kernel(gamma, max_iter, max_period, tol, theta_safe, full,
+                      mu, n_out, nc_out, per_out, nu_out, lam_out, rmin_out, rho_out, th_out):
+    """w_1 = gamma, w_(n+1) = gamma exp(w_n). Fills the output arrays (see exp_escape)."""
+    ny, nx = gamma.shape
+    for j in prange(ny):
+        for i in range(nx):
+            g = gamma[j, i]
+            mu[j, i] = np.nan
+            n_out[j, i] = 0
+            nc_out[j, i] = 0
+            per_out[j, i] = 0
+            nu_out[j, i] = 0
+            if full:
+                lam_out[j, i] = np.nan
+                rmin_out[j, i] = np.nan
+                rho_out[j, i] = np.nan
+                th_out[j, i] = np.nan
+            if not (np.isfinite(g.real) and np.isfinite(g.imag)):
+                continue                      # c = 0: interior by definition
+            ag = np.abs(g)
+            lng = np.log(ag) if ag &gt; 0.0 else -np.inf
+            w = g                             # w_1
+            rmin = w.real
+            nc = 0
+            nu = 0
+            escaped = False
+            for n in range(1, max_iter):
+                # w is w_n here; the escape of w_1 is not tested (as in tetration_escape)
+                if nc == 0 and w.real &lt; -CAPTURE_RHO:
+                    nc = n
+                if nu == 0 and np.abs(w.imag) &gt; theta_safe and w.real + lng &gt; -37.0:
+                    nu = n                    # the phase of z_n is needed and is not trusted
+                rho_prev = w.real
+                w = g * np.exp(w)             # w_(n+1); Re w_n &lt;= 46 here, so nothing overflows
+                if w.real &lt; rmin:
+                    rmin = w.real
+                if w.real &gt; ESCAPE_RHO:
+                    f = 0.0
+                    if rho_prev &gt; 0.0:
+                        f = np.log(w.real / ESCAPE_RHO) / np.log(w.real / rho_prev)
+                    mu[j, i] = (n + 1) - f
+                    n_out[j, i] = n + 1
+                    escaped = True
+                    break
+                if not (np.isfinite(w.real) and np.isfinite(w.imag)):
+                    break
+            if (not escaped) and nc == 0 and w.real &lt; -CAPTURE_RHO:
+                nc = max_iter
+            nc_out[j, i] = nc
+            nu_out[j, i] = nu
+            if full:
+                rmin_out[j, i] = rmin
+                rho_out[j, i] = w.real
+                th_out[j, i] = w.imag
+            if escaped or not (np.isfinite(w.real) and np.isfinite(w.imag)):
+                continue
+            # the orbit has not escaped: look for a cycle, w_(N + q) = w_N
+            w0 = w
+            scale = tol * (1.0 + np.abs(w0))
+            s = 0.0
+            for q in range(1, max_period + 1):
+                if w.real &gt; 700.0:
+                    break
+                w = g * np.exp(w)
+                if w.real &gt; ESCAPE_RHO or not (np.isfinite(w.real) and np.isfinite(w.imag)):
+                    break                     # a late escape: no cycle
+                s += w.real + lng             # ln|f'(z)| = ln|gamma z_(n+1)| along the orbit
+                if np.abs(w - w0) &lt;= scale:
+                    per_out[j, i] = q
+                    if full:
+                        lam_out[j, i] = s
+                    break
+</code></pre>
+</details>
+<details class="nb-code nb-source">
+<summary>Library source: <code>lift_mu_modulus</code> · 16 lines</summary>
+<pre><code class="language-python">def lift_mu_modulus(res, p):
+    """Smooth count of the lift from the MODULUS of w_n: n - ln(|w_n| / 46) / ln|p| = 1 - ln(|B| / 46) / ln|p|.
+
+    res: the output of lifted_escape (z-anchored, full=True); B = res["b"] is
+    w_n / p^(n-1) at the escape level. Far from the seams w_(n+1) = p w_n, so
+    |w| grows by |p| per level whatever the direction of w, and this count is
+    continuous across the edge of an escape band. For a complex p the kernel's
+    own mu (from Re w_n) is not: Re w turns with arg p. For a real p this is a
+    different colouring, not a better one. NaN where the pixel has not escaped.
+    """
+    b = np.abs(np.asarray(res["b"]))
+    lnp = math.log(abs(complex(p)))
+    out = np.full(b.shape, np.nan)
+    ok = (np.asarray(res["n"]) &gt; 0) &amp; np.isfinite(b) &amp; (b &gt; 0.0)
+    out[ok] = 1.0 - (np.log(b[ok]) - math.log(ESCAPE_RHO)) / lnp
+    return out
+</code></pre>
+</details>
+<p><code>exp_escape_kernel</code> is the whole lifted map: one line, <code>w = g * np.exp(w)</code>, plus bookkeeping. Around it:</p>
+<ul>
+<li><code>sl.exp_escape(gamma, max_iter, max_period=64)</code> takes <span class="nb-math">\gamma</span> on any strip and returns <code>mu</code>, <code>n</code> (escape, with the smooth count of E1), <code>nc</code> (capture level), <code>per</code> and <code>lam</code> (the period of the cycle found and <span class="nb-math">\ln\lvert\text{multiplier}\rvert</span>), <code>nu</code> (the precision flag), <code>rmin</code>, <code>rho</code>, <code>th</code>.</li>
+<li><code>sl.exp_orbit_mp</code> is its <code>mpmath</code> twin.</li>
+<li><code>sl.kappa_escape(kappa, max_iter, bailout=None)</code> iterates <span class="nb-math">v \mapsto e^v + \kappa</span> from <span class="nb-math">v = \kappa</span> in its own arithmetic. With <code>bailout=None</code> it escapes when <span class="nb-math">\operatorname{Re}v &gt; 46 + \operatorname{Re}\kappa</span>, the test that matches tetration.</li>
+<li><code>sl.lift_mu_modulus(res, p)</code> is the smooth count of P10, from <span class="nb-math">\lvert w_n\rvert</span>.</li>
+</ul>
+<h2 id="results-1-the-lifted-exponential-kernel"><a class="header" href="#results-1-the-lifted-exponential-kernel">Results 1: the lifted exponential kernel</a></h2>
+<details class="nb-code">
+<summary>Code · 109 lines</summary>
+<pre><code class="language-python">import mpmath as mp
+from PIL import Image
+
+TWO_PI = 2.0 * math.pi
+GREY = (0.16, 0.16, 0.18)                          # tetration: not escaping and no cycle found
+STUCK = (0.42, 0.40, 0.36)                         # complex exponent: z_n = c for ever, the angle has run away
+OTHER = (1.0, 0.0, 1.0)                            # complex exponent: angle run away and z_n not at c (predicted empty)
+PER_COL = np.array([                               # colour of a cycle by its period, 1 .. 12, then cycling
+    (0.93, 0.90, 0.80), (0.55, 0.20, 0.45), (0.12, 0.35, 0.60), (0.10, 0.55, 0.50), (0.45, 0.65, 0.25), (0.80, 0.70, 0.20),
+    (0.85, 0.45, 0.15), (0.75, 0.22, 0.20), (0.60, 0.40, 0.70), (0.35, 0.60, 0.80), (0.60, 0.75, 0.60), (0.85, 0.60, 0.60)])
+E7 = {"session": "E7", "date": "2026-12-22"}       # everything that goes to results/E7.json
+
+
+def atlas_rgb(res):
+    """Picture of exp_escape output: escaping pixels by the smooth count, the others by the period of their cycle
+    (darker where the cycle attracts more strongly), dark grey where no cycle was found."""
+    img = sl.palette(res["mu"], period=8.0, name="ember")
+    ne, per = res["n"] == 0, res["per"]
+    col = PER_COL[(np.maximum(per, 1) - 1) % len(PER_COL)]
+    lam = np.where(np.isfinite(res["lam"]), res["lam"], -60.0)
+    col = col * (0.55 + 0.45 * np.exp(np.clip(lam, -60.0, 0.0) / 6.0))[..., None]
+    img[ne &amp; (per &gt; 0)] = col[ne &amp; (per &gt; 0)]
+    img[ne &amp; (per == 0)] = GREY
+    return img
+
+
+def side(img):
+    """An unrolled picture on its side: Im gamma to the right, Re gamma up."""
+    return np.transpose(img, (1, 0, 2))
+
+
+def same_class(a, b):
+    """Pixels at which two exp_escape outputs agree in the escape index and in the period."""
+    return (a["n"] == b["n"]) &amp; (a["per"] == b["per"])
+
+
+# (a) the new kernel on the principal strip against the tetration kernel of E1, scene D
+c_D, ext_D = sl.scene_grid("D", 600)
+mu_t, n_t = sl.tetration_escape(c_D, 200)
+res_D = sl.exp_escape(np.log(c_D), 200)
+both = (n_t &gt; 0) &amp; (res_D["n"] == n_t)
+E7["against_E1"] = {"pixels": int(n_t.size), "index_differs": int((res_D["n"] != n_t).sum()), "escaping_share": float((n_t &gt; 0).mean()),
+                    "median_abs_dmu": float(np.median(np.abs(mu_t[both] - res_D["mu"][both]))), "flagged": int((res_D["nu"] &gt; 0).sum())}
+print("scene D, 600 px, 200 levels: sl.exp_escape(log c) against sl.tetration_escape(c): escape index differs on %d of %d pixels "
+      "(%.2f %% escape); median |d mu| %.1e" % (E7["against_E1"]["index_differs"], n_t.size, 100 * (n_t &gt; 0).mean(), E7["against_E1"]["median_abs_dmu"]))
+
+# (b) against mpmath, strips -2 .. 2
+rng = np.random.default_rng(71)
+g_s = rng.uniform(-2.0, 3.0, 200) + 1j * rng.uniform(-5 * math.pi, 5 * math.pi, 200)
+r_s = sl.exp_escape(g_s, 14)
+n_ok, worst, compared = 0, 0.0, 0
+for i, gg in enumerate(g_s):
+    ws = sl.exp_orbit_mp(gg, 14)
+    n_mp = next((m for m, w in enumerate(ws, start=1) if m &gt;= 2 and w.real &gt; sl.ESCAPE_RHO), 0)
+    n_ok += int(n_mp == r_s["n"][i])
+    if n_mp == 0 and r_s["n"][i] == 0:
+        w = complex(ws[-1])
+        worst = max(worst, abs(w - complex(r_s["rho"][i], r_s["th"][i])) / (1.0 + abs(w)))
+        compared += 1
+E7["against_mpmath"] = {"points": 200, "levels": 14, "index_equal": n_ok, "states_compared": compared, "worst_relative_error_of_w": worst}
+print("mpmath (60 digits), 200 random points on strips -2 .. 2, 14 levels: escape index equal at %d of 200; "
+      "w_14 of the %d that have not escaped: largest relative error %.1e" % (n_ok, compared, worst))
+
+# (c) precision: is a phase ever needed after |Im w| has passed e^28? and how large does the sheet index get?
+g_big, _ = sl.sheet_grid((-5.5, 4.5), (-20, 20), 300, 96)
+r_big = sl.exp_escape(g_big, 400, full=False)
+sub = g_big[::4, ::4]
+w, kmax, alive = sub.copy(), np.zeros(sub.shape), np.ones(sub.shape, bool)
+with np.errstate(all="ignore"):
+    for n in range(1, 200):
+        w = np.where(alive, sub * np.exp(w), w)
+        alive &amp;= (w.real &lt;= sl.ESCAPE_RHO) &amp; np.isfinite(w.real)
+        kmax = np.where(alive, np.maximum(kmax, np.abs(np.round(w.imag / TWO_PI))), kmax)
+ne = r_big["n"][::4, ::4] == 0
+E7["precision"] = {"pixels": int(g_big.size), "sheets": [-20, 20], "levels": 400, "flagged": int((r_big["nu"] &gt; 0).sum()),
+                   "largest_sheet_index_non_escaping": {"median": float(np.median(kmax[ne])), "q90": float(np.quantile(kmax[ne], 0.9)),
+                                                        "max": float(kmax[ne].max()), "share_above_1e6": float((kmax[ne] &gt; 1e6).mean())}}
+print("strips -20 .. 20 (%d pixels, 400 levels): pixels at which a phase was needed beyond |Im w| = e^28: %d" % (g_big.size, E7["precision"]["flagged"]))
+print("   largest sheet index |k_n| met by an orbit that does not escape: median %.0f, 90 %% below %.3g, largest %.3g; above 10^6 on %.1f %%"
+      % (np.median(kmax[ne]), np.quantile(kmax[ne], 0.9), kmax[ne].max(), 100 * (kmax[ne] &gt; 1e6).mean()))
+print("   the sheet indices k_n = round(Im w_n / 2 pi) of three orbits, levels 1 to 10:")
+E7["addresses"] = {}
+for gg in (3.0 + 2.0j, 1.2 + 8.0j, -0.3 + 1.0j):
+    w, ks = gg, []
+    for n in range(10):
+        ks.append(int(round(w.imag / TWO_PI)))
+        w = gg * cmath.exp(w) if w.real &lt; 700 else complex("nan")
+    r1 = sl.exp_escape(np.array([gg]), 400)
+    E7["addresses"]["%g%+gi" % (gg.real, gg.imag)] = {"k": ks, "n": int(r1["n"][0]), "nc": int(r1["nc"][0]), "per": int(r1["per"][0])}
+    print("      gamma = %4.1f%+.1fi: %s   (escape level %d, captured at %d, period %d)" % (gg.real, gg.imag, ks, r1["n"][0], r1["nc"][0], r1["per"][0]))
+
+# (d) the strip enters once: z_2 on strip k is z_2 on strip 0 times exp(2 pi i k c); strip -k is the mirror image of strip k
+R_ID = 64
+g_id, _ = sl.sheet_grid((-2.0, 3.0), (-2, 2), 80, R_ID)
+r2 = sl.exp_escape(g_id, 2)
+w2 = r2["rho"] + 1j * r2["th"]
+base, c_id = w2[2 * R_ID:3 * R_ID], np.exp(g_id[2 * R_ID:3 * R_ID])
+err = max(float(np.max(np.abs(w2[(k + 2) * R_ID:(k + 3) * R_ID] - base - TWO_PI * 1j * k * c_id) / (1.0 + np.abs(base)))) for k in (-2, -1, 1, 2))
+r_id, r_idc = sl.exp_escape(g_id, 200), sl.exp_escape(np.conj(g_id), 200)
+E7["strip_identity"] = {"max_relative_error_w2": err, "mirror_pixels_differ": int((~same_class(r_id, r_idc)).sum()), "pixels": int(g_id.size)}
+print("w_2 on strip k minus w_2 on strip 0 is 2 pi i k c to %.1e (k = -2, -1, 1, 2); the picture at conj(gamma) differs from the one at gamma on %d of %d pixels"
+      % (err, E7["strip_identity"]["mirror_pixels_differ"], g_id.size))
+
+# (e) cost
+c_big, _ = sl.grid_c(0j, 8.0, 1200)
+t0 = time.time(); sl.exp_escape(np.log(c_big), 200, full=False); t_new = time.time() - t0
+t0 = time.time(); sl.tetration_escape(c_big, 200); t_old = time.time() - t0
+E7["seconds_1200px_200_levels"] = {"exp_escape": t_new, "tetration_escape": t_old}
+print("1200 x 1200 px, 200 levels: sl.exp_escape %.2f s (cycle search included), sl.tetration_escape %.2f s" % (t_new, t_old))
+</code></pre>
+</details>
+<pre class="nb-stream">
+scene D, 600 px, 200 levels: sl.exp_escape(log c) against sl.tetration_escape(c): escape index differs on 62 of 360000 pixels (10.67 % escape); median |d mu| 4.4e-16
+mpmath (60 digits), 200 random points on strips -2 .. 2, 14 levels: escape index equal at 200 of 200; w_14 of the 161 that have not escaped: largest relative error 1.2e-11
+strips -20 .. 20 (1180800 pixels, 400 levels): pixels at which a phase was needed beyond |Im w| = e^28: 0
+   largest sheet index |k_n| met by an orbit that does not escape: median 21, 90 % below 2.11e+06, largest 1.59e+21; above 10^6 on 10.5 %
+   the sheet indices k_n = round(Im w_n / 2 pi) of three orbits, levels 1 to 10:
+      gamma =  3.0+2.0i: [0, 6, 0, 0, 6, 0, 0, 6, 0, 0]   (escape level 0, captured at 2, period 3)
+      gamma =  1.2+8.0i: [1, 0, 0, 1, 0, 0, 1, 0, 0, 1]   (escape level 0, captured at 0, period 3)
+      gamma = -0.3+1.0i: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]   (escape level 0, captured at 0, period 1)
+w_2 on strip k minus w_2 on strip 0 is 2 pi i k c to 1.6e-14 (k = -2, -1, 1, 2); the picture at conj(gamma) differs from the one at gamma on 0 of 25600 pixels
+1200 x 1200 px, 200 levels: sl.exp_escape 0.67 s (cycle search included), sl.tetration_escape 0.59 s</pre>
+
+<p>Reading the output:</p>
+<ul>
+<li><strong>The new kernel is the tetration kernel of E1 on the principal strip.</strong> On scene D the escape index differs on 62 of 360,000 pixels, and the smooth count agrees to <span class="nb-math">4 \times 10^{-16}</span> in the median. The 62 are pixels where one rounding error decides: <span class="nb-math">\exp(\log c)</span> is not <span class="nb-math">c</span> to the last bit.</li>
+<li><strong>It agrees with <code>mpmath</code>.</strong> On 200 random points of strips <span class="nb-math">-2</span> to 2 the escape index is equal at 200, and <span class="nb-math">w_{14}</span> of the 161 orbits that have not escaped agrees to <span class="nb-math">1.2 \times 10^{-11}</span>.</li>
+<li><strong>No horizon (P1).</strong> On 41 strips, 1,180,800 pixels and 400 levels, not one pixel needs a phase after <span class="nb-math">\lvert\operatorname{Im}w\rvert</span> has passed <span class="nb-math">e^{28}</span>. This is not because the angle stays small. Among the orbits that do not escape the largest sheet index met is 21 in the median, above <span class="nb-math">10^6</span> on 10.5 % of them, and <span class="nb-math">1.6 \times 10^{21}</span> at most. Such a <span class="nb-math">w_n</span> has an enormous real part too, so <span class="nb-math">z_n</span> is zero or has escaped, and the phase is not asked for.</li>
+<li><strong>The sheet index is an output.</strong> The three sample orbits read <span class="nb-math">0, 6, 0, 0, 6, 0, \dots</span>, then <span class="nb-math">1, 0, 0, 1, 0, 0, \dots</span>, then all zeros. The first is captured at level 2 and has the period 3: <span class="nb-math">z_2 \approx 0</span> on sheet 6, <span class="nb-math">z_3 \approx 1</span>, <span class="nb-math">z_4 \approx c</span>. In exponential dynamics this sequence is called the external address of the orbit. Under the power map with <span class="nb-math">p = 5/2</span> a sheet index near <span class="nb-math">10^{79}</span> decided the next step (E3); here it decides nothing.</li>
+<li><strong>The strip enters once (P3).</strong> <span class="nb-math">w_2</span> on strip <span class="nb-math">k</span> is <span class="nb-math">w_2</span> on strip 0 plus <span class="nb-math">2\pi i k c</span>, to <span class="nb-math">1.6 \times 10^{-14}</span>: <span class="nb-math">z_2</span> gains the factor <span class="nb-math">e^{2\pi i k c}</span>. The picture at <span class="nb-math">\bar\gamma</span> is the picture at <span class="nb-math">\gamma</span> on all 25,600 pixels tested.</li>
+<li><strong>Cost.</strong> About 0.7 s for 1200 × 1200 px at 200 levels, the cycle search included: nearly the same as E1's kernel (0.6 s).</li>
+</ul>
+<h2 id="results-2-five-strips-five-branches"><a class="header" href="#results-2-five-strips-five-branches">Results 2: five strips, five branches</a></h2>
+<details class="nb-code">
+<summary>Code · 65 lines <span class="nb-hint">Strips k = -2 .. 2 of gamma = log c: the five branches of c^z, unrolled.</span></summary>
+<pre><code class="language-python"># Strips k = -2 .. 2 of gamma = log c: the five branches of c^z, unrolled.
+RE_T, R_T, N_T = (-5.5, 4.5), 256, 400
+g_T, ext_T = sl.sheet_grid(RE_T, (-2, 2), 400, R_T)
+res_T = sl.exp_escape(g_T, N_T)
+ne_T = res_T["n"] == 0
+cap_T = ne_T &amp; (res_T["nc"] &gt; 0)
+print("strip   escaping  captured  period 1  period 2  period 3  period 4  5 to 64   no cycle      (shares of the strip's pixels, %d levels)" % N_T)
+E7["strips"] = {"re_gamma": list(RE_T), "levels": N_T, "rows": []}
+for k in range(-2, 3):
+    s = slice((k + 2) * R_T, (k + 3) * R_T)
+    n, per, ne = res_T["n"][s], res_T["per"][s], ne_T[s]
+    row = {"strip": k, "escaping": float((n &gt; 0).mean()), "captured": float(cap_T[s].mean()),
+           "period": {str(q): float((ne &amp; (per == q)).mean()) for q in (1, 2, 3, 4)},
+           "period_5_to_64": float((ne &amp; (per &gt; 4)).mean()), "no_cycle": float((ne &amp; (per == 0)).mean())}
+    E7["strips"]["rows"].append(row)
+    print("  %+d     %.3f     %.3f     %.3f     %.3f     %.3f     %.3f     %.3f     %.3f" % (
+        k, row["escaping"], row["captured"], row["period"]["1"], row["period"]["2"], row["period"]["3"], row["period"]["4"],
+        row["period_5_to_64"], row["no_cycle"]))
+
+# P4: the attracting fixed point lives on the principal strip only
+theta = np.linspace(0.0, TWO_PI, 200001)
+st = np.exp(1j * theta) * np.exp(-np.exp(1j * theta))                    # gamma = t exp(-t) on |t| = 1
+p1 = ne_T &amp; (res_T["per"] == 1)
+p2 = ne_T &amp; (res_T["per"] == 2)
+crit = np.abs(g_T) ** 2 * np.exp(g_T.real) &lt; 1.0
+E7["shell_thron"] = {"max_im_gamma_of_the_curve": float(st.imag.max()), "at_theta": float(theta[st.imag.argmax()]),
+                     "period_1_pixels_by_strip": [int(p1[(k + 2) * R_T:(k + 3) * R_T].sum()) for k in range(-2, 3)],
+                     "largest_abs_im_gamma_of_a_period_1_pixel": float(np.abs(g_T.imag[p1]).max()), "period_2": []}
+print("\nP4: the curve gamma = t exp(-t), |t| = 1, reaches Im gamma = %.4f (at t = exp(%.3f i)); pi = 3.1416" % (st.imag.max(), theta[st.imag.argmax()]))
+print("    period-1 pixels on strips -2 .. 2: %s; the largest |Im gamma| of one: %.3f" % (E7["shell_thron"]["period_1_pixels_by_strip"], np.abs(g_T.imag[p1]).max()))
+for k in (1, 2):
+    s = slice((k + 2) * R_T, (k + 3) * R_T)
+    a, b = p2[s], crit[s]
+    E7["shell_thron"]["period_2"].append({"strip": k, "share_where_criterion": float(a[b].mean()), "share_elsewhere": float(a[~b].mean()),
+                                          "largest_re_gamma": float(g_T.real[s][a].max()), "criterion_reaches": float(g_T.real[s][b].max())})
+    print("    strip %+d: period 2 on %.1f %% of the pixels with |gamma|^2 |c| &lt; 1 and on %.1f %% of the others; it reaches Re gamma = %.2f (the criterion: %.2f)"
+          % (k, 100 * a[b].mean(), 100 * a[~b].mean(), g_T.real[s][a].max(), g_T.real[s][b].max()))
+
+# P5: capture
+okp = cap_T &amp; (res_T["nc"] &lt; 64)
+E7["capture"] = {"captured_pixels": int(cap_T.sum()), "share_of_all": float(cap_T.mean()), "with_level_below_64": int(okp.sum()),
+                 "period_is_level_plus_1": int((res_T["per"][okp] == res_T["nc"][okp] + 1).sum()),
+                 "cycle_found_share_of_non_escaping": float((res_T["per"][ne_T] &gt; 0).mean()), "right_of": []}
+print("\nP5: %d pixels are captured (rho_n &lt; -46 at some level n; %.1f %% of all). Of the %d captured before level 64 the cycle found has the period n + 1 on %d."
+      % (cap_T.sum(), 100 * cap_T.mean(), okp.sum(), E7["capture"]["period_is_level_plus_1"]))
+print("    a cycle of period up to 64 is found on %.1f %% of the pixels that do not escape" % (100 * (res_T["per"][ne_T] &gt; 0).mean()))
+for x0 in (0.0, 1.0, 2.0, 3.0):
+    m = g_T.real &gt; x0
+    row = {"re_gamma_above": x0, "escaping": float((res_T["n"][m] &gt; 0).mean()), "captured": float(cap_T[m].mean())}
+    row["neither"] = 1.0 - row["escaping"] - row["captured"]
+    E7["capture"]["right_of"].append(row)
+    print("    Re gamma &gt; %.0f: escaping %.3f, captured %.3f, neither %.3f" % (x0, row["escaping"], row["captured"], row["neither"]))
+
+fig, ax = plt.subplots(figsize=(13.6, 4.9))
+ax.imshow(side(atlas_rgb(res_T)), origin="lower", extent=(ext_T[2] / math.pi, ext_T[3] / math.pi, ext_T[0], ext_T[1]), aspect=1.0 / math.pi,
+          interpolation="bilinear")
+for k in range(-1, 3):
+    ax.axvline(2 * k - 1, color="w", lw=0.5, alpha=0.6)
+for k in range(-2, 3):
+    ax.text(2 * k, 4.05, "k = %d" % k, color="w", ha="center", fontsize=9, bbox=dict(facecolor="black", alpha=0.55, pad=2.0, lw=0))
+ax.set_xlabel(r"Im $\gamma$ / $\pi$"); ax.set_ylabel(r"Re $\gamma$ = ln |c|")
+ax.set_title(r"tetration on five strips of $\gamma$ = log c: escaping (yellow to brown), cycles by period (cream 1, plum 2, blue 3, teal 4, ...), grey: no cycle found",
+             fontsize=9)
+fig.tight_layout()
+_ = sl.show_as_jpeg(fig, "E7_atlas")
+</code></pre>
+</details>
+<pre class="nb-stream">
+strip   escaping  captured  period 1  period 2  period 3  period 4  5 to 64   no cycle      (shares of the strip's pixels, 400 levels)
+  -2     0.311     0.330     0.000     0.077     0.223     0.156     0.202     0.032
+  -1     0.247     0.277     0.000     0.191     0.211     0.116     0.194     0.040
+  +0     0.122     0.167     0.161     0.276     0.233     0.037     0.109     0.061
+  +1     0.247     0.277     0.000     0.191     0.211     0.116     0.194     0.040
+  +2     0.311     0.330     0.000     0.077     0.223     0.156     0.202     0.032
+
+P4: the curve gamma = t exp(-t), |t| = 1, reaches Im gamma = 2.1074 (at t = exp(2.496 i)); pi = 3.1416
+    period-1 pixels on strips -2 .. 2: [0, 0, 16496, 0, 0]; the largest |Im gamma| of one: 1.902
+    strip +1: period 2 on 92.5 % of the pixels with |gamma|^2 |c| &lt; 1 and on 5.6 % of the others; it reaches Re gamma = -2.69 (the criterion: -2.94)
+    strip +2: period 2 on 99.7 % of the pixels with |gamma|^2 |c| &lt; 1 and on 4.7 % of the others; it reaches Re gamma = -4.26 (the criterion: -4.71)
+
+P5: 141587 pixels are captured (rho_n &lt; -46 at some level n; 27.7 % of all). Of the 139916 captured before level 64 the cycle found has the period n + 1 on 139916.
+    a cycle of period up to 64 is found on 94.5 % of the pixels that do not escape
+    Re gamma &gt; 0: escaping 0.334, captured 0.392, neither 0.274
+    Re gamma &gt; 1: escaping 0.362, captured 0.436, neither 0.201
+    Re gamma &gt; 2: escaping 0.403, captured 0.487, neither 0.110
+    Re gamma &gt; 3: escaping 0.434, captured 0.520, neither 0.046</pre>
+
+<p class="nb-figure"><a href="img/e7-01.jpg" title="Open the original image (JPEG, 1350 × 492, 200 KB)"><img src="img/e7-01.jpg" width="1350" height="492" loading="lazy" alt="E7, figure 1"></a></p>
+
+<details class="nb-code">
+<summary>Code · 62 lines <span class="nb-hint">The same five branches in the c-plane (the window of scene D), and how alike the strips …</span></summary>
+<pre><code class="language-python"># The same five branches in the c-plane (the window of scene D), and how alike the strips are.
+N_B = 400
+c_B, ext_B = sl.grid_c(0j, 8.0, 420)
+fig, axes = plt.subplots(1, 5, figsize=(16.5, 3.7))
+E7["branches_c_plane"] = []
+print("branch  escaping  period 1  period 3  period 4   pixel pairs across c &lt; 0 that differ   mirror image differs on")
+for ax, k in zip(axes, range(-2, 3)):
+    r = sl.exp_escape(np.log(c_B) + TWO_PI * 1j * k, N_B)
+    ax.imshow(atlas_rgb(r), origin="lower", extent=ext_B, interpolation="bilinear")
+    ax.set_title("branch k = %d" % k, fontsize=9); ax.tick_params(labelsize=7)
+    ny, nx = c_B.shape
+    cls = r["n"].astype(np.int64) * 1000 + r["per"]
+    up, dn = cls[ny // 2, :nx // 2], cls[ny // 2 - 1, :nx // 2]
+    ne = r["n"] == 0
+    row = {"branch": k, "escaping": float((r["n"] &gt; 0).mean()), "period_1": float((ne &amp; (r["per"] == 1)).mean()),
+           "period_3": float((ne &amp; (r["per"] == 3)).mean()), "period_4": float((ne &amp; (r["per"] == 4)).mean()),
+           "pairs_across_negative_axis": int(up.size), "pairs_that_differ": int((up != dn).sum()),
+           "mirror_mismatch": float((cls[ny // 2:] != cls[:ny // 2][::-1]).mean())}
+    E7["branches_c_plane"].append(row)
+    print("  %+d     %.3f     %.3f     %.3f     %.3f          %3d of %d                          %.1f %%"
+          % (k, row["escaping"], row["period_1"], row["period_3"], row["period_4"], row["pairs_that_differ"], up.size, 100 * row["mirror_mismatch"]))
+fig.tight_layout()
+_ = sl.show_as_jpeg(fig, "E7_branches")
+
+# strips 0 .. 40: mismatch between neighbours, and the vertical autocorrelation of the escaping mask
+R_K = 128
+g_K, _ = sl.sheet_grid(RE_T, (0, 40), 200, R_K)
+r_K = sl.exp_escape(g_K, 200, full=False)
+n_K = r_K["n"].reshape(41, R_K, 200)
+cls_K = n_K.astype(np.int64) * 1000 + r_K["per"].reshape(41, R_K, 200)
+ks = (0, 1, 2, 3, 5, 8, 12, 20, 30, 39)
+mis_n = [float((n_K[k] != n_K[k + 1]).mean()) for k in ks]
+mis_c = [float((cls_K[k] != cls_K[k + 1]).mean()) for k in ks]
+mis_0 = [float((n_K[0] != n_K[k]).mean()) for k in (1, 2, 5, 12, 20, 40)]
+esc_k = [float((n_K[k] &gt; 0).mean()) for k in (0, 1, 2, 5, 12, 20, 40)]
+f = (r_K["n"] &gt; 0).astype(float)
+f -= f.mean()
+lags = np.arange(1, 8 * R_K + 1)
+ac = np.array([(f[:-L] * f[L:]).mean() / (f * f).mean() for L in lags])
+E7["strips_alike"] = {"neighbours": list(ks), "index_mismatch_k_k1": mis_n, "class_mismatch_k_k1": mis_c, "index_mismatch_0_k": dict(zip(("1", "2", "5", "12", "20", "40"), mis_0)),
+                      "escaping_share": dict(zip(("0", "1", "2", "5", "12", "20", "40"), esc_k)),
+                      "autocorrelation_whole_sheets": [float(v) for v in ac[R_K - 1::R_K]],
+                      "autocorrelation_half_sheets": [float(v) for v in ac[R_K // 2 - 1::R_K][:4]]}
+print("\nstrips 0 .. 40, share of pixels whose escape index differs between strip k and k + 1:")
+print("   " + "  ".join("%d: %.3f" % kv for kv in zip(ks, mis_n)))
+print("   between strip 0 and strip k: " + "  ".join("%s: %.3f" % kv for kv in zip((1, 2, 5, 12, 20, 40), mis_0)))
+print("   escaping share of strip k:   " + "  ".join("%s: %.3f" % kv for kv in zip((0, 1, 2, 5, 12, 20, 40), esc_k)))
+print("   autocorrelation of the escaping mask at 1 .. 8 whole sheets: %s; at 1/2, 3/2, 5/2 sheets: %s"
+      % (np.round(ac[R_K - 1::R_K], 3), np.round(ac[R_K // 2 - 1::R_K][:3], 3)))
+fig, axes = plt.subplots(1, 2, figsize=(12.5, 3.3))
+axes[0].plot(lags / R_K, ac, lw=0.9, color="#1f4e79")
+axes[0].set_xlabel("vertical lag (sheets)"); axes[0].set_ylabel("autocorrelation"); axes[0].set_title("escaping mask of strips 0 to 40", fontsize=9)
+axes[0].grid(alpha=0.3)
+kk = np.arange(40)
+axes[1].plot(kk, [(n_K[k] != n_K[k + 1]).mean() for k in kk], lw=1.0, color="#1f4e79", label="escape index")
+axes[1].plot(kk, [(cls_K[k] != cls_K[k + 1]).mean() for k in kk], lw=1.0, color="#b5651d", label="index or period")
+axes[1].set_xlabel("strip k"); axes[1].set_ylabel("share of pixels that differ"); axes[1].set_title("strip k against strip k + 1", fontsize=9)
+axes[1].set_ylim(0, None); axes[1].grid(alpha=0.3); axes[1].legend(fontsize=8)
+fig.tight_layout()
+sl.save_fig(fig, "E7_strips")
+display(fig)
+plt.close(fig)
+</code></pre>
+</details>
+<pre class="nb-stream">
+branch  escaping  period 1  period 3  period 4   pixel pairs across c &lt; 0 that differ   mirror image differs on
+  -2     0.279     0.000     0.425     0.235          175 of 210                          98.6 %
+  -1     0.265     0.000     0.389     0.225          186 of 210                          97.9 %
+  +0     0.108     0.101     0.475     0.093            0 of 210                          0.0 %
+  +1     0.265     0.000     0.389     0.225          186 of 210                          97.9 %
+  +2     0.279     0.000     0.425     0.235          175 of 210                          98.6 %</pre>
+
+<p class="nb-figure"><a href="img/e7-02.jpg" title="Open the original image (JPEG, 1640 × 342, 162 KB)"><img src="img/e7-02.jpg" width="1640" height="342" loading="lazy" alt="E7, figure 2"></a></p>
+
+<pre class="nb-stream">
+strips 0 .. 40, share of pixels whose escape index differs between strip k and k + 1:
+   0: 0.265  1: 0.299  2: 0.279  3: 0.263  5: 0.226  8: 0.188  12: 0.155  20: 0.109  30: 0.086  39: 0.075
+   between strip 0 and strip k: 1: 0.265  2: 0.338  5: 0.409  12: 0.456  20: 0.478  40: 0.495
+   escaping share of strip k:   0: 0.123  1: 0.247  2: 0.312  5: 0.375  12: 0.419  20: 0.439  40: 0.453
+   autocorrelation of the escaping mask at 1 .. 8 whole sheets: [0.751 0.7   0.672 0.652 0.639 0.627 0.617 0.608]; at 1/2, 3/2, 5/2 sheets: [-0.561 -0.559 -0.556]</pre>
+
+<p class="nb-figure"><a href="img/e7-03.png" title="Open the original image (PNG, 1239 × 320, 64 KB)"><img src="img/e7-03.png" width="1239" height="320" loading="lazy" alt="E7, figure 3"></a></p>
+
+<p>The first figure is the plane of <span class="nb-math">\gamma = \log c</span> on its side, five strips wide. The second shows the same five strips as five pictures of the c-plane. Cream is the convergent power tower (period 1). Plum is period 2, blue 3, teal 4. Yellow to brown escapes.</p>
+<ul>
+<li><strong>The convergent tower is on the principal branch only (P4).</strong> The curve <span class="nb-math">\gamma = t e^{-t}</span>, <span class="nb-math">\lvert t\rvert = 1</span>, reaches <span class="nb-math">\operatorname{Im}\gamma = 2.1074</span>, below <span class="nb-math">\pi</span>. The strips <span class="nb-math">-2 \dots 2</span> hold 0, 0, 16,496, 0, 0 period-1 pixels, and the largest <span class="nb-math">\lvert\operatorname{Im}\gamma\rvert</span> of one is 1.902. No other branch of <span class="nb-math">c^z</span> has a power tower that converges.</li>
+<li><strong>Period 2 is on every strip, far to the left.</strong> On strip <span class="nb-math">\pm 1</span> it covers 92.5 % of the pixels with <span class="nb-math">\lvert\gamma\rvert^2\lvert c\rvert &lt; 1</span> and 5.6 % of the others; on strip <span class="nb-math">\pm 2</span>, 99.7 % and 4.7 %. It ends near <span class="nb-math">\operatorname{Re}\gamma = -2.7</span> and <span class="nb-math">-4.3</span>, a little to the right of the estimate (<span class="nb-math">-2.9</span> and <span class="nb-math">-4.7</span>). The estimate is the first-order one.</li>
+<li><strong>A branch <span class="nb-math">k \ne 0</span> is lopsided (P3).</strong> For <span class="nb-math">k &gt; 0</span> the upper half of the c-plane is one flat region of period 3 and the lower half is stripes of escape and period 4, about <span class="nb-math">1/k</span> wide. The reason is the factor <span class="nb-math">e^{-2\pi k\operatorname{Im}c}</span> in <span class="nb-math">\lvert z_2\rvert</span>: above the real axis <span class="nb-math">z_2</span> is crushed to zero, and the orbit is <span class="nb-math">1, c, 0, 1, c, 0, \dots</span>; below it <span class="nb-math">z_2</span> is huge, and the direction of <span class="nb-math">\gamma z_2</span> decides between escape and the cycle <span class="nb-math">1, c, z_2, 0</span>. Branch <span class="nb-math">-k</span> is the mirror image.</li>
+<li><strong>The seam shows.</strong> Across the negative real axis the class of the two neighbouring pixels differs on 186 of 210 pairs for <span class="nb-math">k = \pm1</span> and on 175 for <span class="nb-math">k = \pm2</span>, and on none for <span class="nb-math">k = 0</span>. E1 found the seam of the principal branch hidden by mirror symmetry. The other branches have no such symmetry (the upper half differs from the mirrored lower half on 98 % of the pixels).</li>
+<li><strong>Capture (P5).</strong> 141,587 pixels are captured, 27.7 % of the five strips. Of the 139,916 captured before level 64 every one has a cycle of period <span class="nb-math">n + 1</span>. A cycle of period up to 64 is found on 94.5 % of the pixels that do not escape. Right of <span class="nb-math">\operatorname{Re}\gamma = 3</span> the fate of 95.4 % is set by a capture or an escape; over the whole right half (<span class="nb-math">\operatorname{Re}\gamma &gt; 0</span>) it is 72.6 %. Capture at <span class="nb-math">10^{-20}</span> is a strict test: most of the blue region of period 3 near the origin has a <span class="nb-math">z_2</span> that is small without being that small.</li>
+<li><strong>Neighbouring strips look alike and never repeat.</strong> This was left open in P3. The escaping mask of strips 0 to 40 has a vertical autocorrelation of 0.75 at one sheet, falling slowly to 0.61 at eight, and <span class="nb-math">-0.56</span> at half sheets: a strong rhythm of one sheet. But the escape index of strip <span class="nb-math">k</span> and strip <span class="nb-math">k + 1</span> differs on 27 % of the pixels at <span class="nb-math">k = 0</span> and still on 7.5 % at <span class="nb-math">k = 39</span>, and strip <span class="nb-math">k</span> differs from strip 0 on 27 % to 50 %. The escaping share climbs from 12 % on strip 0 to 45 % on strip 40. For comparison (E6): 0.77 for <span class="nb-math">z^\varphi + c</span>, 0.06 for <span class="nb-math">z^{5/2} + c</span>.</li>
+</ul>
+<h2 id="results-3-three-charts-of-one-picture"><a class="header" href="#results-3-three-charts-of-one-picture">Results 3: three charts of one picture</a></h2>
+<details class="nb-code">
+<summary>Code · 38 lines <span class="nb-hint">Three charts of one picture. kappa = log gamma: the family v -&gt; exp(v) + kappa.</span></summary>
+<pre><code class="language-python"># Three charts of one picture. kappa = log gamma: the family v -&gt; exp(v) + kappa.
+N_C = 400
+kap, ext_kap = sl.grid_gamma((-3.0, 3.6), (-math.pi, math.pi), 900, 856)
+gam_k = np.exp(kap)
+res_kap = sl.exp_escape(gam_k, N_C)
+mu_k, n_k = sl.kappa_escape(kap, N_C)
+E7["kappa_chart"] = {"pixels": int(kap.size), "levels": N_C, "matched_bailout_index_differs": int((n_k != res_kap["n"]).sum()), "plain_bailout": {}}
+print("kappa chart, %d x %d px, %d levels: sl.kappa_escape (bailout 46 + Re kappa) against sl.exp_escape(exp kappa): index differs on %d of %d pixels"
+      % (kap.shape[1], kap.shape[0], N_C, E7["kappa_chart"]["matched_bailout_index_differs"], kap.size))
+for b in (46.0, 20.0, 10.0):
+    n_b = sl.kappa_escape(kap, N_C, bailout=b)[1]
+    E7["kappa_chart"]["plain_bailout"][str(b)] = {"index_equal": float((n_b == res_kap["n"]).mean()), "escaping": float((n_b &gt; 0).mean())}
+    print("   with the plain bailout Re v &gt; %.0f: index equal on %.2f %%; escaping %.2f %% (matched: %.2f %%)"
+          % (b, 100 * (n_b == res_kap["n"]).mean(), 100 * (n_b &gt; 0).mean(), 100 * (res_kap["n"] &gt; 0).mean()))
+# the tetration kernel of E1, fed c = exp(exp kappa)
+with np.errstate(over="ignore", invalid="ignore"):
+    c_k = np.exp(gam_k)
+mu_tk, n_tk = sl.tetration_escape(c_k, N_C)
+inside = np.abs(gam_k.imag) &lt; math.pi
+k_of = np.round(gam_k.imag / TWO_PI)
+res_fold = sl.exp_escape(gam_k - TWO_PI * 1j * k_of, N_C, full=False)       # branch 0 at the same c
+E7["kappa_chart"].update({
+    "inside_pixels": int(inside.sum()), "inside_index_differs": int((n_tk != res_kap["n"])[inside].sum()),
+    "outside_index_equal": float((n_tk == res_kap["n"])[~inside].mean()),
+    "outside_equal_to_branch_0_at_the_same_c": float((n_tk == res_fold["n"])[~inside].mean()),
+    "share_of_the_chart_on_branch": {str(int(k)): float((k_of == k).mean()) for k in range(-3, 4)}})
+print("sl.tetration_escape(exp(exp kappa)) against the kappa picture: inside |Im e^kappa| &lt; pi the index differs on %d of %d pixels; "
+      "outside it is equal on %.1f %%" % (E7["kappa_chart"]["inside_index_differs"], inside.sum(), 100 * E7["kappa_chart"]["outside_index_equal"]))
+print("   outside, the tetration kernel shows branch 0 at the same c: equal on %.2f %%" % (100 * E7["kappa_chart"]["outside_equal_to_branch_0_at_the_same_c"]))
+print("   share of this chart that is branch k of c^z: " + ", ".join("%d: %.1f %%" % (k, 100 * (k_of == k).mean()) for k in range(-3, 4)))
+
+fig, ax = plt.subplots(figsize=(9.6, 9.1))
+ax.imshow(atlas_rgb(res_kap), origin="lower", extent=ext_kap, interpolation="bilinear")
+ax.contour(kap.real, kap.imag, gam_k.imag / math.pi, levels=[-5, -3, -1, 1, 3, 5], colors="w", linewidths=0.8, linestyles="-")
+ax.set_xlabel(r"Re $\kappa$"); ax.set_ylabel(r"Im $\kappa$")
+ax.set_title(r"one period of the family exp(v) + $\kappa$, with the curves Im e$^\kappa$ = (2k+1)$\pi$: between them, branch k of c$^z$", fontsize=9)
+fig.tight_layout()
+_ = sl.show_as_jpeg(fig, "E7_kappa")
+</code></pre>
+</details>
+<pre class="nb-stream">
+kappa chart, 900 x 856 px, 400 levels: sl.kappa_escape (bailout 46 + Re kappa) against sl.exp_escape(exp kappa): index differs on 113 of 770400 pixels
+   with the plain bailout Re v &gt; 46: index equal on 99.92 %; escaping 11.99 % (matched: 11.96 %)
+   with the plain bailout Re v &gt; 20: index equal on 96.51 %; escaping 14.41 % (matched: 11.96 %)
+   with the plain bailout Re v &gt; 10: index equal on 91.63 %; escaping 18.08 % (matched: 11.96 %)
+sl.tetration_escape(exp(exp kappa)) against the kappa picture: inside |Im e^kappa| &lt; pi the index differs on 37 of 558312 pixels; outside it is equal on 78.6 %
+   outside, the tetration kernel shows branch 0 at the same c: equal on 99.98 %
+   share of this chart that is branch k of c^z: -3: 1.7 %, -2: 3.0 %, -1: 7.5 %, 0: 72.5 %, 1: 7.5 %, 2: 3.0 %, 3: 1.7 %</pre>
+
+<p class="nb-figure"><a href="img/e7-04.jpg" title="Open the original image (JPEG, 927 × 900, 163 KB)"><img src="img/e7-04.jpg" width="927" height="900" loading="lazy" alt="E7, figure 4"></a></p>
+
+<details class="nb-code">
+<summary>Code · 46 lines <span class="nb-hint">The side-by-side of the chat: a square of the kappa chart, and the square of the c-plane …</span></summary>
+<pre><code class="language-python"># The side-by-side of the chat: a square of the kappa chart, and the square of the c-plane that the linear map dc/dkappa = c gamma makes of it.
+N_P, NX_P = 1500, 340
+K0 = 0.66 + 1.46j
+
+
+def chart_pair(k0, h):
+    kp, kext = sl.grid_gamma((k0.real - h / 2, k0.real + h / 2), (k0.imag - h / 2, k0.imag + h / 2), NX_P, NX_P)
+    g0 = cmath.exp(k0)
+    c0 = cmath.exp(g0)
+    a = c0 * g0                                                    # dc / dkappa at kappa_0: a turn and a scale
+    r_exp = sl.exp_escape(np.exp(kp), N_P, tol=1e-6)               # exp(v) + kappa
+    r_tet = sl.exp_escape(np.log(c0 + a * (kp - k0)), N_P, tol=1e-6)   # tetration, principal branch, on the turned square
+    cls = r_exp["n"].astype(np.int64) * 1000 + r_exp["per"]
+    calm = np.ones(cls.shape, bool)                               # pixels whose 3 x 3 neighbourhood is one class
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            calm &amp;= np.roll(np.roll(cls, dy, 0), dx, 1) == cls
+    calm[0, :] = calm[-1, :] = calm[:, 0] = calm[:, -1] = False
+    shift_px = 0.5 * abs(g0 + 1.0) * (h / math.sqrt(2.0)) ** 2 / (h / NX_P)      # second-order term at a corner, in pixels
+    return kext, r_exp, r_tet, float((~same_class(r_exp, r_tet)).mean()), float((~same_class(r_exp, r_tet))[calm].mean()), float(calm.mean()), a, shift_px
+
+
+g0_, c0_ = cmath.exp(K0), cmath.exp(cmath.exp(K0))
+print("centre kappa_0 = %.2f%+.2fi: gamma_0 = %.3f%+.3fi, c_0 = %.3f%+.3fi; dc/dkappa = c gamma: scale %.3f, turn %.1f degrees"
+      % (K0.real, K0.imag, g0_.real, g0_.imag, c0_.real, c0_.imag, abs(c0_ * g0_), math.degrees(cmath.phase(c0_ * g0_))))
+E7["side_by_side"] = {"kappa_0": K0, "gamma_0": g0_, "c_0": c0_, "scale": abs(c0_ * g0_), "turn_degrees": math.degrees(cmath.phase(c0_ * g0_)), "rows": []}
+print("side in kappa   side in c   pixels that differ   among calm pixels   calm share   shift at a corner (px)")
+shown = {}
+for h in (1.6, 0.8, 0.4, 0.2, 0.1, 0.05, 0.0125, 0.003125):
+    kext, r_exp, r_tet, mis, mis_calm, calm, a, shift_px = chart_pair(K0, h)
+    E7["side_by_side"]["rows"].append({"side_kappa": h, "side_c": abs(a) * h, "mismatch": mis, "mismatch_calm": mis_calm, "calm_share": calm,
+                                       "corner_shift_px": shift_px})
+    print("   %-8g     %-8.4g      %.3f              %.4f            %.3f           %.2f" % (h, abs(a) * h, mis, mis_calm, calm, shift_px))
+    if h in (1.6, 0.4, 0.1):
+        shown[h] = (kext, r_exp, r_tet, mis_calm, a)
+fig, axes = plt.subplots(2, 3, figsize=(13.2, 9.0))
+for j, h in enumerate((1.6, 0.4, 0.1)):
+    kext, r_exp, r_tet, mis_calm, a = shown[h]
+    axes[0, j].imshow(atlas_rgb(r_tet), origin="lower", interpolation="bilinear")
+    axes[0, j].set_title("tetration c$^z$: a square of side %.3g of the c-plane" % (abs(a) * h), fontsize=9)
+    axes[0, j].set_xticks([]); axes[0, j].set_yticks([])
+    axes[1, j].imshow(atlas_rgb(r_exp), origin="lower", extent=kext, interpolation="bilinear")
+    axes[1, j].set_title(r"exp(v) + $\kappa$: side %.3g of the $\kappa$-plane; %.1f %% of the calm pixels differ" % (h, 100 * mis_calm), fontsize=9)
+    axes[1, j].tick_params(labelsize=7)
+fig.tight_layout()
+_ = sl.show_as_jpeg(fig, "E7_side_by_side")
+</code></pre>
+</details>
+<pre class="nb-stream">
+centre kappa_0 = 0.66+1.46i: gamma_0 = 0.214+1.923i, c_0 = -0.427+1.163i; dc/dkappa = c gamma: scale 2.396, turn -166.2 degrees
+side in kappa   side in c   pixels that differ   among calm pixels   calm share   shift at a corner (px)
+   1.6          3.834         0.447              0.3232            0.782           309.27
+   0.8          1.917         0.343              0.2314            0.816           154.64
+   0.4          0.9585        0.307              0.1631            0.769           77.32
+   0.2          0.4793        0.402              0.1642            0.618           38.66
+   0.1          0.2396        0.449              0.1515            0.493           19.33
+   0.05         0.1198        0.397              0.0488            0.464           9.66
+   0.0125       0.02995       0.235              0.0009            0.563           2.42
+   0.003125     0.007488      0.003              0.0000            0.939           0.60</pre>
+
+<p class="nb-figure"><a href="img/e7-05.jpg" title="Open the original image (JPEG, 1325 × 881, 331 KB)"><img src="img/e7-05.jpg" width="1325" height="881" loading="lazy" alt="E7, figure 5"></a></p>
+
+<ul>
+<li><strong>The same orbit in the third chart (P2).</strong> <code>sl.kappa_escape</code>, which iterates <span class="nb-math">v \mapsto e^v + \kappa</span> and knows nothing of tetration, gives the escape index of the lifted tetration kernel on all but 113 of 770,400 pixels. The bailout has to match: <span class="nb-math">\operatorname{Re}v &gt; 46 + \operatorname{Re}\kappa</span>. With the usual fixed bailout the index is equal on 99.92 % (bailout 46), 96.5 % (20) and 91.6 % (10).</li>
+<li><strong>The tetration picture is a part of it.</strong> Fed <span class="nb-math">c = \exp(\exp\kappa)</span>, E1's kernel agrees with the <span class="nb-math">\kappa</span>-picture on all but 37 of the 558,312 pixels inside <span class="nb-math">\lvert\operatorname{Im}e^\kappa\rvert &lt; \pi</span>. Outside it agrees on 78.6 %: there it draws branch 0 at the same <span class="nb-math">c</span> (equal on 99.98 %), which is another point of the chart.</li>
+<li><strong>Where the branches are.</strong> The white curves <span class="nb-math">\operatorname{Im}e^\kappa = (2k+1)\pi</span> cut one period of the <span class="nb-math">\kappa</span>-plane into the branches of <span class="nb-math">c^z</span>. Of this window 72.5 % is branch 0, 7.5 % each branch <span class="nb-math">\pm1</span>, 3.0 % each <span class="nb-math">\pm2</span>, 1.7 % each <span class="nb-math">\pm3</span>. The whole left half plane (cream, period 1) belongs to branch 0; the other branches are the bands between the curves on the right, which get thinner like <span class="nb-math">e^{-\operatorname{Re}\kappa}</span>.</li>
+<li><strong>The side-by-side.</strong> The lower row is <span class="nb-math">e^v + \kappa</span> on a square around <span class="nb-math">\kappa_0 = 0.66 + 1.46i</span>. The upper row is tetration on the square of the c-plane that the linear map <span class="nb-math">dc/d\kappa = c\gamma</span> makes of it: turned by <span class="nb-math">-166°</span> and 2.4 times larger. At a side of 1.6 the two differ plainly. At 0.1 they are the same picture to the eye, and that is the situation of the chat.</li>
+<li><strong>In numbers.</strong> Pixel for pixel the two still differ on 45 % at a side of 0.1, because half of that window is dust, where a shift of one pixel changes the class. Among calm pixels (the 3 × 3 neighbourhood is one class) the difference falls from 32 % at a side of 1.6 to 15 % at 0.1, 0.09 % at 0.0125 and none at 0.003. It follows the second-order shift of the map, which is 309 px at a corner for the largest window, 19 px at 0.1 and 0.6 px for the smallest.</li>
+</ul>
+<p>So the two pictures of the chat are alike because they are one picture in two conformal charts, <span class="nb-math">c = \exp(\exp\kappa)</span>. A conformal map keeps shapes and changes sizes and directions, so any small window of one has a twin in the other. As wholes they are different: the c-plane shows one band of the <span class="nb-math">\kappa</span>-plane, folded twice. Which exponential picture Calibas posted cannot be read from the screenshot (the images are cut off), so this is the explanation the mathematics offers, not a comparison with his files.</p>
+<h2 id="results-4-a-complex-exponent-under-three-rules"><a class="header" href="#results-4-a-complex-exponent-under-three-rules">Results 4: a complex exponent under three rules</a></h2>
+<details class="nb-code">
+<summary>Code · 126 lines <span class="nb-hint">Complex exponents: three rules in the c-plane, and what the lift does far out.</span></summary>
+<pre><code class="language-python"># Complex exponents: three rules in the c-plane, and what the lift does far out.
+N_X = 200
+CPLX = {"2+0.3i": 2 + 0.3j, "2+i": 2 + 1j}
+CTEX = {"2+0.3i": "2 + 0.3i", "2+i": "2 + i"}
+
+
+def clift(g, p, n=N_X, **kw):
+    """The pointwise z-anchored lift with an exact sheet index (the real part of both exponents is 2)."""
+    return sl.lifted_escape(g, p, n, backend="exact", **kw)
+
+
+def cclasses(res, g, p, n=N_X):
+    """0 body (not escaping, angle bounded), 1 radial escape, 2 stuck at c (z_N = c, |w_N| &gt; 10^6), 3 angle run away but z_N not c."""
+    with np.errstate(divide="ignore", invalid="ignore"):
+        lnw = np.log(np.abs(res["b"])) + (n - 1) * math.log(abs(p))          # ln|w_N|
+    away = lnw &gt; math.log(1e6)
+    at_c = np.abs(res["rho"] - g.real) &lt; 1e-9
+    return np.where(res["n"] &gt; 0, 1, np.where(away &amp; at_c, 2, np.where(away, 3, 0))).astype(np.uint8)
+
+
+def cpicture(res, cls, p):
+    """Lift: escape count from |w| (sl.lift_mu_modulus), body black, stuck at c grey."""
+    img = sl.palette(sl.lift_mu_modulus(res, p), phase=0.3)
+    img[cls == 2] = STUCK
+    img[cls == 3] = OTHER
+    return img
+
+
+def direction_rule(g, p):
+    """P6: escape iff |p|^m |gamma| cos(arg gamma + m arg p) &gt; 46 for some m &gt;= 0 before the direction passes +90 degrees."""
+    argp, absp, a0, r0 = math.atan2(p.imag, p.real), abs(p), np.angle(g), np.abs(g)
+    pred, level = np.zeros(g.shape, bool), np.zeros(g.shape, np.int32)
+    for m in range(60):
+        ang = a0 + m * argp
+        hit = (ang &lt; math.pi / 2) &amp; (absp ** m * r0 * np.cos(ang) &gt; sl.ESCAPE_RHO) &amp; ~pred
+        level[hit] = m + 1
+        pred |= hit
+    return pred, level
+
+
+E7["complex"] = {}
+c_X, ext_X = sl.grid_c(0j, 4.0, 600)
+c_X2, _ = sl.grid_c(0j, 4.0, 1200)
+g_X, g_X2 = np.log(c_X), np.log(c_X2)
+g_F, ext_F = sl.grid_gamma((0.0, 9.0), (-math.pi, math.pi), 900, 628)
+fig, axes = plt.subplots(2, 4, figsize=(16.5, 8.4))
+for row_ax, (name, p) in zip(axes, CPLX.items()):
+    rl = clift(g_X, p)
+    cls = cclasses(rl, g_X, p)
+    mu_p, n_p = sl.principal_escape(c_X, p, N_X)
+    rc = sl.lifted_escape(g_X, p, N_X, anchor="c")
+    up, lo = c_X.imag &gt; 0, c_X.imag &lt; 0
+    away = cls &gt;= 2
+    # does z_n settle on the body? the state at N against N + 1 .. N + 6
+    per = np.full(c_X.shape, -1)
+    for q in range(1, 7):
+        r2 = clift(g_X, p, N_X + q)
+        dt = rl["t"] - r2["t"]
+        d = np.hypot(rl["rho"] - r2["rho"], TWO_PI * (dt - np.round(dt)))
+        per[(per == -1) &amp; (r2["n"] == 0) &amp; (d &lt; 1e-8)] = q
+    rm = clift(np.conj(g_X), np.conj(p))                                   # the mirror law
+    rl2 = clift(g_X2, p)
+    m_p = sl.cut_metric(mu_p, sl.principal_escape(c_X2, p, N_X)[0])
+    m_c = sl.cut_metric(rc["mu"], sl.lifted_escape(g_X2, p, N_X, anchor="c", full=False)["mu"])
+    m_k = sl.cut_metric(rl["mu"], rl2["mu"])
+    mu_a = sl.lift_mu_modulus(rl, p)
+    m_a = sl.cut_metric(mu_a, sl.lift_mu_modulus(rl2, p))
+    nn = rl["n"]
+    band_edges = int((m_k["cut_h"] &amp; (nn[:, 1:] != nn[:, :-1]) &amp; (np.abs(mu_a[:, 1:] - mu_a[:, :-1]) &lt; 0.05)).sum()
+                     + (m_k["cut_v"] &amp; (nn[1:, :] != nn[:-1, :]) &amp; (np.abs(mu_a[1:, :] - mu_a[:-1, :]) &lt; 0.05)).sum())
+    rf = clift(g_F, p)
+    cls_f = cclasses(rf, g_F, p)
+    pred, lvl = direction_rule(g_F, p)
+    esc_f = rf["n"] &gt; 0
+    by_re = []
+    for a_, b_ in ((0, 1), (1, 2), (2, 3), (3, 5), (5, 9)):
+        mk = (g_F.real &gt;= a_) &amp; (g_F.real &lt; b_)
+        by_re.append({"re_gamma": [a_, b_], "agree": float((esc_f == pred)[mk].mean()), "escaping": float(esc_f[mk].mean()),
+                      "level_equal": float((rf["n"] == lvl)[mk &amp; esc_f &amp; pred].mean())})
+    E7["complex"][name] = {
+        "p": p, "abs_p": abs(p), "arg_p_degrees": math.degrees(math.atan2(p.imag, p.real)),
+        "escaping_share": {"principal": float((n_p &gt; 0).mean()), "lift": float((rl["n"] &gt; 0).mean()), "c_anchored": float((rc["n"] &gt; 0).mean())},
+        "lift_classes_body_radial_stuck_other": [float((cls == k).mean()) for k in range(4)], "lift_unresolved": int((rl["nu"] &gt; 0).sum()),
+        "non_escaping_upper_lower": {"lift": [float((rl["n"][up] == 0).mean()), float((rl["n"][lo] == 0).mean())],
+                                     "principal": [float((n_p[up] == 0).mean()), float((n_p[lo] == 0).mean())],
+                                     "c_anchored": [float((rc["n"][up] == 0).mean()), float((rc["n"][lo] == 0).mean())]},
+        "angle_ran_away_pixels": int(away.sum()), "of_which_at_c": int((cls == 2).sum()),
+        "body_pixels": int((cls == 0).sum()), "body_z_periodic_share": float((per[cls == 0] &gt; 0).mean()),
+        "mirror_law_pixels_differ": int((rm["n"] != rl["n"]).sum()),
+        "cut_edges": {"principal": int(m_p["cut_edges"]), "c_anchored": int(m_c["cut_edges"]), "lift_kernel_mu": int(m_k["cut_edges"]),
+                      "lift_mu_modulus": int(m_a["cut_edges"]), "lift_band_edges_among_kernel_cut_edges": band_edges,
+                      "lift_eligible_edges": [int(m_k["eligible_edges"]), int(m_a["eligible_edges"])]},
+        "direction_rule": {"window_re_gamma": [0.0, 9.0], "kernel_escaping": float(esc_f.mean()), "rule_escaping": float(pred.mean()),
+                           "agree": float((esc_f == pred).mean()), "by_re_gamma": by_re,
+                           "classes_body_radial_stuck_other": [float((cls_f == k).mean()) for k in range(4)]}}
+    d = E7["complex"][name]
+    print("p = %s  (|p| = %.4f, arg p = %.2f degrees), c-plane of width 4, %d levels" % (name, abs(p), d["arg_p_degrees"], N_X))
+    print("   escaping share: principal %.1f %%, lift %.1f %%, c-anchored %.1f %%; lift pixels out of limbs: %d"
+          % (100 * d["escaping_share"]["principal"], 100 * d["escaping_share"]["lift"], 100 * d["escaping_share"]["c_anchored"], d["lift_unresolved"]))
+    print("   not escaping, upper / lower half plane: lift %.1f / %.1f %%, principal %.1f / %.1f %%, c-anchored %.1f / %.1f %%"
+          % tuple(100 * v for key in ("lift", "principal", "c_anchored") for v in d["non_escaping_upper_lower"][key]))
+    print("   lift classes: body %.1f %%, radial escape %.1f %%, stuck at c %.1f %%, angle run away but not at c %.1f %%"
+          % tuple(100 * v for v in d["lift_classes_body_radial_stuck_other"]))
+    print("   of the %d pixels that do not escape and whose angle has run away, z_N = c (to 1e-9 in ln|z|) on %d; "
+          "on the body z_n is periodic (period up to 6) on %.1f %% of %d pixels" % (away.sum(), (cls == 2).sum(), 100 * d["body_z_periodic_share"], d["body_pixels"]))
+    print("   mirror law: the escape index of (conj c, conj p) differs from that of (c, p) on %d pixels" % d["mirror_law_pixels_differ"])
+    print("   cut edges: principal %d, c-anchored %d, lift %d with the kernel's count and %d with the count from |w|; "
+          "%d of the %d are band edges" % (m_p["cut_edges"], m_c["cut_edges"], m_k["cut_edges"], m_a["cut_edges"], band_edges, m_k["cut_edges"]))
+    print("   direction rule on 0 &lt; Re gamma &lt; 9 (principal strip): the kernel escapes on %.1f %%, the rule on %.1f %%, they agree on %.2f %%"
+          % (100 * esc_f.mean(), 100 * pred.mean(), 100 * (esc_f == pred).mean()))
+    print("      by Re gamma: " + "; ".join("[%d, %d) %.2f %%" % (r_["re_gamma"][0], r_["re_gamma"][1], 100 * r_["agree"]) for r_ in by_re)
+          + "; escape level equal where both escape, last three intervals: " + ", ".join("%.2f %%" % (100 * r_["level_equal"]) for r_ in by_re[2:]))
+    row_ax[0].imshow(sl.palette(mu_p, phase=0.3), origin="lower", extent=ext_X, interpolation="bilinear")
+    row_ax[0].set_title("p = %s, principal rule" % CTEX[name], fontsize=9)
+    row_ax[1].imshow(cpicture(rl, cls, p), origin="lower", extent=ext_X, interpolation="bilinear")
+    row_ax[1].set_title("lift (grey: z = c for ever)", fontsize=9)
+    row_ax[2].imshow(sl.palette(rc["mu"], phase=0.3), origin="lower", extent=ext_X, interpolation="bilinear")
+    row_ax[2].set_title("c-anchored rule", fontsize=9)
+    row_ax[3].imshow(cpicture(rf, cls_f, p), origin="lower", extent=ext_F, aspect="auto", interpolation="bilinear")
+    row_ax[3].contour(g_F.real, g_F.imag, pred.astype(float), levels=[0.5], colors="w", linewidths=0.7)
+    row_ax[3].set_title(r"lift far out, $\gamma$-plane (1 &lt; |c| &lt; 8100); white: border of the direction rule", fontsize=9)
+    row_ax[3].set_xlabel(r"Re $\gamma$", fontsize=8); row_ax[3].set_ylabel(r"Im $\gamma$", fontsize=8)
+    for ax in row_ax:
+        ax.tick_params(labelsize=7)
+fig.tight_layout()
+_ = sl.show_as_jpeg(fig, "E7_complex_rules")
+</code></pre>
+</details>
+<pre class="nb-stream">
+p = 2+0.3i  (|p| = 2.0224, arg p = 8.53 degrees), c-plane of width 4, 200 levels
+   escaping share: principal 84.0 %, lift 51.9 %, c-anchored 81.2 %; lift pixels out of limbs: 0
+   not escaping, upper / lower half plane: lift 94.7 / 1.5 %, principal 27.4 / 4.6 %, c-anchored 34.3 / 3.3 %
+   lift classes: body 9.0 %, radial escape 51.9 %, stuck at c 39.1 %, angle run away but not at c 0.0 %
+   of the 140642 pixels that do not escape and whose angle has run away, z_N = c (to 1e-9 in ln|z|) on 140642; on the body z_n is periodic (period up to 6) on 92.8 % of 32445 pixels
+   mirror law: the escape index of (conj c, conj p) differs from that of (c, p) on 0 pixels
+   cut edges: principal 4992, c-anchored 2692, lift 895 with the kernel's count and 207 with the count from |w|; 716 of the 895 are band edges
+   direction rule on 0 &lt; Re gamma &lt; 9 (principal strip): the kernel escapes on 84.3 %, the rule on 83.7 %, they agree on 99.28 %
+      by Re gamma: [0, 1) 96.81 %; [1, 2) 97.79 %; [2, 3) 99.43 %; [3, 5) 99.73 %; [5, 9) 100.00 %; escape level equal where both escape, last three intervals: 98.12 %, 99.54 %, 99.97 %
+p = 2+i  (|p| = 2.2361, arg p = 26.57 degrees), c-plane of width 4, 200 levels
+   escaping share: principal 60.7 %, lift 27.3 %, c-anchored 60.4 %; lift pixels out of limbs: 0
+   not escaping, upper / lower half plane: lift 99.9 / 45.6 %, principal 76.8 / 1.8 %, c-anchored 78.2 / 1.0 %
+   lift classes: body 29.7 %, radial escape 27.3 %, stuck at c 43.0 %, angle run away but not at c 0.0 %
+   of the 154946 pixels that do not escape and whose angle has run away, z_N = c (to 1e-9 in ln|z|) on 154946; on the body z_n is periodic (period up to 6) on 96.3 % of 106937 pixels
+   mirror law: the escape index of (conj c, conj p) differs from that of (c, p) on 0 pixels
+   cut edges: principal 6678, c-anchored 4348, lift 599 with the kernel's count and 85 with the count from |w|; 493 of the 599 are band edges
+   direction rule on 0 &lt; Re gamma &lt; 9 (principal strip): the kernel escapes on 7.0 %, the rule on 7.2 %, they agree on 99.84 %
+      by Re gamma: [0, 1) 98.75 %; [1, 2) 99.86 %; [2, 3) 99.99 %; [3, 5) 100.00 %; [5, 9) 100.00 %; escape level equal where both escape, last three intervals: 100.00 %, 100.00 %, 100.00 %</pre>
+
+<p class="nb-figure"><a href="img/e7-06.jpg" title="Open the original image (JPEG, 1681 × 829, 189 KB)"><img src="img/e7-06.jpg" width="1681" height="829" loading="lazy" alt="E7, figure 6"></a></p>
+
+<p>Each row of the figure is one exponent: the principal rule, the lift, the c-anchored rule, and the lift far out in the <span class="nb-math">\gamma</span>-plane.</p>
+<ul>
+<li><strong>Three rules, three sets.</strong> For <span class="nb-math">2 + 0.3i</span> the escaping share of the window is 84.0 % (principal), 51.9 % (lift), 81.2 % (c-anchored); for <span class="nb-math">2 + i</span> it is 60.7 %, 27.3 %, 60.4 %. All three are lopsided. Under the lift 94.7 % of the upper half plane does not escape and 1.5 % of the lower (<span class="nb-math">2 + 0.3i</span>); 99.9 % and 45.6 % for <span class="nb-math">2 + i</span>.</li>
+<li><strong>Stuck at <span class="nb-math">c</span>.</strong> Under the lift 39.1 % of the window (<span class="nb-math">2 + 0.3i</span>) and 43.0 % (<span class="nb-math">2 + i</span>) is a class that real exponents do not have: the angle has run away, <span class="nb-math">\lvert z^p\rvert = e^{\operatorname{Re}p\,\rho - \operatorname{Im}p\,\Theta}</span> is zero, and <span class="nb-math">z_n = c</span> for ever. Of the 140,642 and 154,946 pixels that do not escape and whose angle has run away, every one has <span class="nb-math">z_N = c</span> to <span class="nb-math">10^{-9}</span>. There is no pixel whose angle runs away while <span class="nb-math">z</span> wanders. E3 called this region winding; it is a fixed point.</li>
+<li><strong>The body.</strong> The pixels whose angle stays bounded are 9.0 % and 29.7 % of the window, and on 92.8 % and 96.3 % of them <span class="nb-math">z_n</span> is periodic with a period up to 6.</li>
+<li><strong>The direction rule (P6).</strong> On <span class="nb-math">0 &lt; \operatorname{Re}\gamma &lt; 9</span> the rule built from <span class="nb-math">w_n \approx p^{\,n-1}\gamma</span> alone agrees with the kernel on 99.28 % of the pixels for <span class="nb-math">2 + 0.3i</span> and 99.84 % for <span class="nb-math">2 + i</span>, and on 100.00 % beyond <span class="nb-math">\operatorname{Re}\gamma = 5</span>. Where both escape, the level is equal on 98 % to 100 % beyond <span class="nb-math">\operatorname{Re}\gamma = 2</span>. For <span class="nb-math">2 + i</span> the direction turns by 26.6° per level, and only 7.0 % of that far field escapes: between <span class="nb-math">\lvert c\rvert = 1</span> and <span class="nb-math">\lvert c\rvert = 8100</span> almost every orbit is turned past 90° before it is large enough.</li>
+<li><strong>The mirror law (P8).</strong> The picture of <span class="nb-math">(\bar c, \bar p)</span> is that of <span class="nb-math">(c, p)</span>: 0 pixels differ.</li>
+<li><strong>The smooth count (P10).</strong> The kernel divides <span class="nb-math">\ln\operatorname{Re}w_n</span> by <span class="nb-math">\ln\lvert p\rvert</span>, and <span class="nb-math">\operatorname{Re}w</span> turns. With that count the lift has 895 cut edges for <span class="nb-math">2 + 0.3i</span> (the number of E3) and 599 for <span class="nb-math">2 + i</span>. Of these 716 and 493 are edges of escape bands at which the count from <span class="nb-math">\lvert w\rvert</span> is continuous. With <code>sl.lift_mu_modulus</code> the lift has 207 and 85 cut edges. The principal rule has 4,992 and 6,678, the c-anchored rule 2,692 and 4,348.</li>
+</ul>
+<h2 id="results-5-a-complex-exponent-on-the-sheets"><a class="header" href="#results-5-a-complex-exponent-on-the-sheets">Results 5: a complex exponent on the sheets</a></h2>
+<details class="nb-code">
+<summary>Code · 88 lines <span class="nb-hint">Complex exponents on the sheets: the tilted band, the arm into the origin, the c-anchored …</span></summary>
+<pre><code class="language-python"># Complex exponents on the sheets: the tilted band, the arm into the origin, the c-anchored period.
+RE_S, R_S = (-8.0, 6.0), 192
+fig, axes = plt.subplots(2, 1, figsize=(13.6, 9.6))
+for ax, (name, p) in zip(axes, CPLX.items()):
+    g, ext = sl.sheet_grid(RE_S, (-3, 3), 420, R_S)
+    res = clift(g, p)
+    cls = cclasses(res, g, p)
+    lam = (p - 1.0) * g                                                   # Lambda = (p - 1) gamma = log lambda
+    pred = np.where(lam.imag &lt; -math.pi, 1, np.where(lam.imag &gt; math.pi, 2, 0))
+    d = E7["complex"][name]
+    d["sheets"] = {"re_gamma": list(RE_S), "rows": [], "band_prediction": [], "unresolved": int((res["nu"] &gt; 0).sum())}
+    print("p = %s, sheets -3 .. 3, %g &lt; Re gamma &lt; %g" % (name, RE_S[0], RE_S[1]))
+    print("   sheet:        " + "       ".join("%+d" % k for k in range(-3, 4)))
+    for q, label in ((0, "body    "), (1, "radial  "), (2, "stuck   ")):
+        vals = [float((cls[(k + 3) * R_S:(k + 4) * R_S] == q).mean()) for k in range(-3, 4)]
+        d["sheets"]["rows"].append({"class": label.strip(), "share_by_sheet": vals})
+        print("   %s   " % label + "   ".join("%.3f" % v for v in vals))
+    for cut in (-2.0, -4.0, -8.0):
+        m = lam.real &lt; cut
+        d["sheets"]["band_prediction"].append({"re_lambda_below": cut, "pixels": int(m.sum()), "wrong": int((pred[m] != cls[m]).sum())})
+        print("   tilted band, Re (p-1) gamma &lt; %g: the class predicted from Im (p-1) gamma is wrong on %d of %d pixels" % (cut, (pred[m] != cls[m]).sum(), m.sum()))
+    # sheets -8 .. 8
+    g_w, _ = sl.sheet_grid((-4.0, 4.0), (-8, 8), 160, 96)
+    sh = (clift(g_w, p, full=False)["n"] &gt; 0).reshape(17, 96, 160).mean(axis=(1, 2))
+    d["sheets"]["escaping_share_sheets_-8_to_8"] = [float(v) for v in sh]
+    print("   escaping share on sheets -8 .. 8 (-4 &lt; Re gamma &lt; 4): " + " ".join("%.2f" % v for v in sh))
+    # centres of level 2, and z_2 on a sheet
+    d["level_2_centres"] = []
+    for j in (-2, -1, 0, 1):
+        gj = 1j * math.pi * (2 * j + 1) / (p - 1.0)
+        z2 = abs(cmath.exp(p * gj) + cmath.exp(gj))
+        d["level_2_centres"].append({"j": j, "gamma": gj, "sheet": int(round(gj.imag / TWO_PI)), "abs_c": math.exp(gj.real), "abs_z2": z2})
+    print("   level-2 centres gamma_j = i pi (2j+1) / (p-1), j = -2 .. 1: |c| = " + ", ".join("%.4g" % v["abs_c"] for v in d["level_2_centres"])
+          + "; on sheets " + ", ".join("%d" % v["sheet"] for v in d["level_2_centres"]) + "; |z_2| there at most %.1e" % max(v["abs_z2"] for v in d["level_2_centres"]))
+    g0, _ = sl.sheet_grid((-2.0, 2.0), (0, 0), 60, 48)
+    errs = {}
+    for k in (-2, 1, 3):
+        wk = sl.lift_orbit_np(g0 + TWO_PI * 1j * k, p, 2)[0]
+        want = cmath.exp(TWO_PI * 1j * p * k) * np.exp(p * g0) + np.exp(g0)
+        errs[k] = (float(np.max(np.abs(np.exp(wk[1]) - want) / np.abs(want))), abs(cmath.exp(TWO_PI * 1j * p * k)))
+    d["z2_identity"] = {str(k): {"max_relative_error": v[0], "modulus_factor": v[1]} for k, v in errs.items()}
+    print("   z_2 = e^(2 pi i p k) c^p + c on sheets -2, 1, 3: relative error at most %.1e; |e^(2 pi i p k)| = %s"
+          % (max(v[0] for v in errs.values()), ", ".join("%.3g" % v[1] for v in errs.values())))
+    # the arm into the origin: escaping share of the circle |c| = r on the principal sheet
+    th = (np.arange(720) + 0.5) / 720 * TWO_PI - math.pi
+    slope = p.imag / (p.real - 1.0)
+    d["circles"] = []
+    print("   circle |c| = r, principal sheet, escaping share:   ln r     lift    principal   c-anchored   predicted wedge")
+    for lr in (-1.0, -2.0, -3.0, -4.0, -5.0, -6.0, -8.0, -12.0, -16.0, -21.0, -25.0):
+        gg = (lr + 1j * th)[None, :]
+        a = float((clift(gg, p, full=False)["n"] &gt; 0).mean())
+        b = float((sl.principal_escape(np.exp(gg), p, N_X)[1] &gt; 0).mean())
+        cc = float((sl.lifted_escape(gg, p, N_X, anchor="c", full=False)["n"] &gt; 0).mean())
+        wedge = min(1.0, max(0.0, -slope * lr / TWO_PI))
+        d["circles"].append({"ln_r": lr, "lift": a, "principal": b, "c_anchored": cc, "predicted": wedge})
+        print("                                                     %6.1f    %.3f     %.3f       %.3f        %.3f" % (lr, a, b, cc, wedge))
+    d["whole_circle_escapes_below_ln_r"] = -TWO_PI * (p.real - 1.0) / p.imag
+    # P9: the c-anchored rule and the period 2 pi i / (p - 1)
+    T = TWO_PI * 1j / (p - 1.0)
+    g_c, _ = sl.grid_gamma((-3.0, 3.0), (-math.pi, 3 * math.pi), 300)
+    ra, rb = sl.lifted_escape(g_c, p, N_X, anchor="c"), sl.lifted_escape(g_c + T, p, N_X, anchor="c")
+    r2pi = sl.lifted_escape(g_c + TWO_PI * 1j, p, N_X, anchor="c", full=False)
+    both = (ra["n"] &gt; 0) &amp; (rb["n"] &gt; 0)
+    a6, b6 = sl.lifted_escape(g_c, p, 6, anchor="c"), sl.lifted_escape(g_c + T, p, 6, anchor="c")
+    live = (a6["n"] == 0) &amp; (b6["n"] == 0)
+    dz = np.hypot((a6["rho"] - g_c.real) - (b6["rho"] - (g_c + T).real), TWO_PI * (((a6["t"] - g_c.imag / TWO_PI) - (b6["t"] - (g_c + T).imag / TWO_PI) + 0.5) % 1.0 - 0.5))
+    d["c_anchored_period"] = {"T": T, "pixels": int(g_c.size), "index_differs_at_T": int((ra["n"] != rb["n"]).sum()),
+                              "max_abs_dmu_where_both_escape": float(np.nanmax(np.abs(ra["mu"][both] - rb["mu"][both]))),
+                              "index_differs_share_at_2_pi_i": float((ra["n"] != r2pi["n"]).mean()),
+                              "log_zeta_6_max_difference": float(dz[live].max()), "pixels_compared_at_level_6": int(live.sum())}
+    print("   c-anchored rule at gamma + T, T = 2 pi i / (p-1) = %.4f%+.4fi: log(z_6 / c) differs by at most %.1e (%d pixels); the escape index differs on "
+          "%d of %d pixels (largest |d mu| %.2f where both escape); at gamma + 2 pi i it differs on %.1f %%"
+          % (T.real, T.imag, dz[live].max(), live.sum(), (ra["n"] != rb["n"]).sum(), g_c.size, d["c_anchored_period"]["max_abs_dmu_where_both_escape"],
+             100 * (ra["n"] != r2pi["n"]).mean()))
+    ax.imshow(side(cpicture(res, cls, p)), origin="lower", extent=(ext[2] / math.pi, ext[3] / math.pi, ext[0], ext[1]), aspect=1.0 / math.pi,
+              interpolation="bilinear")
+    x = np.linspace(RE_S[0], RE_S[1], 50)
+    for sgn in (-1, 1):
+        ax.plot((sgn * math.pi - p.imag * x) / (p.real - 1.0) / math.pi, x, "w--", lw=0.9)
+    yy = np.linspace(ext[2], ext[3], 50)
+    ax.plot(yy / math.pi, p.imag * yy / (p.real - 1.0), "w:", lw=0.9)
+    ax.plot([v["gamma"].imag / math.pi for v in d["level_2_centres"]], [v["gamma"].real for v in d["level_2_centres"]], "o", ms=4, mfc="none", mec="w")
+    ax.set_xlim(ext[2] / math.pi, ext[3] / math.pi); ax.set_ylim(RE_S)
+    ax.set_xlabel(r"Im $\gamma$ / $\pi$"); ax.set_ylabel(r"Re $\gamma$")
+    ax.set_title(r"lift, p = %s, sheets -3 to 3. Dashed: Im (p-1)$\gamma$ = $\pm\pi$; dotted: Re (p-1)$\gamma$ = 0; circles: level-2 centres. Grey: z = c for ever"
+                 % CTEX[name], fontsize=9)
+fig.tight_layout()
+_ = sl.show_as_jpeg(fig, "E7_complex_sheets")
+</code></pre>
+</details>
+<pre class="nb-stream">
+p = 2+0.3i, sheets -3 .. 3, -8 &lt; Re gamma &lt; 6
+   sheet:        -3       -2       -1       +0       +1       +2       +3
+   body       0.000   0.000   0.000   0.409   0.109   0.000   0.000
+   radial     1.000   1.000   1.000   0.484   0.010   0.000   0.000
+   stuck      0.000   0.000   0.000   0.107   0.881   1.000   1.000
+   tilted band, Re (p-1) gamma &lt; -2: the class predicted from Im (p-1) gamma is wrong on 44 of 242465 pixels
+   tilted band, Re (p-1) gamma &lt; -4: the class predicted from Im (p-1) gamma is wrong on 4 of 171587 pixels
+   tilted band, Re (p-1) gamma &lt; -8: the class predicted from Im (p-1) gamma is wrong on 0 of 66501 pixels
+   escaping share on sheets -8 .. 8 (-4 &lt; Re gamma &lt; 4): 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 0.46 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+   level-2 centres gamma_j = i pi (2j+1) / (p-1), j = -2 .. 1: |c| = 0.07472, 0.4212, 2.374, 13.38; on sheets -1, 0, 0, 1; |z_2| there at most 2.9e-14
+   z_2 = e^(2 pi i p k) c^p + c on sheets -2, 1, 3: relative error at most 6.1e-15; |e^(2 pi i p k)| = 43.4, 0.152, 0.0035
+   circle |c| = r, principal sheet, escaping share:   ln r     lift    principal   c-anchored   predicted wedge
+                                                       -1.0    0.468     0.107       0.182        0.048
+                                                       -2.0    0.142     0.000       0.000        0.095
+                                                       -3.0    0.150     0.000       0.000        0.143
+                                                       -4.0    0.193     0.000       0.000        0.191
+                                                       -5.0    0.239     0.000       0.000        0.239
+                                                       -6.0    0.286     0.000       0.000        0.286
+                                                       -8.0    0.382     0.000       0.000        0.382
+                                                      -12.0    0.574     0.000       0.000        0.573
+                                                      -16.0    0.764     0.000       0.000        0.764
+                                                      -21.0    1.000     0.000       0.000        1.000
+                                                      -25.0    1.000     0.000       0.000        1.000
+   c-anchored rule at gamma + T, T = 2 pi i / (p-1) = 1.7293+5.7644i: log(z_6 / c) differs by at most 1.9e-12 (159898 pixels); the escape index differs on 4436 of 188400 pixels (largest |d mu| 0.13 where both escape); at gamma + 2 pi i it differs on 41.5 %
+p = 2+i, sheets -3 .. 3, -8 &lt; Re gamma &lt; 6
+   sheet:        -3       -2       -1       +0       +1       +2       +3
+   body       0.000   0.000   0.000   0.194   0.330   0.017   0.000
+   radial     1.000   1.000   0.999   0.421   0.017   0.000   0.000
+   stuck      0.000   0.000   0.001   0.384   0.653   0.983   1.000
+   tilted band, Re (p-1) gamma &lt; -2: the class predicted from Im (p-1) gamma is wrong on 74 of 269405 pixels
+   tilted band, Re (p-1) gamma &lt; -4: the class predicted from Im (p-1) gamma is wrong on 1 of 243735 pixels
+   tilted band, Re (p-1) gamma &lt; -8: the class predicted from Im (p-1) gamma is wrong on 0 of 192397 pixels
+   escaping share on sheets -8 .. 8 (-4 &lt; Re gamma &lt; 4): 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 0.29 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+   level-2 centres gamma_j = i pi (2j+1) / (p-1), j = -2 .. 1: |c| = 0.008983, 0.2079, 4.81, 111.3; on sheets -1, 0, 0, 1; |z_2| there at most 4.1e-14
+   z_2 = e^(2 pi i p k) c^p + c on sheets -2, 1, 3: relative error at most 7.4e-15; |e^(2 pi i p k)| = 2.87e+05, 0.00187, 6.51e-09
+   circle |c| = r, principal sheet, escaping share:   ln r     lift    principal   c-anchored   predicted wedge
+                                                       -1.0    0.544     0.431       0.537        0.159
+                                                       -2.0    0.404     0.150       0.222        0.318
+                                                       -3.0    0.487     0.008       0.081        0.477
+                                                       -4.0    0.637     0.000       0.053        0.637
+                                                       -5.0    0.796     0.000       0.000        0.796
+                                                       -6.0    0.956     0.000       0.000        0.955
+                                                       -8.0    1.000     0.000       0.000        1.000
+                                                      -12.0    1.000     0.000       0.000        1.000
+                                                      -16.0    1.000     0.000       0.000        1.000
+                                                      -21.0    1.000     0.000       0.000        1.000
+                                                      -25.0    1.000     0.000       0.000        1.000
+   c-anchored rule at gamma + T, T = 2 pi i / (p-1) = 3.1416+3.1416i: log(z_6 / c) differs by at most 1.1e-12 (160059 pixels); the escape index differs on 5173 of 188400 pixels (largest |d mu| 0.32 where both escape); at gamma + 2 pi i it differs on 28.2 %</pre>
+
+<p class="nb-figure"><a href="img/e7-07.jpg" title="Open the original image (JPEG, 1302 × 950, 97 KB)"><img src="img/e7-07.jpg" width="1302" height="950" loading="lazy" alt="E7, figure 7"></a></p>
+
+<details class="nb-code">
+<summary>Code · 20 lines <span class="nb-hint">The origin under the lift and under the principal rule, p = 2 + i: four windows, each ten …</span></summary>
+<pre><code class="language-python"># The origin under the lift and under the principal rule, p = 2 + i: four windows, each ten times smaller.
+p = CPLX["2+i"]
+fig, axes = plt.subplots(2, 4, figsize=(16.0, 8.1))
+ARM = {}
+for j, width in enumerate((4.0, 0.4, 0.04, 0.004)):
+    c, cx = sl.grid_c(0j, width, 400)
+    gg = np.log(c)
+    r = clift(gg, p)
+    img = cpicture(r, cclasses(r, gg, p), p)
+    ARM[width] = img
+    n_pr = sl.principal_escape(c, p, N_X)
+    axes[0, j].imshow(img, origin="lower", extent=cx, interpolation="bilinear")
+    axes[0, j].set_title("lift, width %g: %.1f %% escape" % (width, 100 * (r["n"] &gt; 0).mean()), fontsize=9)
+    axes[1, j].imshow(sl.palette(n_pr[0], phase=0.3), origin="lower", extent=cx, interpolation="bilinear")
+    axes[1, j].set_title("principal rule: %.1f %% escape" % (100 * (n_pr[1] &gt; 0).mean()), fontsize=9)
+    E7["complex"]["2+i"].setdefault("origin_zoom", []).append({"width": width, "lift_escaping": float((r["n"] &gt; 0).mean()), "principal_escaping": float((n_pr[1] &gt; 0).mean())})
+    for ax in axes[:, j]:
+        ax.tick_params(labelsize=6)
+fig.tight_layout()
+_ = sl.show_as_jpeg(fig, "E7_origin")
+</code></pre>
+</details>
+<p class="nb-figure"><a href="img/e7-08.jpg" title="Open the original image (JPEG, 1589 × 781, 152 KB)"><img src="img/e7-08.jpg" width="1589" height="781" loading="lazy" alt="E7, figure 8"></a></p>
+
+<ul>
+<li><strong>The sheets are graded (P8).</strong> On seven sheets the lift's picture goes from all escape to all stuck. For <span class="nb-math">2 + 0.3i</span>: sheets <span class="nb-math">-3</span> to <span class="nb-math">-1</span> escape on 100 %; sheet 0 is 41 % body, 48 % escape, 11 % stuck; sheet 1 is 88 % stuck; sheets 2 and 3 are stuck on 100 %. For <span class="nb-math">2 + i</span> the change takes the sheets 0 to 2. The escaping share on sheets <span class="nb-math">-8 \dots 8</span> is 1 on every sheet below 0 and 0 on every sheet above. The cause is the factor <span class="nb-math">e^{-2\pi\operatorname{Im}p\,k}</span> in <span class="nb-math">\lvert c^p\rvert</span> on sheet <span class="nb-math">k</span>: 43, 0.15, 0.0035 for <span class="nb-math">k = -2, 1, 3</span> and <span class="nb-math">2 + 0.3i</span>; <span class="nb-math">2.9 \times 10^5</span>, 0.0019, <span class="nb-math">6.5 \times 10^{-9}</span> for <span class="nb-math">2 + i</span>. The identity <span class="nb-math">z_2 = e^{2\pi i p k}c^p + c</span> holds to <span class="nb-math">7 \times 10^{-15}</span>.</li>
+<li><strong>The band is tilted (P7).</strong> In the figure the black body lies between the dashed lines <span class="nb-math">\operatorname{Im}(p-1)\gamma = \pm\pi</span>, grey above, escape below, and the level-2 centres sit on the dotted line <span class="nb-math">\operatorname{Re}(p-1)\gamma = 0</span> where the dashed lines cross it. For <span class="nb-math">\operatorname{Re}(p-1)\gamma &lt; -2</span> the class read from <span class="nb-math">\operatorname{Im}(p-1)\gamma</span> alone is wrong on 44 of 242,465 pixels (<span class="nb-math">2 + 0.3i</span>) and 74 of 269,405 (<span class="nb-math">2 + i</span>); below <span class="nb-math">-8</span> on none. For a real exponent this is the horizontal band <span class="nb-math">\lvert\operatorname{Im}\gamma\rvert &lt; \pi/(p-1)</span> of E3. The natural coordinate is <span class="nb-math">\Lambda = (p-1)\gamma = \log c^{\,p-1}</span>, and a complex <span class="nb-math">p</span> turns it against the sheets.</li>
+<li><strong>An escaping arm reaches the origin.</strong> On a small circle <span class="nb-math">\lvert c\rvert = r</span> of the principal sheet the lift escapes on the share <span class="nb-math">-\operatorname{Im}p\,\ln r/(2\pi(\operatorname{Re}p-1))</span>: 0.239, 0.382, 0.764 measured against 0.239, 0.382, 0.764 predicted at <span class="nb-math">\ln r = -5, -8, -16</span> for <span class="nb-math">2 + 0.3i</span>, and 0.637, 0.796, 0.956 against 0.637, 0.796, 0.955 at <span class="nb-math">\ln r = -4, -5, -6</span> for <span class="nb-math">2 + i</span>. The whole circle should escape below <span class="nb-math">\ln r = -20.9</span> and <span class="nb-math">-6.28</span>; it does at <span class="nb-math">-21</span> and at <span class="nb-math">-8</span> (95.6 % at <span class="nb-math">-6</span> for <span class="nb-math">2 + i</span>). The second figure shows it for <span class="nb-math">2 + i</span>: the escaping share of the window grows from 27.3 % at a width of 4 to 99.9 % at 0.004, where the principal rule has none. Under the principal rule and the c-anchored rule a circle with <span class="nb-math">\ln r \le -5</span> does not escape at all.</li>
+<li><strong>The c-anchored rule has a slanted period, but its picture has not quite (P9).</strong> Shifted by <span class="nb-math">T = 2\pi i/(p-1)</span> the orbit of <span class="nb-math">\zeta = z/c</span> is the same: <span class="nb-math">\log(z_6/c)</span> agrees to <span class="nb-math">2 \times 10^{-12}</span> on 160,000 pixels. The escape index nevertheless differs on 4,436 of 188,400 pixels (<span class="nb-math">2 + 0.3i</span>) and 5,173 (<span class="nb-math">2 + i</span>), with a smooth count that differs by at most 0.13 and 0.32. The escape test is on <span class="nb-math">\lvert z\rvert = \lvert c\rvert\lvert\zeta\rvert</span>, and <span class="nb-math">T</span> has a real part, so <span class="nb-math">\lvert c\rvert</span> changes by <span class="nb-math">e^{1.73}</span> and <span class="nb-math">e^{3.14}</span>. For a real exponent <span class="nb-math">T</span> is imaginary and the period is exact (E3). At <span class="nb-math">\gamma + 2\pi i</span> the index differs on 41.5 % and 28.2 %.</li>
+</ul>
+<h2 id="results-6-seams-around-a-centre"><a class="header" href="#results-6-seams-around-a-centre">Results 6: seams around a centre</a></h2>
+<details class="nb-code">
+<summary>Code · 71 lines <span class="nb-hint">Seams around a centre of z_2: the arms of level 3, followed from r = e^-14 to e^-4.</span></summary>
+<pre><code class="language-python"># Seams around a centre of z_2: the arms of level 3, followed from r = e^-14 to e^-4.
+def arms_at(p, g_star, s, nphi=14400):
+    """Angles on the circle gamma* + e^(s + i phi) where arg X_2 crosses +-pi with |X_2| &gt;= 1 (a seam of level 3 of the lift),
+    and the angles where w_2 itself jumps (the seam of level 2)."""
+    phi = (np.arange(nphi) + 0.5) / nphi * TWO_PI - math.pi
+    g = g_star + np.exp(s + 1j * phi)
+    w2 = sl.lift_orbit_np(g, p, 2)[0][1]
+    g_pr = g.real + 1j * (g.imag - TWO_PI * np.ceil((g.imag - math.pi) / TWO_PI))
+    dlog = g_pr - p * w2                                             # log X_2 on some sheet
+    a = dlog.imag - TWO_PI * np.ceil((dlog.imag - math.pi) / TWO_PI)
+    jump = np.abs(np.diff(np.concatenate([a, a[:1]]))) &gt; math.pi
+    lvl2 = np.abs(np.diff(np.concatenate([w2.imag, w2.imag[:1]]))) &gt; math.pi
+    return phi[jump &amp; (dlog.real &gt; 0) &amp; ~lvl2], phi[lvl2]
+
+
+def follow_arms(p, g_star, s_vals):
+    first, l2 = arms_at(p, g_star, s_vals[0])
+    paths, l2_angles = [[v] for v in first], [l2]
+    for s in s_vals[1:]:
+        cur, l2 = arms_at(p, g_star, s)
+        l2_angles.append(l2)
+        for path in paths:
+            if path[-1] is None or len(cur) == 0:
+                path.append(None)
+                continue
+            dd = np.angle(np.exp(1j * (cur - path[-1])))
+            path.append(path[-1] + dd[np.argmin(np.abs(dd))] if np.abs(dd).min() &lt; 0.5 else None)
+    return paths, l2_angles
+
+
+S_VALS = np.linspace(-14.0, -4.0, 81)
+E7["seam_spirals"] = []
+print("exponent     arms of level 3   d phi / d ln r of each arm (largest deviation from a straight line, rad)     predicted   level-2 seam: spread of its angle")
+for name, p in (("2 + 0.3i", 2 + 0.3j), ("2 + i", 2 + 1j), ("2.5 + 0.5i", 2.5 + 0.5j), ("3 + 2i", 3 + 2j), ("2.5", 2.5 + 0j)):
+    g_star = -1j * math.pi / (p - 1.0)                                # the level-2 centre j = -1, on the principal sheet
+    paths, l2_angles = follow_arms(p, g_star, S_VALS)
+    slopes, devs = [], []
+    for path in paths:
+        ok = np.array([v is not None for v in path])
+        if ok.sum() &lt; 40:
+            continue
+        ph, ss = np.array([v for v in path if v is not None]), S_VALS[ok]
+        sl_, ic = np.polyfit(ss, ph, 1)
+        slopes.append(float(sl_)); devs.append(float(np.abs(ph - sl_ * ss - ic).max()))
+    spread = float(np.ptp([v[0] for v in l2_angles])) if all(len(v) == 1 for v in l2_angles) else float("nan")
+    E7["seam_spirals"].append({"p": p, "centre": g_star, "arms": len(paths), "slopes": slopes, "largest_deviation_rad": devs,
+                               "predicted": -p.imag / p.real, "level_2_seam_angle_spread": spread})
+    print("%-12s       %d           %-62s  %+.4f      %.1e"
+          % (name, len(paths), ", ".join("%+.4f (%.3f)" % sd for sd in zip(slopes, devs)), -p.imag / p.real, spread))
+
+# the same in a picture: a log-polar chart at the centre, p = 2 + i
+p = CPLX["2+i"]
+g_star = -1j * math.pi / (p - 1.0)
+S_, PH_ = np.meshgrid(np.linspace(-9.0, -0.5, 640), (np.arange(480) + 0.5) / 480 * TWO_PI - math.pi)
+g_lp = g_star + np.exp(S_ + 1j * PH_)
+r_lp = clift(g_lp, p)
+mu_lp, n_lp = sl.principal_escape(np.exp(g_lp), p, N_X)
+fig, axes = plt.subplots(1, 2, figsize=(13.6, 4.6))
+axes[0].imshow(cpicture(r_lp, cclasses(r_lp, g_lp, p), p), origin="lower", extent=(-9, -0.5, -180, 180), aspect="auto", interpolation="bilinear")
+ss = np.linspace(-9.0, -3.2, 10)
+axes[0].plot(ss, -150.0 - math.degrees(0.5) * (ss + 2.8), "w:", lw=1.0)
+axes[0].set_title("lift, p = 2 + i, around the level-2 centre c = -0.208i. Dotted: slope -Im p / Re p", fontsize=9)
+axes[1].imshow(sl.palette(mu_lp, phase=0.3), origin="lower", extent=(-9, -0.5, -180, 180), aspect="auto", interpolation="bilinear")
+axes[1].set_title("principal rule, the same chart", fontsize=9)
+for ax in axes:
+    ax.set_xlabel("ln r (distance from the centre, in the $\\gamma$-plane)"); ax.set_ylabel("direction $\\phi$ (degrees)"); ax.tick_params(labelsize=7)
+fig.tight_layout()
+_ = sl.show_as_jpeg(fig, "E7_seam_spirals")
+E7["seam_spirals_chart"] = {"p": p, "centre": g_star, "lift_escaping": float((r_lp["n"] &gt; 0).mean()), "principal_escaping": float((n_lp &gt; 0).mean())}
+print("log-polar chart, p = 2 + i: under the lift %.1f %% of the chart escapes, under the principal rule %.1f %%"
+      % (100 * (r_lp["n"] &gt; 0).mean(), 100 * (n_lp &gt; 0).mean()))
+</code></pre>
+</details>
+<pre class="nb-stream">
+exponent     arms of level 3   d phi / d ln r of each arm (largest deviation from a straight line, rad)     predicted   level-2 seam: spread of its angle
+2 + 0.3i           2           -0.1493 (0.007), -0.1507 (0.007)                                -0.1500      0.0e+00
+2 + i              2           -0.5008 (0.018), -0.4992 (0.018)                                -0.5000      0.0e+00
+2.5 + 0.5i         2           -0.2000 (0.000), -0.1990 (0.015)                                -0.2000      0.0e+00
+3 + 2i             3           -0.6660 (0.028), -0.6687 (0.030), -0.6658 (0.008)               -0.6667      0.0e+00
+2.5                2           +0.0012 (0.015), -0.0007 (0.009)                                -0.0000      0.0e+00</pre>
+
+<p class="nb-figure"><a href="img/e7-09.jpg" title="Open the original image (JPEG, 1350 × 449, 62 KB)"><img src="img/e7-09.jpg" width="1350" height="449" loading="lazy" alt="E7, figure 9"></a></p>
+
+<pre class="nb-stream">
+log-polar chart, p = 2 + i: under the lift 100.0 % of the chart escapes, under the principal rule 2.9 %</pre>
+
+<ul>
+<li><strong>The seams of the next level are logarithmic spirals (P11).</strong> Around the level-2 centre on the principal sheet two or three seams of level 3 run in. Followed over ten e-folds of the radius (<span class="nb-math">r = e^{-14}</span> to <span class="nb-math">e^{-4}</span>) each is a straight line in the log-polar chart, to 0.03 rad at worst, with the slope <span class="nb-math">-\operatorname{Im}p/\operatorname{Re}p</span>: <span class="nb-math">-0.1493</span> and <span class="nb-math">-0.1507</span> for <span class="nb-math">2 + 0.3i</span> (predicted <span class="nb-math">-0.1500</span>), <span class="nb-math">-0.5008</span> and <span class="nb-math">-0.4992</span> for <span class="nb-math">2 + i</span> (<span class="nb-math">-0.5</span>), <span class="nb-math">-0.2000</span> and <span class="nb-math">-0.1990</span> for <span class="nb-math">2.5 + 0.5i</span> (<span class="nb-math">-0.2</span>), three arms near <span class="nb-math">-0.666</span> for <span class="nb-math">3 + 2i</span> (<span class="nb-math">-0.6667</span>), and <span class="nb-math">+0.0012</span> and <span class="nb-math">-0.0007</span> for the real exponent 2.5.</li>
+<li><strong>The seam of the centre's own level is a straight ray</strong> for every exponent: it has the same direction on all 81 circles.</li>
+<li><strong>In the picture.</strong> The left panel is the lift's escape count around the centre <span class="nb-math">c = -0.208i</span> of <span class="nb-math">2 + i</span>, in the chart <span class="nb-math">(\ln r, \phi)</span>. The slanted edges are the two seams of level 3; the dotted line has the predicted slope. The horizontal edge at 135° is the seam of level 2. A full turn of a spiral takes a factor <span class="nb-math">e^{4\pi} = 2.9 \times 10^5</span> in the radius for <span class="nb-math">2 + i</span> and <span class="nb-math">e^{42}</span> for <span class="nb-math">2 + 0.3i</span>, so in an ordinary picture the arms look bent, not coiled. Under the lift all of this chart escapes: the centre lies in the arm of Results 5. Under the principal rule 2.9 % of it does, and its cuts are the straight rays <span class="nb-math">z_n \in \mathbb{R}^-</span>.</li>
+</ul>
+<h2 id="results-7-every-branch-in-one-picture"><a class="header" href="#results-7-every-branch-in-one-picture">Results 7: every branch in one picture</a></h2>
+<details class="nb-code">
+<summary>Code · 59 lines <span class="nb-hint">Views: every branch of tetration in one picture (the spiral view of E6), and the …</span></summary>
+<pre><code class="language-python"># Views: every branch of tetration in one picture (the spiral view of E6), and the hand-over files.
+X0_V, DX_V, N_V = -2.8, 5.0, 600
+zeta, ext_z = sl.grid_c(0j, 2.0, 800)
+g_V, turn_V = sl.spiral_gamma(zeta, X0_V + DX_V, X0_V, DX_V)
+res_V = sl.exp_escape(g_V, N_V, tol=1e-6)
+img_V = atlas_rgb(res_V)
+E7["spiral_view"] = {"x0": X0_V, "dx": DX_V, "gamma_a": X0_V + DX_V, "levels": N_V, "turns": [int(turn_V.min()), int(turn_V.max())],
+                     "strips": [float(np.nanmin(g_V.imag) / TWO_PI), float(np.nanmax(g_V.imag) / TWO_PI)],
+                     "escaping": float((res_V["n"] &gt; 0).mean()), "no_cycle": float(((res_V["n"] == 0) &amp; (res_V["per"] == 0)).mean())}
+print("spiral view of tetration: strip %.1f &lt;= Re gamma &lt; %.1f, turns %d .. %d, Im gamma from %.1f to %.1f sheets; escaping %.1f %%, no cycle found %.1f %%"
+      % (X0_V, X0_V + DX_V, turn_V.min(), turn_V.max(), E7["spiral_view"]["strips"][0], E7["spiral_view"]["strips"][1],
+         100 * E7["spiral_view"]["escaping"], 100 * E7["spiral_view"]["no_cycle"]))
+fig, ax = plt.subplots(figsize=(8.6, 8.6))
+ax.imshow(img_V, origin="lower", extent=ext_z, interpolation="bilinear")
+ax.set_title(r"tetration, all branches: the strip %.1f $\leq$ Re $\gamma$ &lt; %.1f wrapped with its sheets (sl.spiral_gamma)" % (X0_V, X0_V + DX_V), fontsize=9)
+ax.tick_params(labelsize=7)
+fig.tight_layout()
+_ = sl.show_as_jpeg(fig, "E7_spiral")
+
+
+def thumb(rgb, name, size):
+    img = Image.fromarray((255 * np.clip(rgb, 0, 1)).astype(np.uint8)[::-1])
+    img.resize(size, Image.LANCZOS).save(str(sl.FIG / (name + ".png")))
+    return "results/fig/%s.png" % name
+
+
+PERIOD_NOTE = "escaping pixels by the smooth count (sl.palette, period 8, 'ember'); the others by the period of their cycle (atlas_rgb in entry E7)"
+sl.add_candidate("E7_tetration_spiral", "E7",
+                 {"map": "tetration", "view": "spiral (sl.spiral_gamma)", "x0": X0_V, "dx": DX_V, "gamma_a": X0_V + DX_V, "zeta_center": [0.0, 0.0],
+                  "zeta_width": 2.0, "max_iter": N_V, "kernel": "sl.exp_escape(gamma, 600, tol=1e-6)", "backend": "float64 (the map is entire)",
+                  "colouring": PERIOD_NOTE},
+                 thumb(img_V, "E7_cand_tetration_spiral", (480, 480)),
+                 "Every branch of c^z in one picture: the convergent power tower (cream) sits on the principal branch only, and each turn "
+                 "inwards is the next branch, with its own fingers.")
+strip_img = side(atlas_rgb(res_T))
+sl.add_candidate("E7_exp_atlas", "E7",
+                 {"map": "tetration", "view": "gamma (unrolled, shown on its side)", "re": list(RE_T), "sheets": [-2, 2], "max_iter": N_T,
+                  "kernel": "sl.exp_escape", "grid": "sl.sheet_grid(re, sheets, 400, 256)", "colouring": PERIOD_NOTE},
+                 thumb(strip_img, "E7_cand_exp_atlas", (1280, int(round(1280 * strip_img.shape[0] / strip_img.shape[1])))),
+                 "Five branches of tetration side by side, coloured by the period of the tower: an atlas of the exponential family. "
+                 "Neighbouring strips look alike and never repeat.")
+sl.add_candidate("E7_kappa_chart", "E7",
+                 {"map": "exp(v) + kappa (tetration in the chart kappa = log log c)", "view": "kappa", "re": [-3.0, 3.6], "im": ["-pi", "pi"],
+                  "max_iter": N_C, "kernel": "sl.exp_escape(np.exp(kappa), 400) or sl.kappa_escape", "colouring": PERIOD_NOTE,
+                  "overlay": "curves Im e^kappa = (2k+1) pi, the borders of the branches of c^z"},
+                 thumb(atlas_rgb(res_kap), "E7_cand_kappa_chart", (480, int(round(480 * kap.shape[0] / kap.shape[1])))),
+                 "One period of the exponential family: the tetration picture of the chat is the part of it between the two innermost white curves.")
+sl.add_candidate("E7_complex_arm", "E7",
+                 {"map": "power", "p": "2+i", "view": "c", "center": [0.0, 0.0], "width": 0.4, "max_iter": N_X, "branch": "z-anchored lift, pointwise",
+                  "backend": "exact", "colouring": "sl.palette(sl.lift_mu_modulus(res, p), phase=0.3); body black; z = c for ever grey"},
+                 thumb(ARM[0.4], "E7_cand_complex_arm", (480, 480)),
+                 "A complex exponent under the lift: the body of the set is cut off by a logarithmic spiral, and an escaping arm winds into c = 0. "
+                 "Plain, but it is the picture of the tilted band.")
+E7["defaults"] = {"tetration_kernel": "sl.exp_escape(gamma, max_iter) on any strip of gamma; float64, no sheet arithmetic",
+                  "exponential_chart": "kappa = log gamma: sl.exp_escape(np.exp(kappa), n), or sl.kappa_escape(kappa, n)",
+                  "interior_colouring": "period of the cycle (per) shaded by ln|multiplier| (lam)",
+                  "complex_p_smooth_count": "sl.lift_mu_modulus(res, p)", "complex_p_backend": "exact (rational Re p) or fixed"}
+sl.save_result("E7", E7)
+print("wrote results/E7.json and four gallery candidates")
+</code></pre>
+</details>
+<pre class="nb-stream">
+spiral view of tetration: strip -2.8 &lt;= Re gamma &lt; 2.2, turns -1 .. 1, Im gamma from -1.0 to 1.9 sheets; escaping 21.4 %, no cycle found 5.4 %</pre>
+
+<p class="nb-figure"><a href="img/e7-10.jpg" title="Open the original image (JPEG, 854 × 844, 195 KB)"><img src="img/e7-10.jpg" width="854" height="844" loading="lazy" alt="E7, figure 10"></a></p>
+
+<pre class="nb-stream">
+wrote results/E7.json and four gallery candidates</pre>
+
+<p>The spiral view of E6 works for tetration as it stands: <code>sl.spiral_gamma</code> hands out <span class="nb-math">\gamma</span>, and the kernel takes any <span class="nb-math">\gamma</span>. The strip <span class="nb-math">-2.8 \le \operatorname{Re}\gamma &lt; 2.2</span> is wrapped with its sheets; <span class="nb-math">\operatorname{Im}\gamma</span> runs from <span class="nb-math">-1.0</span> to 1.9 sheets in the picture (turns <span class="nb-math">-1</span> to 1). The cream heart is the convergent tower, on the turn of the principal branch and nowhere else. The hard arc through the picture is the edge of the spiral, where the right end of the strip meets the left end one sheet lower. 21 % of the picture escapes and 5 % has no cycle up to period 64.</p>
+<p><strong>Verdict.</strong></p>
+<p><strong>Why do the tetration and exponential pictures look alike? Because they are one picture in two charts.</strong></p>
+<ul>
+<li><span class="nb-math">c^z = e^{\gamma z}</span> with <span class="nb-math">\gamma = \log c</span>, and with <span class="nb-math">\kappa = \log\gamma</span> the lifted orbit is the singular orbit of <span class="nb-math">v \mapsto e^v + \kappa</span>. A kernel written for that family returns the escape index of the tetration kernel on all but 113 of 770,400 pixels, and E1's tetration kernel fed <span class="nb-math">c = \exp(\exp\kappa)</span> returns the <span class="nb-math">\kappa</span>-picture on all but 37 of 558,312.</li>
+<li>The map between the charts is conformal, so small windows match up to a turn and a scale (none of the calm pixels differ at a side of 0.003, 0.09 % at 0.0125). Whole pictures do not match: 32 % of the calm pixels differ at a side of 1.6.</li>
+<li>This explains the remark in the chat as far as the mathematics goes. The two posted pictures are cut off in the screenshot and were not compared.</li>
+</ul>
+<p><strong>What do the other branches look like?</strong></p>
+<ul>
+<li>Branch <span class="nb-math">k</span> of <span class="nb-math">c^z</span> is strip <span class="nb-math">k</span> of <span class="nb-math">\gamma</span>, a different parameter of the same family. No branch but the principal one has a convergent tower. A branch <span class="nb-math">k \ne 0</span> is lopsided (period 3 on one side of the real axis, stripes of escape and period 4 on the other), shows its seam on the negative real axis, and is the mirror image of branch <span class="nb-math">-k</span>.</li>
+<li>Neighbouring strips look alike (autocorrelation 0.75 at one sheet) and no two are equal (7.5 % to 30 % of the pixels differ between neighbours).</li>
+</ul>
+<p><strong>What is different about exponentials?</strong></p>
+<ul>
+<li>The lifted map <span class="nb-math">w \mapsto \gamma e^w</span> is entire. The sheet index of <span class="nb-math">z_n</span> can be read off and reaches <span class="nb-math">10^{21}</span>, but the map does not use it. So there is nothing to continue, no horizon in float64 (0 of 1,180,800 pixels flagged), and no winding class: an orbit that swings far out is captured near zero and starts again (139,916 of 139,916 captured pixels have the period <span class="nb-math">n + 1</span>).</li>
+<li>The power map feeds the index back, multiplied by <span class="nb-math">p</span>. An integer <span class="nb-math">p</span> sends whole turns to whole turns, and nothing shows. A real non-integer <span class="nb-math">p</span> leaves a fraction of a turn: the twists of E6. A complex <span class="nb-math">p</span> also leaves a factor in the modulus.</li>
+</ul>
+<p><strong>A complex exponent.</strong></p>
+<ul>
+<li>The sheet changes the modulus of <span class="nb-math">c^p</span> by <span class="nb-math">e^{-2\pi\operatorname{Im}p}</span> per sheet. Under the lift the sheets run from all escape to all stuck at <span class="nb-math">c</span>, the trapped band is tilted (<span class="nb-math">\lvert\operatorname{Im}(p-1)\gamma\rvert &lt; \pi</span>), an escaping arm reaches <span class="nb-math">c = 0</span>, and far out a simple rule on the direction of <span class="nb-math">w</span> decides (99.3 % and 99.8 %). The seams around a centre are logarithmic spirals of slope <span class="nb-math">-\operatorname{Im}p/\operatorname{Re}p</span>.</li>
+<li>The lift is the wrong rule for a picture of a complex exponent: 39 % to 43 % of the usual window is the flat class "stuck at <span class="nb-math">c</span>". The principal rule and the c-anchored rule keep the angle bounded and draw a torn Multibrot set.</li>
+</ul>
+<p><strong>Claims.</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Clause of C7 and of the E7 prediction</th><th>Outcome</th></tr>
+</thead>
+<tbody>
+<tr><td>Tetration <span class="nb-math">z \mapsto c^z</span> is <span class="nb-math">z \mapsto e^{\gamma z}</span>, single-valued in <span class="nb-math">\gamma</span></td><td>Confirmed. On the cover it is <span class="nb-math">w \mapsto \gamma e^w</span>, entire. The kernel on <span class="nb-math">\gamma = \operatorname{Log}c</span> is E1's kernel on all but 62 of 360,000 pixels</td></tr>
+<tr><td>The c-plane picture is the image under <span class="nb-math">\exp</span> of one strip of the exponential family's parameter plane</td><td>Confirmed: 37 of 558,312 pixels differ inside the strip; outside it the picture is another one (78.6 % equal)</td></tr>
+<tr><td>The other strips are its other branches</td><td>Confirmed, and drawn: no fixed point off the principal strip (0 pixels on four strips), lopsided, seam visible on 175 to 186 of 210 pixel pairs</td></tr>
+<tr><td>With <span class="nb-math">\kappa = \log\gamma</span> it is also <span class="nb-math">z \mapsto e^z + \kappa</span></td><td>Confirmed: 113 of 770,400 pixels differ with the matched bailout <span class="nb-math">46 + \operatorname{Re}\kappa</span>; 99.92 % equal with the fixed bailout 46</td></tr>
+<tr><td>This is why the two pictures in the chat look alike</td><td>Supported. Small windows match (0 calm pixels differ at a side of 0.003); the chat's own pictures could not be compared</td></tr>
+<tr><td>For complex <span class="nb-math">p</span> the sheet index changes the modulus and the picture becomes strongly asymmetric</td><td>Confirmed for all three rules. Under the lift: 94.7 % against 1.5 % of the two half planes do not escape (<span class="nb-math">2 + 0.3i</span>), and the sheets run from all escape to all stuck</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>#</th><th>Prediction</th><th>Outcome</th></tr>
+</thead>
+<tbody>
+<tr><td>P1</td><td>The lift is entire; the sheet index is an output; no horizon</td><td>Confirmed: <code>mpmath</code> 200 of 200; 0 of 1,180,800 pixels flagged, with sheet indices up to <span class="nb-math">1.6 \times 10^{21}</span></td></tr>
+<tr><td>P2</td><td><span class="nb-math">w_n = E_\kappa^{\,n}(\kappa) - \kappa</span>; branch <span class="nb-math">k</span> is a band of the <span class="nb-math">\kappa</span>-plane</td><td>Confirmed: 113 of 770,400 and 37 of 558,312 pixels differ</td></tr>
+<tr><td>P3</td><td><span class="nb-math">z_2</span> gains <span class="nb-math">e^{2\pi i k c}</span>; mirror pairs; visible seam; no period</td><td>Confirmed (<span class="nb-math">1.6 \times 10^{-14}</span>; 0 of 25,600; 186 of 210). Not predicted: a rhythm of one sheet, autocorrelation 0.75, and neighbours that grow alike (27 % down to 7.5 %)</td></tr>
+<tr><td>P4</td><td>No period 1 off the principal strip; period 2 where <span class="nb-math">\lvert\gamma\rvert^2\lvert c\rvert &lt; 1</span></td><td>Confirmed (0 pixels; largest <span class="nb-math">\lvert\operatorname{Im}\gamma\rvert</span> 1.90 against the bound 2.107). The period-2 estimate is right on 92.5 % to 99.7 % of its region and 5 % of the rest</td></tr>
+<tr><td>P5</td><td>Capture gives the period <span class="nb-math">n + 1</span>; far out the first large <span class="nb-math">\lvert\operatorname{Re}w\rvert</span> decides; no winding class</td><td>Confirmed where it can be measured: 139,916 of 139,916; 95.4 % decided right of <span class="nb-math">\operatorname{Re}\gamma = 3</span>. A cycle is found on 94.5 % of the pixels that do not escape; the other 5.5 % are undecided at period 64</td></tr>
+<tr><td>P6</td><td>The direction rule; every runaway orbit that does not escape ends at <span class="nb-math">z = c</span></td><td>Confirmed: 99.28 % and 99.84 %; 140,642 of 140,642 and 154,946 of 154,946</td></tr>
+<tr><td>P7</td><td>Tilted band; an escaping arm into the origin</td><td>Confirmed: 44 of 242,465 and 74 of 269,405 pixels wrong; wedge shares to three decimals from <span class="nb-math">\ln r = -5</span> on; the whole circle escapes at <span class="nb-math">\ln r = -21</span> and <span class="nb-math">-8</span> (predicted from <span class="nb-math">-20.9</span> and <span class="nb-math">-6.28</span>)</td></tr>
+<tr><td>P8</td><td><span class="nb-math">z_2 = e^{2\pi i p k}c^p + c</span>; monotone in <span class="nb-math">k</span>; centres; mirror law</td><td>Confirmed (<span class="nb-math">7 \times 10^{-15}</span>; 1 below sheet 0 and 0 above it; 0 pixels)</td></tr>
+<tr><td>P9</td><td>The c-anchored picture has the period <span class="nb-math">2\pi i/(p-1)</span>: 0 pixels differ</td><td>Refuted as stated. The orbit of <span class="nb-math">z/c</span> has that period (<span class="nb-math">2 \times 10^{-12}</span>); the escape index differs on 2.4 % and 2.7 % of the pixels, because the test is on <span class="nb-math">\lvert z\rvert</span> and the period has a real part</td></tr>
+<tr><td>P10</td><td>The kernel's count steps at band edges; the count from <span class="nb-math">\lvert w\rvert</span> does not</td><td>Confirmed: 895 → 207 and 599 → 85 cut edges; 716 and 493 were band edges</td></tr>
+<tr><td>P11</td><td>Seams spiral with the slope <span class="nb-math">-\operatorname{Im}p/\operatorname{Re}p</span></td><td>Confirmed for four complex exponents and one real one, to 0.002 in the slope</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Refuted and abandoned along the way.</strong></p>
+<ul>
+<li><em>P9 as stated.</em> A period of the orbit is a period of the picture only if it leaves <span class="nb-math">\lvert c\rvert</span> alone.</li>
+<li><em>"Winding" as the name of the lift's large non-escaping region for <span class="nb-math">2 + 0.3i</span></em> (E3). The angle does run away, but <span class="nb-math">z_n</span> is <span class="nb-math">c</span> exactly: a fixed point, the complex-exponent relative of the Pisot effect of E6.</li>
+<li><em>The kernel's <code>nw</code> flag as the class of a pixel for a complex exponent.</em> It tests the horizontal band <span class="nb-math">\lvert\Theta\rvert \le \pi/(\operatorname{Re}p - 1)</span>, and the band is tilted. Classes are read from <span class="nb-math">\lvert w_N\rvert</span> and <span class="nb-math">\rho_N</span>.</li>
+<li><em>The escape count from <span class="nb-math">\operatorname{Re}w</span> as the smooth count of the lift for a complex exponent.</em> Four fifths of its cut edges are band edges.</li>
+<li><em>Capture as the bulk of the interior of scene D.</em> On the principal strip period 3 alone fills 23 % and the captured pixels of every period together 17 %; near the origin <span class="nb-math">z_2</span> is small, not zero.</li>
+<li><em>Pixel-for-pixel difference as the measure of likeness in the side-by-side.</em> In dust it stays near 40 % at every magnification. Replaced by calm pixels.</li>
+<li><em>A first centre for the side-by-side inside the cream region</em> (nothing to compare), and 400 levels there (a wide grey band beside the cream region; 1,500 levels and a tolerance of <span class="nb-math">10^{-6}</span> are used).</li>
+<li><em>Following the arms of a centre by sorting their angles.</em> It breaks where an arm passes <span class="nb-math">\phi = \pm\pi</span> (slope <span class="nb-math">+0.10</span> instead of <span class="nb-math">-0.50</span> for <span class="nb-math">2 + i</span> in exploration). Replaced by a tracker that follows each arm.</li>
+<li><em>The palette of E3 for the lift's far field.</em> Low escape counts came out the colour of the non-escaping class. A phase shift of 0.3 and a grey class are used.</li>
+<li><em>Not run:</em> the stretch goal <span class="nb-math">z \mapsto z^z + c</span>; an orbit-trap colouring like the one of the chat; Julia sets of the exponential family; a rule anchored to a reference orbit for tetration (E5's pattern), which has nothing to choose after the strip; a kernel with complex twists for the sheets of a complex exponent (the exact lift draws them as they are); Rychveldir's remark on <span class="nb-math">\sin</span> and <span class="nb-math">\cos</span>.</li>
+</ul>
+<p><strong>Carried forward.</strong></p>
+<ul>
+<li><strong>The tools.</strong> <code>sl.exp_escape(gamma, max_iter)</code> for tetration on any strip, in float64; <code>sl.kappa_escape</code> for the chart <span class="nb-math">\kappa</span>; <code>sl.exp_orbit_mp</code> as reference; <code>sl.lift_mu_modulus(res, p)</code> for a complex exponent. <code>atlas_rgb</code>, <code>cclasses</code>, <code>cpicture</code> and <code>direction_rule</code> live in this entry.</li>
+<li><strong>For the final solution (F1).</strong> Tetration and the exponential family need no continuation mode. Their only branch parameter is the strip <span class="nb-math">k</span>, and the view is one of three charts (<span class="nb-math">c</span>, <span class="nb-math">\gamma</span>, <span class="nb-math">\kappa</span>). For a complex exponent the lift is not a usable picture; the principal or the c-anchored rule is, with cuts that cannot be removed (E2, E4). The scoreboard line for C7: confirmed in every clause, the last one supported. C5 gets one more reading: for a complex exponent a runaway angle ends in a fixed point at <span class="nb-math">c</span> or in escape, never in a bounded wandering orbit. The one-sentence theory can say what the trouble is: the sheet index is fed back through a multiplication by a non-integer.</li>
+<li><strong>For E8.</strong> Tetration gives a twist that depends on the place, <span class="nb-math">e^{2\pi i k c}</span> at level 2, and nothing after it: the sheet index is not fed back, so there is no hash along <span class="nb-math">n</span> in it. The sheet index as an output (the external address, up to <span class="nb-math">10^{21}</span>) is periodic on every cycle. A complex exponent is the member of the twist family whose twists have a modulus: <span class="nb-math">e^{2\pi i p^n k}</span> scales <span class="nb-math">c</span> as well as turning it.</li>
+<li><strong>For E9.</strong> An interior worth colouring: the period of the cycle, shaded by <span class="nb-math">\ln\lvert\text{multiplier}\rvert</span> (<code>per</code> and <code>lam</code> of <code>sl.exp_escape</code>; <code>atlas_rgb</code> here). For a complex exponent use <code>sl.lift_mu_modulus</code> under the lift, and give the class "stuck at <span class="nb-math">c</span>" a colour of its own.</li>
+<li><strong>Gallery candidates:</strong> <code>E7_tetration_spiral</code> (every branch of <span class="nb-math">c^z</span> in one picture), <code>E7_exp_atlas</code> (five strips coloured by period), <code>E7_kappa_chart</code> (one period of the exponential family with the borders of the branches), <code>E7_complex_arm</code> (the lift of <span class="nb-math">z^{2+i} + c</span> at the origin). The side-by-side of Results 3 at a side of 0.1 would make a pair.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../notebook/e6.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../notebook/e8.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../notebook/e6.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../notebook/e8.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../theme/notebook-673710d9.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

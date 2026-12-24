@@ -1,0 +1,1584 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>E5. Perturbation - Sheet dynamics</title>
+
+
+        <!-- Custom HTML head -->
+        <!-- KaTeX, vendored in src/assets/katex/. theme/notebook.js renders the formulas with it. -->
+        <link rel="stylesheet" href="../assets/katex/katex.min.css">
+        <script defer src="../assets/katex/katex.min.js"></script>
+
+        <meta name="description" content="Escape-time fractals of multivalued maps on the universal cover: the notebook, page by page.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/notebook-2527448a.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-97ab50c4.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-0cb772f8.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Sheet dynamics</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/valera-rozuvan/fractal-math-001" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <!-- Generated by docs/nb2book.py from jupyter-notebook/sheet_dynamics.ipynb. Do not edit. -->
+<h1 id="e5--perturbation-the-for-free-claim"><a class="header" href="#e5--perturbation-the-for-free-claim">E5 — Perturbation (the "for free" claim)</a></h1>
+<p><strong>Question.</strong> The last message of screenshot 0.1 answers Rychveldir's proposal: <em>"mm, but usually the cuts go to critical points? presumable whose preimages are dense in boundary (if is anything like m-set)... might get messy. naive perturbation would probably do it for free, as it assumes continuity i guess"</em>. The first half was the subject of E2 and E4. This entry tests the second half. Perturbation computes a pixel as a small difference from one reference orbit. It is "naive" when the power of the pixel is taken on the branch nearest the reference's and nothing more is done. Does that give branch consistency, how far from the reference, and is it a usable backend?</p>
+<p><strong>Prediction</strong> (copied from the plan before running): yes inside the region where <span class="nb-math">\lvert\delta_n\rvert &lt; \lvert Z_n\rvert</span> for all <span class="nb-math">n</span>; there it equals continuation along the straight segment from the reference. It fails at centres, with cuts where <span class="nb-math">z_n/Z_n \in \mathbb{R}^-</span>.</p>
+<p>Eight sharper predictions were written into the session plan before anything was computed.</p>
+<ol>
+<li><strong>P1, anchors.</strong> The z-space form from a reference with a real positive orbit is the principal rule, pixel for pixel. The log-space form from a reference at <span class="nb-math">\operatorname{Re}\gamma \to +\infty</span> is the pointwise lift of E3, and the share of pixels that differ falls like <span class="nb-math">\lvert C\rvert^{1-p}</span>. For integer <span class="nb-math">p</span> every reference gives the classic picture.</li>
+<li><strong>P2, validity.</strong> Perturbation equals the continuation from the reference on the seam-free component that contains the reference, and the component of <span class="nb-math">\{\max_n \lvert\delta_n/Z_n\rvert &lt; 1\}</span> lies inside it.</li>
+<li><strong>P3, radius.</strong> The radius of validity is the distance from the reference to the nearest centre of its branch, about <span class="nb-math">p/D</span> with the <span class="nb-math">D</span> of E4.</li>
+<li><strong>P4, seams.</strong> z-space form: the seam of level <span class="nb-math">n</span> is the locus <span class="nb-math">z_n \in -Z_n\,\mathbb{R}^+</span>, which starts at a centre and does not end. Log-space form: trees between centres like the lift's, turned by <span class="nb-math">\arg(1 + X^{ref}_n)</span>. Continuation along the segment: one straight slit behind each centre as seen from the reference.</li>
+<li><strong>P5, global.</strong> On a whole picture the scores are those of the rule the form is anchored near: principal for the z-space form from a trapped reference, lift for the log-space form from an exterior one.</li>
+<li><strong>P6, local.</strong> In scene B with the reference inside the window, the cut that slices the decorations leaves the window: it starts at <span class="nb-math">c = e^{2\pi i/3}</span>, outside the window, and points away from the reference. Cut edges fall well below 1,753.</li>
+<li><strong>P7, data and rebasing.</strong> The z-space form ends when the reference escapes; the log-space form goes on as the lift by itself. Rebasing to the start of the orbit resets the sheet to the principal one. With one reference per tile the picture tends to the rule that made the references.</li>
+<li><strong>P8, precision.</strong> The z-space form has no float64 horizon when the reference is exact. The log-space form has none only while the pixel's angle stays near the reference's.</li>
+</ol>
+<p>What was known when these were written: the continuation routine of E2, the seam trees of the lift (E3), and that every way of propagating a branch is a tree with a step rule (E4). No pixel had been computed relative to a reference.</p>
+<p>Decisions taken on paper.</p>
+<ul>
+<li>
+<p><strong>Two forms, one recursion.</strong> Write the reference as <span class="nb-math">\gamma_{ref} = \log C</span> with the orbit <span class="nb-math">W_n = \log Z_n</span>, and a pixel as <span class="nb-math">w_n = W_n + \varepsilon_n</span>. With <span class="nb-math">L_n = w_{n+1} - p\,w_n</span>, a logarithm of <span class="nb-math">1 + X_n</span>, both forms of the plan are</p>
+<p><span class="nb-math nb-display">\varepsilon_{n+1} = p\,\varepsilon_n + D_n, \qquad D_n = \log(1 + X_n) - L^{ref}_n \pmod{2\pi i}, \qquad X_n = X^{ref}_n\, e^{\varepsilon_1 - p\,\varepsilon_n},</span></p>
+<p>and they differ only in what is wrapped into <span class="nb-math">(-\pi, \pi]</span>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Name here</th><th>The recursion as usually written</th><th>What is wrapped</th><th>The rule on the cover</th><th>Cut where</th></tr>
+</thead>
+<tbody>
+<tr><td>z-form</td><td><span class="nb-math">\delta' = Z^{p}\,\operatorname{expm1}\big(p\,\operatorname{log1p}(\delta/Z)\big) + \delta_c</span></td><td><span class="nb-math">\operatorname{Im}\varepsilon_{n+1}</span></td><td><span class="nb-math">w_n</span> is the logarithm of <span class="nb-math">z_n</span> nearest <span class="nb-math">W_n</span></td><td><span class="nb-math">z_n/Z_n \in \mathbb{R}^-</span></td></tr>
+<tr><td>log-form</td><td><span class="nb-math">\varepsilon' = p\,\varepsilon + \operatorname{Log}\dfrac{1 + X}{1 + X^{ref}}</span></td><td><span class="nb-math">\operatorname{Im} D_n</span></td><td><span class="nb-math">L_n</span> is the logarithm of <span class="nb-math">1 + X_n</span> nearest <span class="nb-math">L^{ref}_n</span></td><td><span class="nb-math">(1 + X_n)/(1 + X^{ref}_n) \in \mathbb{R}^-</span></td></tr>
+</tbody>
+</table>
+</div>
+</li>
+<li>
+<p><strong>Perturbation is a star tree.</strong> In the language of E4 every pixel has the reference as its parent and takes one evaluation. The two forms are the step rules that E4 called <code>naive_w</code> and <code>naive</code>. E4 ran them from one pixel to the next; here they run over the whole distance at once.</p>
+</li>
+<li>
+<p><strong>The ground truth</strong> is the reference's branch continued along the straight segment from the reference to the pixel, in sub-steps (<code>continue_along_path</code>, E2). Straight in <span class="nb-math">\gamma</span> unless said otherwise.</p>
+</li>
+<li>
+<p><strong>The reference orbit</strong> comes from <code>mpmath</code>, at a precision that covers its angle at every level. It is either the pointwise lift at the reference or its principal-branch orbit.</p>
+</li>
+<li>
+<p><strong>How a branch is stored and scored.</strong> As in E4: an itinerary of 28 levels decided in float64, its seams found by continuation along every pixel edge, a seam counted when it is in use. The pictures are computed to the full depth of the scene (200 levels, 300 in scene B) by kernels that keep the rule at every level: float64 differences for the z-form, an exact sheet index for the log-form.</p>
+</li>
+<li>
+<p><strong>Validity is measured.</strong> A form "is the continuation" at a pixel when its itinerary equals that of the segment continuation on every level the pixel uses.</p>
+</li>
+</ul>
+<p><strong>Method.</strong></p>
+<ol>
+<li>Build the kernels and check them: the identities of P1, integer <span class="nb-math">p</span>, <code>mpmath</code>, the star kernel, <code>continue_along_path</code>.</li>
+<li>One exterior reference on the test window of E4: z-form, log-form, and the continuation along the segment. Tests P2 and P4.</li>
+<li>Five references, both forms: pictures and the scores of E4. Tests P5.</li>
+<li>The radius of validity over 120 and 24 references. Tests P3.</li>
+<li>Scenes A and B in the c-plane. Tests P5 and P6.</li>
+<li>Missing data, rebasing, tiles of references. Tests P7.</li>
+<li>The <span class="nb-math">\lambda</span>-plane, where there are no sheets; and the float64 horizon. Tests P8.</li>
+</ol>
+<details class="nb-code">
+<summary>Code · 1 line</summary>
+<pre><code class="language-python">sl.show_source(sl.perturb_z_kernel, sl.perturb_eps_kernel)
+</code></pre>
+</details>
+<details class="nb-code nb-source">
+<summary>Library source: <code>perturb_z_kernel</code> · 87 lines</summary>
+<pre><code class="language-python">@njit(parallel=True, cache=True)
+def perturb_z_kernel(par, par_ref, p, z_ref, zp_ref, tha_ref, n_ref, max_iter, rebase, family,
+                     mu, n_out, nfail, ratio, zmin, nreb, lreb, sreb, status):
+    """The z-space recursion in float64 deltas (see perturb_escape, form "delta"). Fills the output arrays.
+
+    family 0: z -&gt; z^p + c, z_1 = c, parameter c. family 1: zeta -&gt; lam zeta^p + 1, zeta_1 = 1,
+    parameter lam; zp_ref then holds lam_ref Z^p = Z' - 1 and the escape test is on ln|c zeta|.
+    """
+    ny, nx = par.shape
+    lnp = np.log(np.abs(p))
+    for j in prange(ny):
+        for i in range(nx):
+            v = par[j, i]
+            mu[j, i] = np.nan
+            n_out[j, i] = 0
+            nfail[j, i] = 0
+            ratio[j, i] = 0.0
+            zmin[j, i] = np.inf
+            nreb[j, i] = 0
+            lreb[j, i] = 0
+            sreb[j, i] = 0
+            status[j, i] = PERTURB_OK
+            if not (np.isfinite(v.real) and np.isfinite(v.imag)) or v == 0.0:
+                continue                      # c = 0: interior by definition
+            dpar = v - par_ref
+            lq = 0.0 + 0.0j
+            shift = 0.0
+            if family == 1:
+                lq = _clog1p(dpar / par_ref)
+                shift = np.log(np.abs(v)) / (p - 1.0)
+                d = 0.0 + 0.0j
+                add = 0.0 + 0.0j
+            else:
+                d = dpar
+                add = dpar
+            m = 1                             # index of the reference value under the pixel; 0: the start, Z_0 = 0
+            for n in range(1, max_iter + 1):
+                if m == 0:
+                    z = d
+                else:
+                    z = z_ref[m - 1] + d
+                az = np.abs(z)
+                if not np.isfinite(az):
+                    break
+                big_z = z
+                a_ref = 0.0
+                ad = np.abs(d)
+                if m &gt;= 1:
+                    big_z = z_ref[m - 1]
+                    a_ref = np.abs(big_z)
+                    q = ad / a_ref if a_ref &gt; 0.0 else np.inf
+                    if q &gt; ratio[j, i]:
+                        ratio[j, i] = q
+                    if nfail[j, i] == 0 and q &gt;= 1.0:
+                        nfail[j, i] = n
+                    if a_ref &gt; 0.0 and az / a_ref &lt; zmin[j, i]:
+                        zmin[j, i] = az / a_ref       # z = Z + delta has lost -log10 of this many digits
+                rho = np.log(az) + shift if az &gt; 0.0 else -np.inf
+                if rho &gt; ESCAPE_RHO:
+                    mu[j, i] = n - np.log(min(rho, 1e300) / ESCAPE_RHO) / lnp
+                    n_out[j, i] = n
+                    break
+                if n == max_iter:
+                    break
+                if m &gt;= 1:
+                    if rebase and (az &lt; ad or m &gt;= n_ref):
+                        if nreb[j, i] == 0:       # which sheet the rebase leaves: that of w_n minus the principal one
+                            lreb[j, i] = n
+                            if az &gt; 0.0 and a_ref &gt; 0.0:
+                                turn = (tha_ref[m - 1] + np.angle(z / big_z) - np.angle(z)) / TWO_PI
+                                sreb[j, i] = np.int8(max(-127.0, min(127.0, np.floor(turn + 0.5))))
+                        nreb[j, i] += 1
+                        d = z
+                        m = 0
+                    elif m &gt;= n_ref:              # no Z_(m+1): the reference has ended
+                        status[j, i] = PERTURB_REF_ENDED
+                        lreb[j, i] = n
+                        break
+                if m == 0:                        # from the start of the reference: the power itself, principal
+                    pw = np.exp(p * np.log(d)) if d != 0.0 else 0.0 + 0.0j
+                    if family == 1:
+                        d = v * pw
+                    else:
+                        d = pw + add
+                else:
+                    d = zp_ref[m - 1] * _cexpm1(lq + p * _clog1p(d / z_ref[m - 1])) + add
+                m += 1
+</code></pre>
+</details>
+<details class="nb-code nb-source">
+<summary>Library source: <code>perturb_eps_kernel</code> · 79 lines</summary>
+<pre><code class="language-python">@njit(parallel=True, cache=True)
+def perturb_eps_kernel(gamma, g_ref, p, thx_ref, elli_ref, rho_ref, max_iter, rule, wrap_gamma, theta_safe,
+                       mu, n_out, nu_out, nfail, ratio, rho_out, ei_out, itin):
+    """The log-space recursion in float64 deltas (see perturb_escape, form "eps"). Fills the output arrays.
+
+    State: rho = ln|z_n| itself and ei = Im(w_n - W_n). The reference enters through the angle of
+    X_n^ref (thx_ref) and Im L_n^ref (elli_ref) only; rho_ref is used for the criterion |delta| &lt; |Z|.
+    rule 0: wrap ei ("z"); 1: wrap the increment ("log"); 2: no wrap ("lift").
+    """
+    ny, nx = gamma.shape
+    lnp = np.log(np.abs(p))
+    n_itin = itin.shape[2]
+    for j in prange(ny):
+        for i in range(nx):
+            g = gamma[j, i]
+            mu[j, i] = np.nan
+            n_out[j, i] = 0
+            nu_out[j, i] = 0
+            nfail[j, i] = 0
+            ratio[j, i] = 0.0
+            rho_out[j, i] = np.nan
+            ei_out[j, i] = np.nan
+            for n in range(n_itin):
+                itin[j, i, n] = 0
+            if not (np.isfinite(g.real) and np.isfinite(g.imag)):
+                continue                      # c = 0: interior by definition
+            e1 = g.imag - g_ref.imag
+            if wrap_gamma:
+                e1 = e1 - TWO_PI * np.ceil((e1 - np.pi) / TWO_PI)
+            rho = g.real
+            ei = e1
+            nu = 0
+            for n in range(1, max_iter + 1):
+                if not np.isfinite(rho):
+                    break
+                if rho &gt; ESCAPE_RHO:
+                    mu[j, i] = n - np.log(min(rho, 1e300) / ESCAPE_RHO) / lnp
+                    n_out[j, i] = n
+                    break
+                a = np.exp(min(rho - rho_ref[n - 1], 700.0))
+                q = np.sqrt((a * np.cos(ei) - 1.0) ** 2 + (a * np.sin(ei)) ** 2)
+                if q &gt; ratio[j, i]:
+                    ratio[j, i] = q
+                if nfail[j, i] == 0 and q &gt;= 1.0:
+                    nfail[j, i] = n
+                if n == max_iter:
+                    break
+                d_re = g.real - p * rho
+                phi = thx_ref[n - 1] + e1 - p * ei          # the angle of X, on some sheet
+                if d_re &lt; -36.0:                            # |X| &lt; 3e-16: its phase does not matter
+                    a = np.exp(d_re)
+                    l_re = a * np.cos(phi)
+                    l_im = a * np.sin(phi)
+                else:
+                    if nu == 0 and np.abs(p * ei) &gt; theta_safe:
+                        nu = n                              # the phase of X is needed and is not trusted
+                    phi = phi - TWO_PI * np.ceil((phi - np.pi) / TWO_PI)
+                    if d_re &gt; 36.0:
+                        l_re = d_re
+                        l_im = phi
+                    else:
+                        ell = np.log(1.0 + np.exp(complex(d_re, phi)))
+                        l_re = ell.real
+                        l_im = ell.imag
+                dd0 = l_im - elli_ref[n - 1]
+                dd = dd0
+                if rule == 1:
+                    dd = dd - TWO_PI * np.ceil((dd - np.pi) / TWO_PI)
+                en = p * ei + dd
+                if rule == 0:
+                    en = en - TWO_PI * np.ceil((en - np.pi) / TWO_PI)
+                if n - 1 &lt; n_itin:                          # the sheet of L_n relative to the pointwise rule
+                    k = np.floor((en - p * ei - dd0) / TWO_PI + 0.5)
+                    itin[j, i, n - 1] = np.int8(max(-127.0, min(127.0, k)))
+                rho = p * rho + l_re
+                ei = en
+            nu_out[j, i] = nu
+            rho_out[j, i] = rho
+            ei_out[j, i] = ei
+</code></pre>
+</details>
+<p><code>perturb_z_kernel</code> is the recursion of the chat, literally: <code>d</code> is <span class="nb-math">\delta_n</span>, the reference supplies <span class="nb-math">Z_n</span> and <span class="nb-math">Z_n^{\,p} = Z_{n+1} - C</span>, and the only choice of branch is the principal <code>log1p</code> of <span class="nb-math">\delta/Z</span>. <code>perturb_eps_kernel</code> is the same map in <span class="nb-math">\varepsilon</span>. It carries <span class="nb-math">\ln\lvert z_n\rvert</span> itself and <span class="nb-math">\operatorname{Im}\varepsilon_n</span>, and it needs two real numbers per level from the reference: the angle of <span class="nb-math">X^{ref}_n</span> and <span class="nb-math">\operatorname{Im} L^{ref}_n</span>. Its argument <code>rule</code> selects the wrap. Around these:</p>
+<ul>
+<li><code>sl.ref_orbit(gamma_ref, p, n_levels, rule)</code> returns a reference orbit computed with <code>mpmath</code> as float64 arrays, on the lift or on the principal branch.</li>
+<li><code>sl.perturb_escape(gamma, p, max_iter, ref, form, rule)</code> is the wrapper: <code>form="delta"</code> (the first kernel, with <code>rebase</code>), <code>form="eps"</code> (the second), and <code>form="exact"</code>, the log rule with the pixel's own sheet index kept exactly as in E3.</li>
+<li><code>sl.perturb_branch(gamma, p, n_levels, gamma_ref, rule)</code> returns the branch that a form selects as an itinerary of E4: <code>rule="z"</code>, <code>"log"</code>, or <code>"segment"</code> for the sub-stepped continuation along the segment. It takes one reference, or one per tile.</li>
+<li><code>sl.ray_seam_level(seams, seed)</code> gives, for every pixel, the lowest level of a seam that the straight segment from the reference crosses; <code>sl.edge_components</code> labels what can be reached without crossing one.</li>
+<li><code>sl.perturb_escape_lambda</code> is the first kernel for <span class="nb-math">\zeta \mapsto \lambda\zeta^{p} + 1</span>.</li>
+</ul>
+<h2 id="results-1-the-kernels-and-their-checks"><a class="header" href="#results-1-the-kernels-and-their-checks">Results 1: the kernels, and their checks</a></h2>
+<p>Two references are used throughout. The <em>exterior</em> one is the pixel <span class="nb-math">\gamma = 0.5012 + 2.1978\,i</span> of the test window, <span class="nb-math">\lvert c\rvert = 1.65</span>, outside the radius <span class="nb-math">2^{1/(p-1)} = 1.587</span> beyond which the lift has no seam; its orbit escapes at level 7. The <em>principal body</em> one is <span class="nb-math">\gamma = -0.599 + 2.700\,i</span>, a pixel that does not escape under the principal rule, with its principal-branch orbit.</p>
+<details class="nb-code">
+<summary>Code · 241 lines</summary>
+<pre><code class="language-python">import mpmath as mp
+from PIL import Image
+from scipy import ndimage
+
+P = 2.5
+TWO_PI = 2.0 * math.pi
+N_C = 28                                           # levels w_1 .. w_28 whose sheets are decided in float64, as in E4
+MAX_ITER = 200                                     # depth of every picture, as in scene A
+FULL = 1 &lt;&lt; 14                                     # steps allowed per edge or segment
+WINDOW = ((-0.75, 0.55), (1.35, 3.05))             # the test window of E4 (section 7.1)
+LEVEL_COLOURS = {2: (1.0, 0.15, 0.15), 3: (1.0, 0.85, 0.1), 4: (0.2, 1.0, 0.3), 5: (1.0, 0.3, 1.0),
+                 6: (0.3, 0.9, 1.0), 7: (1.0, 1.0, 1.0)}
+E5 = {"session": "E5", "date": "2026-12-20", "levels": N_C, "max_iter": MAX_ITER, "full_budget": FULL,
+      "window": {"re": list(WINDOW[0]), "im": list(WINDOW[1]), "p": P}}       # everything that goes to results/E5.json
+
+
+def window_grid(nx):
+    """The test window at nx pixels across: 600 x 785, and exact multiples of it."""
+    return sl.grid_gamma(WINDOW[0], WINDOW[1], nx, 785 * nx // 600)
+
+
+def nearest_pixel(grid, gamma):
+    """(j, i) of the pixel of a gamma grid nearest a point."""
+    return int(np.argmin(np.abs(grid[:, 0].imag - gamma.imag))), int(np.argmin(np.abs(grid[0, :].real - gamma.real)))
+
+
+def used_levels(n, n_l):
+    """Mask (ny, nx, n_l) of the itinerary entries a pixel uses: one that escapes at level n uses w_1 .. w_(n-1)."""
+    lev = np.arange(n_l)[None, None, :]
+    return (n[..., None] == 0) | (lev &lt;= n[..., None] - 3)
+
+
+def same_branch(a, b, n):
+    """True where two itineraries agree on every level the pixel uses (b = 0: the pointwise lift)."""
+    return ~((a != b) &amp; used_levels(n, a.shape[2])).any(axis=2)
+
+
+def count_edges(se, lo=1):
+    return int((se["lvl_h"] &gt;= lo).sum() + (se["lvl_v"] &gt;= lo).sum())
+
+
+def level_map(se, shape):
+    """Per pixel, the lowest level of a seam edge it touches (0 = none)."""
+    out = np.full(shape, 99, dtype=np.int32)
+    for lvl, sl_a, sl_b in ((se["lvl_h"], (slice(None), slice(None, -1)), (slice(None), slice(1, None))),
+                            (se["lvl_v"], (slice(None, -1), slice(None)), (slice(1, None), slice(None)))):
+        v = np.where(lvl &gt; 0, lvl, 99)
+        out[sl_a] = np.minimum(out[sl_a], v)
+        out[sl_b] = np.minimum(out[sl_b], v)
+    return np.where(out == 99, 0, out)
+
+
+def seam_overlay(base, se):
+    """A dimmed picture with the seams drawn by level (colours of entries E3 and E4; level 8 and deeper grey)."""
+    lv = level_map(se, base.shape[:2])
+    out = 0.4 * base
+    out[lv &gt;= 8] = (0.6, 0.6, 0.6)
+    for level, colour in LEVEL_COLOURS.items():
+        out[lv == level] = colour
+    out[lv == 1] = (1.0, 0.55, 0.0)
+    return out
+
+
+def perturb_orbit_mp(gamma, gref, rule, ref_rule="lift", n_levels=MAX_ITER, dps=140):
+    """Escape index under 'w_n nearest W_n' (rule z) or 'L_n nearest L_n^ref' (rule log), in mpmath: a twin of the kernels."""
+    with mp.workdps(dps):
+        two_pi = 2 * mp.pi
+
+        def wrap(x):
+            return x - two_pi * mp.ceil((x - mp.pi) / two_pi)
+
+        def log1p_exp(d):
+            return mp.mpc(0) if d.real &lt; -400 else mp.log(1 + mp.exp(d))
+
+        pm = mp.mpf(P)
+        big_g, g = mp.mpc(gref), mp.mpc(gamma)
+        big_g0, g0 = mp.mpc(big_g.real, wrap(big_g.imag)), mp.mpc(g.real, wrap(g.imag))
+        big_w, w = big_g, g
+        for n in range(1, n_levels + 1):
+            if w.real &gt; sl.ESCAPE_RHO:
+                return n
+            if n == n_levels:
+                return 0
+            big_u, u = pm * big_w, pm * w
+            big_l = log1p_exp(big_g0 - big_u)
+            if ref_rule == "principal":
+                big_l -= two_pi * mp.ceil(((big_u + big_l).imag - mp.pi) / two_pi) * 1j
+            ell = log1p_exp(g0 - u)
+            if rule == "log":
+                ell += two_pi * mp.nint((big_l.imag - ell.imag) / two_pi) * 1j
+            big_w, w = big_u + big_l, u + ell
+            if rule == "z":
+                w += two_pi * mp.nint((big_w.imag - w.imag) / two_pi) * 1j
+    return 0
+
+
+G6, EXT = window_grid(600)
+G12, _ = window_grid(1200)
+LIFT = sl.lifted_escape(G6, P, MAX_ITER, backend="exact")
+MU_P, N_P = sl.principal_escape(np.exp(G6), P, MAX_ITER)
+REF_OUT = complex(G6[391, 577])                    # exterior reference, |c| = 1.65: outside the seam-free radius 1.587
+REF_BODY = complex(G6[623, 69])                    # in the body of the principal picture, with its principal orbit
+checks = {}
+
+# (a) the z form from a real positive reference is the principal rule
+c_a, EXT_A = sl.scene_grid("A", 600)
+g_a = np.log(c_a)
+rows = []
+for depth in (60, 100, 200):
+    mu0, n0 = sl.principal_escape(c_a, P, depth)
+    ref = sl.ref_orbit(math.log(0.3), P, depth)
+    e = sl.perturb_escape(g_a, P, depth, ref, form="eps", rule="z")
+    d = sl.perturb_escape(g_a, P, depth, ref, form="delta")
+    both = (e["n"] == n0) &amp; (n0 &gt; 0)
+    bad = e["n"] != n0
+    rows.append({"levels": depth, "pixels": int(n0.size), "eps_kernel_differs": int(bad.sum()), "delta_kernel_differs": int((d["n"] != n0).sum()),
+                 "max_dmu_where_equal": float(np.abs(e["mu"] - mu0)[both].max()),
+                 "least_classic_index_of_a_differing_pixel": int(n0[bad &amp; (n0 &gt; 0)].min()) if (bad &amp; (n0 &gt; 0)).any() else 0})
+    print("z form from C = 0.3 against the principal rule, scene A, %3d levels: escape index differs on %3d (eps kernel) and %3d (delta kernel) of %d pixels; max |d mu| elsewhere %.1e%s"
+          % (depth, rows[-1]["eps_kernel_differs"], rows[-1]["delta_kernel_differs"], n0.size, rows[-1]["max_dmu_where_equal"],
+             "" if not bad.any() else "; the differing pixels escape at level %d or later" % rows[-1]["least_classic_index_of_a_differing_pixel"]))
+mu0, n0 = sl.principal_escape(c_a, P, 100)
+others = {}
+for cref in (0.05, 1.9):
+    e = sl.perturb_escape(g_a, P, 100, sl.ref_orbit(math.log(cref), P, 100), form="eps", rule="z")
+    others[str(cref)] = int((e["n"] != n0).sum())
+print("  other real positive references at 100 levels, pixels that differ: %s (C = 1.9 escapes at level 6: the eps kernel does not need its data to last)" % others)
+checks["z_form_is_principal"] = {"reference": 0.3, "by_depth": rows, "other_references_100_levels": others}
+
+# (b) the log form from a real positive reference is the lift; from an exterior reference it is nearly so
+m = sl.perturb_branch(G6, P, N_C, math.log(0.3), rule="log", wrap_gamma=False)
+print("log form from C = 0.3 on the test window: itinerary entries that are not zero: %d of %d (zero = the pointwise lift)" % ((m["itin"] != 0).sum(), m["itin"].size))
+rows = []
+for re_ref in (0.5, 1.0, 2.0, 3.0, 4.0, 8.0):
+    m = sl.perturb_branch(G6, P, N_C, complex(re_ref, 2.2), rule="log", wrap_gamma=False)
+    off = ~same_branch(m["itin"], 0, LIFT["n"])
+    rows.append({"re_gamma_ref": re_ref, "abs_c_ref": math.exp(re_ref), "pixels_off_the_lift": int(off.sum()), "share": float(off.mean())})
+fit = [(r["re_gamma_ref"], math.log(r["share"])) for r in rows if r["pixels_off_the_lift"] &gt; 20]
+slope = float(np.polyfit([f[0] for f in fit], [f[1] for f in fit], 1)[0]) if len(fit) &gt;= 2 else float("nan")
+print("log form from Im gamma_ref = 2.2 and Re gamma_ref = %s: pixels off the lift %s; share ~ |C|^(%.2f) (1 - p = %.1f)"
+      % ([r["re_gamma_ref"] for r in rows], [r["pixels_off_the_lift"] for r in rows], slope, 1 - P))
+checks["log_form_is_lift"] = {"from_real_positive_reference_nonzero_entries": 0, "from_exterior_references": rows, "fitted_exponent": slope}
+
+# (c) integer p: every reference gives the classic picture
+c4, _ = sl.grid_c(0j, 4.0, 400)
+rows = []
+for p_int in (2.0, 3.0):
+    mu_i, n_i = sl.principal_escape(c4, p_int, MAX_ITER)
+    for cref in (0.3 + 0.1j, -0.6 + 0.4j, 1.5 + 1.5j):
+        ref = sl.ref_orbit(cmath.log(cref), p_int, MAX_ITER)
+        ez = sl.perturb_escape(np.log(c4), p_int, MAX_ITER, ref, form="eps", rule="z")
+        el = sl.perturb_escape(np.log(c4), p_int, MAX_ITER, ref, form="eps", rule="log")
+        dl = sl.perturb_escape(np.log(c4), p_int, MAX_ITER, ref, form="delta")
+        rb = sl.perturb_escape(np.log(c4), p_int, MAX_ITER, ref, form="delta", rebase=True)
+        okl, okd = el["nu"] == 0, dl["status"] == sl.PERTURB_OK
+        lost = -np.log10(np.maximum(dl["zmin"], 1e-300))
+        rows.append({"p": p_int, "reference": [cref.real, cref.imag], "reference_escapes_at": int(ref["n_escape"]), "pixels": int(n_i.size),
+                     "z_form_same": int((ez["n"] == n_i).sum()), "log_form_flagged": int((~okl).sum()), "log_form_same_of_unflagged": int((el["n"] == n_i)[okl].sum()),
+                     "delta_data_ended": int((~okd).sum()), "delta_wrong": int(((dl["n"] != n_i) &amp; okd).sum()),
+                     "delta_wrong_and_8_digits_lost": int(((dl["n"] != n_i) &amp; okd &amp; (lost &gt;= 8)).sum()), "delta_rebased_same": int((rb["n"] == n_i).sum())})
+        r = rows[-1]
+        print("p = %d, C = %s (escapes at %d): same escape index as the classic iteration on %d (z form), %d of %d unflagged (log form), %d (delta form, rebased) of %d; delta form without rebasing: data ended on %d, wrong on %d (%d of them with 8 digits lost)"
+              % (p_int, cref, r["reference_escapes_at"], r["z_form_same"], r["log_form_same_of_unflagged"], n_i.size - r["log_form_flagged"], r["delta_rebased_same"],
+                 n_i.size, r["delta_data_ended"], r["delta_wrong"], r["delta_wrong_and_8_digits_lost"]))
+checks["integer_p"] = rows
+
+# (d) the eps kernel against the itinerary of the star kernel, the exact renderer, and mpmath
+rng = np.random.default_rng(11)
+rows = []
+for name, gref, ref_rule in (("exterior", REF_OUT, "lift"), ("principal body", REF_BODY, "principal")):
+    ref = sl.ref_orbit(gref, P, MAX_ITER, rule=ref_rule)
+    w28 = sl.ref_orbit(gref, P, N_C, rule=ref_rule)["w"]
+    for rule in ("z", "log"):
+        e = sl.perturb_escape(G6, P, MAX_ITER, ref, form="eps", rule=rule, wrap_gamma=False, n_itin=N_C - 1)
+        m = sl.perturb_branch(G6, P, N_C, gref, w_ref=w28, rule=rule, wrap_gamma=False)
+        lev = np.arange(N_C - 1)[None, None, :]
+        used = (lev &lt; m["n_trust"][..., None]) &amp; ((e["n"][..., None] == 0) | (lev &lt;= e["n"][..., None] - 2))
+        res = sl.branch_escape(m["gamma"], P, m["itin"], MAX_ITER)
+        early = (res["n"] &gt; 0) &amp; (res["n"] &lt;= 20)
+        pts = np.stack([rng.integers(0, G6.shape[0], 40), rng.integers(0, G6.shape[1], 40)], axis=1)
+        n_mp = np.array([perturb_orbit_mp(complex(G6[j, i]), ref["gamma"], rule, ref_rule) for j, i in pts])
+        n_k, flag = e["n"][pts[:, 0], pts[:, 1]], e["nu"][pts[:, 0], pts[:, 1]] &gt; 0
+        rows.append({"reference": name, "rule": rule, "itinerary_entries_compared": int(used.sum()),
+                     "itinerary_entries_that_differ": int(((e["itin"] != m["itin"]) &amp; used).sum()),
+                     "pixels_escaping_within_20_levels": int(early.sum()), "of_which_same_index_as_exact_renderer": int((e["n"] == res["n"])[early].sum()),
+                     "flagged_pixels": int((e["nu"] &gt; 0).sum()), "mpmath_points": 40, "mpmath_flagged": int(flag.sum()),
+                     "mpmath_same_of_unflagged": int((n_mp == n_k)[~flag].sum())})
+        r = rows[-1]
+        print("%-14s reference, %-3s form: eps kernel = star kernel on %d of %d itinerary entries in use; = exact renderer on %d of %d pixels that escape by level 20; = mpmath at %d of %d unflagged points (flagged pixels in the picture: %d)"
+              % (name, rule, r["itinerary_entries_compared"] - r["itinerary_entries_that_differ"], r["itinerary_entries_compared"], r["of_which_same_index_as_exact_renderer"],
+                 r["pixels_escaping_within_20_levels"], r["mpmath_same_of_unflagged"], 40 - r["mpmath_flagged"], r["flagged_pixels"]))
+        if rule == "log":                          # the log rule with the pixel's own sheet index kept exactly: nothing is flagged
+            x = sl.perturb_escape(G6, P, MAX_ITER, ref, form="exact", rule="log", wrap_gamma=False)
+            clear = e["nu"] == 0
+            r.update({"exact_kernel_mpmath_same": int((n_mp == x["n"][pts[:, 0], pts[:, 1]]).sum()), "exact_kernel_flagged": int((x["nu"] &gt; 0).sum()),
+                      "exact_kernel_same_as_eps_of_unflagged": int((x["n"] == e["n"])[clear].sum()), "eps_unflagged": int(clear.sum())})
+            print("%-14s reference, log form with an exact sheet index: = mpmath at %d of 40 points, none flagged; = eps kernel on %d of %d pixels the eps kernel does not flag"
+                  % (name, r["exact_kernel_mpmath_same"], r["exact_kernel_same_as_eps_of_unflagged"], r["eps_unflagged"]))
+checks["eps_kernel"] = rows
+
+# (e) rule "segment" is continue_along_path (E2), and that is its mpmath twin on short segments
+pts = np.stack([rng.integers(0, G6.shape[0], 200), rng.integers(0, G6.shape[1], 200)], axis=1)
+targets = G6[pts[:, 0], pts[:, 1]][None, :]
+seg = sl.perturb_branch(targets, P, N_C, REF_OUT, rule="segment", wrap_gamma=False, budget=FULL)
+agree = resolved = 0
+for k in range(targets.size):
+    w, info = sl.continue_along_path(np.array([REF_OUT, targets[0, k]]), P, N_C, max_substeps=FULL)
+    if info["ok"][-1] and seg["status"][0, k] == sl.MARCH_OK:
+        resolved += 1
+        trust = int(seg["n_trust"][0, k])
+        agree += int(np.array_equal(info["itin"][-1][:trust], seg["itin"][0, k][:trust]))
+near = [REF_OUT + 0.05 * cmath.exp(1j * a) for a in (0.5, 2.0, 3.5, 5.0)]
+mp_same = 0
+for t in near:
+    wm, info = sl.continue_along_path_mp([REF_OUT, t], P, 12, dps=30)
+    s12 = sl.perturb_branch(np.array([[t]]), P, 12, REF_OUT, rule="segment", wrap_gamma=False)
+    mp_same += int(np.array_equal(info["itin"][-1], s12["itin"][0, 0]))
+print("rule 'segment' against continue_along_path on 200 random pixels: same itinerary at %d of %d resolved; against the mpmath twin on 4 short segments (12 levels): %d of 4"
+      % (agree, resolved, mp_same))
+checks["segment_rule"] = {"pixels": 200, "resolved": resolved, "same_as_continue_along_path": agree, "mpmath_segments": 4, "mpmath_same": mp_same}
+
+# (f) what one evaluation per pixel costs: scene A at 1200 x 1200 px, 200 levels, every kernel compiled beforehand
+c12, _ = sl.scene_grid("A", 1200)
+g12a = np.log(c12)
+ref_t = sl.ref_orbit(cmath.log(0.3j), P, MAX_ITER, rule="principal")
+timing = {}
+for label, fn in (("principal rule (E1)", lambda: sl.principal_escape(c12, P, MAX_ITER)),
+                  ("pointwise lift, exact sheet index (E3)", lambda: sl.lifted_escape(g12a, P, MAX_ITER, backend="exact", full=False)),
+                  ("z form, float64 deltas", lambda: sl.perturb_escape(g12a, P, MAX_ITER, ref_t, form="eps", rule="z")),
+                  ("z form, literal delta recursion", lambda: sl.perturb_escape(g12a, P, MAX_ITER, ref_t, form="delta")),
+                  ("log form, float64 deltas", lambda: sl.perturb_escape(g12a, P, MAX_ITER, ref_t, form="eps", rule="log")),
+                  ("log form, exact sheet index", lambda: sl.perturb_escape(g12a, P, MAX_ITER, ref_t, form="exact", rule="log"))):
+    t0 = time.time()
+    fn()
+    timing[label] = time.time() - t0
+t0 = time.time()
+sl.ref_orbit(cmath.log(0.3j), P, MAX_ITER, rule="principal")
+timing["one reference orbit, mpmath, 200 levels"] = time.time() - t0
+print("seconds for 1200 x 1200 px, 200 levels: " + "; ".join("%s %.2f" % kv for kv in timing.items()))
+checks["seconds_1200px_200_levels"] = timing
+E5["checks"] = checks
+</code></pre>
+</details>
+<pre class="nb-stream">
+z form from C = 0.3 against the principal rule, scene A,  60 levels: escape index differs on   0 (eps kernel) and   0 (delta kernel) of 360000 pixels; max |d mu| elsewhere 4.0e-05
+z form from C = 0.3 against the principal rule, scene A, 100 levels: escape index differs on   0 (eps kernel) and   0 (delta kernel) of 360000 pixels; max |d mu| elsewhere 5.6e-02
+z form from C = 0.3 against the principal rule, scene A, 200 levels: escape index differs on  78 (eps kernel) and  71 (delta kernel) of 360000 pixels; max |d mu| elsewhere 4.4e-01; the differing pixels escape at level 126 or later
+  other real positive references at 100 levels, pixels that differ: {'0.05': 0, '1.9': 0} (C = 1.9 escapes at level 6: the eps kernel does not need its data to last)
+log form from C = 0.3 on the test window: itinerary entries that are not zero: 0 of 12717000 (zero = the pointwise lift)
+log form from Im gamma_ref = 2.2 and Re gamma_ref = [0.5, 1.0, 2.0, 3.0, 4.0, 8.0]: pixels off the lift [11659, 2342, 459, 172, 0, 0]; share ~ |C|^(-1.63) (1 - p = -1.5)
+p = 2, C = (0.3+0.1j) (escapes at 0): same escape index as the classic iteration on 160000 (z form), 150684 of 150684 unflagged (log form), 160000 (delta form, rebased) of 160000; delta form without rebasing: data ended on 0, wrong on 0 (0 of them with 8 digits lost)
+p = 2, C = (-0.6+0.4j) (escapes at 0): same escape index as the classic iteration on 160000 (z form), 151633 of 151633 unflagged (log form), 160000 (delta form, rebased) of 160000; delta form without rebasing: data ended on 0, wrong on 0 (0 of them with 8 digits lost)
+p = 2, C = (1.5+1.5j) (escapes at 7): same escape index as the classic iteration on 160000 (z form), 143807 of 143807 unflagged (log form), 160000 (delta form, rebased) of 160000; delta form without rebasing: data ended on 68980, wrong on 37584 (37518 of them with 8 digits lost)
+p = 3, C = (0.3+0.1j) (escapes at 0): same escape index as the classic iteration on 160000 (z form), 146565 of 146565 unflagged (log form), 160000 (delta form, rebased) of 160000; delta form without rebasing: data ended on 0, wrong on 0 (0 of them with 8 digits lost)
+p = 3, C = (-0.6+0.4j) (escapes at 10): same escape index as the classic iteration on 160000 (z form), 141014 of 141014 unflagged (log form), 160000 (delta form, rebased) of 160000; delta form without rebasing: data ended on 4082, wrong on 3090 (3088 of them with 8 digits lost)
+p = 3, C = (1.5+1.5j) (escapes at 5): same escape index as the classic iteration on 160000 (z form), 141017 of 141017 unflagged (log form), 160000 (delta form, rebased) of 160000; delta form without rebasing: data ended on 68490, wrong on 12441 (12382 of them with 8 digits lost)
+exterior       reference, z   form: eps kernel = star kernel on 5863528 of 5863528 itinerary entries in use; = exact renderer on 432183 of 432183 pixels that escape by level 20; = mpmath at 40 of 40 unflagged points (flagged pixels in the picture: 0)
+exterior       reference, log form: eps kernel = star kernel on 5080163 of 5080163 itinerary entries in use; = exact renderer on 417660 of 417660 pixels that escape by level 20; = mpmath at 35 of 35 unflagged points (flagged pixels in the picture: 27243)
+exterior       reference, log form with an exact sheet index: = mpmath at 40 of 40 points, none flagged; = eps kernel on 443757 of 443757 pixels the eps kernel does not flag
+principal body reference, z   form: eps kernel = star kernel on 8192916 of 8192916 itinerary entries in use; = exact renderer on 238939 of 238939 pixels that escape by level 20; = mpmath at 40 of 40 unflagged points (flagged pixels in the picture: 0)
+principal body reference, log form: eps kernel = star kernel on 7432242 of 7432242 itinerary entries in use; = exact renderer on 284176 of 284176 pixels that escape by level 20; = mpmath at 40 of 40 unflagged points (flagged pixels in the picture: 23)
+principal body reference, log form with an exact sheet index: = mpmath at 40 of 40 points, none flagged; = eps kernel on 470977 of 470977 pixels the eps kernel does not flag
+rule 'segment' against continue_along_path on 200 random pixels: same itinerary at 190 of 190 resolved; against the mpmath twin on 4 short segments (12 levels): 4 of 4
+seconds for 1200 x 1200 px, 200 levels: principal rule (E1) 0.49; pointwise lift, exact sheet index (E3) 0.43; z form, float64 deltas 0.48; z form, literal delta recursion 1.06; log form, float64 deltas 0.45; log form, exact sheet index 0.51; one reference orbit, mpmath, 200 levels 0.05</pre>
+
+<p>Reading the output:</p>
+<ul>
+<li><strong>The z-form from a real positive reference is the principal rule (P1).</strong> Against the principal kernel of E1 on scene A, no pixel of 360,000 differs at 60 or at 100 levels, with either kernel, for <span class="nb-math">C = 0.05</span>, <span class="nb-math">0.3</span> and <span class="nb-math">1.9</span>. At 200 levels 78 pixels differ (71 for the literal recursion), all with an escape index of 126 or more: two routes of float64 arithmetic part on chaotic orbits, and the largest difference of the smooth count grows with the depth (<span class="nb-math">4\times10^{-5}</span>, <span class="nb-math">0.06</span>, <span class="nb-math">0.4</span>). The reason fits in one line: a real positive orbit has real <span class="nb-math">W_n</span>, so "nearest <span class="nb-math">W_n</span>" is the principal logarithm.</li>
+<li><strong>The log-form from a real positive reference is the lift.</strong> All 12,717,000 itinerary entries are zero. This is more than P1 said. P1 put the lift at a reference at infinity; but any reference with a real positive orbit has real <span class="nb-math">L^{ref}_n</span>, and "nearest a real number" is the principal logarithm of <span class="nb-math">1 + X_n</span>. So the two rules that E1 and E3 studied are the two forms of perturbation from one and the same reference, <span class="nb-math">c = 0.3</span>.</li>
+<li><strong>From exterior references the log-form approaches the lift</strong> as the reference moves out: 11,659, 2,342, 459, 172, 0 and 0 pixels off the lift for <span class="nb-math">\operatorname{Re}\gamma_{ref}</span> from 0.5 to 8, a share that falls like <span class="nb-math">\lvert C\rvert^{-1.63}</span> (predicted: <span class="nb-math">1 - p = -1.5</span>).</li>
+<li><strong>For integer <span class="nb-math">p</span> nothing depends on the reference.</strong> <span class="nb-math">p = 2</span> and <span class="nb-math">3</span>, three references each: the z-form and the rebased literal recursion give the classic escape index on 160,000 of 160,000 pixels, the log-form on every pixel it does not flag. As in E4, the trouble is not in the method.</li>
+<li><strong>The literal recursion does not survive the reference's escape.</strong> Without rebasing, and with a reference that escapes, 4,082 to 68,980 pixels run out of reference data, and 3,090 to 37,584 others come out wrong. All but a few dozen of the wrong ones have lost 8 digits or more: <span class="nb-math">z = Z + \delta</span> keeps <span class="nb-math">16 - \log_{10}\lvert Z/z\rvert</span> digits, and with an escape radius of <span class="nb-math">10^{20}</span> a pixel that has not escaped is noise beside a reference that has. Results 6 returns to this.</li>
+<li><strong>The kernels agree with each other and with <code>mpmath</code>.</strong> The <span class="nb-math">\varepsilon</span> kernel and the star kernel choose the same sheet on every one of 26.6 million itinerary entries in use (four cases). The escape index equals that of the exact renderer of E4 on every pixel that escapes by level 20, and that of an <code>mpmath</code> twin at each of the 155 points, out of 160, that the kernel does not flag. In float64 differences the log-form flags 27,243 pixels of the exterior reference's picture; with an exact sheet index it flags none and equals <code>mpmath</code> at 40 of 40 points. The z-form flags nothing in any case.</li>
+<li><strong><code>rule="segment"</code> is the continuation of E2</strong>: the same itinerary at 190 of the 190 pixels that both resolve, out of 200, and on 4 of 4 short segments against the <code>mpmath</code> twin.</li>
+<li><strong>Cost.</strong> The last line of the output: one picture of 1200 × 1200 px at 200 levels takes about half a second with either form in logarithmic variables, as the principal kernel and the exact lift do. The literal recursion takes about a second, and a reference orbit 0.05 s. Perturbation costs what any pointwise rule costs.</li>
+</ul>
+<h2 id="results-2-one-reference-three-objects"><a class="header" href="#results-2-one-reference-three-objects">Results 2: one reference, three objects</a></h2>
+<p>The test window of E4: <span class="nb-math">\operatorname{Re}\gamma \in [-0.75, 0.55]</span>, <span class="nb-math">\operatorname{Im}\gamma \in [1.35, 3.05]</span>, <span class="nb-math">p = 2.5</span>, 600 × 785 px. Every pixel is perturbed from the exterior reference, in both forms. The third object is what the two forms stand in for: the reference's branch continued along the straight segment to each pixel in sub-steps, computed on every third pixel.</p>
+<details class="nb-code">
+<summary>Code · 103 lines <span class="nb-hint">One exterior reference on the test window: the two forms, and the continuation along the …</span></summary>
+<pre><code class="language-python"># One exterior reference on the test window: the two forms, and the continuation along the straight segment.
+JR, IR = nearest_pixel(G6, REF_OUT)
+SUB = (slice(1, None, 3), slice(1, None, 3))       # every third pixel: the reference pixel (391, 577) is one of them
+G_SUB = np.ascontiguousarray(G6[SUB])
+ref_out = sl.ref_orbit(REF_OUT, P, MAX_ITER)
+ONE = {}
+for rule in ("z", "log"):
+    t0 = time.time()
+    m = sl.perturb_branch(G6, P, N_C, REF_OUT, rule=rule, wrap_gamma=False)
+    seconds = time.time() - t0
+    # the picture, 200 levels: float64 deltas for the z rule (its eps stays wrapped), the exact sheet index for the log rule
+    res = sl.perturb_escape(G6, P, MAX_ITER, ref_out, form="eps" if rule == "z" else "exact", rule=rule, wrap_gamma=False)
+    se = sl.branch_seam_levels(m["gamma"], P, m["itin"], m["n_trust"], budget=FULL)
+    used = sl.seams_in_use(se, res["n"])
+    level, unres = sl.ray_seam_level(se, (JR, IR))
+    valid = ((level == 0) | ((res["n"] &gt; 0) &amp; (level &gt; res["n"] - 1))) &amp; ~unres
+    lab, _ = ndimage.label(m["nfail"] == 0)
+    crit = lab == lab[JR, IR]
+    comp = sl.edge_components(used["lvl_h"] == 0, used["lvl_v"] == 0)      # what can be reached from the reference without crossing a seam in use
+    ONE[rule] = {"m": m, "res": res, "se": se, "used": used, "valid": valid, "crit": crit, "seconds": seconds,
+                 "component": comp == comp[JR, IR]}
+for path, step in (("gamma", 1), ("c", 2)):        # straight in gamma on every 3rd pixel, straight in c on every 6th
+    grid = np.ascontiguousarray(G_SUB[::step, ::step])
+    t0 = time.time()
+    m = sl.perturb_branch(grid, P, N_C, REF_OUT, rule="segment", path=path, wrap_gamma=False, budget=FULL)
+    seconds = time.time() - t0
+    res = sl.branch_escape(m["gamma"], P, m["itin"], MAX_ITER)
+    se = sl.branch_seam_levels(m["gamma"], P, m["itin"], m["n_trust"], budget=FULL)
+    ONE["segment_" + path] = {"m": m, "res": res, "se": se, "used": sl.seams_in_use(se, res["n"]), "seconds": seconds}
+
+SEG = ONE["segment_gamma"]
+ok_s = SEG["m"]["status"] == sl.MARCH_OK
+one_rows = []
+print("reference gamma = %.4f + %.4fi (|c| = %.3f), escapes at level %d. Test window, %d x %d px, %d levels carried."
+      % (REF_OUT.real, REF_OUT.imag, abs(cmath.exp(REF_OUT)), ref_out["n_escape"], G6.shape[1], G6.shape[0], N_C))
+print("  %-28s escaping  off the lift   seam edges in use (all sheets)   = segment continuation   segment crosses no seam   |delta|&lt;|Z| region" % "rule")
+for rule in ("z", "log"):
+    o = ONE[rule]
+    eq = same_branch(o["m"]["itin"][SUB], SEG["m"]["itin"], o["res"]["n"][SUB])
+    v, cr = o["valid"][SUB], o["crit"][SUB]
+    row = {"rule": rule + " form", "evaluations_per_pixel": 1.0, "escaped_share": float((o["res"]["n"] &gt; 0).mean()),
+           "share_off_the_lift": float((~same_branch(o["m"]["itin"], 0, o["res"]["n"])).mean()),
+           "seam_edges": count_edges(o["used"]), "seam_edges_of_all_sheets": count_edges(o["se"]),
+           "edges_not_classified": int((o["se"]["lvl_h"] &lt; 0).sum() + (o["se"]["lvl_v"] &lt; 0).sum()),
+           "equals_segment_continuation_share": float(eq[ok_s].mean()), "segment_crosses_no_seam_share": float(o["valid"].mean()),
+           "seam_free_component_share": float(o["component"].mean()),
+           "sub_grid_pixels_no_seam_crossed": int((v &amp; ok_s).sum()), "of_which_equal_to_the_continuation": int((eq &amp; v &amp; ok_s).sum()),
+           "sub_grid_pixels_seam_crossed": int((~v &amp; ok_s).sum()), "of_which_equal": int((eq &amp; ~v &amp; ok_s).sum()),
+           "criterion_region_share": float((o["m"]["nfail"] == 0).mean()), "criterion_component_pixels": int(o["crit"].sum()),
+           "criterion_component_inside_no_seam_region": int((o["crit"] &amp; o["valid"]).sum()),
+           "criterion_component_on_sub_grid": int(cr.sum()), "of_which_equal_to_continuation": int((eq &amp; cr).sum())}
+    one_rows.append(row)
+    print("  %-28s %.4f     %.4f        %7d (%7d)             %.4f                  %.4f                  %.4f"
+          % (row["rule"], row["escaped_share"], row["share_off_the_lift"], row["seam_edges"], row["seam_edges_of_all_sheets"],
+             row["equals_segment_continuation_share"], row["segment_crosses_no_seam_share"], row["criterion_region_share"]))
+    print("      on every third pixel: equal to the segment continuation on %d of %d pixels whose segment crosses no seam, and on %d of %d others; the component of |delta_n| &lt; |Z_n| holds %d pixels, %d of them in the no-seam region; on the sub-grid %d of its %d equal the continuation"
+          % (row["of_which_equal_to_the_continuation"], row["sub_grid_pixels_no_seam_crossed"], row["of_which_equal"], row["sub_grid_pixels_seam_crossed"],
+             row["criterion_component_pixels"], row["criterion_component_inside_no_seam_region"], row["of_which_equal_to_continuation"], row["criterion_component_on_sub_grid"]))
+    print("      reachable from the reference without crossing a seam in use (connected, not star-shaped): %.4f of the window" % row["seam_free_component_share"])
+seg_c = ONE["segment_c"]
+both_ok = ok_s[::2, ::2] &amp; (seg_c["m"]["status"] == sl.MARCH_OK)
+same_paths = same_branch(SEG["m"]["itin"][::2, ::2], seg_c["m"]["itin"], SEG["res"]["n"][::2, ::2])
+seg_row = {"rule": "segment continuation (straight in gamma)", "grid": list(G_SUB.shape), "seconds": SEG["seconds"],
+           "evaluations_per_pixel": float(SEG["m"]["evals"].mean()), "evaluations_median": float(np.median(SEG["m"]["evals"])),
+           "evaluations_max": int(SEG["m"]["evals"].max()), "unresolved_pixels": int((~ok_s).sum()),
+           "escaped_share": float((SEG["res"]["n"] &gt; 0).mean()), "share_off_the_lift": float((~same_branch(SEG["m"]["itin"], 0, SEG["res"]["n"])).mean()),
+           "seam_edges_on_the_sub_grid": count_edges(SEG["used"]), "seam_edges_of_all_sheets": count_edges(SEG["se"]),
+           "straight_in_c": {"grid": list(seg_c["m"]["itin"].shape[:2]), "seconds": seg_c["seconds"], "evaluations_per_pixel": float(seg_c["m"]["evals"].mean()),
+                             "unresolved_pixels": int((seg_c["m"]["status"] != sl.MARCH_OK).sum()), "pixels_compared": int(both_ok.sum()),
+                             "same_branch_as_straight_in_gamma": int((same_paths &amp; both_ok).sum())}}
+print("  segment continuation, straight in gamma, on %d x %d px: %.1f s, %.0f orbit evaluations per pixel (median %.0f, most %d), %d pixels unresolved; escaping %.4f; off the lift %.4f; seam edges in use on this grid %d"
+      % (G_SUB.shape[1], G_SUB.shape[0], seg_row["seconds"], seg_row["evaluations_per_pixel"], seg_row["evaluations_median"], seg_row["evaluations_max"],
+         seg_row["unresolved_pixels"], seg_row["escaped_share"], seg_row["share_off_the_lift"], seg_row["seam_edges_on_the_sub_grid"]))
+print("  straight in c instead (every 6th pixel, %.1f s): the same branch as straight in gamma on %d of %d pixels"
+      % (seg_c["seconds"], seg_row["straight_in_c"]["same_branch_as_straight_in_gamma"], seg_row["straight_in_c"]["pixels_compared"]))
+lift_se = sl.seams_in_use(sl.branch_seam_levels(G6, P, np.zeros(G6.shape + (N_C - 1,), dtype=np.int8), None, budget=FULL), LIFT["n"])
+print("  for comparison, the pointwise lift: escaping %.4f, seam edges in use %d" % ((LIFT["n"] &gt; 0).mean(), count_edges(lift_se)))
+E5["one_reference"] = {"gamma_ref": [REF_OUT.real, REF_OUT.imag], "reference_escapes_at": int(ref_out["n_escape"]), "forms": one_rows, "segment": seg_row,
+                       "lift": {"escaped_share": float((LIFT["n"] &gt; 0).mean()), "seam_edges": count_edges(lift_se)}}
+
+fig, axes = plt.subplots(2, 4, figsize=(13.5, 9.0))
+valid_map = 0.25 * sl.palette(LIFT["mu"])
+valid_map[ONE["log"]["valid"]] = (0.25, 0.55, 1.0)
+valid_map[ONE["z"]["valid"]] = (1.0, 0.85, 0.2)
+valid_map[ndimage.binary_dilation(ONE["z"]["crit"], iterations=2) &amp; ~ONE["z"]["crit"]] = (1.0, 1.0, 1.0)
+panels = (("z form (1 evaluation)", sl.palette(ONE["z"]["res"]["mu"]), seam_overlay(sl.palette(ONE["z"]["res"]["mu"]), ONE["z"]["used"])),
+          ("log form (1 evaluation)", sl.palette(ONE["log"]["res"]["mu"]), seam_overlay(sl.palette(ONE["log"]["res"]["mu"]), ONE["log"]["used"])),
+          ("continuation along the segment\n(every 3rd pixel, %.0f evaluations)" % seg_row["evaluations_per_pixel"], sl.palette(SEG["res"]["mu"]),
+           seam_overlay(sl.palette(SEG["res"]["mu"]), SEG["used"])),
+          ("pointwise lift (E3)", sl.palette(LIFT["mu"]), valid_map))
+for col, (title, img, lower) in enumerate(panels):
+    axes[0, col].imshow(img, origin="lower", extent=EXT, interpolation="nearest")
+    axes[0, col].set_title(title, fontsize=9)
+    axes[1, col].imshow(lower, origin="lower", extent=EXT, interpolation="nearest")
+    axes[1, col].set_title("its seams in use, by level" if col &lt; 3 else "where a form IS the continuation:\nyellow z form, blue log form, white ring $|\\delta_n| &lt; |Z_n|$", fontsize=9)
+    for ax in axes[:, col]:
+        ax.plot([REF_OUT.real], [REF_OUT.imag], "+", color="white", ms=11, mew=1.6)
+        ax.set_xlabel(r"Re $\gamma$")
+axes[0, 0].set_ylabel(r"Im $\gamma$")
+axes[1, 0].set_ylabel(r"Im $\gamma$")
+fig.suptitle(r"$z^{2.5} + c$ on the test window, perturbed from one exterior reference (white cross)", fontsize=10)
+fig.tight_layout()
+_ = sl.show_as_jpeg(fig, "E5_one_reference")
+</code></pre>
+</details>
+<pre class="nb-stream">
+reference gamma = 0.5012 + 2.1978i (|c| = 1.651), escapes at level 7. Test window, 600 x 785 px, 28 levels carried.
+  rule                         escaping  off the lift   seam edges in use (all sheets)   = segment continuation   segment crosses no seam   |delta|&lt;|Z| region
+  z form                       0.9991     0.9950         149544 ( 894606)             0.0050                  0.0044                  0.0013
+      on every third pixel: equal to the segment continuation on 233 of 233 pixels whose segment crosses no seam, and on 25 of 51550 others; the component of |delta_n| &lt; |Z_n| holds 619 pixels, 619 of them in the no-seam region; on the sub-grid 67 of its 67 equal the continuation
+      reachable from the reference without crossing a seam in use (connected, not star-shaped): 0.0104 of the window
+  log form                     0.9943     0.0247          24006 (  24008)             0.2470                  0.2441                  0.0013
+      on every third pixel: equal to the segment continuation on 12765 of 12844 pixels whose segment crosses no seam, and on 26 of 38939 others; the component of |delta_n| &lt; |Z_n| holds 619 pixels, 619 of them in the no-seam region; on the sub-grid 67 of its 67 equal the continuation
+      reachable from the reference without crossing a seam in use (connected, not star-shaped): 0.8963 of the window
+  segment continuation, straight in gamma, on 200 x 262 px: 20.6 s, 1281 orbit evaluations per pixel (median 305, most 32802), 617 pixels unresolved; escaping 0.9973; off the lift 0.7530; seam edges in use on this grid 46278
+  straight in c instead (every 6th pixel, 4.7 s): the same branch as straight in gamma on 4303 of 12939 pixels
+  for comparison, the pointwise lift: escaping 0.9862, seam edges in use 23448</pre>
+
+<p class="nb-figure"><a href="img/e5-01.jpg" title="Open the original image (JPEG, 1346 × 895, 366 KB)"><img src="img/e5-01.jpg" width="1346" height="895" loading="lazy" alt="E5, figure 1"></a></p>
+
+<p>Reading the figure and the table:</p>
+<ul>
+<li><strong>Three different pictures.</strong> The log-form (second column) is the lift with its seam tree slightly turned: 97.5 % of the pixels are on the lift, and there are 24,006 seam edges in use against the lift's 23,448. The z-form (first column) is something else: 99.5 % of the pixels are off the lift, 149,544 seam edges are in use, and the seam tree with its decorations has given way to a smooth bay. The continuation along the segment (third column) is the sunburst that P4 predicted: a straight slit behind every centre as seen from the reference, as in E4 with the reference in place of infinity. It has 46,278 seam edges on a grid with a ninth of the pixels.</li>
+<li><strong>Why the z-form is so far off.</strong> The reference escapes at level 7, and from then on its angle grows like <span class="nb-math">p^{\,n}</span>. A pixel tied to it must keep the angle of every <span class="nb-math">z_n</span> within <span class="nb-math">\pi</span> of an angle that winds. Its seams are the curves on which <span class="nb-math">z_n/Z_n</span> is negative: a dense family at every level (lower left), like the loci of the principal rule in E1 with the direction <span class="nb-math">\mathbb{R}^-</span> replaced by <span class="nb-math">-Z_n\,\mathbb{R}^+</span>. None ends inside the window.</li>
+<li><strong>Where is a form the continuation? Where its segment crosses none of its own seams.</strong> For every pixel the straight segment from the reference is traced over the grid, and the lowest level of a seam it crosses is compared with the levels the pixel uses. On the sub-grid the z-form equals the segment continuation on 233 of 233 such pixels and on 25 of 51,550 others; the log-form on 12,765 of 12,844 and on 26 of 38,939 others. This is P2 in a corrected form. The region is 0.44 % of the window for the z-form and 24.4 % for the log-form (lower right panel, yellow and blue).</li>
+<li><strong>The connected seam-free region is not the right set.</strong> P2 named the seam-free component of the reference. For the log-form that component is 89.6 % of the window, but the form is the continuation on 24.7 % only. A seam tree is a system of slits: the plane around it is connected, and a segment that crosses it arrives on another branch. The right set is the part that the reference sees along straight lines.</li>
+<li><strong>The classical criterion is sufficient, and very small.</strong> The region around the reference in which <span class="nb-math">\lvert\delta_n\rvert &lt; \lvert Z_n\rvert</span> at every level holds 619 pixels, 0.13 % of the window (white ring). All of them lie in the region above, and on the sub-grid both forms equal the continuation on 67 of 67 of them. So the plan's prediction holds as stated, on a neighbourhood of about 14 pixels.</li>
+<li><strong>What "for free" replaces.</strong> The honest continuation along the segment takes 1,281 orbit evaluations per pixel on average (median 305, at most 32,802), and 617 of 52,400 segments stay unresolved within 16,384 steps. A form takes one evaluation.</li>
+<li><strong>Straight in which plane?</strong> Continued along the segment that is straight in <span class="nb-math">c</span> instead of in <span class="nb-math">\gamma</span>, only 4,303 of 12,939 pixels come out on the same branch. Between the two paths lies a thin lens, and there are centres in it. "The continuation from the reference" is not one function.</li>
+</ul>
+<h2 id="results-3-where-the-reference-sits"><a class="header" href="#results-3-where-the-reference-sits">Results 3: where the reference sits</a></h2>
+<p>Five references, each with both forms, scored like the rules of E4: cut edges from the 600 px and 1200 px fields, seam edges in use, escaping share. <em>Exterior</em> and <em>further in</em> escape under the lift, at levels 7 and 12. <em>Trapped</em> is a pixel whose lifted orbit stays in the band, so that its lift is its principal orbit. <em>Principal body</em> is as in Results 1. The fifth is <span class="nb-math">c = 0.3</span> on the positive real axis, outside the window, where the two forms are the principal rule and the lift.</p>
+<details class="nb-code">
+<summary>Code · 81 lines <span class="nb-hint">Where the reference sits: five references, both forms, scored like the rules of E4.</span></summary>
+<pre><code class="language-python"># Where the reference sits: five references, both forms, scored like the rules of E4.
+REFS = (("exterior", REF_OUT, "lift"), ("further in", complex(G6[506, 415]), "lift"), ("trapped", complex(G6[69, 23]), "lift"),
+        ("principal body", REF_BODY, "principal"), ("positive real, c = 0.3", complex(math.log(0.3), 0.0), "lift"))
+
+
+def score(tag, g_lo, g_hi, gref, ref_rule, rule, max_iter, wrap):
+    """One reference and one form on a scene: fields at two resolutions, cut metric, seams, escaping share."""
+    t0 = time.time()
+    ref = sl.ref_orbit(gref, P, max_iter, rule=ref_rule)
+    gref = ref["gamma"]
+    w_c = sl.ref_orbit(gref, P, N_C, rule=ref_rule)["w"]
+    m = sl.perturb_branch(g_lo, P, N_C, gref, w_ref=w_c, rule=rule, wrap_gamma=wrap)
+    form = "eps" if rule == "z" else "exact"       # z rule: float64 deltas, no horizon. log rule: exact sheet index
+    lo = sl.perturb_escape(g_lo, P, max_iter, ref, form=form, rule=rule, wrap_gamma=wrap)
+    hi = sl.perturb_escape(g_hi, P, max_iter, ref, form=form, rule=rule, wrap_gamma=wrap)
+    flagged = int((lo["nu"] &gt; 0).sum())
+    metric = sl.cut_metric(lo["mu"], hi["mu"])
+    se = sl.branch_seam_levels(m["gamma"], P, m["itin"], m["n_trust"], budget=FULL)
+    used = sl.seams_in_use(se, lo["n"])
+    n = lo["n"]
+    ext_h, ext_v = (n[:, :-1] &gt; 0) &amp; (n[:, 1:] &gt; 0), (n[:-1, :] &gt; 0) &amp; (n[1:, :] &gt; 0)
+    sh, sv = used["lvl_h"] &gt; 0, used["lvl_v"] &gt; 0
+    row = {"variant": tag, "reference": [gref.real, gref.imag], "reference_orbit": ref_rule, "reference_escapes_at": int(ref["n_escape"]),
+           "rule": rule, "renderer": "float64 deltas" if rule == "z" else "exact sheet index", "flagged_pixels": flagged,
+           "evaluations_per_pixel": 1.0, "escaped_share": float((n &gt; 0).mean()), "cut_edges": metric["cut_edges"],
+           "eligible_edges": metric["eligible_edges"], "exterior_edges": metric["exterior_edges"], "cut_fraction": metric["cut_fraction"],
+           "seam_edges": int(sh.sum() + sv.sum()), "seam_edges_exterior": int((sh &amp; ext_h).sum() + (sv &amp; ext_v).sum()),
+           "seam_edges_of_level_1": int((used["lvl_h"] == 1).sum() + (used["lvl_v"] == 1).sum()),
+           "cut_edges_on_a_seam": int((metric["cut_h"] &amp; sh).sum() + (metric["cut_v"] &amp; sv).sum()),
+           "share_on_the_lift": float(same_branch(m["itin"], 0, n).mean()), "seconds": time.time() - t0}
+    return row, {"lo": lo, "m": m, "se": se, "used": used, "metric": metric}
+
+
+def print_rows(rows, last=("share_on_the_lift", "on the lift"), extra=()):
+    print("  %-46s cut edges  eligible   seam edges  between escaping   escaping  %s" % ("reference and form", last[1]))
+    for r in rows:
+        print("  %-46s %7d   %8d    %7d       %7d       %.4f     %.4f%s"
+              % (r["variant"], r["cut_edges"], r["eligible_edges"], r["seam_edges"], r["seam_edges_exterior"], r["escaped_share"],
+                 r[last[0]], "".join("   %s %s" % (k, r[k]) for k in extra)))
+    assert all(r["flagged_pixels"] == 0 for r in rows)             # no pixel of these pictures is beyond its arithmetic
+
+
+window_rows, KEEP = [], {}
+for name, gref, ref_rule in REFS:
+    j, i = nearest_pixel(G6, gref)
+    for rule in ("z", "log"):
+        row, keep = score("%s: %s form" % (name, rule), G6, G12, gref, ref_rule, rule, MAX_ITER, False)
+        if name != "positive real, c = 0.3":       # that reference lies outside the window
+            level, unres = sl.ray_seam_level(keep["se"], (j, i))
+            n = keep["lo"]["n"]
+            row["segment_crosses_no_seam_share"] = float((((level == 0) | ((n &gt; 0) &amp; (level &gt; n - 1))) &amp; ~unres).mean())
+        row["same_escape_index_as_principal"] = float((keep["lo"]["n"] == N_P).mean())
+        row["same_escape_index_as_lift"] = float((keep["lo"]["n"] == LIFT["n"]).mean())
+        window_rows.append(row)
+        KEEP[row["variant"]] = keep
+print("test window, 600 x 785 px, %d levels. Rules of E4 on it: principal 607 cut edges / 54.5 %% escaping, c-anchored 87 / 55.3 %%, lift 3,857 / 23,448 seam edges / 98.6 %%" % MAX_ITER)
+print_rows(window_rows)
+print("  share of the window on which the form is the continuation along the segment from its reference (no seam crossed):")
+print("   " + "; ".join("%s %.4f" % (r["variant"], r["segment_crosses_no_seam_share"]) for r in window_rows if "segment_crosses_no_seam_share" in r))
+print("  same escape index as the principal rule: " + "; ".join("%s %.4f" % (r["variant"], r["same_escape_index_as_principal"]) for r in window_rows))
+bounded = [r for r in window_rows if r["rule"] == "z" and r["reference_escapes_at"] == 0]
+pair = (KEEP["trapped: z form"]["lo"]["n"], KEEP["principal body: z form"]["lo"]["n"])
+print("  z form, the two bounded references inside the window against each other: same escape index on %.4f of the pixels" % (pair[0] == pair[1]).mean())
+E5["test_window"] = {"rows": window_rows, "bounded_references_agree_share": float((pair[0] == pair[1]).mean())}
+
+fig, axes = plt.subplots(2, 5, figsize=(13.5, 7.6))
+for col, (name, gref, ref_rule) in enumerate(REFS):
+    for row_i, rule in enumerate(("z", "log")):
+        tag = "%s: %s form" % (name, rule)
+        r = next(x for x in window_rows if x["variant"] == tag)
+        img = sl.palette(KEEP[tag]["lo"]["mu"])
+        ax = axes[row_i, col]
+        ax.imshow(img, origin="lower", extent=EXT, interpolation="nearest")
+        if WINDOW[0][0] &lt; gref.real &lt; WINDOW[0][1]:
+            ax.plot([gref.real], [gref.imag], "+", color="white", ms=11, mew=1.6)
+        ax.set_title(("%s\n" % name if row_i == 0 else "") + "%s form: %d cut, %d seam edges" % (rule, r["cut_edges"], r["seam_edges"]), fontsize=8)
+        ax.set_xticks([])
+        ax.set_yticks([])
+fig.suptitle("Ten pictures of one window: the reference (white cross; the last one lies outside) and the form select the branch", fontsize=10)
+fig.tight_layout(h_pad=2.0)
+_ = sl.show_as_jpeg(fig, "E5_references")
+</code></pre>
+</details>
+<pre class="nb-stream">
+test window, 600 x 785 px, 200 levels. Rules of E4 on it: principal 607 cut edges / 54.5 % escaping, c-anchored 87 / 55.3 %, lift 3,857 / 23,448 seam edges / 98.6 %
+  reference and form                             cut edges  eligible   seam edges  between escaping   escaping  on the lift
+  exterior: z form                                  1580     853342     149544        149513       0.9991     0.0050
+  exterior: log form                                4008     830154      24006         23584       0.9943     0.9753
+  further in: z form                                1158     846032     130618        130435       0.9989     0.0064
+  further in: log form                              6132     827278      27429         27052       0.9979     0.6395
+  trapped: z form                                    278     427810     136693        133472       0.5551     0.0121
+  trapped: log form                                 3574     539793      16916         15831       0.6217     0.2177
+  principal body: z form                             173     424950     138689        135622       0.5548     0.0121
+  principal body: log form                          3951     530935      20165         19104       0.6217     0.0121
+  positive real, c = 0.3: z form                     607     406517     146945        133942       0.5454     0.0121
+  positive real, c = 0.3: log form                  3857     827595      23448         22921       0.9862     1.0000
+  share of the window on which the form is the continuation along the segment from its reference (no seam crossed):
+   exterior: z form 0.0044; exterior: log form 0.2441; further in: z form 0.0054; further in: log form 0.0943; trapped: z form 0.3876; trapped: log form 0.3618; principal body: z form 0.3948; principal body: log form 0.3665
+  same escape index as the principal rule: exterior: z form 0.2325; exterior: log form 0.2255; further in: z form 0.2120; further in: log form 0.2306; trapped: z form 0.8089; trapped: log form 0.6420; principal body: z form 0.7893; principal body: log form 0.6931; positive real, c = 0.3: z form 0.9990; positive real, c = 0.3: log form 0.2337
+  z form, the two bounded references inside the window against each other: same escape index on 0.9425 of the pixels</pre>
+
+<p class="nb-figure"><a href="img/e5-02.jpg" title="Open the original image (JPEG, 1339 × 746, 258 KB)"><img src="img/e5-02.jpg" width="1339" height="746" loading="lazy" alt="E5, figure 2"></a></p>
+
+<p>Reading the figure and the table:</p>
+<ul>
+<li><strong>The z-form has two regimes, and the reference decides which.</strong> From the three references whose orbit stays bounded the picture is of the principal type: 55.5 %, 55.5 % and 54.5 % of the window escape, the body and the round bulb are those of E1, and the escape index is the principal rule's on 80.9 %, 78.9 % and 99.9 % of the pixels. The two bounded references inside the window agree with each other on 94.2 %. From the two references that escape, the picture is a different one for each: 99.9 % of the window escapes, 0.5 % and 0.6 % of the pixels are on the lift, 23 % and 21 % have the principal rule's index.</li>
+<li><strong>A bounded reference inside the window lowers the visible damage, not the seams.</strong> Cut edges: 607 for the principal rule, 278 and 173 for the z-form from the trapped and the principal-body reference. Seam edges in use: 146,945, 136,693 and 138,689. The arc that slices the lower decorations of the principal picture (top right panel) is absent from the third and fourth panels: the cut of each level now points away from the reference.</li>
+<li><strong>The log-form is close to the lift only from a reference that escapes or is real.</strong> Exterior: 97.5 % on the lift, 4,008 cut edges (lift: 3,857). Further in: 64 % on the lift and 6,132 cut edges, the worst of the table. From the two bounded references off the real axis it is a third kind of picture (62.2 % escaping) with wide fans: <span class="nb-math">1 + X^{ref}_n</span> of a bounded orbit has some direction of its own at every level, and the seam of each level is turned by it.</li>
+<li><strong>No row is free of seams.</strong> The fewest are 16,916. Each of the ten is a rule applied pixel by pixel: one evaluation, the same at every resolution, and a seam on some edge of every loop round a centre (C4).</li>
+<li><strong>On how much of the window is a form the continuation along the segment from its reference?</strong> 0.4 % and 0.5 % for the z-form from the escaping references, 24.4 % and 9.4 % for the log-form. For the bounded references it is 36 % to 39 % with either form, most of it the non-escaping body around the reference.</li>
+<li><strong>A note on the seam count of the principal rule.</strong> E4 gave 113,668 for this window, from side codes up to level 40. The 146,945 here are found by continuation along every edge over 28 levels, the way E4 counted every other rule. The two methods differed for the lift as well (17,351 against 23,448).</li>
+</ul>
+<h2 id="results-4-the-radius-of-validity"><a class="header" href="#results-4-the-radius-of-validity">Results 4: the radius of validity</a></h2>
+<p>How far from a reference is its nearest seam in use? For the z-form: 120 references drawn from the escaping pixels of the window, each with a grid of its own, 129 × 129 px and 16 predicted radii wide. For the log-form the seams are much further away, so 24 references on the whole window at 200 px.</p>
+<details class="nb-code">
+<summary>Code · 89 lines <span class="nb-hint">How far does a form stay on the continuation? The distance from a reference to its …</span></summary>
+<pre><code class="language-python"># How far does a form stay on the continuation? The distance from a reference to its nearest seam in use.
+rng = np.random.default_rng(5)
+candidates = np.argwhere((LIFT["n"] &gt; 0) &amp; (LIFT["n"] &lt;= 26))
+pick = candidates[rng.choice(len(candidates), 120, replace=False)]
+N_LOC = 128
+z_rows = []
+t0 = time.time()
+for j, i in pick:                                  # z form: a grid of its own around each reference, 16 predicted radii wide
+    gref = complex(G6[j, i])
+    w, dw = sl.lift_orbit_np(np.array([gref]), P, N_C)
+    w, dw = w[:, 0], dw[:, 0]
+    n_ref = int(LIFT["n"][j, i])
+    r_pred = math.pi / np.abs(dw[: n_ref - 1]).max()             # the angle of z_n turns by pi over this distance, n &lt; n_ref
+    de = w[n_ref - 1].real / abs(dw[n_ref - 1])                  # distance estimate of the reference
+    half = 8.0 * r_pred
+    g_loc, _ = sl.grid_gamma((gref.real - half, gref.real + half), (gref.imag - half, gref.imag + half), N_LOC + 1, N_LOC + 1)
+    m = sl.perturb_branch(g_loc, P, N_C, gref, w_ref=w, rule="z", wrap_gamma=False)
+    res = sl.branch_escape(m["gamma"], P, m["itin"], MAX_ITER, full=False)
+    se = sl.seams_in_use(sl.branch_seam_levels(m["gamma"], P, m["itin"], m["n_trust"], budget=FULL), res["n"])
+    jj, ii = np.nonzero(sl.edge_pixels(se["lvl_h"] &gt; 0, se["lvl_v"] &gt; 0))
+    r_meas = np.hypot(jj - N_LOC // 2, ii - N_LOC // 2).min() * (2 * half / (N_LOC + 1)) if jj.size else float("inf")
+    z_rows.append((n_ref, r_pred, r_meas, de))
+z_rows = np.array(z_rows)
+t_z = time.time() - t0
+ratio_z = z_rows[:, 2] / z_rows[:, 1]
+
+G2, _ = window_grid(200)                           # log form: its seams are far away, so the whole window at 200 px
+H2 = (WINDOW[0][1] - WINDOW[0][0]) / 200
+lift2 = sl.lifted_escape(G2, P, MAX_ITER, backend="exact", full=False)
+se_l2 = sl.seams_in_use(sl.branch_seam_levels(G2, P, np.zeros(G2.shape + (N_C - 1,), dtype=np.int8), None, budget=FULL), lift2["n"])
+d_lift_seam = ndimage.distance_transform_edt(~sl.edge_pixels(se_l2["lvl_h"] &gt; 0, se_l2["lvl_v"] &gt; 0)) * H2
+found = sl.find_centres(G2, P, 7, rule="lift")
+centres = np.concatenate([np.asarray(v, dtype=np.complex128).ravel() for v in found["centres"].values() if len(v)])
+candidates = np.argwhere((lift2["n"] &gt; 0) &amp; (lift2["n"] &lt;= 26) &amp; (d_lift_seam &gt; 3 * H2))
+pick2 = candidates[rng.choice(len(candidates), 24, replace=False)]
+l_rows = []
+t0 = time.time()
+for j, i in pick2:
+    gref = complex(G2[j, i])
+    m = sl.perturb_branch(G2, P, N_C, gref, rule="log", wrap_gamma=False)
+    res = sl.branch_escape(m["gamma"], P, m["itin"], MAX_ITER, full=False)
+    se = sl.seams_in_use(sl.branch_seam_levels(m["gamma"], P, m["itin"], m["n_trust"], budget=FULL), res["n"])
+    jj, ii = np.nonzero(sl.edge_pixels(se["lvl_h"] &gt; 0, se["lvl_v"] &gt; 0))
+    w, dw = sl.lift_orbit_np(np.array([gref]), P, N_C)
+    n_ref = int(lift2["n"][j, i])
+    l_rows.append((np.hypot(jj - j, ii - i).min() * H2, np.abs(centres - gref).min(), d_lift_seam[j, i],
+                   math.pi / np.abs(dw[: n_ref - 1, 0]).max()))
+l_rows = np.array(l_rows)
+t_l = time.time() - t0
+q = lambda a: tuple(float(v) for v in np.percentile(a, [25, 50, 75]))
+radius = {"z_form": {"references": len(z_rows), "grid": "%d x %d px around each reference, 16 predicted radii wide" % (N_LOC + 1, N_LOC + 1),
+                     "measured_over_pi_over_max_dw_quartiles": q(ratio_z), "p5_p95": [float(v) for v in np.percentile(ratio_z, [5, 95])],
+                     "predicted_radius_median": float(np.median(z_rows[:, 1])), "predicted_radius_range": [float(z_rows[:, 1].min()), float(z_rows[:, 1].max())],
+                     "measured_over_distance_estimate_quartiles": q(z_rows[:, 2] / z_rows[:, 3])},
+          "log_form": {"references": len(l_rows), "grid": "the test window at 200 px", "pixel": H2, "centres_of_the_lift_to_level_7": int(centres.size),
+                       "measured_over_nearest_centre_quartiles": q(l_rows[:, 0] / l_rows[:, 1]),
+                       "measured_over_nearest_seam_of_the_lift_quartiles": q(l_rows[:, 0] / l_rows[:, 2]),
+                       "measured_radius_median": float(np.median(l_rows[:, 0])), "over_z_form_prediction_quartiles": q(l_rows[:, 0] / l_rows[:, 3])}}
+print("z form, %d exterior references (%.0f s): nearest seam in use / (pi / max_n&lt;n_ref |dw_n/dgamma|): quartiles %.2f, %.2f, %.2f; 5 %% and 95 %%: %.2f, %.2f"
+      % (len(z_rows), t_z, *radius["z_form"]["measured_over_pi_over_max_dw_quartiles"], *radius["z_form"]["p5_p95"]))
+print("   that radius: median %.4f (range %.5f to %.3f); as a share of the reference's distance estimate: quartiles %.3f, %.3f, %.3f"
+      % (np.median(z_rows[:, 2]), z_rows[:, 2].min(), z_rows[:, 2].max(), *radius["z_form"]["measured_over_distance_estimate_quartiles"]))
+print("log form, %d exterior references on the window at 200 px (%.0f s): nearest seam in use / nearest centre of the lift (levels up to 7, %d centres): quartiles %.2f, %.2f, %.2f"
+      % (len(l_rows), t_l, centres.size, *radius["log_form"]["measured_over_nearest_centre_quartiles"]))
+print("   / nearest seam of the lift: quartiles %.2f, %.2f, %.2f; that radius: median %.3f; over the z form's radius at the same reference: quartiles %.1f, %.1f, %.1f"
+      % (*radius["log_form"]["measured_over_nearest_seam_of_the_lift_quartiles"], radius["log_form"]["measured_radius_median"],
+         *radius["log_form"]["over_z_form_prediction_quartiles"]))
+E5["validity_radius"] = radius
+
+fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.4))
+axes[0].loglog(z_rows[:, 1], z_rows[:, 2], ".", color="#c8641e", ms=5)
+lim = (z_rows[:, 1].min() * 0.6, z_rows[:, 1].max() * 1.6)
+axes[0].loglog(lim, lim, "-", color="0.5", lw=0.8)
+axes[0].set_xlabel(r"$\pi\,/\,\max_{n&lt;n_{ref}} |dw_n/d\gamma|$ at the reference")
+axes[0].set_ylabel("distance to the nearest seam in use")
+axes[0].set_title("z form: the angle of $z_n$ may turn by $\\pi$", fontsize=9)
+axes[1].loglog(l_rows[:, 1], l_rows[:, 0], ".", color="#1e64c8", ms=6)
+lim = (l_rows[:, 1].min() * 0.6, l_rows[:, 1].max() * 1.6)
+axes[1].loglog(lim, lim, "-", color="0.5", lw=0.8)
+axes[1].set_xlabel("distance to the nearest centre of the lift (levels up to 7)")
+axes[1].set_ylabel("distance to the nearest seam in use")
+axes[1].set_title("log form: as far as the nearest centre", fontsize=9)
+for ax in axes:
+    ax.grid(True, which="both", lw=0.3, alpha=0.5)
+fig.suptitle("How far a form is the continuation from its reference (exterior references on the test window)", fontsize=10)
+fig.tight_layout()
+sl.save_fig(fig, "E5_radius")
+display(fig)
+plt.close(fig)
+</code></pre>
+</details>
+<pre class="nb-stream">
+z form, 120 exterior references (7 s): nearest seam in use / (pi / max_n&lt;n_ref |dw_n/dgamma|): quartiles 0.87, 0.88, 0.89; 5 % and 95 %: 0.44, 0.91
+   that radius: median 0.0148 (range 0.00026 to 0.046); as a share of the reference's distance estimate: quartiles 0.070, 0.084, 0.108
+log form, 24 exterior references on the window at 200 px (15 s): nearest seam in use / nearest centre of the lift (levels up to 7, 155 centres): quartiles 0.81, 0.90, 0.99
+   / nearest seam of the lift: quartiles 1.00, 1.00, 1.00; that radius: median 0.122; over the z form's radius at the same reference: quartiles 5.2, 8.4, 10.5</pre>
+
+<p class="nb-figure"><a href="img/e5-03.png" title="Open the original image (PNG, 1039 × 436, 49 KB)"><img src="img/e5-03.png" width="1039" height="436" loading="lazy" alt="E5, figure 3"></a></p>
+
+<p>Reading the output and the figure:</p>
+<ul>
+<li><strong>z-form: the radius is set by an angle, not by a centre.</strong> The nearest seam lies at <span class="nb-math">0.88\,\pi/\max_n\lvert dw_n/d\gamma\rvert</span>, the maximum taken over the levels before the reference escapes; the quartiles of the ratio are 0.87 and 0.89 (left panel). The seam is where the angle of some <span class="nb-math">z_n</span> has turned by <span class="nb-math">\pi</span> against the reference's. The median radius is 0.0148, seven pixels of the window, and 8 % of the reference's distance estimate (quartiles 7 % and 11 %). P3 is refuted for this form.</li>
+<li><strong>Log-form: the radius is the distance to the nearest centre.</strong> The nearest seam in use is at 0.90 of the distance to the nearest centre of the lift up to level 7 (quartiles 0.81 and 0.99, right panel), and it is the lift's own nearest seam (ratio 1.00 at all three quartiles). The median radius is 0.122, which is 8.4 times the z-form's predicted radius at the same reference (quartiles 5.2 and 10.5). P3 holds for this form.</li>
+<li><strong>Why the two differ.</strong> Each form keeps one quantity within <span class="nb-math">\pi</span> of the reference's: <span class="nb-math">w_n</span>, or <span class="nb-math">L_n = w_{n+1} - p\,w_n</span>. After escape <span class="nb-math">w_n</span> moves by about <span class="nb-math">p^{\,n}</span> times the step, while <span class="nb-math">L_n</span> hardly moves at all; that is why E2 tracked <span class="nb-math">L_n</span>. The z-form is the rule <code>naive_w</code> of E4, which made 43,533 wrong steps from pixel to pixel where <code>naive</code> made 3,991.</li>
+<li><strong>The escape radius enters.</strong> "The levels before the reference escapes" are counted up to <span class="nb-math">\lvert z\rvert = 10^{20}</span>, the convention of this notebook. A program that bails out at a small radius uses fewer levels, and each level less widens the z-form's radius by the factor <span class="nb-math">p</span>.</li>
+</ul>
+<h2 id="results-5-scenes-a-and-b-in-the-c-plane"><a class="header" href="#results-5-scenes-a-and-b-in-the-c-plane">Results 5: scenes A and B, in the c-plane</a></h2>
+<p>The benchmark pictures of E1. Here a pixel is put on the sheet of <span class="nb-math">\gamma</span> nearest the reference's, so the cut of level 1 is the ray from the origin opposite the reference, and the reference orbit is the principal one, as a program working in the c-plane would compute it. Scene B is the zoom beside the upper antenna in which the principal rule has its 1,753 cut edges. Its references: <span class="nb-math">c = 0.3</span> as a control; the point of the non-escaping set farthest from its edge, the usual choice of a reference; and the centre of the window, which escapes at level 16.</p>
+<details class="nb-code">
+<summary>Code · 57 lines <span class="nb-hint">Scenes A and B in the c-plane (the reference orbit is the principal one, as a c-plane …</span></summary>
+<pre><code class="language-python"># Scenes A and B in the c-plane (the reference orbit is the principal one, as a c-plane program would compute it).
+scene_rows = {}
+SCENE_KEEP = {}
+for scene, refs in (("A", (("c = 0.3", 0.3 + 0j), ("c = 0.3i", 0.3j), ("c = 1.9 + 1.9i", 1.9 + 1.9j))),
+                    ("B", (("c = 0.3", 0.3 + 0j), ("deepest pixel", None), ("window centre", None)))):
+    c_lo, ext_s = sl.scene_grid(scene, 600)
+    c_hi, _ = sl.scene_grid(scene, 1200)
+    depth = sl.SCENES[scene]["max_iter"]
+    mu_s, n_s, _ = sl.scene_principal(scene, 600)
+    mu_s12, _, _ = sl.scene_principal(scene, 1200)
+    met_p = sl.cut_metric(mu_s, mu_s12)
+    rows = []
+    for name, cref in refs:
+        if name == "deepest pixel":                # the classical choice: the point of the set farthest from its edge
+            depth_map = ndimage.distance_transform_edt(n_s == 0)
+            j, i = np.unravel_index(np.argmax(depth_map), depth_map.shape)
+            cref = complex(c_lo[j, i])
+            name = "deepest pixel, c = %.4f%+.4fi" % (cref.real, cref.imag)
+        elif name == "window centre":
+            cref = complex(sl.SCENES[scene]["center"])
+            name = "window centre, c = %.2f%+.2fi" % (cref.real, cref.imag)
+        for rule in ("z", "log") if scene == "A" else ("z",):
+            row, keep = score("%s: %s form" % (name, rule), np.log(c_lo), np.log(c_hi), cmath.log(cref), "principal", rule, depth, True)
+            row["same_escape_index_as_principal"] = float((keep["lo"]["n"] == n_s).mean())
+            rows.append(row)
+            SCENE_KEEP[(scene, row["variant"])] = keep
+    print("scene %s (c-plane, 600 px, %d levels). Principal rule: %d cut edges of %d eligible, escaping %.4f. Lift (E3): %d cut edges; c-anchored: %d"
+          % (scene, depth, met_p["cut_edges"], met_p["eligible_edges"], (n_s &gt; 0).mean(), 813 if scene == "A" else 307, 17 if scene == "A" else 200))
+    print_rows(rows, last=("same_escape_index_as_principal", "same index as principal"), extra=("reference_escapes_at", "seam_edges_of_level_1"))
+    scene_rows[scene] = {"principal": {"cut_edges": met_p["cut_edges"], "eligible_edges": met_p["eligible_edges"], "escaped_share": float((n_s &gt; 0).mean())},
+                         "rows": rows}
+    if scene == "B":
+        B_EXT, B_MU, B_MET = ext_s, mu_s, met_p
+E5["scenes"] = scene_rows
+
+b_tags = [t for (s, t) in SCENE_KEEP if s == "B" and ("deepest" in t or "centre" in t)]
+fig, axes = plt.subplots(2, 3, figsize=(13.0, 8.6))
+panels = [("principal rule (E1): %d cut edges" % B_MET["cut_edges"], sl.palette(B_MU), B_MET, None)]
+for t in b_tags:
+    k = SCENE_KEEP[("B", t)]
+    panels.append(("%s\n%d cut edges" % (t, k["metric"]["cut_edges"]), sl.palette(k["lo"]["mu"]), k["metric"], k["used"]))
+for col, (title, img, met, used) in enumerate(panels):
+    axes[0, col].imshow(img, origin="lower", extent=B_EXT, interpolation="nearest")
+    axes[0, col].set_title(title, fontsize=9)
+    over = 0.45 * img
+    if used is not None:
+        over[sl.edge_pixels(used["lvl_h"] &gt; 0, used["lvl_v"] &gt; 0)] = (0.3, 0.5, 1.0)
+    over[ndimage.binary_dilation(sl.edge_pixels(met["cut_h"], met["cut_v"]))] = (1.0, 1.0, 0.2)
+    axes[1, col].imshow(over, origin="lower", extent=B_EXT, interpolation="nearest")
+    axes[1, col].set_title("cut edges yellow" + ("" if used is None else ", seams in use blue"), fontsize=9)
+    for ax in axes[:, col]:
+        ax.set_xlabel("Re $c$")
+axes[0, 0].set_ylabel("Im $c$")
+axes[1, 0].set_ylabel("Im $c$")
+fig.suptitle("Scene B: the principal picture, and the z form from a reference deep in the set and from the centre of the window", fontsize=10)
+fig.tight_layout()
+_ = sl.show_as_jpeg(fig, "E5_scene_B")
+</code></pre>
+</details>
+<pre class="nb-stream">
+scene A (c-plane, 600 px, 200 levels). Principal rule: 159 cut edges of 586533 eligible, escaping 0.8811. Lift (E3): 813 cut edges; c-anchored: 17
+  reference and form                             cut edges  eligible   seam edges  between escaping   escaping  same index as principal
+  c = 0.3: z form                                    159     586533      85253         80359       0.8811     0.9998   reference_escapes_at 0   seam_edges_of_level_1 300
+  c = 0.3: log form                                  813     639322      12370         10618       0.9502     0.7850   reference_escapes_at 0   seam_edges_of_level_1 300
+  c = 0.3i: z form                                   473     621499      78805         76048       0.9137     0.7992   reference_escapes_at 0   seam_edges_of_level_1 300
+  c = 0.3i: log form                                1062     630791      14739         12219       0.9297     0.7627   reference_escapes_at 0   seam_edges_of_level_1 300
+  c = 1.9 + 1.9i: z form                             756     639718      82765         79631       0.9529     0.8002   reference_escapes_at 6   seam_edges_of_level_1 599
+  c = 1.9 + 1.9i: log form                          1586     644357      14193         11629       0.9609     0.7566   reference_escapes_at 6   seam_edges_of_level_1 599
+scene B (c-plane, 600 px, 300 levels). Principal rule: 1753 cut edges of 592258 eligible, escaping 0.9683. Lift (E3): 307 cut edges; c-anchored: 200
+  reference and form                             cut edges  eligible   seam edges  between escaping   escaping  same index as principal
+  c = 0.3: z form                                   1753     592258     143577        141156       0.9683     1.0000   reference_escapes_at 0   seam_edges_of_level_1 0
+  deepest pixel, c = -0.3996+0.8504i: z form         283     599255      87190         86753       0.9074     0.4673   reference_escapes_at 0   seam_edges_of_level_1 0
+  window centre, c = -0.15+1.10i: z form             538     679702      92939         92939       1.0000     0.3478   reference_escapes_at 16   seam_edges_of_level_1 0</pre>
+
+<p class="nb-figure"><a href="img/e5-04.jpg" title="Open the original image (JPEG, 1254 × 850, 273 KB)"><img src="img/e5-04.jpg" width="1254" height="850" loading="lazy" alt="E5, figure 4"></a></p>
+
+<p>Reading the table and the figure:</p>
+<ul>
+<li><strong>The controls hold.</strong> From <span class="nb-math">c = 0.3</span> the z-form has the principal rule's 159 and 1,753 cut edges, and its escape index on 99.98 % of the pixels of scene A and on all of scene B to four decimals. The log-form has the lift's 813 cut edges and 12,370 seam edges (E3, E4).</li>
+<li><strong>Scene A: on a whole picture a reference off the real axis makes things worse.</strong> The z-form has 473 cut edges from <span class="nb-math">c = 0.3i</span> and 756 from <span class="nb-math">1.9 + 1.9i</span>, against 159. The principal rule's seam of level 1 lies on the negative real axis, where the mirror symmetry of the picture hides it (E1). A reference off the axis turns that seam to the ray opposite itself (300 and 599 edges) and breaks the symmetry. Seam edges in use stay near 80,000 for the z-form and between 12,000 and 15,000 for the log-form.</li>
+<li><strong>Scene B: the cut is gone, and so is what it cut (P6).</strong> From the deepest pixel the z-form has 283 cut edges against 1,753, and the long arcs of the principal picture are absent (lower row). But the picture is not the principal one repaired. The decorations on the far side of the old cut are missing, 90.7 % of the window escapes against 96.8 %, and the escape index is the principal rule's on 46.7 % of the pixels. What is drawn is the branch of the body, continued outwards as far as the slits behind its own centres. Seam edges in use: 87,190 against 143,577.</li>
+<li><strong>From the centre of the window</strong>, which escapes, the picture is a third one: everything escapes, there are 538 cut edges, and other decorations sit in other places.</li>
+<li><strong>So the pair that E1 asked for has its second picture</strong>, with the caveat that E3 and E4 also met: a rule that removes this cut removes the decorations it passes through. Under the lift the window is empty; under the z-form from the body it holds the body's fringe.</li>
+</ul>
+<h2 id="results-6-missing-data-rebasing-tiles"><a class="header" href="#results-6-missing-data-rebasing-tiles">Results 6: missing data, rebasing, tiles</a></h2>
+<p>Rychveldir's second worry was that <em>"if iteration count jumps up, one would lack the necessary data"</em>. For perturbation this is the pixel that outlives its reference. Three things are measured on the test window: what the literal recursion does then; what rebasing does to the sheet (when <span class="nb-math">\lvert z_n\rvert &lt; \lvert\delta_n\rvert</span>, or when the reference has ended, set <span class="nb-math">\delta = z_n</span> and go on from the start of the reference orbit, which takes the principal power once); and what many references do, one per tile.</p>
+<details class="nb-code">
+<summary>Code · 94 lines <span class="nb-hint">What the recursion does when its data run out: the literal delta form, rebasing, and …</span></summary>
+<pre><code class="language-python"># What the recursion does when its data run out: the literal delta form, rebasing, and tiles of references.
+data_rows = []
+REBASE = {}
+for name, gref, ref_rule in (("exterior", REF_OUT, "lift"), ("principal body", REF_BODY, "principal"), ("trapped", complex(G6[69, 23]), "lift")):
+    ref = sl.ref_orbit(gref, P, MAX_ITER, rule=ref_rule)
+    e = sl.perturb_escape(G6, P, MAX_ITER, ref, form="eps", rule="z")
+    d = sl.perturb_escape(G6, P, MAX_ITER, ref, form="delta")
+    rb = sl.perturb_escape(G6, P, MAX_ITER, ref, form="delta", rebase=True)
+    rb12 = sl.perturb_escape(G12, P, MAX_ITER, ref, form="delta", rebase=True)
+    met = sl.cut_metric(rb["mu"], rb12["mu"])
+    ok = d["status"] == sl.PERTURB_OK
+    lost = -np.log10(np.maximum(d["zmin"], 1e-300))
+    row = {"reference": name, "reference_escapes_at": int(ref["n_escape"]), "delta_data_ended_share": float((~ok).mean()),
+           "delta_same_as_eps_kernel_of_the_rest": float(((d["n"] == e["n"]) &amp; ok).sum() / ok.sum()),
+           "delta_8_digits_lost_of_the_rest": float(((lost &gt;= 8) &amp; ok).sum() / ok.sum()),
+           "criterion_fails_somewhere_share": float((d["nfail"] &gt; 0).mean()),
+           "rebased_pixels_share": float((rb["nreb"] &gt; 0).mean()), "rebases_median": float(np.median(rb["nreb"])),
+           "first_rebase_changes_the_sheet_share": float((rb["sreb"] != 0).mean()),
+           "rebased_same_as_principal": float((rb["n"] == N_P).mean()), "rebased_same_as_plain_z_form": float((rb["n"] == e["n"]).mean()),
+           "plain_z_form_same_as_principal": float((e["n"] == N_P).mean()),
+           "rebased_escaped_share": float((rb["n"] &gt; 0).mean()), "rebased_cut_edges": met["cut_edges"], "rebased_eligible_edges": met["eligible_edges"]}
+    data_rows.append(row)
+    REBASE[name] = (e, rb)
+    print("%-14s reference (escapes at %d). Literal delta recursion: data ended for %.4f of the pixels; of the others %.4f have the escape index of the eps kernel and %.4f have lost 8 digits or more; |delta_n| &lt; |Z_n| fails somewhere on %.4f"
+          % (name, row["reference_escapes_at"], row["delta_data_ended_share"], row["delta_same_as_eps_kernel_of_the_rest"], row["delta_8_digits_lost_of_the_rest"],
+             row["criterion_fails_somewhere_share"]))
+    print("     rebased: %.4f of the pixels rebase (median %d times); the first rebase changes the sheet on %.4f; same escape index as the principal rule %.4f (plain z form %.4f); cut edges %d of %d eligible; escaping %.4f"
+          % (row["rebased_pixels_share"], row["rebases_median"], row["first_rebase_changes_the_sheet_share"], row["rebased_same_as_principal"],
+             row["plain_z_form_same_as_principal"], row["rebased_cut_edges"], row["rebased_eligible_edges"], row["rebased_escaped_share"]))
+E5["data_and_rebasing"] = data_rows
+
+# the z form while the reference has data, the pointwise lift after its escape
+m = sl.perturb_branch(G6, P, N_C, REF_OUT, rule="z", wrap_gamma=False, known="escape")
+res = sl.branch_escape(m["gamma"], P, m["itin"], MAX_ITER, full=False)
+m12 = sl.perturb_branch(G12, P, N_C, REF_OUT, rule="z", wrap_gamma=False, known="escape")
+met = sl.cut_metric(res["mu"], sl.branch_escape(m12["gamma"], P, m12["itin"], MAX_ITER, full=False)["mu"])
+se = sl.seams_in_use(sl.branch_seam_levels(m["gamma"], P, m["itin"], m["n_trust"], budget=FULL), res["n"])
+hybrid = {"escaped_share": float((res["n"] &gt; 0).mean()), "share_on_the_lift": float(same_branch(m["itin"], 0, res["n"]).mean()),
+          "seam_edges": count_edges(se), "cut_edges": met["cut_edges"], "eligible_edges": met["eligible_edges"]}
+print("z form up to the reference's escape, the lift formula after it (exterior reference): on the lift %.4f, seam edges in use %d, cut edges %d of %d eligible, escaping %.4f"
+      % (hybrid["share_on_the_lift"], hybrid["seam_edges"], hybrid["cut_edges"], hybrid["eligible_edges"], hybrid["escaped_share"]))
+E5["z_form_then_lift"] = hybrid
+
+
+def tile_references(k):
+    """k tiles across the window (and as many down as keeps them square); the reference of a tile is its centre pixel."""
+    ny, nx = G6.shape
+    ky = max(1, int(round(k * ny / nx)))
+    tj = np.minimum((np.arange(ny) * ky) // ny, ky - 1)
+    ti = np.minimum((np.arange(nx) * k) // nx, k - 1)
+    cj = ((np.arange(ky) + 0.5) * ny / ky).astype(int)
+    ci = ((np.arange(k) + 0.5) * nx / k).astype(int)
+    return tj[:, None] * k + ti[None, :], G6[cj[:, None], ci[None, :]].ravel(), ky
+
+
+tile_rows, TILES = [], {}
+print("tiles of references on the test window: every tile has its own reference, on the pointwise lift (28 levels of each form, the lift formula after them)")
+print("  form   tiles       references  seam edges in use   on tile borders (of border edges)   on the lift   escaping")
+for rule in ("z", "log"):
+    for k in (1, 4, 16, 64, 200) if rule == "z" else (1, 16, 200):
+        ref_id, grefs, ky = tile_references(k)
+        w_refs = np.array([sl.lift_init(complex(v), P, N_C) for v in grefs])
+        m = sl.perturb_branch(G6, P, N_C, grefs, w_ref=w_refs, ref_id=ref_id, rule=rule, wrap_gamma=False)
+        res = sl.branch_escape(m["gamma"], P, m["itin"], MAX_ITER, full=False)
+        se = sl.seams_in_use(sl.branch_seam_levels(m["gamma"], P, m["itin"], m["n_trust"], budget=FULL), res["n"])
+        sh, sv = se["lvl_h"] &gt; 0, se["lvl_v"] &gt; 0
+        bh, bv = ref_id[:, :-1] != ref_id[:, 1:], ref_id[:-1, :] != ref_id[1:, :]
+        row = {"rule": rule, "tiles": [k, ky], "references": int(grefs.size), "seam_edges": int(sh.sum() + sv.sum()),
+               "seam_edges_on_tile_borders": int((sh &amp; bh).sum() + (sv &amp; bv).sum()), "tile_border_edges": int(bh.sum() + bv.sum()),
+               "share_on_the_lift": float(same_branch(m["itin"], 0, res["n"]).mean()), "escaped_share": float((res["n"] &gt; 0).mean())}
+        tile_rows.append(row)
+        if rule == "z" and k in (4, 16, 64):
+            TILES[k] = res["mu"]
+        print("  %-4s  %3d x %3d   %6d       %7d             %6d (%6d)                  %.4f       %.4f"
+              % (rule, k, ky, row["references"], row["seam_edges"], row["seam_edges_on_tile_borders"], row["tile_border_edges"], row["share_on_the_lift"], row["escaped_share"]))
+E5["tiles"] = tile_rows
+
+fig, axes = plt.subplots(2, 3, figsize=(12.0, 10.2))
+for col, (title, img) in enumerate((("z form, reference in the principal body", sl.palette(REBASE["principal body"][0]["mu"])),
+                                    ("the same, rebased to the start of the orbit", sl.palette(REBASE["principal body"][1]["mu"])),
+                                    ("principal rule (E1)", sl.palette(MU_P)))):
+    axes[0, col].imshow(img, origin="lower", extent=EXT, interpolation="nearest")
+    axes[0, col].set_title(title, fontsize=9)
+for col, k in enumerate((4, 16, 64)):
+    axes[1, col].imshow(sl.palette(TILES[k]), origin="lower", extent=EXT, interpolation="nearest")
+    axes[1, col].set_title("z form, %d tiles across, one lift reference each" % k, fontsize=9)
+for ax in axes.ravel():
+    ax.set_xticks([])
+    ax.set_yticks([])
+axes[0, 0].plot([REF_BODY.real], [REF_BODY.imag], "+", color="white", ms=11, mew=1.6)
+axes[0, 1].plot([REF_BODY.real], [REF_BODY.imag], "+", color="white", ms=11, mew=1.6)
+fig.suptitle("Top: rebasing takes the principal power and brings the principal picture back. Bottom: more references bring the lift back", fontsize=10)
+fig.tight_layout()
+_ = sl.show_as_jpeg(fig, "E5_rebase_tiles")
+</code></pre>
+</details>
+<pre class="nb-stream">
+exterior       reference (escapes at 7). Literal delta recursion: data ended for 0.2366 of the pixels; of the others 0.2198 have the escape index of the eps kernel and 0.8106 have lost 8 digits or more; |delta_n| &lt; |Z_n| fails somewhere on 0.9957
+     rebased: 0.9994 of the pixels rebase (median 15 times); the first rebase changes the sheet on 0.4087; same escape index as the principal rule 0.9602 (plain z form 0.2325); cut edges 1232 of 413401 eligible; escaping 0.5455
+principal body reference (escapes at 0). Literal delta recursion: data ended for 0.0000 of the pixels; of the others 1.0000 have the escape index of the eps kernel and 0.0000 have lost 8 digits or more; |delta_n| &lt; |Z_n| fails somewhere on 0.7674
+     rebased: 0.6805 of the pixels rebase (median 2 times); the first rebase changes the sheet on 0.2489; same escape index as the principal rule 0.8779 (plain z form 0.7893); cut edges 519 of 451086 eligible; escaping 0.5676
+trapped        reference (escapes at 0). Literal delta recursion: data ended for 0.0000 of the pixels; of the others 1.0000 have the escape index of the eps kernel and 0.0000 have lost 8 digits or more; |delta_n| &lt; |Z_n| fails somewhere on 0.8089
+     rebased: 0.7137 of the pixels rebase (median 2 times); the first rebase changes the sheet on 0.2621; same escape index as the principal rule 0.9926 (plain z form 0.8089); cut edges 561 of 408716 eligible; escaping 0.5457
+z form up to the reference's escape, the lift formula after it (exterior reference): on the lift 0.0067, seam edges in use 43438, cut edges 4380 of 824603 eligible, escaping 0.9989
+tiles of references on the test window: every tile has its own reference, on the pointwise lift (28 levels of each form, the lift formula after them)
+  form   tiles       references  seam edges in use   on tile borders (of border edges)   on the lift   escaping
+  z       1 x   1        1        132360                  0 (     0)                  0.0176       0.9971
+  z       4 x   5       20        137727               4618 (  4755)                  0.1097       0.9979
+  z      16 x  21      336        142441              19706 ( 23775)                  0.4414       0.9850
+  z      64 x  84     5376        127568              33647 ( 99255)                  0.7908       0.9860
+  z     200 x 262    52400         94847              43294 (312815)                  0.9105       0.9862
+  log     1 x   1        1         23269                  0 (     0)                  0.6661       0.9979
+  log    16 x  21      336         22676               3836 ( 23775)                  0.9105       0.9855
+  log   200 x 262    52400         22428              15133 (312815)                  0.9797       0.9862</pre>
+
+<p class="nb-figure"><a href="img/e5-05.jpg" title="Open the original image (JPEG, 1157 × 1004, 243 KB)"><img src="img/e5-05.jpg" width="1157" height="1004" loading="lazy" alt="E5, figure 5"></a></p>
+
+<p>Reading the output and the figure:</p>
+<ul>
+<li><strong>The literal recursion with an escaping reference is not a renderer.</strong> From the exterior reference 23.7 % of the pixels outlive the reference. Of the others only 22.0 % have the right escape index, and 81.1 % have lost 8 digits or more. With a bounded reference nothing is lost, and the literal recursion equals the <span class="nb-math">\varepsilon</span> kernel on every pixel, although the criterion <span class="nb-math">\lvert\delta_n\rvert &lt; \lvert Z_n\rvert</span> fails somewhere on 77 % and 81 % of them. A violated criterion marks a choice of branch, not an error of arithmetic.</li>
+<li><strong>In logarithmic variables no data are missing.</strong> The <span class="nb-math">\varepsilon</span> kernel needs two angles per level from the reference, and those exist at every level, escaped or not. For the log-form from a lift reference the second of them tends to zero once the reference has escaped, and the rule turns into the lift's formula by itself. This is what E4 found from pixel to pixel: the z-anchored formula is the right substitute.</li>
+<li><strong>Rebasing returns the principal rule.</strong> With rebasing, 68 % to 99.9 % of the pixels rebase at least once, and on 25 % to 41 % the first rebase changes the sheet. Afterwards the escape index is the principal rule's on 96.0 %, 87.8 % and 99.3 % of the pixels for the three references, where the plain z-form had 23.3 %, 78.9 % and 80.9 %. The cut edges go back up: 1,232, 519 and 561, against 607 for the principal rule and 173 and 278 for the plain z-form from the two bounded references. The upper row of the figure shows it: the rebased picture has fans again. Rebasing is exact for integer <span class="nb-math">p</span> (Results 1). For a fractional exponent it replaces the reference's branch by the principal one wherever an orbit comes nearer to zero than to the reference, and that is at the centres.</li>
+<li><strong>Stitching the lift on after the reference's escape</strong> (z-form up to level 7, the lift's formula after it) is worse than either: 4,380 cut edges and 43,438 seam edges.</li>
+<li><strong>More references bring back the rule that made the references.</strong> With one lift reference per tile, the z-form is on the lift on 2 %, 11 %, 44 %, 79 % and 91 % of the pixels for 1, 4, 16, 64 and 200 tiles across, and the log-form on 67 %, 91 % and 98 % for 1, 16 and 200. With one reference per pixel both forms are the lift exactly (a test in <code>tests/</code>). On the way there the tile borders are seams, 4,618 of 4,755 border edges at 4 tiles across for the z-form, and the pictures are mosaics (lower row). The z-form still has 94,847 seam edges at 200 tiles across.</li>
+<li><strong>Not built:</strong> references that inherit their branch from a parent reference. By E4 that is a tree with the one-evaluation step along long edges.</li>
+</ul>
+<h2 id="results-7-without-sheets-and-past-the-horizon"><a class="header" href="#results-7-without-sheets-and-past-the-horizon">Results 7: without sheets, and past the horizon</a></h2>
+<p>Two remaining settings.</p>
+<ol>
+<li>E3 found that the c-anchored rule is the map <span class="nb-math">\zeta \mapsto \lambda\,\zeta^{p} + 1</span>, <span class="nb-math">\zeta_1 = 1</span>, in <span class="nb-math">\lambda = c^{\,p-1}</span> with the principal power: one picture, no sheets. The recursion there is <span class="nb-math">\delta' = (Z' - 1)\,\operatorname{expm1}\big(\operatorname{log1p}(\delta_\lambda/\Lambda) + p\,\operatorname{log1p}(\delta/Z)\big)</span>.</li>
+<li>The float64 lift loses the phase of a winding orbit about 33 levels after the orbit leaves the band (E3). Perturbation in its usual role keeps a large quantity in the reference and a small one in the pixel. Does that carry the lift past the horizon?</li>
+</ol>
+<details class="nb-code">
+<summary>Code · 90 lines <span class="nb-hint">(1) The setting without sheets: zeta -&gt; lambda zeta^p + 1 in lambda = c^(p-1), the …</span></summary>
+<pre><code class="language-python"># (1) The setting without sheets: zeta -&gt; lambda zeta^p + 1 in lambda = c^(p-1), the c-anchored rule of E3.
+LAMBDA_VIEW = {"center": -0.4 + 0j, "width": 5.0}
+lam6, EXT_L = sl.grid_c(LAMBDA_VIEW["center"], LAMBDA_VIEW["width"], 600)
+lam12, _ = sl.grid_c(LAMBDA_VIEW["center"], LAMBDA_VIEW["width"], 1200)
+ca6 = sl.lifted_escape(np.log(lam6) / (P - 1), P, MAX_ITER, anchor="c", full=False)
+ca12 = sl.lifted_escape(np.log(lam12) / (P - 1), P, MAX_ITER, anchor="c", full=False)
+met_ca = sl.cut_metric(ca6["mu"], ca12["mu"])
+print("lambda-plane (centre %.1f, width %.0f, 600 px, %d levels). c-anchored kernel of E3: %d cut edges of %d eligible, escaping %.4f"
+      % (LAMBDA_VIEW["center"].real, LAMBDA_VIEW["width"], MAX_ITER, met_ca["cut_edges"], met_ca["eligible_edges"], (ca6["n"] &gt; 0).mean()))
+lam_rows, LAM = [], {}
+for name, lr in (("-0.5", -0.5 + 0j), ("0.3i", 0.3j), ("-1.2 + 0.3i", -1.2 + 0.3j), ("0.3", 0.3 + 0j), ("2 + 2i", 2 + 2j)):
+    a = sl.perturb_escape_lambda(lam6, P, MAX_ITER, lr)
+    b = sl.perturb_escape_lambda(lam12, P, MAX_ITER, lr)
+    ok = a["status"] == sl.PERTURB_OK
+    met = sl.cut_metric(np.where(ok, a["mu"], np.nan), np.where(b["status"] == sl.PERTURB_OK, b["mu"], np.nan))
+    rb = sl.perturb_escape_lambda(lam6, P, MAX_ITER, lr, rebase=True)
+    rb12 = sl.perturb_escape_lambda(lam12, P, MAX_ITER, lr, rebase=True)
+    met_r = sl.cut_metric(rb["mu"], rb12["mu"])
+    row = {"reference": name, "reference_levels": int(a["n_ref"]), "data_ended_share": float((~ok).mean()),
+           "same_escape_index_as_c_anchored": float((a["n"] == ca6["n"]).mean()), "cut_edges": met["cut_edges"], "eligible_edges": met["eligible_edges"],
+           "rebased_same_as_c_anchored": float((rb["n"] == ca6["n"]).mean()), "rebased_cut_edges": met_r["cut_edges"],
+           "first_rebase_changes_the_sheet_share": float((rb["sreb"] != 0).mean())}
+    lam_rows.append(row)
+    LAM[name] = np.where(ok, a["mu"], np.nan)
+    print("  reference lambda = %-11s (%3d levels of data): data ended on %.4f; same escape index as the c-anchored rule %.4f; cut edges %4d of %d | rebased: same %.4f, cut edges %d, sheet changed at the first rebase on %.4f"
+          % (name, row["reference_levels"], row["data_ended_share"], row["same_escape_index_as_c_anchored"], row["cut_edges"], row["eligible_edges"],
+             row["rebased_same_as_c_anchored"], row["rebased_cut_edges"], row["first_rebase_changes_the_sheet_share"]))
+E5["lambda_plane"] = {"view": {"center": [LAMBDA_VIEW["center"].real, 0.0], "width": LAMBDA_VIEW["width"]},
+                      "c_anchored": {"cut_edges": met_ca["cut_edges"], "eligible_edges": met_ca["eligible_edges"]}, "rows": lam_rows}
+
+# (2) Precision: the pointwise lift computed in float64 deltas around an exact winding reference (frontier window of E3).
+FRONTIER = {"center": -0.42 + 0j, "width": 0.36}
+c_f, EXT_F = sl.grid_c(FRONTIER["center"], FRONTIER["width"], 600)
+g_f = np.log(c_f)
+exact_f = sl.lifted_escape(g_f, P, MAX_ITER, backend="exact")
+float_f = sl.lifted_escape(g_f, P, MAX_ITER, backend="float")
+cls_f = sl.lift_classify(exact_f)
+winding = cls_f == 2
+turn = lambda a, b: np.abs(((a - b + 0.5) % 1.0) - 0.5)                  # difference of two angles, in turns
+float_right = (np.abs(float_f["rho"] - exact_f["rho"]) &lt; 1e-6) &amp; (turn(float_f["t"], exact_f["t"]) &lt; 1e-6)
+print("frontier window (c-plane, centre %.2f, width %.2f, 600 px, %d levels): radial escape %.4f, winding %.4f of the pixels (exact sheet index)"
+      % (FRONTIER["center"].real, FRONTIER["width"], MAX_ITER, (cls_f == 1).mean(), winding.mean()))
+print("  plain float64 lift: flags %.4f of the pixels; on the winding pixels its state at level %d is the exact one on %.4f"
+      % ((float_f["nu"] &gt; 0).mean(), MAX_ITER, (float_right &amp; winding).sum() / winding.sum()))
+prec_rows, PATCH = [], []
+for j, i in ((299, 599), (300, 300)):
+    gref = complex(g_f[j, i])
+    ref = sl.ref_orbit(gref, P, MAX_ITER)
+    e = sl.perturb_escape(g_f, P, MAX_ITER, ref, form="eps", rule="lift", wrap_gamma=False)
+    right = (e["n"] == exact_f["n"]) &amp; ((exact_f["n"] &gt; 0) | ((np.abs(e["rho"] - exact_f["rho"]) &lt; 1e-6)
+                                                               &amp; (turn((ref["th"][-1] + e["ei"]) / TWO_PI, exact_f["t"]) &lt; 1e-6)))
+    clear = e["nu"] == 0
+    lab, _ = ndimage.label(clear &amp; winding)
+    patch = lab == lab[j, i]
+    row = {"reference_pixel": [j, i], "reference_c": [float(c_f[j, i].real), float(c_f[j, i].imag)], "largest_reference_angle": float(np.abs(ref["w"].imag).max()),
+           "unflagged_share": float(clear.mean()), "unflagged_pixels": int(clear.sum()), "unflagged_and_exact": int((right &amp; clear).sum()),
+           "unflagged_share_of_winding": float((clear &amp; winding).sum() / winding.sum()), "patch_of_the_reference_pixels": int(patch.sum()),
+           "patch_share_of_winding": float(patch.sum() / winding.sum())}
+    prec_rows.append(row)
+    PATCH.append((patch, clear, (j, i)))
+    print("  float64 deltas from an exact winding reference at pixel (%d, %d) (its own angle reaches %.1e): unflagged %.4f of the window; exact on %d of %d unflagged pixels; the connected unflagged winding patch of the reference holds %d pixels, %.4f of the winding ones"
+          % (j, i, row["largest_reference_angle"], row["unflagged_share"], row["unflagged_and_exact"], row["unflagged_pixels"], row["patch_of_the_reference_pixels"], row["patch_share_of_winding"]))
+E5["precision"] = {"window": {"center": [FRONTIER["center"].real, 0.0], "width": FRONTIER["width"]}, "radial_share": float((cls_f == 1).mean()),
+                   "winding_share": float(winding.mean()), "plain_float_flagged_share": float((float_f["nu"] &gt; 0).mean()),
+                   "plain_float_exact_on_winding_share": float((float_right &amp; winding).sum() / winding.sum()), "references": prec_rows}
+
+fig, axes = plt.subplots(2, 3, figsize=(12.5, 8.6))
+for col, (title, mu) in enumerate((("c-anchored rule (E3): %d cut edges" % met_ca["cut_edges"], ca6["mu"]),
+                                   ("perturbed from $\\Lambda = 0.3i$: %d cut edges" % lam_rows[1]["cut_edges"], LAM["0.3i"]),
+                                   ("perturbed from $\\Lambda = -1.2 + 0.3i$: %d cut edges" % lam_rows[2]["cut_edges"], LAM["-1.2 + 0.3i"]))):
+    axes[0, col].imshow(sl.palette(mu), origin="lower", extent=EXT_L, interpolation="nearest")
+    axes[0, col].set_title(title, fontsize=9)
+    axes[0, col].set_xlabel(r"Re $\lambda$")
+class_img = np.zeros(cls_f.shape + (3,))
+class_img[cls_f == 1] = sl.palette(exact_f["mu"])[cls_f == 1]
+class_img[winding] = (0.35, 0.18, 0.05)
+axes[1, 0].imshow(class_img, origin="lower", extent=EXT_F, interpolation="nearest")
+axes[1, 0].set_title("frontier window, exact: winding pixels brown", fontsize=9)
+for col, (patch, clear, (j, i)) in enumerate(PATCH, start=1):
+    img = 0.45 * class_img
+    img[~clear] = (0.45, 0.0, 0.45)
+    img[patch] = (1.0, 0.85, 0.2)
+    axes[1, col].imshow(img, origin="lower", extent=EXT_F, interpolation="nearest")
+    axes[1, col].plot([c_f[j, i].real], [c_f[j, i].imag], "+", color="white", ms=11, mew=1.6)
+    axes[1, col].set_title("float64 deltas: patch of the reference yellow, flagged purple", fontsize=9)
+for ax in axes[1]:
+    ax.set_xlabel("Re $c$")
+fig.suptitle(r"Top: $\zeta \mapsto \lambda\zeta^{2.5} + 1$, the setting without sheets. Bottom: where float64 deltas reach past the horizon", fontsize=10)
+fig.tight_layout(h_pad=2.2)
+_ = sl.show_as_jpeg(fig, "E5_lambda_precision")
+</code></pre>
+</details>
+<pre class="nb-stream">
+lambda-plane (centre -0.4, width 5, 600 px, 200 levels). c-anchored kernel of E3: 30 cut edges of 644156 eligible, escaping 0.9429
+  reference lambda = -0.5        (200 levels of data): data ended on 0.0000; same escape index as the c-anchored rule 1.0000; cut edges   30 of 644156 | rebased: same 1.0000, cut edges 30, sheet changed at the first rebase on 0.0000
+  reference lambda = 0.3i        (200 levels of data): data ended on 0.0000; same escape index as the c-anchored rule 0.9899; cut edges  138 of 644134 | rebased: same 1.0000, cut edges 30, sheet changed at the first rebase on 0.0610
+  reference lambda = -1.2 + 0.3i ( 41 levels of data): data ended on 0.0501; same escape index as the c-anchored rule 0.9112; cut edges  234 of 647010 | rebased: same 0.9880, cut edges 148, sheet changed at the first rebase on 0.3057
+  reference lambda = 0.3         ( 10 levels of data): data ended on 0.1012; same escape index as the c-anchored rule 0.9559; cut edges   42 of 642159 | rebased: same 1.0000, cut edges 30, sheet changed at the first rebase on 0.0000
+  reference lambda = 2 + 2i      (  5 levels of data): data ended on 1.0000; same escape index as the c-anchored rule 0.0571; cut edges    0 of 0 | rebased: same 1.0000, cut edges 30, sheet changed at the first rebase on 0.1034
+frontier window (c-plane, centre -0.42, width 0.36, 600 px, 200 levels): radial escape 0.4245, winding 0.5755 of the pixels (exact sheet index)
+  plain float64 lift: flags 0.7585 of the pixels; on the winding pixels its state at level 200 is the exact one on 0.0000
+  float64 deltas from an exact winding reference at pixel (299, 599) (its own angle reaches 5.3e+79): unflagged 0.4336 of the window; exact on 156103 of 156103 unflagged pixels; the connected unflagged winding patch of the reference holds 65758 pixels, 0.3174 of the winding ones
+  float64 deltas from an exact winding reference at pixel (300, 300) (its own angle reaches 5.3e+79): unflagged 0.2579 of the window; exact on 92842 of 92842 unflagged pixels; the connected unflagged winding patch of the reference holds 2497 pixels, 0.0121 of the winding ones</pre>
+
+<p class="nb-figure"><a href="img/e5-06.jpg" title="Open the original image (JPEG, 1251 × 855, 182 KB)"><img src="img/e5-06.jpg" width="1251" height="855" loading="lazy" alt="E5, figure 6"></a></p>
+
+<p>Reading the output and the figure:</p>
+<ul>
+<li><strong>The <span class="nb-math">\lambda</span>-plane repeats the story without sheets.</strong> From <span class="nb-math">\Lambda = -0.5</span>, whose orbit is real and positive, the recursion is the c-anchored rule: the same escape index on every pixel and the same 30 cut edges. From <span class="nb-math">\Lambda = 0.3i</span> and <span class="nb-math">-1.2 + 0.3i</span> it is another rule, with 138 and 234 cut edges and a fan beside the set (top row). The references that escape (<span class="nb-math">0.3</span>, <span class="nb-math">-1.2 + 0.3i</span> and <span class="nb-math">2 + 2i</span>) leave 10 %, 5 % and 100 % of the pixels without data. Rebasing gives the c-anchored rule back: the same escape index on every pixel in four cases and on 98.8 % in the fifth.</li>
+<li><strong>Float64 differences reach past the horizon on the reference's patch, and nowhere else.</strong> On the frontier window of E3, 57.5 % of the pixels wind without escaping. The plain float64 lift has the exact state at level 200 on none of them. Computed as differences from one exact winding reference, whose own angle reaches <span class="nb-math">5\times10^{79}</span>, the state is exact on every pixel that is not flagged: 156,103 of 156,103 and 92,842 of 92,842. The unflagged winding pixels around the reference form one patch (yellow): 65,758 pixels for a reference in the wide part of the winding region, 2,497 for one nearer the frontier. This is the patch of constant sheet index of E3. Inside it the difference of the two angles stays small; across a seam it grows like <span class="nb-math">p^{\,n}</span>.</li>
+<li><strong>So perturbation is not the remedy for the horizon.</strong> It would need a reference per patch, and at the frontier the patches are smaller than a pixel. The exact sheet index of E3 costs the same and has no patches.</li>
+</ul>
+<details class="nb-code">
+<summary>Code · 40 lines <span class="nb-hint">Hand-over files.</span></summary>
+<pre><code class="language-python"># Hand-over files.
+def thumb(rgb, name, size):
+    img = Image.fromarray((255 * np.clip(rgb, 0, 1)).astype(np.uint8)[::-1])
+    img.resize(size, Image.LANCZOS).save(str(sl.FIG / (name + ".png")))
+    return "results/fig/%s.png" % name
+
+
+deep_tag = next(t for t in b_tags if "deepest" in t)
+deep_row = next(r for r in scene_rows["B"]["rows"] if r["variant"] == deep_tag)
+deep_c = cmath.exp(complex(*deep_row["reference"]))
+sl.add_candidate("E5_sceneB_body_branch", "E5",
+                 {"map": "power", "p": 2.5, "view": "c", "center": [-0.15, 1.10], "width": 0.5, "max_iter": 300,
+                  "branch": "z form of perturbation (w_n nearest the reference's W_n) from one bounded reference: sl.perturb_escape(form='eps', rule='z')",
+                  "reference_c": [deep_c.real, deep_c.imag], "reference_orbit": "principal", "backend": "float64 deltas, mpmath reference",
+                  "colouring": "smooth escape count"},
+                 thumb(sl.palette(SCENE_KEEP[("B", deep_tag)]["lo"]["mu"]), "E5_cand_sceneB_body_branch", (480, 480)),
+                 "Scene B on the branch of a reference deep in the set: the cut that sliced the decorations is gone (%d cut edges against 1,753), "
+                 "and so are the decorations on its far side. The 'after' picture for E1_sceneB." % deep_row["cut_edges"])
+sl.add_candidate("E5_exterior_anchor", "E5",
+                 {"map": "power", "p": 2.5, "view": "gamma (unrolled)", "re": list(WINDOW[0]), "im": list(WINDOW[1]), "max_iter": 200,
+                  "branch": "z form of perturbation from an exterior reference, whose angle winds: sl.perturb_escape(form='eps', rule='z')",
+                  "reference_gamma": [REF_OUT.real, REF_OUT.imag], "reference_orbit": "lift", "backend": "float64 deltas, mpmath reference",
+                  "colouring": "smooth escape count"},
+                 thumb(sl.palette(ONE["z"]["res"]["mu"]), "E5_cand_exterior_anchor", (390, 510)),
+                 "The window of E3_seam_tree again, every pixel tied to one orbit that escapes: a third picture of the same map, "
+                 "with the seam tree replaced by a smooth bay.")
+sl.add_candidate("E5_sunburst", "E5",
+                 {"map": "power", "p": 2.5, "view": "gamma (unrolled)", "re": list(WINDOW[0]), "im": list(WINDOW[1]), "max_iter": 200,
+                  "branch": "continuation along the straight segment from one reference to every pixel: sl.perturb_branch(rule='segment')",
+                  "reference_gamma": [REF_OUT.real, REF_OUT.imag], "levels_carried": N_C, "backend": "exact",
+                  "colouring": "smooth escape count", "cost": "about 1,300 orbit evaluations per pixel"},
+                 thumb(sl.palette(SEG["res"]["mu"]), "E5_cand_sunburst", (390, 510)),
+                 "What perturbation stands in for, done honestly: one slit behind every centre as seen from the reference. "
+                 "The finite-reference twin of E4_radial_slits.")
+E5["defaults"] = {"levels_carried": N_C, "tolerance": 0.25, "full_budget": FULL,
+                  "z_form_renderer": "sl.perturb_escape(form='eps', rule='z'): float64 deltas, no horizon",
+                  "log_form_renderer": "sl.perturb_escape(form='exact', rule='log'): exact sheet index, no horizon",
+                  "reference": "sl.ref_orbit (mpmath)"}
+sl.save_result("E5", E5)
+print("wrote results/E5.json and three gallery candidates")
+</code></pre>
+</details>
+<pre class="nb-stream">
+wrote results/E5.json and three gallery candidates</pre>
+
+<p><strong>Verdict.</strong></p>
+<p><strong>Does naive perturbation give branch consistency for free? Next to the reference, yes, and at no cost. Over a picture, no: it is one more rule applied pixel by pixel, and the reference chooses which.</strong></p>
+<ul>
+<li><em>What is true in the claim.</em> A form is the continuation of the reference's branch at every pixel whose straight segment from the reference crosses none of the form's own seams: 233 of 233 and 12,765 of 12,844 pixels, against 25 of 51,550 and 26 of 38,939 elsewhere. Inside the region <span class="nb-math">\lvert\delta_n\rvert &lt; \lvert Z_n\rvert</span> of the plan's prediction it is so on 67 of 67. It takes one orbit evaluation where the continuation itself takes 1,281.</li>
+<li><em>How far that reaches.</em> For the z-form the nearest seam lies at <span class="nb-math">0.88\,\pi/\max_n\lvert dw_n/d\gamma\rvert</span>, which is 8 % of the distance estimate of an exterior reference, and the region of the plan's criterion is 0.13 % of the window. For the log-form it lies at 0.90 of the distance to the nearest centre, about 8 times further. On the test window a form is the continuation on 0.4 % (z) and 24 % (log) of the pixels from an exterior reference, and on 36 % to 39 % from a bounded one, mostly the body.</li>
+<li><em>What it is beyond that.</em> A pointwise rule whose anchor is the reference orbit: the z-form keeps <span class="nb-math">w_n</span> nearest <span class="nb-math">W_n</span>, the log-form keeps <span class="nb-math">L_n</span> nearest <span class="nb-math">L^{ref}_n</span>. The principal rule of E1 and the lift of E3 are the two forms from one reference on the positive real axis. Like them, every form has seams on every picture: at least 16,916 edges in use on the test window, in ten cases.</li>
+<li><em>The reference chooses the picture.</em> A bounded reference gives a picture of the principal type under the z-form, with the cut of each level turned away from it: 607 cut edges become 173 to 278 on the test window, and 1,753 become 283 in scene B, while the seam edges stay (146,945 against 136,693 and 138,689). The decorations beyond the old cut are not on that branch, and 46.7 % of scene B keeps its escape index. A reference that escapes gives, under the z-form, a picture of its own for each reference. On a whole picture a reference off the real axis is worse than the principal rule: 473 and 756 cut edges against 159 in scene A.</li>
+<li><em>Rebasing undoes it.</em> Rebasing to the start of the orbit takes the principal power and brings back the principal rule on 88 % to 99 % of the pixels. More references bring back the rule that made the references.</li>
+<li><em>For integer <span class="nb-math">p</span> none of this happens</em>: every reference and every form gives the classic picture on 160,000 of 160,000 pixels.</li>
+</ul>
+<p><strong>Is perturbation a usable backend? As a way to select a branch, yes. As a repair, no.</strong></p>
+<ul>
+<li><em>Usable:</em> the z-form in logarithmic variables, <code>sl.perturb_escape(form="eps", rule="z")</code>. It runs in float64 with no horizon, because the difference of the angles stays wrapped; it agrees with <code>mpmath</code> at 80 of 80 points; it costs what the principal kernel costs. From a bounded reference it draws a branch of the body at every level, where a tree of E4 that starts inside had to continue all 200 levels. The log-form with an exact sheet index (<code>form="exact"</code>) is as exact and as cheap.</li>
+<li><em>Not usable:</em> the literal recursion in <span class="nb-math">\delta</span> with this notebook's escape radius. Beside a reference that has escaped a pixel is rounding noise: 81 % of the pixels that still have data lose 8 digits or more.</li>
+<li><em>Not a remedy for the float64 horizon:</em> float64 differences are exact only on the reference's patch of constant sheet index, 32 % and 1.2 % of the winding pixels in two trials.</li>
+</ul>
+<p><strong>Claims.</strong></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Claim</th><th>Outcome</th></tr>
+</thead>
+<tbody>
+<tr><td>The plan's prediction: perturbation is the continuation along the segment where <span class="nb-math">\lvert\delta_n\rvert &lt; \lvert Z_n\rvert</span> for all <span class="nb-math">n</span></td><td>Confirmed: 67 of 67 on the sub-grid, and 619 of 619 pixels of that region lie where no seam is crossed. The region is 0.13 % of the window</td></tr>
+<tr><td>The plan's prediction: it fails at centres, with cuts where <span class="nb-math">z_n/Z_n \in \mathbb{R}^-</span></td><td>Confirmed for the z-form, with a correction: those cuts are a dense family at every level, and they end the validity long before a centre does. For the log-form the cuts are where <span class="nb-math">(1+X_n)/(1+X^{ref}_n) \in \mathbb{R}^-</span>, and they do end at centres</td></tr>
+<tr><td>C4, "cuts can be moved but not removed"</td><td>Supported once more: ten combinations of reference and form on the test window, none without seams (16,916 to 149,544 edges in use)</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>#</th><th>Prediction</th><th>Outcome</th></tr>
+</thead>
+<tbody>
+<tr><td>P1</td><td>z-form from a real positive reference is the principal rule; log-form from infinity is the lift; integer <span class="nb-math">p</span> is classic</td><td>Confirmed: 0 of 360,000 pixels differ up to 100 levels. The log-form is the lift from any real positive reference, not only from infinity. From exterior references the share off the lift falls like <span class="nb-math">\lvert C\rvert^{-1.63}</span></td></tr>
+<tr><td>P2</td><td>Equal to the continuation on the seam-free component of the reference</td><td>Corrected: equal where the segment crosses no seam (233 of 233; 12,765 of 12,844). The connected component is far larger for the log-form (89.6 % against 24.7 %). The second half, that the criterion's region lies inside, is confirmed</td></tr>
+<tr><td>P3</td><td>Radius = distance to the nearest centre</td><td>Confirmed for the log-form (0.90 of it). Refuted for the z-form: <span class="nb-math">0.88\,\pi/\max\lvert dw_n/d\gamma\rvert</span>, 8 % of the distance estimate</td></tr>
+<tr><td>P4</td><td>z-form: loci that do not end; log-form: the lift's trees, turned; segment: straight slits behind the centres</td><td>Confirmed by the pictures and the counts (149,544; 24,006; 46,278 on a ninth of the pixels). The starts and ends of the slits were not counted, and "straight to first order" was not measured</td></tr>
+<tr><td>P5</td><td>The scores of the rule it is anchored near</td><td>Half right. z-form from a bounded reference: principal type. Log-form from an exterior reference: 97.5 % lift. But the z-form from an escaping reference and the log-form from a bounded one are pictures of their own</td></tr>
+<tr><td>P6</td><td>Scene B: the cut leaves the window</td><td>Confirmed: 1,753 cut edges become 283. Not foreseen: the decorations beyond the cut go with it</td></tr>
+<tr><td>P7</td><td>z-form ends with the reference; log-form goes on as the lift; rebasing gives the principal sheet; tiles tend to the rule of the references</td><td>Confirmed. The literal recursion is worse than predicted: wrong before its data end. In logarithmic variables the z-form does not end at all. References inherited from a parent were not built</td></tr>
+<tr><td>P8</td><td>z-form has no horizon; log-form only near the reference</td><td>Confirmed: no pixel is flagged in any z-form picture; float64 differences for the lift are exact on the reference's patch and flagged elsewhere</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Refuted and abandoned along the way.</strong></p>
+<ul>
+<li><em>P2 as written</em>, see above: being connected to the reference is not enough, a pixel must be seen from it along a straight line.</li>
+<li><em>P3 for the z-form</em>, and with it <span class="nb-math">p/D</span> of E4 as an estimate of the radius: in exploration it was a third of the log-form's measured radius and unrelated to the z-form's.</li>
+<li><em>"Perturbation is continuation along the segment"</em> as a statement about a picture, the line that E4 handed on. It is, on 0.4 % to 39 % of the window.</li>
+<li><em>One "continuation from the reference".</em> Straight in <span class="nb-math">\gamma</span> and straight in <span class="nb-math">c</span> agree on 4,303 of 12,939 pixels.</li>
+<li><em>The itinerary of 28 levels with the lift after it as the renderer of a form.</em> Right for the log-form from an escaping lift reference. Wrong for every rule that holds at all levels: in exploration it made 86 % of the window escape under the z-form from a bounded reference, where 55.5 % does. Replaced by the <span class="nb-math">\varepsilon</span> kernel and the exact log kernel.</li>
+<li><em>Float64 differences as the renderer of the log-form</em>: 27,243 flagged pixels for the exterior reference. Replaced by the exact sheet index.</li>
+<li><em>The literal <span class="nb-math">\delta</span> recursion as the reference implementation.</em> Kept for the checks and for rebasing only.</li>
+<li><em>The z-form up to the reference's escape with the lift after it</em>: 4,380 cut edges.</li>
+<li><em>A first-order formula for the log-form's radius</em>, <span class="nb-math">\pi/\max_n\lvert dL_n/d\gamma\rvert</span>: in exploration the nearest seam was at 0.12 of it. The seams of the log-form belong to trees further away, not to the slope at the reference.</li>
+<li><em><code>mpmath</code> for a whole reference orbit without a guard.</em> Its complex logarithm does not return on <span class="nb-math">1 + e^{-10^{80}}</span>, which is what the lift's step becomes once a reference has escaped for a while. <code>sl.ref_orbit</code> sets that logarithm to zero.</li>
+<li><em>Tiles of principal-type references</em> and <em>references inherited from a parent</em>: not run. The first needs a renderer with one reference per tile at all levels; the second is a tree of E4.</li>
+</ul>
+<p><strong>Carried forward.</strong></p>
+<ul>
+<li><strong>The tools.</strong> <code>sl.ref_orbit(gamma_ref, p, n_levels, rule)</code>; <code>sl.perturb_escape(gamma, p, max_iter, ref, form, rule)</code> with <code>form="eps"</code> (rules <code>z</code>, <code>log</code>, <code>lift</code>), <code>"exact"</code> (rule <code>log</code>) and <code>"delta"</code> (with <code>rebase</code>); <code>sl.perturb_branch(gamma, p, n_levels, gamma_ref, rule)</code> for the itinerary, with <code>rule="segment"</code> as the continuation along straight segments; <code>sl.ray_seam_level</code> and <code>sl.edge_components</code> for regions of validity; <code>sl.perturb_escape_lambda</code>. Real exponents only.</li>
+<li><strong>For the final solution (F1).</strong> The rules now form one family, "keep a quantity nearest an anchor": <span class="nb-math">w_n</span> nearest 0 (principal), <span class="nb-math">w_n</span> nearest <span class="nb-math">\gamma</span> (c-anchored), <span class="nb-math">L_n</span> nearest 0 (lift), <span class="nb-math">w_n</span> nearest <span class="nb-math">W_n</span> (z-form), <span class="nb-math">L_n</span> nearest <span class="nb-math">L^{ref}_n</span> (log-form). A reference is a parameter of the picture, as the order of visit was in E4. The comparison table gets the rows of this entry. If a "reference" mode is offered, it is the z-form from a bounded reference: the branch of the body, fewer cut edges in a zoom, one evaluation per pixel. Rebasing must be off. The limits section must say that the claim holds on a region whose radius is <span class="nb-math">0.88\,\pi/\max\lvert dw_n/d\gamma\rvert</span> (z-form) or the distance to the nearest centre (log-form), and that no reference removes the seams.</li>
+<li><strong>For E6.</strong> With <code>wrap_gamma=False</code> a form is defined on the unrolled plane as it is. The z-form keeps every angle within <span class="nb-math">\pi</span> of one reference orbit, so it cannot have a vertical period; this was not looked at.</li>
+<li><strong>For E7.</strong> The perturbation kernels take a real <span class="nb-math">p</span>. For a complex exponent the modulus depends on the unwrapped angle, and the <span class="nb-math">\varepsilon</span> kernel's separation of modulus and angle does not hold.</li>
+<li><strong>For E8.</strong> The z-form is a twist profile with a sequence in it: the principal twist, shifted at level <span class="nb-math">n</span> by the angle of <span class="nb-math">Z_n</span>. For a reference that escapes that angle is <span class="nb-math">p^{\,n}\theta \bmod 2\pi</span>, another shift at every level; this is what makes the first panel of Results 2.</li>
+<li><strong>For E9.</strong> <code>rho</code> and <code>ei</code> of the <span class="nb-math">\varepsilon</span> kernel, and <code>rho</code> and <code>t</code> of the exact one, are colour fields; <code>ei</code> is the angle of <span class="nb-math">z_n</span> against the reference's, in <span class="nb-math">(-\pi, \pi]</span> for the z-form. The z-form's seams are invisible in the escape count far from the set and plain in any colouring that uses the angle, like the principal rule's.</li>
+<li><strong>Gallery candidates:</strong> <code>E5_sceneB_body_branch</code> (scene B from a reference deep in the set, the second picture of the pair that E1 asked for), <code>E5_exterior_anchor</code> (the test window tied to an orbit that escapes), <code>E5_sunburst</code> (continuation along straight segments from a finite point; a render needs about 1,300 evaluations per pixel).</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../notebook/e4.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../notebook/e6.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../notebook/e4.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../notebook/e6.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="../theme/notebook-673710d9.js"></script>
+
+
+
+    </div>
+    </body>
+</html>
