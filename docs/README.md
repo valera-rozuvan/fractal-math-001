@@ -123,7 +123,7 @@ It rebuilds when a file under `src/` or `theme/` changes. It does not run `nb2bo
 ./deploy.sh <remote>    # the same, then: git push <remote> gh-pages
 ```
 
-`deploy.sh` runs `./build.sh` and then commits the content of `book/` to the branch `gh-pages`. It does this with git plumbing and a temporary index: no branch is checked out, and the working tree and the index of the branch you are on are not touched. Every commit has the same one-line message, `publish docs`; the revision of the sources is noted only in the local reflog (`git reflog gh-pages`).
+`deploy.sh` runs `./build.sh` and then commits the content of `book/` to the branch `gh-pages`. It does this with git plumbing and a temporary index: no branch is checked out, and the working tree and the index of the branch you are on are not touched. Every commit has the same one-line message, `publish docs`; the revision of the sources is noted only in the local reflog (`git reflog gh-pages`). If `commit.gpgsign` is true for the repository, the commit is signed with the key that `git commit` would use.
 
 - The first run creates `gh-pages`. The branch shares no history with `main` and holds only the site.
 - Later runs add one commit each. A run that builds the same site says so and commits nothing.

@@ -83,7 +83,10 @@ if [ -n "$parent" ] && [ "$(git rev-parse "$parent^{tree}")" = "$tree" ]; then
   echo "Nothing changed: $BRANCH already holds this site."
   new_tip="$parent"
 else
-  new_tip="$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "$MESSAGE")"
+  # commit-tree does not read commit.gpgsign: sign here when the repository signs its commits.
+  sign=""
+  if [ "$(git config --type=bool --get commit.gpgsign || true)" = "true" ]; then sign="-S"; fi
+  new_tip="$(git commit-tree $sign "$tree" ${parent:+-p "$parent"} -m "$MESSAGE")"
   echo "→ Committed $(git rev-parse --short "$new_tip") to $BRANCH"
 fi
 if [ "$new_tip" != "$local_tip" ]; then
