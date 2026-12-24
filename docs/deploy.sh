@@ -14,6 +14,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 BRANCH="gh-pages"
+MESSAGE="publish docs"     # the whole commit message, one line
 remote="${1:-}"
 
 case "$remote" in
@@ -82,10 +83,7 @@ if [ -n "$parent" ] && [ "$(git rev-parse "$parent^{tree}")" = "$tree" ]; then
   echo "Nothing changed: $BRANCH already holds this site."
   new_tip="$parent"
 else
-  message="Site built from $source_branch $source_rev
-
-Built by docs/deploy.sh on $(date -u +%Y-%m-%dT%H:%MZ)."
-  new_tip="$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "$message")"
+  new_tip="$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "$MESSAGE")"
   echo "→ Committed $(git rev-parse --short "$new_tip") to $BRANCH"
 fi
 if [ "$new_tip" != "$local_tip" ]; then
