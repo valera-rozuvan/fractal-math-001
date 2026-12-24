@@ -1,0 +1,3 @@
+# the build tree, with the fetched dependencies; everything here comes back with cmake
+build/
+build-*/

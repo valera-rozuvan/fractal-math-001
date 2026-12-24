@@ -1,0 +1,980 @@
+cpp-checks: the paper 'Sheet dynamics' recomputed in C++
+assembled 2026-12-24 13:53 UTC; 49 programs
+rows: 581 ok, 65 ok~, 2 DIFF, 0 FAIL, 119 note
+  ok    an identity holds to working precision, or the printed digits are reproduced
+  ok~   within the band of a setup that the paper leaves open
+  DIFF  disagrees with the number printed in the paper
+  FAIL  a statement does not hold
+  note  reported only
+
+==== rows that are DIFF or FAIL ====
+obs:circle-complex  | ... and (c2 - c4) / (c4 - c8)  | 4.388  | 4.3856776  | DIFF
+obs:seam-reach  | outermost seam of the lift at any level up to 12: |c| of its end  | 1.5525  | 1.55902976  | DIFF
+
+==== summary by program ====
+-- selftest: 19 ok, 0 ok~, 0 DIFF, 0 FAIL, 2 note  (0.4 s)
+-- eq:sheet-index: 9 ok, 0 ok~, 0 DIFF, 0 FAIL, 2 note  (0.2 s)
+-- prop:lift-basic: 8 ok, 0 ok~, 0 DIFF, 0 FAIL, 0 note  (10.0 s)
+-- eq:radii: 13 ok, 0 ok~, 0 DIFF, 0 FAIL, 4 note  (0.0 s)
+-- lem:radii: 12 ok, 0 ok~, 0 DIFF, 0 FAIL, 1 note  (33.4 s)
+-- prop:symmetry: 8 ok, 0 ok~, 0 DIFF, 0 FAIL, 0 note  (1.2 s)
+-- prop:band: 12 ok, 0 ok~, 0 DIFF, 0 FAIL, 2 note  (14.1 s)
+-- prop:small-c: 8 ok, 0 ok~, 0 DIFF, 0 FAIL, 1 note  (61.9 s)
+-- thm:no-seam: 10 ok, 0 ok~, 0 DIFF, 0 FAIL, 1 note  (3.2 s)
+-- prop:integer: 6 ok, 0 ok~, 0 DIFF, 0 FAIL, 0 note  (0.6 s)
+-- prop:level2: 11 ok, 0 ok~, 0 DIFF, 0 FAIL, 0 note  (0.0 s)
+-- thm:monodromy: 18 ok, 0 ok~, 0 DIFF, 0 FAIL, 3 note  (3.2 s)
+-- thm:impossible: 20 ok, 2 ok~, 0 DIFF, 0 FAIL, 1 note  (20.6 s)
+-- prop:circles: 18 ok, 0 ok~, 0 DIFF, 0 FAIL, 1 note  (60.0 s)
+-- eq:beta-map: 12 ok, 0 ok~, 0 DIFF, 0 FAIL, 0 note  (14.4 s)
+-- prop:mirror: 14 ok, 0 ok~, 0 DIFF, 0 FAIL, 7 note  (1.2 s)
+-- sec:complex-principal: 10 ok, 2 ok~, 0 DIFF, 0 FAIL, 1 note  (10.7 s)
+-- sec:seam-trees: 8 ok, 0 ok~, 0 DIFF, 0 FAIL, 0 note  (4.6 s)
+-- eq:horizon: 20 ok, 0 ok~, 0 DIFF, 0 FAIL, 5 note  (5.4 s)
+-- prop:c-anchored: 8 ok, 0 ok~, 0 DIFF, 0 FAIL, 0 note  (8.9 s)
+-- prop:cost: 9 ok, 0 ok~, 0 DIFF, 0 FAIL, 2 note  (1.9 s)
+-- prop:reference: 8 ok, 1 ok~, 0 DIFF, 0 FAIL, 1 note  (91.6 s)
+-- thm:sheet-shift: 14 ok, 1 ok~, 0 DIFF, 0 FAIL, 1 note  (29.6 s)
+-- prop:roberts: 22 ok, 1 ok~, 0 DIFF, 0 FAIL, 6 note  (30.3 s)
+-- prop:symbol: 20 ok, 0 ok~, 0 DIFF, 0 FAIL, 1 note  (1.4 s)
+-- prop:tetration: 15 ok, 0 ok~, 0 DIFF, 0 FAIL, 1 note  (2.9 s)
+-- prop:complex-lift: 8 ok, 1 ok~, 0 DIFF, 0 FAIL, 2 note  (14.4 s)
+-- prop:sinhash: 42 ok, 2 ok~, 0 DIFF, 0 FAIL, 4 note  (15.5 s)
+-- eq:circle: 12 ok, 3 ok~, 1 DIFF, 0 FAIL, 3 note  (8.1 s)
+-- prop:beltrami: 9 ok, 0 ok~, 0 DIFF, 0 FAIL, 1 note  (0.2 s)
+-- prop:julia: 35 ok, 1 ok~, 0 DIFF, 0 FAIL, 1 note  (30.4 s)
+-- alg:lift: 12 ok, 2 ok~, 0 DIFF, 0 FAIL, 0 note  (26.9 s)
+-- obs:sampling (iii): 3 ok, 2 ok~, 0 DIFF, 0 FAIL, 2 note  (0.0 s)
+-- app:metrics: 4 ok, 0 ok~, 0 DIFF, 0 FAIL, 3 note  (0.1 s)
+-- obs:seam-reach: 6 ok, 1 ok~, 1 DIFF, 0 FAIL, 2 note  (97.6 s)
+-- obs:Mall: 2 ok, 7 ok~, 0 DIFF, 0 FAIL, 1 note  (19.9 s)
+-- obs:centres: 25 ok, 3 ok~, 0 DIFF, 0 FAIL, 5 note  (501.1 s)
+-- tab:three-rules: 17 ok, 7 ok~, 0 DIFF, 0 FAIL, 7 note  (1093.6 s)
+-- tab:three-rules (B): 5 ok, 0 ok~, 0 DIFF, 0 FAIL, 3 note  (920.8 s)
+-- tab:three-rules (C): 3 ok, 0 ok~, 0 DIFF, 0 FAIL, 7 note  (1574.7 s)
+-- tab:window: 8 ok, 4 ok~, 0 DIFF, 0 FAIL, 3 note  (5048.9 s)
+-- obs:integer: 18 ok, 0 ok~, 0 DIFF, 0 FAIL, 6 note  (1201.8 s)
+-- obs:tetration: 14 ok, 5 ok~, 0 DIFF, 0 FAIL, 3 note  (1314.4 s)
+-- obs:complex-lift: 14 ok, 2 ok~, 0 DIFF, 0 FAIL, 1 note  (2392.6 s)
+-- obs:pisot (ii): 4 ok, 6 ok~, 0 DIFF, 0 FAIL, 5 note  (591.0 s)
+-- obs:frontier (i): 1 ok, 6 ok~, 0 DIFF, 0 FAIL, 1 note  (368.9 s)
+-- obs:propagation: 0 ok, 2 ok~, 0 DIFF, 0 FAIL, 6 note  (163.0 s)
+-- obs:reference (i): 2 ok, 3 ok~, 0 DIFF, 0 FAIL, 5 note  (91.6 s)
+-- obs:de: 5 ok, 1 ok~, 0 DIFF, 0 FAIL, 5 note  (1477.0 s)
+
+==== full output ====
+
+== selftest  the shared code of the checks  [256 bits]
+selftest               | pi against 75 printed digits                                       | = 0                    | 2^-254.0                   | ok
+selftest               | phi^2 = phi + 1                                                    | = 0                    | 2^-255.0                   | ok
+selftest               | plastic^3 = plastic + 1                                            | = 0                    | 0                          | ok
+selftest               | round(1/2) = 0, round(-1/2) = -1, round(3/2) = 1                   |                        | yes                        | ok
+selftest               | wrap(pi) = pi and wrap(-pi) = pi: the value is in (-pi, pi]        |                        | yes                        | ok
+selftest               | Arg(-1) = +pi, Arg(-1 - 0i) = +pi                                  |                        | yes                        | ok
+selftest               | arg2 against the library's atan2, 4000 points                      | = 0                    | 2^-253.0                   | ok
+selftest               | exp(Log z) = z, 4000 points                                        | = 0                    | 2^-242.9                   | ok
+selftest               | log1p_exp against Log(1 + e^d), 400 points                         | = 0                    | 0                          | ok
+selftest               | shortcut for large Re d: |Log(1 + e^d) - (Re d + i wrap Im d)|     | = 0                    | 2^-246.4                   | ok
+selftest               | fixed-point golden ratio against (1 + sqrt 5)/2                    | = 0                    | 0                          | ok
+selftest               | fixed-point plastic number against the Newton root                 | = 0                    | 0                          | ok
+selftest               | fixed-point sqrt 3                                                 | = 0                    | 0                          | ok
+selftest               | fract(p k) for 100-bit k: split against the Real product           | <= 1.12104e-44         | 2.9193718e-47              | ok
+selftest               | J_0(1), recurrence, against fifty printed digits                   | <= 1e-49               | 5.2418615e-51              | ok
+selftest               | J_0(16.5781): recurrence against quadrature                        | = 0                    | 2^-254.8                   | ok
+selftest               | J_0(431.25): Hankel expansion against quadrature                   | = 0                    | 2^-257.4                   | ok
+selftest               | J_0(431.25): Hankel expansion against recurrence                   | = 0                    | 2^-255.8                   | ok
+selftest               | parse_decimal("2e-12"), parse_decimal("0.3257")                    |                        | yes                        | ok
+selftest               | threads in the pool                                                |                        | 12                         | note
+selftest               | decimal digits of a Real                                           |                        | 76                         | note
+-- selftest: 19 ok, 0 ok~, 0 DIFF, 0 FAIL, 2 note  (0.4 s)
+
+== eq:sheet-index  Section 2: the cover, the sheet index and the scenes  [256 bits]
+eq:sheet-index         | t = Theta/2pi - round(Theta/2pi) lies in (-1/2, 1/2], 2000 angles  |                        | yes                        | ok
+eq:sheet-index         | the half-integer goes to t = +1/2                                  |                        | yes                        | ok
+eq:power-on-sheet      | e^{pw} = Pow(z,p) e^{2 pi i p k}, 5 exponents x 300 points         | = 0                    | 2^-248.1                   | ok
+eq:power-on-sheet      | integer exponent: e^{dw} depends on e^w only (d = 2, 3)            | = 0                    | 2^-248.6                   | ok
+sec:setting            | e^46, the escape radius (paper: about 10^20)                       | ~ 1e20                 | 9.4961194e+19              | note
+sec:setting            | e^46 exceeds R_p exactly for p > 1 + ln2/46; the paper rounds this up to 1.016 | p >= 1.016             | 1.015068417                | ok
+sec:setting            | scene W: 600 pixels across give this many rows                     | 785                    | 785                        | ok
+sec:setting            | scene C: rows at 600 pixels across                                 |                        | 3770                       | note
+sec:setting            | scene C: the size of a pixel (used in Observation 3.15)            | 0.0067                 | 0.00666667                 | ok
+sec:setting            | the golden ratio                                                   | 1.618034               | 1.6180339887               | ok
+sec:setting            | the plastic number                                                 | 1.3247                 | 1.32471796                 | ok
+-- eq:sheet-index: 9 ok, 0 ok~, 0 DIFF, 0 FAIL, 2 note  (0.2 s)
+
+== prop:lift-basic  Proposition 3.2 and the implementation step of Section 3.1  [256 bits]
+prop:lift-basic        | (a) e^{F(w)} = e^{pw} + c, F as written, 4 exponents x 300 points  | = 0                    | 2^-250.2                   | ok
+prop:lift-basic        | (a) along lifted orbits: z_{n+1} = e^{p w_n} + c, 7 levels         | = 0                    | 2^-244.8                   | ok
+prop:lift-basic        | (b) Im F = the argument continued along the segment, 200 points    | = 0                    | 2^-245.8                   | ok
+prop:lift-basic        | (b) Im(F(w) - p w) lies in (-pi, pi]: the lift is anchored to the power |                        | yes                        | ok
+prop:lift-basic        | (c) the jump of F across X in (-inf, -1) is 2 pi i                 | = 0                    | 2^-197.2                   | ok
+prop:lift-basic        | (c) X = -1 is the zero of e^{pw} + c                               | = 0                    | 2^-253.1                   | ok
+sec:lift (step)        | Re d > 36: |Log(1+X) - (Re d + i wrap Im d)| at Re d = 36.001      | < e^-36 = 2.3e-16      | 2.3172045e-16              | ok
+sec:lift (step)        | Re d < -36: |Log(1+X) - e^d| at Re d = -36.001                     | < e^-36 = 2.3e-16      | 2.6847183e-32              | ok
+-- prop:lift-basic: 8 ok, 0 ok~, 0 DIFF, 0 FAIL, 0 note  (10.0 s)
+
+== eq:radii  Equation (3.2): the two radii, to full precision  [256 bits]
+eq:radii               | c*(5/2) = (p-1) / p^{p/(p-1)}                                      | 0.3257                 | 0.32573011                 | ok
+eq:radii               | R_{5/2} = 2^{1/(p-1)}                                              | 1.5874                 | 1.58740105                 | ok
+eq:radii               | c*(phi)                                                            | 0.1753                 | 0.17533782                 | ok
+eq:radii               | R_phi                                                              | 3.0696                 | 3.06956451                 | ok
+eq:radii               | c*(2) = 1/4                                                        | = 0                    | 0                          | ok
+eq:radii               | R_2 = 2                                                            | = 0                    | 0                          | ok
+eq:radii               | c*(5/2), 70 digits                                                 |                        | 0.325730113991388788582170736361538704576612932338691634874123853136397 | note
+eq:radii               | R_{5/2}, 70 digits                                                 |                        | 1.587401051968199474751705639272308260391493327899853009808285761825217 | note
+eq:radii               | c*(phi), 70 digits                                                 |                        | 0.1753378247397868901511782934394127615866499067938990581242192825562337 | note
+eq:radii               | R_phi, 70 digits                                                   |                        | 3.069564507652978821462861654151582438219657950527825544633335609710803 | note
+eq:radii               | x_0 - x_0^p = c* at x_0 = p^{-1/(p-1)}, six exponents              | = 0                    | 2^-255.4                   | ok
+eq:radii               | d/dx (x - x^p) = 0 at x_0                                          | = 0                    | 2^-253.4                   | ok
+eq:radii               | theta_p = pi/(p-1) for 5/2, in degrees (the sector |arg c| < 120)  | 120                    | 120                        | ok
+eq:radii               | theta_p for phi, in degrees (the paper: +-291)                     | 291                    | 291.2461                   | ok
+eq:radii               | theta_phi = pi phi (Observation 3.15)                              | 5.0832                 | 5.08320369                 | ok
+eq:radii               | 2^{-p/(p-1)} for 5/2 (Observation 4.8: 2^{-5/3})                   | 0.315                  | 0.3149803                  | ok
+eq:radii               | R_{5/2} as quoted in Observation 3.10                              | 1.587                  | 1.5874011                  | ok
+-- eq:radii: 13 ok, 0 ok~, 0 DIFF, 0 FAIL, 4 note  (0.0 s)
+
+== lem:radii  Lemma 3.5 and Corollary 3.7, on random branches  [256 bits]
+lem:radii              | exponents 1.3, phi, 5/2, 3.7; branched orbits per case             |                        | 1000                       | note
+lem:radii              | | |z_n|^p - r | <= |z_{n+1}| <= |z_n|^p + r on every branch        |                        | yes                        | ok
+lem:radii              | (a) x* <= p^{-1/(p-1)} and x* <= p r/(p-1)                         |                        | yes                        | ok
+lem:radii              | (a) r <= c*: |z_n| <= x* at every level of every branch            |                        | yes                        | ok
+lem:radii              | (b) r >= R_p: |z_n| >= r and |X_n| <= r^{1-p} <= 1/2               |                        | yes                        | ok
+lem:radii              | (b) r > R_p: |z_{n+1}| >= (r^{p-1} - 1) |z_n|                      |                        | yes                        | ok
+lem:radii              | (c) after |z_N| > max(r, R_p): moduli increase, |X_n| < 1/2        |                        | yes                        | ok
+cor:sandwich           | p = 5/2, c = c* (1 - 1e-8): the real orbit stays below p^{-1/(p-1)} |                        | x = 0.542834935023         | ok
+cor:sandwich           | p = 5/2, c = c*: the real orbit stays below p^{-1/(p-1)}           |                        | x = 0.542871461264         | ok
+cor:sandwich           | p = 5/2, c = c* (1 + 1e-8): the real orbit is increasing and unbounded |                        | passes 1000 at level 46833 | ok
+cor:sandwich           | p = phi, c = c* (1 - 1e-8): the real orbit stays below p^{-1/(p-1)} |                        | x = 0.458987670954         | ok
+cor:sandwich           | p = phi, c = c*: the real orbit stays below p^{-1/(p-1)}           |                        | x = 0.459015633876         | ok
+cor:sandwich           | p = phi, c = c* (1 + 1e-8): the real orbit is increasing and unbounded |                        | passes 1000 at level 91444 | ok
+-- lem:radii: 12 ok, 0 ok~, 0 DIFF, 0 FAIL, 1 note  (33.4 s)
+
+== prop:symmetry  Propositions 3.8 and 3.9  [256 bits]
+prop:symmetry          | e^{w'_{n+1}} = e^{p w'_n} + c' for the shifted orbit, 6 exponents x 100 | = 0                    | 2^-248.1                   | ok
+prop:symmetry          | p = a/b: the rotations form the group of order a - b (5/2, 7/3, 3/2, 11/4, 9/5) |                        | yes                        | ok
+prop:irrational-sets   | p = phi, |c| = 1.05 c*: a steered branch leaves max(r, R_p) + 1    |                        | at level 39                | ok
+prop:irrational-sets   | p = phi, |c| = 0.97 R_p: a steered branch stays in |z| < r for 300 levels |                        | yes                        | ok
+prop:irrational-sets   | p = sqrt3, |c| = 1.05 c*: a steered branch leaves max(r, R_p) + 1  |                        | at level 34                | ok
+prop:irrational-sets   | p = sqrt3, |c| = 0.97 R_p: a steered branch stays in |z| < r for 300 levels |                        | yes                        | ok
+prop:irrational-sets   | p = plastic, |c| = 1.05 c*: a steered branch leaves max(r, R_p) + 1 |                        | at level 69                | ok
+prop:irrational-sets   | p = plastic, |c| = 0.97 R_p: a steered branch stays in |z| < r for 300 levels |                        | yes                        | ok
+-- prop:symmetry: 8 ok, 0 ok~, 0 DIFF, 0 FAIL, 0 note  (1.2 s)
+
+== prop:band  Propositions 3.11, 3.12 and Theorem 3.13  [256 bits]
+prop:band              | steps taken outside the band (6 exponents, 60 orbits each, 300 levels, exact index) |                        | 46,454                     | note
+prop:band              | |Theta_{n+1}| - theta_p >= p (|Theta_n| - theta_p) at every such step |                        | yes                        | ok
+prop:band              | the angle keeps its sign; an orbit that has left the band never returns |                        | yes                        | ok
+obs:classes (ii)       | times the angle shrinks in a step outside the band (paper: 0 in 60,579 steps) | 0                      | 0                          | ok
+obs:classes (ii)       | p = 5/2: median of |Theta_{n+1}| / |Theta_n| outside the band      | 2.500000               | 2.5                        | ok
+prop:B                 | (a) |A - Theta_N/p^{N-1}| <= theta_p p^{1-N} for all N, 600 orbits |                        | yes                        | ok
+prop:B                 | (a) A != 0 exactly when the orbit leaves the band                  |                        | yes                        | ok
+prop:B                 | (b) G > 0 on every escaping orbit                                  |                        | yes                        | ok
+prop:B                 | (b) w_n/p^{n-1} -> B = gamma + sum p^{-n} Log(1 + X_n) = G + iA    | = 0                    | 2^-248.7                   | ok
+prop:B                 | (c) |mu - (1 - ln(G/rho_esc)/ln p)| in units of e^{-(p-1) rho_esc}, largest | <= 1                   | 2.0169155e-22              | ok
+thm:classes            | 900 orbits at 300 levels: radial escape / winding / trapped        |                        | 435 / 291 / 174            | note
+thm:classes            | an orbit that has not escaped never exceeded max(|c|, R_p) in modulus |                        | yes                        | ok
+thm:classes            | outside the band: |Theta_{n+1}/Theta_n - p| <= pi/|Theta_n|, so |Theta_n| ~ |A| p^{n-1} |                        | yes                        | ok
+thm:classes            | trapped: |Theta_n| <= theta_p at every level                       |                        | yes                        | ok
+-- prop:band: 12 ok, 0 ok~, 0 DIFF, 0 FAIL, 2 note  (14.1 s)
+
+== prop:small-c  Proposition 3.14 and Observation 3.15 (i)  [256 bits]
+prop:small-c           | exponents 5/2, 7/3, 3/2, phi, plastic; parameters above the band / inside it |                        | 600 / 600                  | note
+prop:small-c           | |c| <= c*, |Im gamma| > theta_p: the lifted orbit is winding (300 levels, exact index) |                        | yes                        | ok
+prop:small-c           | p > 2: |X_n| > 1 at every level, so the orbit is defined for all n |                        | yes                        | ok
+prop:small-c           | |Im gamma| < theta_p, r small as in the proof: the orbit is trapped |                        | yes                        | ok
+prop:small-c           | ... and its angle stays within eta of Im gamma (the induction of the proof) |                        | yes                        | ok
+obs:classes (i)        | samples with |arg c| < 120 degrees                                 | 9,600                  | 9,600                      | ok
+obs:classes (i)        | ... of which trapped                                               | 9,600                  | 9,600                      | ok
+obs:classes (i)        | the other samples                                                  | 4,800                  | 4,800                      | ok
+obs:classes (i)        | ... of which winding                                               | 4,800                  | 4,800                      | ok
+-- prop:small-c: 8 ok, 0 ok~, 0 DIFF, 0 FAIL, 1 note  (61.9 s)
+
+== thm:no-seam  Theorem 3.16, equation (3.6), Proposition 3.18  [256 bits]
+thm:no-seam            | |c| > R_p: |X_n| <= |c|^{1-p} < 1/2 at 13 levels (so no X_n is in (-inf, -1]) |                        | yes                        | ok
+thm:no-seam            | B = gamma + sum p^{-n} Log(1 + X_n): 13 terms against the limit, beyond the tail bound | <= 9.49557e-66         | 2.2175959e-75              | ok
+thm:no-seam            | Re B > 0                                                           |                        | yes                        | ok
+thm:no-seam            | |B(gamma) - gamma| <= 2 |c|^{1-p} / (p - 1)                        |                        | yes                        | ok
+thm:no-seam            | B is holomorphic: Cauchy-Riemann by central differences, step 2^-70 | <= 7.88861e-31         | 2.5143606e-40              | ok
+thm:no-seam            | |w_n - p^{n-1} gamma| / (p^n |c|^{1-p}) at Re gamma = 20, 40 (it tends to 0 with |c|^{1-p}) | <= 1                   | 0.56983975                 | ok
+eq:derivative          | W_n of (3.6) against a central difference of w_n, levels 1 to 7 (relative) | <= 7.88861e-31         | 5.8148806e-39              | ok
+eq:derivative          | B' = lim W_n / p^{n-1} against a central difference of B           | <= 7.88861e-31         | 1.1450929e-42              | ok
+prop:de                | d <= 2 DE(gamma) with d = Re gamma - ln R_p, 600 parameters of H_p |                        | yes                        | ok
+prop:de                | Schwarz-Pick: |B'| <= 2 Re B / d                                   |                        | yes                        | ok
+prop:de                | smallest 2 DE / d met                                              |                        | 2.23287                    | note
+-- thm:no-seam: 10 ok, 0 ok~, 0 DIFF, 0 FAIL, 1 note  (3.2 s)
+
+== prop:integer  Proposition 3.3: integer exponents  [256 bits]
+prop:integer           | (a) e^{w_n} is the classical z_n on random branches, d = 2, 3, 8 levels | = 0                    | 2^-241.5                   | ok
+prop:integer           | (b) |X_n| <= 1/2 on the half plane Re gamma > ln 2 / (d - 1)       |                        | yes                        | ok
+prop:integer           | (b) lim w_n / d^{n-1} = gamma + sum d^{-n} Log(1 + X_n), beyond the tail bound | <= 9.49557e-66         | 2.9514983e-76              | ok
+prop:integer           | (b) Re B = the Green function lim d^{-(n-1)} ln|z_n| of the classical orbit | = 0                    | 2^-251.4                   | ok
+prop:integer           | (b) B is holomorphic: Cauchy-Riemann by central differences, step 2^-70 | <= 7.88861e-31         | 9.1448459e-42              | ok
+prop:integer           | (b) |B(gamma) - gamma| / |c|^{1-d} at Re gamma = 10, 30 (B - gamma -> 0) | <= 2                   | 0.5                        | ok
+-- prop:integer: 6 ok, 0 ok~, 0 DIFF, 0 FAIL, 0 note  (0.6 s)
+
+== prop:level2  Proposition 4.1: centres of level 2  [256 bits]
+prop:level2            | z_2(gamma_j) = 0, six exponents, j = -4 .. 4                       | = 0                    | 2^-249.1                   | ok
+prop:level2            | z_2'(gamma_j) = (1 - p) e^{gamma_j}, which is not 0: the zeros are simple | = 0                    | 2^-248.5                   | ok
+prop:level2            | p = 1.3: centres of level 2 on sheet 0 (none for 1 < p < 2)        | 0                      | 0                          | ok
+prop:level2            | p = phi: on sheet 0                                                | 0                      | 0                          | ok
+prop:level2            | p = 2: on sheet 0 (the single point c = -1)                        | 1                      | 1                          | ok
+prop:level2            | p = 2: that point is gamma = pi i, c = -1                          | = 0                    | 2^-254.6                   | ok
+prop:level2            | p = 5/2: on sheet 0 (the pair c = e^{+-2 pi i/3})                  | 2                      | 2                          | ok
+prop:level2            | p = 7/3: on sheet 0                                                | 2                      | 2                          | ok
+prop:level2            | p = 4.5: on sheet 0 ('at least the pair' for p > 2)                | 4                      | 4                          | ok
+prop:level2            | p = 5/2: pi/(p-1) = 2 pi/3                                         | = 0                    | 0                          | ok
+prop:level2            | p = phi: the first centres are at arg c = +- this many degrees     | 291                    | 291.2461                   | ok
+-- prop:level2: 11 ok, 0 ok~, 0 DIFF, 0 FAIL, 0 note  (0.0 s)
+
+== thm:monodromy  Theorem 4.2 and Observation 4.5 (i)-(iii): monodromy, measured  [256 bits]
+thm:monodromy          | level 2: centre gamma* = 0 + 2.0943951023932 i, radius 2^-20       |                        | 144 steps                  | note
+thm:monodromy          | level 3: centre gamma* = 0.36871082360012 + 1.9365858063403 i, radius 2^-20 |                        | 144 steps                  | note
+thm:monodromy          | level 5: centre gamma* = -0.1315268822759 + 1.5179407544872 i, radius 2^-20 |                        | 144 steps                  | note
+thm:monodromy          | loops around centres of the levels 2, 3, 5                         | 3                      | 3                          | ok
+thm:monodromy          | the levels below m return unchanged: Delta w_j = 0 for j < m       | = 0                    | 0                          | ok
+thm:monodromy          | w_m gains 2 pi i: the zero is simple, nu = 1                       | = 0                    | 2^-250.7                   | ok
+thm:monodromy          | Delta z_{m+1} = (e^{2 pi i p} - 1) z_m^p, error in units of |z_m|^p (paper: 2e-13) | 2e-13                  | 3.1387372e-62              | ok
+thm:monodromy          | loops that enclose no centre                                       | 2                      | 2                          | ok
+thm:monodromy          | ... every w_n, hence every z_n, returns (paper: exactly zero)      | = 0                    | 0                          | ok
+obs:monodromy (ii)     | p = 5/2: |Delta z_3| / |z_2|^p after 1 turn (Fig. 3, left)         | 2.000000               | 2                          | ok
+obs:monodromy (ii)     | p = 5/2: the orbit returns after this many turns                   | 2                      | 2                          | ok
+obs:monodromy (ii)     | p = 7/3: after 1 turn                                              | 1.732051               | 1.7320508076               | ok
+obs:monodromy (ii)     | p = 7/3: the orbit returns after this many turns                   | 3                      | 3                          | ok
+obs:monodromy (ii)     | p = phi: after 1 turn                                              | 1.864065               | 1.8640648476               | ok
+obs:monodromy (ii)     | p = phi: after 4 turns                                             | 1.992342               | 1.9923420817               | ok
+obs:monodromy (ii)     | p = phi: after 34 turns                                            | 0.082636               | 0.0826356524               | ok
+obs:monodromy (ii)     | p = phi: returned within 34 turns? (0 = no)                        | 0                      | 0                          | ok
+obs:monodromy (ii)     | after k turns the change of z_3 is |e^{2 pi i p k} - 1| |z_2|^p (all turns, 3 exponents) | = 0                    | 2^-201.3                   | ok
+obs:monodromy (ii)     | p = phi comes closest at 34, 21, 13 and 8 turns, in this order (Fibonacci numbers) | 34, 21, 13 and 8       | 34, 21, 13, 8              | ok
+obs:monodromy (iii)    | p = 2, 3: Delta w_2 = 2 pi i around the centre of level 2          | = 0                    | 2^-253.0                   | ok
+obs:monodromy (iii)    | p = 2, 3: every z_n returns                                        | = 0                    | 2^-247.0                   | ok
+-- thm:monodromy: 18 ok, 0 ok~, 0 DIFF, 0 FAIL, 3 note  (3.2 s)
+
+== thm:impossible  Theorem 4.3, Proposition 4.4, Observation 4.5 (iv)  [256 bits]
+thm:impossible         | (a) one path through the seam tree, 9 levels: steps with tolerance 1/8 and 1/100 |                        | 162 and 2036               | note
+thm:impossible         | (a) the two continuations arrive on the same branch                | = 0                    | 0                          | ok
+thm:impossible         | (b) p = 5/2: after one turn the value is the branch k = 1 of c^p   | = 0                    | 2^-242.7                   | ok
+thm:impossible         | (b) p = 5/2: its argument has gained 2 pi p                        | = 0                    | 2^-242.9                   | ok
+thm:impossible         | (b) p = 5/2: so it has not returned, |h(2 pi) - h(0)| = |e^{2 pi i p} - 1| r^p > 0 |                        | 2                          | ok
+thm:impossible         | (b) p = 7/3: after one turn the value is the branch k = 1 of c^p   | = 0                    | 2^-245.1                   | ok
+thm:impossible         | (b) p = 7/3: its argument has gained 2 pi p                        | = 0                    | 2^-247.2                   | ok
+thm:impossible         | (b) p = 7/3: so it has not returned, |h(2 pi) - h(0)| = |e^{2 pi i p} - 1| r^p > 0 |                        | 1.7320508                  | ok
+thm:impossible         | (b) p = phi: after one turn the value is the branch k = 1 of c^p   | = 0                    | 2^-246.8                   | ok
+thm:impossible         | (b) p = phi: its argument has gained 2 pi p                        | = 0                    | 2^-245.9                   | ok
+thm:impossible         | (b) p = phi: so it has not returned, |h(2 pi) - h(0)| = |e^{2 pi i p} - 1| r^p > 0 |                        | 1.8640648                  | ok
+thm:impossible         | (c) p = 5/2: the argument of z_2 gains 2 pi around gamma_0         | = 0                    | 2^-249.2                   | ok
+thm:impossible         | (c) ... so a continuous value of z_2^p gains 2 pi p, not a multiple of 2 pi |                        | ||p|| = 0.5                | ok
+thm:impossible         | (c) p = phi: the argument of z_2 gains 2 pi around gamma_0         | = 0                    | 2^-252.0                   | ok
+thm:impossible         | (c) ... so a continuous value of z_2^p gains 2 pi p, not a multiple of 2 pi |                        | ||p|| = 0.381966           | ok
+prop:seam-jump         | level-2 seam of the lift, 6 exponents x 40 points: w_2 jumps by 2 pi i, z_3 by |1 - e^{2 pi i p}| |z_2|^p (relative) | <= 7.17465e-43         | 4.34633e-46                | ok
+prop:seam-jump         | decay exponent of the jump at the distance 1e-06 from gamma_0, minus 5/2 | <= 1e-05               | 6.3117898e-06              | ok
+prop:seam-jump         | decay exponent of the jump at the distance 1e-15 from gamma_0, minus 5/2 | <= 1e-14               | 6.3117908e-15              | ok
+prop:seam-jump         | decay exponent of the jump at the distance 1e-30 from gamma_0, minus 5/2 | <= 1e-29               | 6.3117908e-30              | ok
+obs:monodromy (iv)     | continued both ways round to the slit: there z_2 agrees and w_2 differs by 2 pi i, for every slit direction |                        | yes                        | ok
+obs:monodromy (iv)     | |Delta z_3| = |1 - e^{2 pi i p}| |z_2|^p on 200 circles x 3 slits, relative error (paper: 3e-8) | 3e-8                   | 1.3489838e-68              | ok
+obs:monodromy (iv)     | decay exponent, smallest (local slope between rings of radius <= 0.009; paper: 2.46)  {my rings and slit directions 0, 90, 126 degrees} | 2.46                   | 2.4776                     | ok~
+obs:monodromy (iv)     | decay exponent, largest (paper: 2.54)  {the same}                  | 2.54                   | 2.53808                    | ok~
+-- thm:impossible: 20 ok, 2 ok~, 0 DIFF, 0 FAIL, 1 note  (20.6 s)
+
+== prop:circles  Proposition 4.7 and Observation 4.8: around zero and around infinity  [256 bits]
+prop:circles           | (a) r < 2^{-p/(p-1)}: |z_n - c| < |c| for n >= 2 on random branches, 6 exponents x 100 |                        | yes                        | ok
+obs:circles            | p = 5/2, |c| = 10: z_n, n = 2..7, is back after 2, 4, 8, 16, 32, 64 turns | 2, 4, 8, 16, 32, 64    | 2, 4, 8, 16, 32, 64        | ok
+obs:circles            | ... having wound 5, 25, 125, 625, 3125, 15625 times                | 5, 25, 125, 625, 3,125, 15,625 | 5, 25, 125, 625, 3,125, 15,625 | ok
+obs:circles            | p = 5/2, |c| = 0.2: back after 2 turns at every level, wound twice (once per turn) | 2                      | 2, 2, 2, 2, 2, 2           | ok
+obs:circles            | p = 7/3, |c| = 10: z_n, n = 2..5, is back after 3, 9, 27, 81 turns | 3, 9, 27, 81           | 3, 9, 27, 81               | ok
+obs:circles            | ... having wound 7, 49, 343, 2401 times                            | 7, 49, 343, 2,401      | 7, 49, 343, 2,401          | ok
+obs:circles            | p = 7/3, |c| = 0.2: back after 3 turns at every level              | 3                      | 3, 3, 3, 3                 | ok
+obs:circles            | p = phi: no z_n (n = 2, 3, 4) is back within 144 turns, on |c| = 10 and on |c| = 0.2 | 144                    | yes                        | ok
+prop:circles           | (b) lift, r > R_p: after b^{n-1} turns w_n has gained exactly 2 pi i a^{n-1}, n = 2..9, for 5/2, 7/3, 3/2 |                        | yes                        | ok
+obs:circles (stairs)   | |c| = 0.2: turns until z_3, z_4, z_5, z_6 are back                 | 2, 2, 2, 2             | 2, 2, 2, 2                 | ok
+obs:circles (stairs)   | |c| = 0.542884: turns until z_3, z_4, z_5, z_6 are back            | 2, 2, 2, 2             | 2, 2, 2, 2                 | ok
+obs:circles (stairs)   | |c| = 0.894427: turns until z_3, z_4, z_5, z_6 are back            | 2, 2, 2, 2             | 2, 2, 2, 2                 | ok
+obs:circles (stairs)   | |c| = 0.917037: turns until z_3, z_4, z_5, z_6 are back            | 2, 2, 2, 4             | 2, 2, 2, 4                 | ok
+obs:circles (stairs)   | |c| = 0.940219: turns until z_3, z_4, z_5, z_6 are back            | 2, 2, 2, 2             | 2, 2, 2, 2                 | ok
+obs:circles (stairs)   | |c| = 0.988354: turns until z_3, z_4, z_5, z_6 are back            | 2, 2, 2, 2             | 2, 2, 2, 2                 | ok
+obs:circles (stairs)   | |c| = 1.01334: turns until z_3, z_4, z_5, z_6 are back             | 4, 8, 16, 32           | 4, 8, 16, 32               | ok
+obs:circles (stairs)   | |c| = 1.89148: turns until z_3, z_4, z_5, z_6 are back             | 4, 8, 16, 32           | 4, 8, 16, 32               | ok
+obs:circles (stairs)   | |c| = 4: turns until z_3, z_4, z_5, z_6 are back                   | 4, 8, 16, 32           | 4, 8, 16, 32               | ok
+obs:circles (stairs)   | z_6 needs 4 turns for |c| from / to (scan of 25 radii between 0.894 and 0.940) |                        | 0.91704 .. 0.91895         | note
+-- prop:circles: 18 ok, 0 ok~, 0 DIFF, 0 FAIL, 1 note  (60.0 s)
+
+== eq:beta-map  Section 5.1 and Observation 5.1 (ii), (iii): the cuts run to infinity  [256 bits]
+eq:beta-map            | |theta_{n+1} - wrap(p theta_n)| in units of asin(|c|^{1-p}), 6 exponents x 100 orbits | <= 1                   | 0.99989964                 | ok
+obs:principal-loci (ii) | solutions of T^{m-1} theta = pi for p = 5/2, m = 1..8 (exact count) | 1, 2, 6, 14, 36, 88, 222, 552 | 1, 2, 6, 14, 36, 88, 222, 552 | ok
+obs:principal-loci (ii) | at level m there are of the order of p^{m-1} of them: the ratio of the last two | ~ 2.5                  | 2.4865                     | ok
+obs:principal-loci (ii) | |c| = 100: crossings of the negative real axis by z_m, m = 1..8    | 1, 2, 6, 14, 36, 88, 222, 552 | 1, 2, 6, 14, 36, 88, 222, 552 | ok
+obs:principal-loci (ii) | |c| = 2: the same                                                  | 1, 2, 6, 14, 38, 92, 232, 576 | 1, 2, 6, 14, 38, 92, 232, 576 | ok
+obs:principal-loci (ii) | |c| = 2: seams of the principal rule of level 2..8 met in one turn | 60                     | 60                         | ok
+obs:principal-loci (ii) | |c| = 3: the same                                                  | 60                     | 60                         | ok
+obs:principal-loci (ii) | |c| = 10: the same                                                 | 22                     | 22                         | ok
+obs:principal-loci (ii) | the same three circles under the lift: seams met                   | 0                      | 0                          | ok
+obs:principal-loci (iii) | direction of the seam of level 2 at |c| = 100, in degrees          | 72.02                  | 72.021799                  | ok
+obs:principal-loci (iii) | ... at |c| = 10^4                                                  | 72.00                  | 72.000022                  | ok
+obs:principal-loci (iii) | the asymptote pi/p is 72 degrees                                   | = 0                    | 0                          | ok
+-- eq:beta-map: 12 ok, 0 ok~, 0 DIFF, 0 FAIL, 0 note  (14.4 s)
+
+== prop:mirror  Proposition 5.2, Corollary 5.3, Remark 5.4, Observation 5.5 (i), (ii)  [256 bits]
+prop:mirror            | (a) f_c(conj z) = conj f_c(z) + 2 i Im c, 6 exponents x 200 points | = 0                    | 2^-254.0                   | ok
+prop:mirror            | (b) z+- = s^p e^{+-i pi p} + c and z- = conj z+ + 2 i Im c, at -s +- i 2^-200 | <= 6.5253e-55          | 2.368682e-60               | ok
+prop:mirror            | (b) |z+ - z-| = 2 |sin pi p| s^p (relative)                        | <= 6.5253e-55          | 1.2043439e-59              | ok
+prop:mirror            | (c) remainder of ln|z+| - ln|z-| in units of |c|^2 / s^{2p} (it is O of that) | <= 2                   | 1.0986012                  | ok
+prop:mirror            | deviation from the mirror: eps_{n+1} = 2 i Im c + p Pow(conj z+, p-1) eps_n, remainder at |eps| = 2^-80 | <= 7.00649e-46         | 1.4079689e-48              | ok
+obs:mirror (i)         | z- = conj z+ + 2 i Im c across the cut (paper: to 3e-12 on scene A, double precision) | 3e-12                  | 2^-198.1                   | note
+cor:mu-jump            | |c| = 1.5: the first-order form is off by this share (there |c|/s^p is not small) |                        | 0.123                      | note
+obs:mirror (ii)        | p = 5/2: jump of mu across the seam of level 2 at |c| = 1.5        | 0.24                   | 0.238482                   | ok
+obs:mirror (ii)        | ... Corollary 5.3: exact form / first-order form                   |                        | 0.2426 / 0.2677            | note
+cor:mu-jump            | |c| = 3: jump of mu, measured / first-order form                   |                        | 0.0011646 / 0.0011652      | note
+cor:mu-jump            | |c| = 10: jump of mu, measured / first-order form                  |                        | 8.3616e-07 / 8.3616e-07    | note
+obs:mirror (ii)        | p = 5/2: jump of mu across the seam of level 2 at |c| = 100        | 2e-12                  | 2.2829e-12                 | ok
+obs:mirror (ii)        | ... Corollary 5.3: exact form / first-order form                   |                        | 2.283e-12 / 2.283e-12      | note
+cor:mu-jump            | mu+ - mu- + ln(rho+/rho-)/ln p in units of |c| / (rho |z|^p), |c| = 1.5, 3, 10, 100 | <= 4                   | 0.59152664                 | ok
+cor:mu-jump            | -ln(rho+/rho-)/ln p against the measured jump, largest relative deviation (paper: two digits) | <= 0.02                | 0.017103892                | ok
+cor:mu-jump            | far out the jump decays like |c|^{1 - p^2} / ln|c|: the exponent between |c| = 100 and 1000 | -5.25                  | -5.250388                  | ok
+obs:mirror (ii)        | p = phi: the exponent 1 - p^2                                      | -1.62                  | -1.618034                  | ok
+obs:mirror (ii)        | p = phi: at |c| = 2, the edge of a window of width 4, the jump is still above the threshold 0.25 | visible                | 0.36749                    | ok
+rem:parity             | even colouring cos(theta) at escape: difference across the seam, in units of the estimate | <= 10                  | 0.0032356374               | ok
+rem:parity             | odd colouring sin(theta): the sum across the seam (the values are opposite), in the same units | <= 10                  | 0.0022262785               | ok
+rem:parity             | the estimate (rho_esc/rho_{m+1}) |Im c| / |z_{m+1}| at |c| = 3 (largest of 3, 10, 30) |                        | 0.02444                    | note
+-- prop:mirror: 14 ok, 0 ok~, 0 DIFF, 0 FAIL, 7 note  (1.2 s)
+
+== sec:complex-principal  Section 5.3 and Observation 5.6: complex exponents, principal rule  [256 bits]
+sec:complex-principal  | |e^{pw}| = e^{p_1 rho - p_2 Theta}                                 | = 0                    | 2^-247.8                   | ok
+sec:complex-principal  | Pow(conj z, p) = conj Pow(z, conj p): the mirror of Proposition 5.2 fails for complex p | = 0                    | 0                          | ok
+sec:complex-principal  | across the cut |Pow(z, p)| jumps by the factor e^{2 pi p_2} (relative) | <= 6.5253e-55          | 7.8087853e-60              | ok
+sec:complex-principal  | that factor for p = 2 + 0.3 i                                      | 6.6                    | 6.58606                    | ok
+sec:complex-principal  | that factor for p = 2 + i                                          | 535                    | 535.4917                   | ok
+sec:complex-principal  | p = 2 + i: slope of the spirals of level 3 is -Im p^2 / Re p^2 = -4/3 | = 0                    | 0                          | ok
+sec:complex-principal  | p = 2 + i: slope of the spirals of level 4 is -Im p^3 / Re p^3 = -11/2 | = 0                    | 0                          | ok
+obs:complex-principal  | p = 2 + i, level 3: slope of a seam between |c| = e^40 and e^40.2, minus -1.3333 | fit near the set: -1.46 | 5.7077132e-20              | ok
+obs:complex-principal  | p = 2 + i, level 4: slope of a seam between |c| = e^40 and e^40.2, minus -5.5 | fit near the set: -5.58 | 6.8443356e-18              | ok
+obs:complex-principal  | band edges met on |c| = 10 (40000 samples)                         |                        | 10                         | note
+obs:complex-principal  | step of the count at a band edge with ln|p| (paper: 0.133)  {largest step on the circle |c| = 10, my sampling} | 0.133                  | 0.137132                   | ok~
+obs:complex-principal  | ... with the ratio form ln(rho_n/rho_{n-1}) (paper: 0.00005)  {the same; the value is set by the sample spacing} | 0.00005                | 0.000755483                | ok~
+obs:complex-principal  | the step predicted for growth exactly 2 per level: 1 - ln 2 / ln|p| | 0.139                  | 0.1386469                  | ok
+-- sec:complex-principal: 10 ok, 2 ok~, 0 DIFF, 0 FAIL, 1 note  (10.7 s)
+
+== sec:seam-trees  Section 6.1 (the first branching of a seam tree) and Theorem 6.2  [256 bits]
+sec:seam-trees         | d(arg X_2)/d(eta) at the trunk = (p-1)(p+1 - pR), six exponents, three points each | <= 8.67362e-19         | 7.4733414e-41              | ok
+sec:seam-trees         | at Re gamma = -ln(p+1)/(p-1): |X_1| = p + 1                        | = 0                    | 2^-252.4                   | ok
+sec:seam-trees         | ... there arg X_2 + pi is O(eta^2): its quotient by eta at eta = 2^-70 | <= 8.67362e-19         | 1.0170064e-42              | ok
+sec:seam-trees         | ... and X_2 = -(p+1)^{p+1} / p^p (relative, at the distance 2^-200 below the trunk) | <= 6.5253e-55          | 1.7156853e-76              | ok
+thm:dichotomy          | in H_p, about gamma = 1.2 + 0.4i: no seam, every parameter escapes |                        | 73 of 73 escape; seam inside: no | ok
+thm:dichotomy          | in the trapped strip, about -3 + 0.5i: no seam, none escapes, and the sheet index k_200 is one integer (A constant) |                        | 0 of 73 escape; seam inside: no; k_200 has 1 bits | ok
+thm:dichotomy          | above the trunk, about -3 + 2.6i: no seam, none escapes, and the sheet index k_200 is one integer (A constant) |                        | 0 of 73 escape; seam inside: no; k_200 has 263 bits | ok
+thm:dichotomy          | across the trunk Im gamma = 2 pi/3, about -3 + 2.094i: a seam crosses the disc, and A is not constant on it |                        | 0 of 73 escape; seam inside: yes | ok
+-- sec:seam-trees: 8 ok, 0 ok~, 0 DIFF, 0 FAIL, 0 note  (4.6 s)
+
+== eq:horizon  Section 6.3: the precision horizon, and Observation 6.6 (i), (ii)  [256 bits]
+eq:horizon             | ln(tau 2^M) for M = 53, tau = 1e-3 (the paper rounds it to 30)     | 30                     | 29.829                     | note
+eq:horizon             | 30 / ln p for p = 5/2                                              | 32.7                   | 32.7407                    | ok
+eq:horizon             | 30 / ln p for p = phi                                              | 62.3                   | 62.34261                   | ok
+eq:horizon             | the same with the unrounded numerator: 5/2 and phi                 |                        | 32.55 and 61.99            | note
+eq:horizon             | the index grows by log2 p bits per level: 5/2 and phi              |                        | 1.3219 and 0.69424         | note
+fig:horizon            | blind depth of double precision, p = plastic                       | 90                     | 90                         | ok
+fig:horizon            | blind depth of double precision, p = phi                           | 53                     | 53                         | ok
+fig:horizon            | blind depth of double precision, p = 2                             | 37                     | 37                         | ok
+fig:horizon            | blind depth of double precision, p = 7/3                           | 31                     | 31                         | ok
+fig:horizon            | blind depth of double precision, p = 5/2                           | 28                     | 28                         | ok
+fig:horizon            | blind depth of double precision, p = 3                             | 24                     | 24                         | ok
+fig:horizon            | blind depth of double precision, p = 3.7                           | 20                     | 20                         | ok
+fig:horizon            | 28 / ln p for p = 5/2 (the dashed curve)                           | 30.6                   | 30.55799                   | ok
+obs:horizon (i)        | p = 5/2: grid points                                               | 2,304                  | 2,304                      | ok
+obs:horizon (i)        | p = 5/2: points whose angle is off by more than 1e-3 within 80 levels | 40                     | 40                         | ok
+obs:horizon (i)        | ... of which had not left the band (every one is a winding orbit)  | 0                      | 0                          | ok
+obs:horizon (i)        | p = 5/2: levels between leaving the band and the loss, median      | 33                     | 33                         | ok
+obs:horizon (i)        | p = 5/2: smallest and largest (Fig. 6: 31 and 34)                  | 31 and 34              | 31 and 34                  | note
+obs:horizon (i)        | p = phi: grid points                                               | 1,600                  | 1,600                      | ok
+obs:horizon (i)        | p = phi: points whose angle is off by more than 1e-3 within 140 levels | 309                    | 309                        | ok
+obs:horizon (i)        | ... of which had not left the band                                 | 0                      | 0                          | ok
+obs:horizon (i)        | p = phi: levels between leaving the band and the loss, median      | 60                     | 60                         | ok
+obs:horizon (i)        | p = phi: smallest and largest (Fig. 6: 56 and 64)                  | 56 and 64              | 56 and 64                  | note
+obs:horizon (ii)       | points compared (5/2 and 7/3 at 70 levels, phi at 120; paper: 1,800 with six backends) | 900                    | 900                        | ok
+obs:horizon (ii)       | ... with the same escape level under Algorithm 1 (exact index) and Definition 3.1 at 256 bits | 900                    | 900                        | ok
+-- eq:horizon: 20 ok, 0 ok~, 0 DIFF, 0 FAIL, 5 note  (5.4 s)
+
+== prop:c-anchored  Proposition 6.7 and Observation 6.8: the c-anchored rule  [256 bits]
+prop:c-anchored        | zeta_n = z_n / c satisfies zeta_{n+1} = lambda Pow(zeta_n, p) + 1, lambda = e^{(p-1) gamma} | = 0                    | 2^-241.2                   | ok
+prop:c-anchored        | the rule is periodic in gamma with the period 2 pi i/(p-1)         | = 0                    | 2^-245.6                   | ok
+prop:c-anchored        | |Theta_n - Im gamma| <= pi at every level: no winding orbit, no precision horizon |                        | yes                        | ok
+prop:c-anchored        | p = 2: it is the Mandelbrot set with lambda = c (z = lambda zeta)  | = 0                    | 2^-250.3                   | ok
+prop:c-anchored        | across a seam the two values of zeta_{n+1} - 1 are reflections in the line of direction lambda | = 0                    | 2^-254.2                   | ok
+obs:c-anchored         | random parameters on five sheets, p = 5/2, phi, 7/3 in turn        | 4,000                  | 4,000                      | ok
+obs:c-anchored         | ... whose escape level changes under the shift of gamma by 2 pi i/(p-1) | 0                      | 0                          | ok
+obs:c-anchored         | ... largest change of mu (paper: 7e-9 in double precision)         | 7e-9                   | 1.119733e-67               | ok
+-- prop:c-anchored: 8 ok, 0 ok~, 0 DIFF, 0 FAIL, 0 note  (8.9 s)
+
+== prop:cost  Propositions 7.1 and 7.2: continuation past a centre, and along a spanning tree  [256 bits]
+prop:cost              | a centre of level 3 of the lift near 0.37 + 1.94i (Newton, 256 bits) |                        | 0.3687108236 + 1.93658580634 i | ok
+prop:cost              | |(gamma - gamma*) dL_m/dgamma + p| / |gamma - gamma*| at 1e-8, 1e-16, 1e-24 (the O(1) term), m = 2, 3 | <= 20                  | 11.589984                  | ok
+obs:propagation (v)    | r max_n |dL_n/dgamma| -> p at the distance r from a centre: |.. - p| / r | <= 20                  | 10.736177                  | ok
+prop:cost              | steps for a segment of length 0.2 passing at the distance 1e-3, 1e-6, 1e-9, 1e-12 (tolerance 1/8) |                        | 212, 488, 765, 1041        | note
+prop:cost              | the count grows by the same amount per factor 1000: logarithmic in h/delta, not like h/delta |                        | yes                        | ok
+prop:cost              | steps per e-fold of h/delta, in units of 2p/tol = 40               |                        | 1                          | note
+prop:forest            | tree A (bottom row, then up the columns): no seam edge is a tree edge |                        | 4 seam edges               | ok
+prop:forest            | tree A (bottom row, then up the columns): each of the four rings around the centre contains a seam edge |                        | yes                        | ok
+prop:forest            | tree B (left column, then along the rows): no seam edge is a tree edge |                        | 4 seam edges               | ok
+prop:forest            | tree B (left column, then along the rows): each of the four rings around the centre contains a seam edge |                        | yes                        | ok
+prop:forest            | the two trees put their slits on different edges: the tree decides where the slit goes |                        | yes                        | ok
+-- prop:cost: 9 ok, 0 ok~, 0 DIFF, 0 FAIL, 2 note  (1.9 s)
+
+== prop:reference  Proposition 7.4, equation (7.3), and the reference of Observation 7.5  [256 bits]
+prop:reference         | (a) the orbit of c_ref = 0.3 is real                               | = 0                    | 0                          | ok
+prop:reference         | (a) from it the z-form is the principal rule, for parameters on sheet 0 (200 points, 12 levels) | = 0                    | 0                          | ok
+prop:reference         | (a) from it the log-form is the lift, on every sheet               | = 0                    | 0                          | ok
+prop:reference         | delta_{n+1} = (z_n^ref)^p ((1 + delta_n/z_n^ref)^p - 1) + delta_1 gives the z-form, 100 points x 5 levels | = 0                    | 2^-234.8                   | ok
+prop:reference         | both forms on the state (rho, k, t) with an exact index against the direct forms, scene W | = 0                    | 2^-250.6                   | ok
+prop:reference         | (b) z-form: on every target whose segment crosses none of its seams it is the continued branch |                        | 5 of 5; others: 0 of 55    | ok
+prop:reference         | (b) log-form: the same                                             |                        | 43 of 43; others: 0 of 17  | ok
+obs:reference          | the exterior reference 0.5012 + 2.1978 i escapes at level          | 7                      | 7                          | ok
+eq:zform-radius        | pi / max_n |dw_n/dgamma| at the exterior reference (levels 1..7)   |                        | 0.010551                   | note
+eq:zform-radius        | nearest seam of the z-form in units of that distance (paper: 0.88, median over 120 references)  {one reference, the stated one; 72 rays} | 0.88                   | 0.99375                    | ok~
+-- prop:reference: 8 ok, 1 ok~, 0 DIFF, 0 FAIL, 1 note  (91.6 s)
+
+== thm:sheet-shift  Theorem 8.1, Corollary 8.2, Observation 8.3: a sheet is a sequence of twists  [256 bits]
+thm:sheet-shift        | w_n(gamma + 2 pi i s) = 2 pi i p^{n-1} s + v_n with tau_n = fract((p^n - 1) s), 6 exponents x 100, 9 levels | = 0                    | 2^-244.0                   | ok
+thm:sheet-shift        | in particular |z_n| = |e^{v_n}|                                    | = 0                    | 2^-239.9                   | ok
+obs:periods (i)        | z_2 = e^{2 pi i p k} c^p + c on sheet k (paper: to 4e-13)          | = 0                    | 2^-247.9                   | ok
+obs:periods (i)        | comparisons: 6 exponents x sheets 1, 2, 5, -3, 34, 1000, and shifts 2/3, 0.37 for the rational ones, 300 points each |                        | 12,600                     | note
+obs:periods (i)        | points whose escape level differs between the twisted kernel on sheet 0 and the kernel on sheet k  {300 random points per case instead of 40,960 pixels} | 1 of 48 x 40,960       | 0                          | ok~
+cor:periods            | (a) integer p: every twist of the shift s = 1/(p-1) vanishes (p = 2..5, 12 levels) |                        | yes                        | ok
+cor:periods            | (b) p = 5/2, 3/2, 7/3, levels 2..6: the twists tau_1..tau_{n-1} of sheet k vanish for k = b^{n-1} |                        | yes                        | ok
+cor:periods            | (b) ... and for no smaller k >= 1: the period of z_n is exactly b^{n-1} sheets |                        | yes                        | ok
+cor:periods            | (b) sheets k and k' have the same twists exactly up to level v_b(k - k') |                        | yes                        | ok
+cor:periods            | (b) s_n = b^{n-1}/(a-b): (p^j - 1) s_n is an integer for j < n     |                        | yes                        | ok
+cor:periods            | (b) no smaller positive shift u/v with v <= 60 has that property   |                        | yes                        | ok
+cor:periods            | (b) the moduli |z_1| .. |z_n| are the same at gamma and at gamma + 2 pi i s_n | = 0                    | 2^-243.5                   | ok
+cor:periods            | (b) for 5/2 the shifts s_2 .. s_5 are 2/3, 4/3, 8/3, 16/3 sheets: s_5 - 16/3 | = 0                    | 0                          | ok
+cor:periods            | (c) irrational p: (p^2 - 1)/(p - 1) = p + 1, irrational, for phi   | = 0                    | 0                          | ok
+obs:periods (ii)       | cases (5/2 and 3/2 at the levels 2..6, 7/3 at 2..5)                | 14                     | 14                         | ok
+obs:periods (ii)       | ... in which z_n has the period b^{n-1} sheets and differs at every smaller whole shift | 14                     | 14                         | ok
+-- thm:sheet-shift: 14 ok, 1 ok~, 0 DIFF, 0 FAIL, 1 note  (29.6 s)
+
+== prop:roberts  Propositions 8.4, 8.5, 8.8 and Observation 8.7 (i), (iii)  [256 bits]
+prop:roberts           | phi^n = F_n phi + F_{n-1} and rho^n = A_n rho^2 + B_n rho + C_n, n <= 60 (relative) | = 0                    | 2^-251.0                   | ok
+prop:roberts           | 1/phi = phi - 1, 1/rho = rho^2 - 1, 1/rho^2 = rho - rho^2 + 1      | = 0                    | 0                          | ok
+prop:roberts           | (a) p = phi: tau_n = fract(F_n tau_1) on 3000 sheets, levels up to 40 | = 0                    | 2^-229.2                   | ok
+prop:roberts           | (b) p = rho: tau_n = fract(A_n tau_2 + B_n tau_1) on 3000 sheets, levels up to 40 | = 0                    | 2^-240.0                   | ok
+obs:pisot (i)          | R_1(k) = fract(1/2 + tau_1(k)), 3000 sheets (paper: to 3e-13)      | 3e-13                  | 1.7116886e-74              | ok
+obs:pisot (i)          | R_2(k) = fract(1/2 + M (tau_1, tau_2)(k)), 3000 sheets (paper: to 3e-13) | 3e-13                  | 2.5252157e-74              | ok
+obs:pisot (i)          | star discrepancy of the first twists of 3000 sheets, p = phi       | 0.0007                 | 0.00065832                 | ok
+obs:pisot (i)          | ... p = sqrt 3                                                     | 0.0009                 | 0.00092623                 | ok
+obs:pisot (i)          | ... 3000 random points (paper: 0.0154 with its own random numbers)  {my random numbers} | 0.0154                 | 0.0181643                  | ok~
+prop:pisot             | (a) ||phi^n k|| <= |k| phi^{-n} for |k| <= 40, n <= 160            |                        | largest ratio 1            | ok
+prop:pisot             | (a) ||rho^n k|| <= 2 |k| rho^{-n/2} for |k| <= 40, n <= 160        |                        | largest ratio 0.999856     | ok
+prop:pisot             | p = 5/2: the twists fract(p^n k), k = 1..7, are never zero from level 4 on |                        | yes                        | ok
+prop:pisot             | p = sqrt 3: every second twist is zero                             |                        | yes                        | ok
+prop:pisot             | p = sqrt 3: the smallest ||p^n k|| at the odd levels 101..159, k = 1..7 (no decay) |                        | 0.004078                   | note
+prop:fibonacci         | x = F_m phi - F_{m+1} = -psi^m and |s| = phi^{-m}/sqrt 5, m = 3..60 (relative) | <= 1.09476e-47         | 3.0701179e-53              | ok
+prop:fibonacci         | F_n x = (phi^n - 1) s + s (1 - psi^n), n <= 60 (relative)          | <= 1.09476e-47         | 2.8263836e-76              | ok
+prop:fibonacci         | the remaining twist s (1 - psi^n) is bounded by phi |s| at every level |                        | yes                        | ok
+obs:pisot (iii)        | p = phi: first escaping parameter on the positive real axis of sheet 0 | 0.1759                 | 0.17587179                 | ok
+obs:pisot (iii)        | p = phi: sheets 0..7 with that threshold                           | 8                      | 8                          | ok
+obs:pisot (iii)        | c*(phi), for comparison                                            | 0.1753                 | 0.17533782                 | ok
+obs:pisot (iii)        | p = phi: thresholds on the sheets 0..7                             |                        | 0.1759, 0.1759, 0.1759, 0.1759, 0.1759, 0.1759, 0.1759, 0.1759 | note
+obs:pisot (iii)        | p = 5/2: sheets 0..7 with the threshold of sheet 0 (only sheet 0)  | 1                      | 1                          | ok
+obs:pisot (iii)        | p = 5/2: thresholds on the sheets 0..7                             |                        | 0.3261, 0.3746, 0.3664, 0.3526, 0.3696, 0.3783, 0.3672, 0.3725 | note
+obs:pisot (iii)        | p = 3/2: sheets 0..7 with the threshold of sheet 0 (only sheet 0)  | 1                      | 1                          | ok
+obs:pisot (iii)        | p = 3/2: thresholds on the sheets 0..7                             |                        | 0.1487, 0.236, 0.236, 0.236, 0.236, 0.2365, 0.236, 0.2148 | note
+obs:pisot (iii)        | p = 7/3: sheets 0..7 with the threshold of sheet 0 (only sheet 0)  | 1                      | 1                          | ok
+obs:pisot (iii)        | p = 7/3: thresholds on the sheets 0..7                             |                        | 0.303, 0.4225, 0.4225, 0.3694, 0.4159, 0.4225, 0.3908, 0.419 | note
+obs:pisot (iii)        | p = sqrt3: sheets 0..7 with the threshold of sheet 0 (only sheet 0) | 1                      | 1                          | ok
+obs:pisot (iii)        | p = sqrt3: thresholds on the sheets 0..7                           |                        | 0.2, 0.2594, 0.2594, 0.2594, 0.2599, 0.2594, 0.3209, 0.2599 | note
+-- prop:roberts: 22 ok, 1 ok~, 0 DIFF, 0 FAIL, 6 note  (30.3 s)
+
+== prop:symbol  Proposition 8.10, Observation 8.11, Proposition 8.6, equation (8.4)  [256 bits]
+prop:symbol            | k_{n+1} = floor(p k_n) + m_n on winding orbits (5/2, 7/3, phi, sqrt 3; 80 orbits, 120 levels) |                        | yes                        | ok
+prop:symbol            | m_n = round(fract(p k_n) + p t_n + alpha_n / 2 pi)                 | = 0                    | 0                          | ok
+prop:symbol            | e^{p w_n} = e^{2 pi i fract(p k_n)} Pow(z_n, p): the lift is the principal map after one rotation | = 0                    | 2^-240.7                   | ok
+obs:hidden             | levels of an orbit followed with an exact index                    | 3,999                  | 3,999                      | ok
+obs:hidden             | ... on which bit_0(k_{n+1}) = bit_1(k_n) xor bit_0(m_n)            | 3,999                  | 3,999                      | ok
+obs:hidden             | the symbol fract(p k_n) is 0 or 1/2 according to the parity of k_n |                        | yes                        | ok
+obs:horizon (v)        | bits of the index of p = 5/2 at level 4000                         | 5,286                  | 5,286                      | ok
+obs:horizon (v)        | 4000 log2(5/2), for comparison                                     |                        | 5287.71                    | note
+prop:symbol            | (b) p = sqrt 3: s_{n+1} = fract(sqrt 3 (m_n - s_n)), 20 orbits x 200 levels | <= 7.00649e-46         | 2.8067548e-77              | ok
+prop:symbol            | (c) p = phi: s_{n+1} = fract(phi m_n - s_n / phi)                  | <= 7.00649e-46         | 3.4544674e-77              | ok
+prop:pisot-winding     | p = phi, c = 0.1 e^{0.2 i} on sheet 1: the orbit winds (its index has over 100 bits at level 300) |                        | yes                        | ok
+prop:pisot-winding     | ... while z_n converges: |z_300 - z_299|                           | <= 7.00649e-46         | 7.8663693e-64              | ok
+prop:pisot-winding     | K_{n+1} - p K_n -> kappa = (alpha* + p theta* - theta*) / 2 pi: the difference at n = 251 | <= 7.88861e-31         | 2.1632896e-53              | ok
+prop:pisot-winding     | so (K_{n+1} - K_n) / (K_n - K_{n-1}) -> p: the difference at n = 260 | <= 7.88861e-31         | 0                          | ok
+prop:pisot-winding     | the hypotheses hold: z* is not 0 or c, and z*/(z* - c) is off the cut |                        | yes                        | ok
+prop:pisot-winding     | rational p: an integer sequence with b K_{n+1} - a K_n = m lasts only if K_n = -m/(a-b) is constant |                        | yes                        | ok
+eq:spiral              | gamma is continuous across the cut of Log zeta, where n changes by one | <= 6.5253e-55          | 2.6480767e-59              | ok
+eq:spiral              | n changes by at most one there, and Re gamma stays in [x_0, x_0 + dx) |                        | yes                        | ok
+eq:spiral              | on the turn n = 0 the chart is zeta = (c / c_a)^{1/kappa}, kappa = 1 - i dx / 2 pi | = 0                    | 2^-252.3                   | ok
+eq:spiral              | the point Log zeta - dx/kappa lies one sheet up: gamma + 2 pi i    | = 0                    | 2^-251.2                   | ok
+eq:spiral              | the edge spiral shrinks by e^{dx} per turn: Re(kappa Log zeta) is unchanged by (r, theta) -> (r e^{-dx}, theta + 2 pi) | = 0                    | 0                          | ok
+-- prop:symbol: 20 ok, 0 ok~, 0 DIFF, 0 FAIL, 1 note  (1.4 s)
+
+== prop:tetration  Propositions 9.1, 9.3 and 9.5: tetration and the exponential family  [256 bits]
+prop:tetration         | e^{w_n} = z_n along 300 orbits (levels while |Re w| < 300)         | = 0                    | 0                          | ok
+prop:tetration         | (a) w_4 is holomorphic in gamma: Cauchy-Riemann by central differences (relative) | <= 8.07794e-28         | 1.0216462e-38              | ok
+prop:tetration         | (b) gamma + 2 pi i k leaves z_1 = c and multiplies z_2 by e^{2 pi i k c} | = 0                    | 2^-248.4                   | ok
+prop:tetration         | (c) |w_{n+1}| = |gamma| |z_n|                                      | = 0                    | 2^-254.1                   | ok
+prop:kappa             | w_n = E^n(kappa) - kappa for E(v) = e^v + kappa, any logarithm kappa of gamma | = 0                    | 2^-228.5                   | ok
+prop:kappa             | Re w_n > rho_esc exactly when Re E^n(kappa) > rho_esc + Re kappa   |                        | yes                        | ok
+prop:kappa             | dc/dkappa = c gamma for c = exp(exp kappa), by a central difference (relative) | <= 8.07794e-28         | 1.0580765e-41              | ok
+prop:shell-thron       | gamma = t e^{-t}: e^t is a fixed point of z -> e^{gamma z}         | = 0                    | 2^-253.4                   | ok
+prop:shell-thron       | ... with the multiplier gamma z* = t                               | = 0                    | 2^-253.3                   | ok
+prop:shell-thron       | ... and for |t| <= 0.9 the lifted orbit converges to it: |w_n - t| | <= 6.37237e-58         | 6.2095106e-61              | ok
+prop:shell-thron       | |Im gamma| <= |gamma| < e on the region                            |                        | yes                        | ok
+prop:shell-thron       | e < pi, so the region lies inside the principal strip              |                        | 2.7182818 < 3.1415927      | ok
+prop:shell-thron       | max |Im gamma| over the region                                     | 2.1074                 | 2.10742707                 | ok
+prop:shell-thron       | ... is the global maximum on the circle (scan of 20000 angles)     |                        | yes                        | ok
+prop:shell-thron       | ... and agrees with Im(t e^{-t}) at that t                         | = 0                    | 2^-254.0                   | ok
+prop:shell-thron       | max |Im gamma|, 60 digits, at theta =                              |                        | 2.10742707194453819016453569426931430701494737260695683313111 at 2.495680062 | note
+-- prop:tetration: 15 ok, 0 ok~, 0 DIFF, 0 FAIL, 1 note  (2.9 s)
+
+== prop:complex-lift  Proposition 9.7 and Observation 9.8 (iv): complex exponents under the lift  [256 bits]
+prop:complex-lift      | (b) z_2 = 0 at Lambda = (p-1) gamma = (2j+1) pi i, for p = 2+0.3i, 2+i, 2.5+0.5i | = 0                    | 2^-251.0                   | ok
+prop:complex-lift      | ... and these centres no longer lie on a vertical line of the gamma-plane |                        | yes                        | ok
+prop:complex-lift      | (b) across Im Lambda = (2j+1) pi, Re Lambda < 0, w_2 jumps by 2 pi i | <= 6.5253e-55          | 1.730299e-59               | ok
+prop:complex-lift      | (a) 400 orbits, 120 levels: with p_2 Theta - p_1 rho above 1000 at the end / below -(rho_esc + 1 + ln+|c|) at some level |                        | 185 / 147                  | note
+prop:complex-lift      | (a) p_2 Theta - p_1 rho -> +inf: z_n -> c, and |Theta_{n+1} - p_1 Theta_n - p_2 rho_n| <= pi |                        | yes                        | ok
+prop:complex-lift      | (a) p_2 Theta_n - p_1 rho_n below -(rho_esc + 1 + ln+|c|): the orbit is past the escape radius at level n + 1 |                        | yes                        | ok
+prop:complex-lift      | ... of those, orbits whose rho is negative again at a later level (w turns by arg p per level) |                        | 123 of 147                 | note
+prop:complex-lift      | p = 2+0.3i, |c| = 0.05: the escaping share of the circle against p_2 |ln r| / 2 pi = 0.143 | <= 0.01                | 0.0059643201               | ok
+prop:complex-lift      | p = 2+i, |c| = 0.8 e^{-2 pi}: samples of the circle that escape, of 200 (the whole circle) | 200                    | 200                        | ok
+obs:complex-lift (iv)  | exponents fitted: four complex ones and p = 5/2 (slope 0)          | 5                      | 5                          | ok
+obs:complex-lift (iv)  | largest deviation of the fitted slope from -p_2/p_1 (paper: 0.002)  {radii e^-14 .. e^-4; my two extra exponents 2.5+0.5i and 3+0.2i} | 0.002                  | 0.00132489                 | ok~
+-- prop:complex-lift: 8 ok, 1 ok~, 0 DIFF, 0 FAIL, 2 note  (14.4 s)
+
+== prop:sinhash  Proposition 10.1, Table 5, Observation 10.2: the sine hash  [256 bits]
+obs:sinhash (i)        | fract(K sin x) against the argument of Phi, 2000 random arguments, in turns (paper: 8.5e-12) | 8.5e-12                | 9.540289e-73               | ok
+sec:noise              | integers met by K sin x over one period (paper: about 4K, 175,000) | ~ 175,000              | 175,034                    | note
+sec:noise              | 710 - 226 pi                                                       | 6.0e-5                 | 6.02887e-05                | ok
+sec:noise              | K_h times that, in turns                                           | 2.6                    | 2.63815                    | ok
+sec:noise              | the largest value of |sin(n + 710) - sin n| is 2 |sin 355|, which is 710 - 226 pi to third order | = 0                    | 2^-246.5                   | ok
+sec:noise              | sine waves in the expansion (c): 2 floor(2 pi K) + 1 (paper: some 550,000) | ~ 550,000              | 549,887                    | note
+sec:noise              | bits of K sin x before the binary point: ceil(log2 K)              | 16                     | 16                         | ok
+sec:noise              | share of the inputs with |sin x| >= 2^15 / K, in percent           | 46                     | 46.1226                    | ok
+prop:sinhash           | (a) mean of e^{2 pi i j h(x)} over a period (exact quadrature) = J_0(2 pi j K), j = 1, 2, 3 | = 0                    | 2^-245.3                   | ok
+prop:sinhash           | J_0(2 pi K), 40 digits                                             |                        | -0.001334823189409981534016017921563696525576 | note
+prop:sinhash           | (c) e^{2 pi i h(n)} = sum_m J_m(2 pi K) e^{i m n}, n = 1..12, about 556,000 terms | = 0                    | 2^-234.5                   | ok
+prop:sinhash           | (c) the weights J_m^2 beyond |m| = 2 pi K + 400 add up to (negligible) | <= 1e-12               | 6.5746508e-17              | ok
+obs:sinhash (iv)       | lines |m| <= floor(2 pi K) + 400 (the paper's predicted lines)     | 550,687                | 550,687                    | ok
+prop:sinhash           | the mean over n = 1..3000 by the expansion against the plain sum   | = 0                    | 2^-229.2                   | ok
+obs:sinhash (ii)       | largest |mean over n <= 10^9 of e^{2 pi i j h(n)} - J_0(2 pi j K)|, j = 1..8 (paper: 1.5e-6)  {computed exactly by the expansion; the paper summed 10^9 terms in double precision} | 1.5e-6                 | 1.55046e-06                | ok~
+obs:sinhash (ii)       | excess of values in the bin of width 1e-4 below fract(K), in percent (paper: 21.5 measured on 10^9 integers)  {exact value for an equidistributed argument, not a count on the integers} | 21.5                   | 21.5506                    | ok~
+tab:echoes             | lag 1: J_0(4 pi K |sin(l/2)|)                                      | 0.0005                 | 0.00051072                 | ok
+tab:echoes             | lag 1: mean of e^{2 pi i (h(n+l) - h(n))} over n <= 2,000,000      | 0.0005                 | 0.00048025                 | ok
+tab:echoes             | lag 1: J_0(4 pi K |cos(l/2)|)                                      | -0.0007                | -0.0006609                 | ok
+tab:echoes             | lag 1: mean of e^{2 pi i (h(n+l) + h(n))} over n <= 2,000,000      | -0.0007                | -0.00065262                | ok
+tab:echoes             | lag 2: J_0(4 pi K |sin(l/2)|)                                      | 0.0011                 | 0.00114846                 | ok
+tab:echoes             | lag 2: mean of e^{2 pi i (h(n+l) - h(n))} over n <= 2,000,000      | 0.0013                 | 0.00127502                 | ok
+tab:echoes             | lag 2: J_0(4 pi K |cos(l/2)|)                                      | -0.0014                | -0.00135811                | ok
+tab:echoes             | lag 2: mean of e^{2 pi i (h(n+l) + h(n))} over n <= 2,000,000      | -0.0014                | -0.00140387                | ok
+tab:echoes             | lag 22: J_0(4 pi K |sin(l/2)|)                                     | 0.0008                 | 0.00083546                 | ok
+tab:echoes             | lag 22: mean of e^{2 pi i (h(n+l) - h(n))} over n <= 2,000,000     | 0.0008                 | 0.00076046                 | ok
+tab:echoes             | lag 22: J_0(4 pi K |cos(l/2)|)                                     | 0.0051                 | 0.00507489                 | ok
+tab:echoes             | lag 22: mean of e^{2 pi i (h(n+l) + h(n))} over n <= 2,000,000     | 0.0050                 | 0.00495191                 | ok
+tab:echoes             | lag 355: J_0(4 pi K |sin(l/2)|)                                    | 0.0011                 | 0.00105093                 | ok
+tab:echoes             | lag 355: mean of e^{2 pi i (h(n+l) - h(n))} over n <= 2,000,000    | 0.0010                 | 0.00101192                 | ok
+tab:echoes             | lag 355: J_0(4 pi K |cos(l/2)|)                                    | 0.0992                 | 0.09919548                 | ok
+tab:echoes             | lag 355: mean of e^{2 pi i (h(n+l) + h(n))} over n <= 2,000,000    | 0.0992                 | 0.09919687                 | ok
+tab:echoes             | lag 710: J_0(4 pi K |sin(l/2)|)                                    | -0.1954                | -0.19537884                | ok
+tab:echoes             | lag 710: mean of e^{2 pi i (h(n+l) - h(n))} over n <= 2,000,000    | -0.1954                | -0.1953782                 | ok
+tab:echoes             | lag 710: J_0(4 pi K |cos(l/2)|)                                    | 0.0011                 | 0.00105089                 | ok
+tab:echoes             | lag 710: mean of e^{2 pi i (h(n+l) + h(n))} over n <= 2,000,000    | 0.0010                 | 0.00097284                 | ok
+tab:echoes             | lag 104,348: J_0(4 pi K |sin(l/2)|)                                | 0.0011                 | 0.00105094                 | ok
+tab:echoes             | lag 104,348: mean of e^{2 pi i (h(n+l) - h(n))} over n <= 2,000,000 | 0.0010                 | 0.00098951                 | ok
+tab:echoes             | lag 104,348: J_0(4 pi K |cos(l/2)|)                                | -0.2696                | -0.26956377                | ok
+tab:echoes             | lag 104,348: mean of e^{2 pi i (h(n+l) + h(n))} over n <= 2,000,000 | -0.2696                | -0.26956349                | ok
+tab:echoes             | lag 208,696: J_0(4 pi K |sin(l/2)|)                                | 0.1661                 | 0.16609075                 | ok
+tab:echoes             | lag 208,696: mean of e^{2 pi i (h(n+l) - h(n))} over n <= 2,000,000 | 0.1661                 | 0.16609123                 | ok
+tab:echoes             | lag 208,696: J_0(4 pi K |cos(l/2)|)                                | 0.0011                 | 0.00105094                 | ok
+tab:echoes             | lag 208,696: mean of e^{2 pi i (h(n+l) + h(n))} over n <= 2,000,000 | 0.0011                 | 0.00107104                 | ok
+prop:sinhash           | (b) lag 710: the mean over a period of x, by quadrature, is J_0(4 pi K |sin 355|) | = 0                    | 2^-240.2                   | ok
+obs:sinhash (v)        | single precision: share of 2,000,000 random inputs with |K sin x| >= 2^15, in percent | 46                     | 46.0831                    | ok
+obs:sinhash (v)        | ... on every one of them the hash is a multiple of 1/256           |                        | yes                        | ok
+obs:sinhash (v)        | ... inputs whose hash is a multiple of 1/256 at all (half of the next range, a quarter of the one after, ...), in percent |                        | 64.9                       | note
+-- prop:sinhash: 42 ok, 2 ok~, 0 DIFF, 0 FAIL, 4 note  (15.5 s)
+
+== eq:circle  Section 10.2: the circle map, Proposition 10.3, Observations 10.4 and 10.5  [256 bits]
+eq:circle              | from x_n = n / 2 pi the step at K = 2 pi K_h is Omega - K_h sin n: Omega minus the step is the hash, n <= 2000 | = 0                    | 2^-229.6                   | ok
+eq:circle              | the map commutes with z -> z + 1                                   | = 0                    | 2^-245.6                   | ok
+eq:circle              | K = 0, Omega = 1/phi: the orbit fract(n Omega) is R_1 up to the shift 1/2 | = 0                    | 2^-245.0                   | ok
+prop:circle-fixed      | Omega = +- sqrt(K^2 - (1 - mu)^2) / 2 pi: the map has a fixed point, 300 random (K, mu) | = 0                    | 2^-251.1                   | ok
+prop:circle-fixed      | ... whose multiplier 1 - K cos 2 pi z is mu                        | = 0                    | 2^-248.5                   | ok
+prop:circle-fixed      | the real map has a fixed point exactly for |Omega| <= K / 2 pi (the tongue of rotation number 0) |                        | yes                        | ok
+obs:circle-complex     | K = 0.5, 1, 2: a critical orbit settles on a fixed point exactly where the proposition has |mu| < 1  {random complex Omega instead of a picture} | outside 2 % of |mu| = 1 | 355 of 355                 | ok~
+obs:circle-real        | K = 0 (the rotation)                                               | 0.00071                | 0.000714567                | ok
+obs:circle-real        | K = 0.1                                                            | 0.0117                 | 0.01172155                 | ok
+obs:circle-real        | the first-order law (1 + |cos pi Omega|) / (4 pi sin pi Omega), per unit of K | 0.116                  | 0.1163204                  | ok
+obs:circle-real        | K = 2 pi K_h, the hash end: mean over 40 random (Omega, x_0) (paper: 0.0150)  {my random numbers} | 0.0150                 | 0.0163725                  | ok~
+obs:circle-real        | 3000 random points, mean of 100 draws (paper: 0.0153)  {my random numbers} | 0.0153                 | 0.0165517                  | ok~
+obs:circle-complex     | centres of period 3, 6, 12, 24 at Omega =                          |                        | 0.4644161713, 0.4614230022, 0.4604727828, 0.4602552454 | note
+obs:circle-complex     | ratio of the gaps (c3 - c6) / (c6 - c12)                           | 3.150                  | 3.1499767                  | ok
+obs:circle-complex     | ratio of the gaps (c6 - c12) / (c12 - c24)                         | 4.368                  | 4.3680734                  | ok
+obs:circle-complex     | Mandelbrot centres of period 4 and 8                               |                        | -1.3107026413368, -1.3815474844321 | note
+obs:circle-complex     | the corresponding ratio of the Mandelbrot set, (c1 - c2) / (c2 - c4) | 3.219                  | 3.2185114                  | ok
+obs:circle-complex     | ... and (c2 - c4) / (c4 - c8)                                      | 4.388                  | 4.3856776                  | DIFF
+obs:circle-complex     | the paper's 4.388 is 0.3107 / 0.0708, the quotient of the gaps rounded to four decimals |                        | 4.3884                     | note
+-- eq:circle: 12 ok, 3 ok~, 1 DIFF, 0 FAIL, 3 note  (8.1 s)
+
+== prop:beltrami  Section 10.4 and Proposition 10.6: twists, value noise, the price of continuity  [256 bits]
+prop:beltrami          | the profile T = 0 gives the lift's w_2                             | = 0                    | 0                          | ok
+prop:beltrami          | the profile T = -p round(x) gives the principal rule: z_2 = Pow(c, p) + c | = 0                    | 2^-249.6                   | ok
+prop:beltrami          | a sine twist, T = 0.4 sin 2 pi x: Beltrami coefficient by differences against -T'/(2p + T' + 2X) | <= 8.07794e-28         | 3.9107953e-41              | ok
+prop:beltrami          | ... and du/dgamma = p + T'/2, du/dconj(gamma) = -T'/2              | <= 8.07794e-28         | 3.0053078e-43              | ok
+prop:beltrami          | ... the coefficient vanishes exactly where T' = 0                  |                        | yes                        | ok
+prop:beltrami          | value noise: a hash of the sheet, faded across it: Beltrami coefficient by differences against -T'/(2p + T' + 2X) | <= 8.07794e-28         | 1.1077135e-41              | ok
+prop:beltrami          | ... and du/dgamma = p + T'/2, du/dconj(gamma) = -T'/2              | <= 8.07794e-28         | 1.1494066e-43              | ok
+prop:beltrami          | ... the coefficient vanishes exactly where T' = 0                  |                        | yes                        | ok
+obs:profiles           | jump of z_2 across a sheet edge with the hash of the sheet as the twist (paper: 0.199 for its hash) | 0.199                  | 0.3386                     | note
+obs:profiles           | ... and with the hash faded across the sheet: continuous (paper: 4e-7 at its step) | 4e-7                   | 1.6112674e-18              | ok
+-- prop:beltrami: 9 ok, 0 ok~, 0 DIFF, 0 FAIL, 1 note  (0.2 s)
+
+== prop:julia  Proposition 10.7 and Observation 10.8: the first-order coast  [256 bits]
+prop:julia             | p = 2, |c| = 0.9 of the bound 0.03383: F_c(w(Theta)) = w(p Theta), 24 angles | = 0                    | 2^-254.7                   | ok
+prop:julia             | p = 2: z(p Theta) = z(Theta)^p + c on the curve                    | = 0                    | 2^-254.1                   | ok
+prop:julia             | p = 2: the same function from 40 levels further out (the bounded solution is unique) | = 0                    | 0                          | ok
+prop:julia             | p = 2: sup |eta_c| on the sampled angles                           | <= 1                   | 0.031560473                | ok
+prop:julia             | p = 2: |eta_c - c a| / |c|^2 at |c| = 1e-6 and 1e-9: 1.1241 and 1.1241; they agree to | <= 0.0001              | 1.6950029e-06              | ok
+prop:julia             | p = 2: real c: |ln|z| + c sum p^{-n} cos(p^n Theta)| / c^2         | <= 2                   | 0.98208745                 | ok
+prop:julia             | p = 2: a(p Theta) = p a(Theta) + e^{-i p Theta}                    | = 0                    | 2^-251.2                   | ok
+prop:julia             | p = 5/2, |c| = 0.9 of the bound 0.02463: F_c(w(Theta)) = w(p Theta), 24 angles | = 0                    | 2^-254.3                   | ok
+prop:julia             | p = 5/2: z(p Theta) = z(Theta)^p + c on the curve                  | = 0                    | 2^-254.4                   | ok
+prop:julia             | p = 5/2: the same function from 40 levels further out (the bounded solution is unique) | = 0                    | 0                          | ok
+prop:julia             | p = 5/2: sup |eta_c| on the sampled angles                         | <= 1                   | 0.013614798                | ok
+prop:julia             | p = 5/2: |eta_c - c a| / |c|^2 at |c| = 1e-6 and 1e-9: 0.53582 and 0.53582; they agree to | <= 0.0001              | 5.6648217e-07              | ok
+prop:julia             | p = 5/2: real c: |ln|z| + c sum p^{-n} cos(p^n Theta)| / c^2       | <= 2                   | 0.50403415                 | ok
+prop:julia             | p = 5/2: a(p Theta) = p a(Theta) + e^{-i p Theta}                  | = 0                    | 2^-251.7                   | ok
+prop:julia             | p = 7/3, |c| = 0.9 of the bound 0.02771: F_c(w(Theta)) = w(p Theta), 24 angles | = 0                    | 2^-254.3                   | ok
+prop:julia             | p = 7/3: z(p Theta) = z(Theta)^p + c on the curve                  | = 0                    | 2^-253.8                   | ok
+prop:julia             | p = 7/3: the same function from 40 levels further out (the bounded solution is unique) | = 0                    | 0                          | ok
+prop:julia             | p = 7/3: sup |eta_c| on the sampled angles                         | <= 1                   | 0.018497318                | ok
+prop:julia             | p = 7/3: |eta_c - c a| / |c|^2 at |c| = 1e-6 and 1e-9: 0.79285 and 0.79285; they agree to | <= 0.0001              | 4.1894843e-07              | ok
+prop:julia             | p = 7/3: real c: |ln|z| + c sum p^{-n} cos(p^n Theta)| / c^2       | <= 2                   | 0.69765417                 | ok
+prop:julia             | p = 7/3: a(p Theta) = p a(Theta) + e^{-i p Theta}                  | = 0                    | 2^-251.4                   | ok
+prop:julia             | p = 3/2, |c| = 0.9 of the bound 0.03719: F_c(w(Theta)) = w(p Theta), 24 angles | = 0                    | 2^-254.7                   | ok
+prop:julia             | p = 3/2: z(p Theta) = z(Theta)^p + c on the curve                  | = 0                    | 2^-253.8                   | ok
+prop:julia             | p = 3/2: the same function from 40 levels further out (the bounded solution is unique) | = 0                    | 0                          | ok
+prop:julia             | p = 3/2: sup |eta_c| on the sampled angles                         | <= 1                   | 0.049647156                | ok
+prop:julia             | p = 3/2: |eta_c - c a| / |c|^2 at |c| = 1e-6 and 1e-9: 1.4951 and 1.4951; they agree to | <= 0.0001              | 3.6492264e-07              | ok
+prop:julia             | p = 3/2: real c: |ln|z| + c sum p^{-n} cos(p^n Theta)| / c^2       | <= 2                   | 1.1176344                  | ok
+prop:julia             | p = 3/2: a(p Theta) = p a(Theta) + e^{-i p Theta}                  | = 0                    | 2^-251.2                   | ok
+obs:julia              | z^2 + c, c = 0.05: largest |z(Theta) e^{-i Theta} - 1 - c a(Theta)| over 1024 external angles | 0.0028                 | 0.0027864                  | ok
+obs:julia              | ... in units of c^2                                                | 1.11                   | 1.114562                   | ok
+obs:julia              | ... divided by the same at c = 0.025                               | 4.2                    | 4.2324                     | ok
+obs:julia              | read over the polar angle of the point: largest ||z| - 1 - first order| (paper: 0.0052)  {my reading of 'the error'} | 0.0052                 | 0.00522409                 | ok~
+obs:julia              | Fig. 8, external angle 0: |z| - 1                                  | -0.052786              | -0.0527864045              | ok
+obs:julia              | ... which is the repelling fixed point (1 + sqrt(1 - 4c)) / 2      | = 0                    | 0                          | ok
+obs:julia              | Fig. 8, external angle 1/1024: |z| - 1                             | -0.051826              | -0.0518260593              | ok
+obs:julia              | z^{5/2} + 0.05 on the cover, 8 turns of Theta: largest |ln|z| + c sum p^{-n} cos(p^n Theta)| in units of c^2 | 0.85                   | 0.852023                   | ok
+obs:julia              | ... c = 0.05 is above the bound (p-1) e^{-p} / 2p of the proposition, which is |                        | 0.02463                    | note
+-- prop:julia: 35 ok, 1 ok~, 0 DIFF, 0 FAIL, 1 note  (30.4 s)
+
+== alg:lift  Algorithm 1 against the definitions, and Observation 11.1  [256 bits]
+alg:lift               | lift: rho + 2 pi i (k + t) of Algorithm 1 = w_n of the definition, 300 orbits x 40 levels | = 0                    | 2^-251.4                   | ok
+alg:lift               | lift: k is the sheet index of w_n and t lies in (-1/2, 1/2]        |                        | yes                        | ok
+alg:lift               | principal rule: rho + 2 pi i (k + t) of Algorithm 1 = w_n of the definition, 300 orbits x 40 levels | = 0                    | 2^-238.7                   | ok
+alg:lift               | principal rule: k is the sheet index of w_n and t lies in (-1/2, 1/2] |                        | yes                        | ok
+alg:lift               | c-anchored rule: rho + 2 pi i (k + t) of Algorithm 1 = w_n of the definition, 300 orbits x 40 levels | = 0                    | 2^-237.1                   | ok
+alg:lift               | c-anchored rule: k is the sheet index of w_n and t lies in (-1/2, 1/2] |                        | yes                        | ok
+alg:lift               | line 7: d = log X_n uses only the remainder r of line 5 (sheets near 2^90) | = 0                    | 2^-252.0                   | ok
+alg:lift               | orbits compared at 60 levels (5 exponents, 3 rules, 200 parameters) | 3,000                  | 3,000                      | ok
+alg:lift               | ... with the escape level of the definition                        | 3,000                  | 3,000                      | ok
+alg:lift               | ... and its smooth count (2.4)                                     | <= 7.00649e-46         | 1.4752473e-60              | ok
+sec:algorithm          | beta = n - mu lies in [0, 1) for an orbit that escapes at a level n > 1 |                        | yes                        | ok
+obs:listing            | escape level of Algorithm 1 = that of the definition, three rules, 150 levels  {2,000 random parameters per rule, against the definitions at 256 bits} | 39,999 of 40,000       | 6000 of 6,000              | ok~
+obs:listing            | sheet index at the last level, modulo 2^60  {the same}             | 28,000 of 28,000       | 3215 of 3215               | ok~
+obs:listing            | decimal digits of the largest index at level 200                   | 80                     | 80                         | ok
+-- alg:lift: 12 ok, 2 ok~, 0 DIFF, 0 FAIL, 0 note  (26.9 s)
+
+== obs:sampling (iii)  R_1 by integer addition: x <- x + A mod 2^B  [256 bits]
+sec:noise (10.6)       | B = 32: A = 0x9E3779B9, the constant of Fibonacci hashing          | 0x9E3779B9             | 0x9E3779B9 = 2654435769    | ok
+sec:noise (10.6)       | B = 64: A =                                                        |                        | 11400714819323198486       | note
+obs:sampling (iii)     | 64-bit integer form at n = 10^6: distance from the exact sequence  | 3e-15                  | 2.6232e-15                 | ok
+obs:sampling (iii)     | ... which is n |A / 2^64 - 1/phi| exactly: the integer form has no rounding | = 0                    | 2^-239.9                   | ok
+obs:sampling (iii)     | double precision at n = 10^6 (paper: 1e-10)  {fract(1/2 + n alpha) in double} | 1e-10                  | 4.73863e-11                | ok~
+obs:sampling (iii)     | single precision at n = 10^6 (paper: 0.047)  {fract(1/2 + n alpha) in float} | 0.047                  | 0.0112501                  | ok~
+obs:sampling (i)       | first 16 points of R_2: columns they occupy, of 16 equal columns (the paper's "fewer than six" is an effective number) | < 6                    | 8                          | note
+-- obs:sampling (iii): 3 ok, 2 ok~, 0 DIFF, 0 FAIL, 2 note  (0.0 s)
+
+== app:metrics  Appendix A: the cut-edge metric on synthetic fields  [256 bits]
+app:metrics            | edges crossed by the planted step (the paper's own planted step: 1,964) | 1,964                  | 482                        | note
+app:metrics            | the planted step is recovered on every one of them                 | 1,964 of 1,964         | 482 of 482                 | ok
+app:metrics            | cut edges reported elsewhere                                       | 0                      | 0                          | ok
+app:metrics            | a ramp of 0.4 per pixel (above the threshold 0.25, but halved under refinement): cut edges | 0                      | 0                          | ok
+app:metrics            | an unresolved field: cut edges                                     | 0                      | 0                          | ok
+app:metrics            | ... its edges that are eligible / that would be cut edges without the eligibility rule |                        | 0 / 142,971                | note
+app:metrics            | the twelve integer fields of the paper: see integer_controls (the two full views) |                        |                            | note
+-- app:metrics: 4 ok, 0 ok~, 0 DIFF, 0 FAIL, 3 note  (0.1 s)
+
+== obs:seam-reach  Observation 3.17: the reach of the seams, and rays from infinity  [256 bits]
+obs:seam-reach         | centres of the lift of the levels 2..12 with 1.40 <= |c| <= 1.60, confirmed at 256 bits |                        | 2,835                      | note
+obs:seam-reach         | the outermost of them: |c| and its level                           |                        | 1.559029763, level 9       | note
+obs:seam-reach         | outermost seam of the lift at any level up to 12: |c| of its end   | 1.5525                 | 1.55902976                 | DIFF
+obs:seam-reach         | the bound R_p of Theorem 3.16                                      | 1.5874                 | 1.58740105                 | ok
+obs:seam-reach         | seams of level <= 12 met on the circle 0.002 outside that radius (40,000 samples) | 0                      | 0                          | ok
+obs:seam-reach         | ... and on the circle 0.002 inside it there are some               |                        | 2                          | ok
+obs:seam-reach         | horizontal rays followed inward from Re gamma = 3                  | 360                    | 360                        | ok
+obs:seam-reach         | continued branch against the pointwise lift up to the first seam the ray meets, relative (paper: 2e-15) | 2e-15                  | 0                          | ok
+obs:seam-reach         | rays on which the two part exactly where the lift itself jumps (a seam of the lift) | 360                    | 360                        | ok
+obs:seam-reach         | share of the escaping samples that are reached before the first seam, in percent (paper: 75, of its window)  {samples of the rays down to Re gamma = -1.5 instead of the pixels of a window} | 75                     | 87.8436                    | ok~
+-- obs:seam-reach: 6 ok, 1 ok~, 1 DIFF, 0 FAIL, 2 note  (97.6 s)
+
+== obs:Mall  Observation 3.10: M_all and M_some for p = 5/2  [256 bits]
+obs:Mall               | resolution of the search: 512 x 512 cells of the z-plane; 36 rays for M_all, 180 for M_some |                        |                            | note
+obs:Mall               | boundary of M_all: smallest radius (paper: 0.328, c* up to the resolution)  {my grid of cells} | 0.328                  | 0.331089                   | ok~
+obs:Mall               | boundary of M_all: largest radius (paper: 0.388)  {my grid of cells and my 36 rays} | 0.388                  | 0.388379                   | ok~
+obs:Mall               | M_some reaches out to (paper: 1.49)  {my grid of cells, 180 rays, steps of 0.0025} | 1.49                   | 1.5025                     | ok~
+obs:Mall               | M_some stops short of R_p = 1.587, and M_all contains the disc |c| <= c* = 0.3257 |                        | yes                        | ok
+obs:Mall               | ... in the direction 120 degrees the boundary of M_all is at (paper: c* = 0.3257 up to the resolution)  {my grid of cells} | 0.328                  | 0.331089                   | ok~
+obs:Mall               | window of width 3.6: share of the pixels in M_all, in percent (paper: 3.5)  {120 x 120 pixels} | 3.5                    | 3.52778                    | ok~
+obs:Mall               | ... in M_some (paper: 30.9)  {120 x 120 pixels}                    | 30.9                   | 30.9236                    | ok~
+obs:Mall               | pixels in M_all and not in M_some (the sets are nested)            | 0                      | 0                          | ok
+cor:sandwich           | M_all is inside, and M_some contains, the non-escaping set of each of the three rules (400 levels)  {my grid of cells} | each contains the first, lies in the second | 0 pixels against it        | ok~
+-- obs:Mall: 2 ok, 7 ok~, 0 DIFF, 0 FAIL, 1 note  (19.9 s)
+
+== obs:centres  Observations 4.9, 4.12, 6.1 and Proposition 4.11: the centres  [256 bits]
+obs:centres            | control p = 2: zeros of z_n found, n = 2..8 (with c = 0), expected 2^(n-1) |                        | 2, 4, 8, 16, 32, 64, 128   | ok
+obs:centres            | control p = 2: centres by exact period 2..8 (known: 1, 3, 6, 15, 27, 63, 120) |                        | 1, 3, 6, 15, 27, 63, 120   | ok
+obs:centres            | control p = 2: growth, the ratio of the numbers of zeros of z_8 and z_7 | 2.00                   | 2                          | ok
+obs:centres            | control p = 3: zeros of z_n found, n = 2..6 (with c = 0), expected 3^(n-1) |                        | 3, 9, 27, 81, 243          | ok
+obs:centres            | principal rule, centres by level 2..7, Newton from 600^2 / 1200^2 starts |                        | 2, 8, 14, 48, 110, 316 / 2, 8, 14, 48, 110, 316 | note
+obs:centres            | lift, centres by level 2..7, Newton from a 600 / 1200 wide grid of starts |                        | 2, 6, 14, 42, 104, 276 / 2, 6, 14, 42, 104, 276 | note
+obs:centres            | (i) principal rule: centres up to level 7 on the window of scene A | 498                    | 498                        | ok
+obs:centre-lift        | lift: centres up to level 7                                        | 444                    | 444                        | ok
+obs:centres            | (ii) level 7: centres of the principal rule                        | 316                    | 316                        | ok
+obs:centres            | (ii) level 7: centres of the lift                                  | 276                    | 276                        | ok
+obs:centres            | (ii) level 7: centres common to both rules                         | 2                      | 2                          | ok
+obs:centres            | (ii) the rules share the two centres of level 2 and one mirror pair at each further level | 2 at every level       | 2, 2, 2, 2, 2, 2           | ok
+obs:centres            | (iii) growth per level, principal rule (geometric mean of the last three ratios) | 2.8                    | 2.82609                    | ok
+obs:centres            | (iii) growth per level, lift                                       | 2.7                    | 2.70143                    | ok
+prop:level2            | the level-2 centres found by both searches are c = e^{+-2 pi i/3}  | = 0                    | 2^-254.1                   | ok
+obs:centres            | p = phi, principal rule: no centre on the principal sheet at the levels 2, 3 and 4 |                        | 0 centres                  | ok
+obs:centres            | p = phi, lift on scene C: centres by level 2..8                    |                        | 2, 6, 12, 21, 35, 62, 104  | note
+obs:centres            | (iii) growth per level for p = phi (paper: about 1.7)  {lift on scene C, last three ratios up to level 8} | 1.7                    | 1.70453                    | ok~
+obs:centres            | (i) centres at which z_m of the own level crosses the negative real axis on a circle of radius 1e-7 | 498                    | 498                        | ok
+prop:centre-principal  | at every centre found z_m = 0 to working precision, so z_{m+1} = c = z_1: period m |                        | 498 of 498 avoid the cut   | ok
+obs:centre-lift        | principal rule: radius of the bounded disc around a centre of level 2 | 0.067                  | 0.0671089                  | ok
+obs:centre-lift        | ... of level 7 (median)                                            | 1.6e-5                 | 1.6384e-05                 | ok
+obs:centre-lift        | lift: centres around which the circle of radius 1e-4 escapes completely within 28 levels | 406                    | 406                        | ok
+obs:centre-lift        | lift: centres around which it stays completely bounded             | 6                      | 6                          | ok
+obs:trees              | centres of the lift up to level 7                                  | 444                    | 444                        | ok
+obs:trees              | ... on whose ring exactly one seam of the centre's own level is met | 444                    | 444                        | ok
+obs:trees              | ... and two or three seams of the next level                       | 442                    | 442                        | ok
+obs:trees              | at gamma_0 = 2 pi i/3 the lift has w_3 = gamma_0 + 2 pi i k with k = 1, 2, 3 in three sectors | k = 2, 3 and 1         | k = 2, 3, 1 (going round)  | ok
+obs:trees              | ... and |z_4| = |c (1 - e^{2 pi i p k})| there, which vanishes where k is even |                        | yes                        | ok
+obs:centres            | boundary pixels of the principal picture, scene A at 600 pixels, 200 levels |                        | 1,912                      | note
+obs:centres            | (iv) median distance to the nearest centre of level <= 2 (paper: 0.56, at 1200 px)  {600 px instead of 1200} | 0.56                   | 0.542025                   | ok~
+obs:centres            | (iv) ... of level <= 7 (paper: 0.047)  {600 px instead of 1200}    | 0.047                  | 0.0486159                  | ok~
+obs:centres            | (iv) factor per level, (last/first)^(1/5) (paper: about 0.6)       | 0.6                    | 0.6174                     | note
+-- obs:centres: 25 ok, 3 ok~, 0 DIFF, 0 FAIL, 5 note  (501.1 s)
+
+== tab:three-rules  Scene A under the three pointwise rules (Table 2 and the Observations that use it)  [256 bits]
+tab:three-rules        | pixels across (paper: 600), threads                                |                        | 600, 12                    | note
+tab:three-rules        | principal: cut edges                                               | 159                    | 159                        | ok
+tab:three-rules        | lift: cut edges                                                    | 813                    | 813                        | ok
+tab:three-rules        | c-anchored: cut edges                                              | 17                     | 17                         | ok
+tab:three-rules        | principal: seam edges between escaping pixels, up to level 40  {edge count, 2 % allowed} | 56,363                 | 56379                      | ok~
+tab:three-rules        | lift: seam edges                                                   | 6,277                  | 6,277                      | ok
+tab:three-rules        | principal: seam edges in the resolved part  {edge count, 3 % allowed} | 34,570                 | 34567                      | ok~
+tab:three-rules        | principal: ... that the count shows as cut edges                   | 159                    | 159                        | ok
+tab:three-rules        | lift: seam edges in the resolved part                              | 928                    | 928                        | ok
+tab:three-rules        | lift: ... that the count shows  {edge count, 10 % allowed}         | 807                    | 798                        | ok~
+tab:three-rules        | c-anchored: seam edges, the side of Log(z_n / c) taken while z_n is still iterated / of those resolved |                        | 60,557 / 41,523            | note
+tab:three-rules        | c-anchored: seam edges, the level of escape included  {edge count, 2 % allowed} | 101,801                | 101799                     | ok~
+tab:three-rules        | c-anchored: seam edges in the resolved part, the level of escape included  {edge count, 3 % allowed} | 79,684                 | 79681                      | ok~
+tab:three-rules        | c-anchored: ... that the count shows                               | 17                     | 17                         | ok
+tab:three-rules        | principal: escaping share, in percent                              | 88.1                   | 88.11056                   | ok
+tab:three-rules        | lift: escaping share, in percent                                   | 95.0                   | 95.02389                   | ok
+tab:three-rules        | c-anchored: escaping share, in percent                             | 88.0                   | 87.96444                   | ok
+tab:three-rules        | the two scores rank the rules in opposite order: cut edges c-anchored < principal < lift, seam edges the reverse |                        | yes                        | ok
+obs:lift-picture       | (i) lift: trapped share of the picture, in percent                 | 3.65                   | 3.646667                   | ok
+obs:lift-picture       | (i) lift: winding share, in percent                                | 1.33                   | 1.329444                   | ok
+obs:lift-picture       | (ii) lift: median jump of mu across its resolved seam edges        | 1.87                   | 1.874121                   | ok
+obs:lift-picture       | (ii) the principal rule has this many times the seam edges of the lift (paper: nine times) |                        | 8.98                       | note
+obs:classes (iii)      | largest |B| on the trapped pixels (paper: 3e-79)  {B taken at level 200; one level more or less is a factor 2.5} | 3e-79                  | 3.49533e-79                | ok~
+obs:classes (iii)      | largest |Re B| on the winding pixels (paper: 1e-78)  {the same}    | 1e-78                  | 1.17712e-78                | ok~
+obs:classes (iii)      | median |Im B| on the winding pixels                                | 3.43                   | 3.431594                   | ok
+obs:principal-loci (i) | scene A: cut edges of the principal rule / of which on an edge where some z_n crosses the negative real axis (A, B, C together: 11,451 of 11,464) |                        | 159 of 159                 | note
+obs:mirror (v)         | p = 5/2, principal: exterior pixel pairs across the negative real axis | 169                    | 169                        | ok
+obs:mirror (v)         | ... of which cut edges                                             | 0                      | 0                          | ok
+app:metrics            | scene A, principal: exterior edges that are not eligible, in percent (paper: 7 to 15 over scenes A to C) |                        | 7.13                       | note
+app:metrics            | scene A, lift: exterior edges that are not eligible, in percent (paper: 7 to 15 over scenes A to C) |                        | 6.3                        | note
+app:metrics            | scene A, c-anchored: exterior edges that are not eligible, in percent (paper: 7 to 15 over scenes A to C) |                        | 6.97                       | note
+-- tab:three-rules: 17 ok, 7 ok~, 0 DIFF, 0 FAIL, 7 note  (1093.6 s)
+
+== tab:three-rules (B)  Scene B under the three pointwise rules  [256 bits]
+tab:three-rules (B)    | pixels across (paper: 600), threads                                |                        | 600, 12                    | note
+tab:three-rules (B)    | principal: cut edges                                               | 1,753                  | 1,753                      | ok
+tab:three-rules (B)    | lift: cut edges                                                    | 307                    | 307                        | ok
+tab:three-rules (B)    | c-anchored: cut edges                                              | 200                    | 200                        | ok
+obs:lift-picture       | (i) scene B escapes entirely under the lift                        |                        | 100 %                      | ok
+obs:reference (iii)    | scene B: escaping share under the principal rule, in percent       | 96.8                   | 96.82667                   | ok
+obs:principal-loci (i) | scene B: cut edges of the principal rule / of which on an edge where some z_n crosses the negative real axis |                        | 1,750 of 1,753             | note
+app:metrics            | scene B, principal: exterior edges that are not eligible, in percent (paper: 7 to 15 over scenes A to C) |                        | 14.8                       | note
+-- tab:three-rules (B): 5 ok, 0 ok~, 0 DIFF, 0 FAIL, 3 note  (920.8 s)
+
+== tab:three-rules (C)  Scene C under the three pointwise rules  [256 bits]
+tab:three-rules (C)    | pixels across (paper: 600; default here 150), threads              |                        | 150, 12                    | note
+obs:classes (i)        | p = phi: the trapped strip of scene C ends at Im gamma =           | 5.0815                 | 5.08154695                 | ok
+obs:classes (i)        | ... within one pixel of theta_phi = pi phi = 5.0832                | <= 0.00666651          | 0.0016567423               | ok
+tab:three-rules (C)    | principal: cut edges  [not the paper's size]                       | 9,552                  | 706                        | note
+tab:three-rules (C)    | lift: cut edges  [not the paper's size]                            | 1,893                  | 48                         | note
+tab:three-rules (C)    | c-anchored: cut edges  [not the paper's size]                      | 1,480                  | 38                         | note
+tab:three-rules (C)    | the ranking of Table 2 for scene C: c-anchored < lift < principal  |                        | 38 < 48 < 706              | ok
+tab:three-rules (C)    | escaping share: principal / lift / c-anchored, in percent          |                        | 61.74 / 55.77 / 53.31      | note
+tab:three-rules (C)    | lift: trapped / winding share, in percent                          |                        | 12.6 / 31.63               | note
+app:metrics            | scene C, principal: exterior edges that are not eligible, in percent (paper: 7 to 15 over scenes A to C) |                        | 19.4                       | note
+-- tab:three-rules (C): 3 ok, 0 ok~, 0 DIFF, 0 FAIL, 7 note  (1574.7 s)
+
+== tab:window  Scene W: pointwise rules and reference forms (Table 3)  [256 bits]
+tab:window             | pixels across (paper: 600), rows, threads                          |                        | 600, 785, 12               | note
+tab:window             | principal: cut edges                                               | 607                    | 607                        | ok
+tab:window             | c-anchored: cut edges                                              | 87                     | 87                         | ok
+tab:window             | lift: cut edges  {edge count, 10 % allowed}                        | 3,857                  | 3850                       | ok~
+tab:window             | principal: escaping share, in percent                              | 54.5                   | 54.53588                   | ok
+tab:window             | c-anchored: escaping share, in percent                             | 55.3                   | 55.33524                   | ok
+tab:window             | lift: escaping share, in percent                                   | 98.6                   | 98.62335                   | ok
+tab:window (references) | z-form from c = 0.3: pixels whose escape level differs from the principal rule's | 0                      | 0                          | ok
+tab:window (references) | log-form from c = 0.3: pixels whose escape level differs from the lift's | 0                      | 0                          | ok
+tab:window (references) | log-form, exterior reference: escaping share, in percent           | 99.4                   | 99.43248                   | ok
+tab:window (references) | log-form, exterior reference: cut edges  {edge count, 10 % allowed} | 4,008                  | 4003                       | ok~
+tab:window (references) | log-form, exterior reference: pixels with the escape level of the lift, in percent |                        | 97.63                      | note
+tab:window (references) | z-form, exterior reference: escaping share, in percent (paper: 99.91)  {the reference at the pixel centre; the row depends on its digits} | 99.91                  | 99.8437                    | ok~
+tab:window (references) | z-form, exterior reference: cut edges  {edge count, 10 % allowed}  | 1,580                  | 1477                       | ok~
+tab:window (references) | from the reference as printed, 0.5012 + 2.1978 i: escaping share of the z-form / of the log-form, in percent | 99.91 / 99.4           | 99.383 / 99.433            | note
+-- tab:window: 8 ok, 4 ok~, 0 DIFF, 0 FAIL, 3 note  (5048.9 s)
+
+== obs:integer  Integer exponents: the lift against the classical iteration, and the scores on a control  [256 bits]
+obs:integer            | pixels across (paper: 600), threads                                |                        | 600, 12                    | note
+obs:integer            | p = 2: pixels                                                      | 360,000                | 360,000                    | ok
+obs:integer            | p = 2: pixels on which the lift with an exact index gives the classical escape level | 360,000                | 360,000                    | ok
+obs:integer            | p = 2: cut edges of the lift's count / eligible edges (a control: every one would be false) |                        | 0 of 605,701               | note
+obs:integer            | p = 2: the escape count shows none of the lift's 4,626 seam edges  |                        | yes                        | ok
+obs:classes (iv)       | p = 2, principal sheet: interior pixels that are trapped           | 15,564                 | 15,564                     | ok
+obs:classes (iv)       | p = 2, principal sheet: interior pixels that are winding           | 18,804                 | 18,804                     | ok
+obs:horizon (iii)      | p = 2: interior pixels that double precision lets escape within 200 levels | 18,022                 | 18,022                     | ok
+obs:horizon (iii)      | p = 2: with the exact index, none                                  |                        | yes                        | ok
+app:metrics            | p = 2, full view: 'cut edges' reported without the eligibility rule (all false) |                        | 19,178                     | note
+obs:integer            | p = 2: the same escape level on the sheets -2 .. 4 of gamma (a quarter of the width) |                        | 157,500 of 157,500         | ok
+obs:classes (iv)       | p = 2, sheet 1: interior pixels, all winding                       | 34,368                 | 34,368                     | ok
+obs:classes (iv)       | p = 2, sheet 1: every interior pixel is winding                    |                        | yes                        | ok
+obs:integer            | p = 2: seam edges of the levels 3..11 between escaping pixels on which the seam was located |                        | 237                        | note
+obs:integer            | p = 2: jump of Im B across a seam of level m, in units of 2 pi / 2^{m-1}, minus 1 (paper: ratio 1.0000) | 1.0000                 | 2.4156282e-38              | ok
+obs:integer            | p = 2: |Re B - potential| at those points (paper: 4e-16)           | 4e-16                  | 1.1132561e-77              | ok
+obs:integer            | p = 3: pixels                                                      | 360,000                | 360,000                    | ok
+obs:integer            | p = 3: pixels on which the lift with an exact index gives the classical escape level | 360,000                | 360,000                    | ok
+obs:integer            | p = 3: cut edges of the lift's count / eligible edges (a control: every one would be false) |                        | 0 of 603,302               | note
+obs:integer            | p = 3: the escape count shows none of the lift's 3,154 seam edges  |                        | yes                        | ok
+obs:horizon (iii)      | p = 3: interior pixels that double precision lets escape within 200 levels | 20,600                 | 20,600                     | ok
+obs:horizon (iii)      | p = 3: with the exact index, none                                  |                        | yes                        | ok
+app:metrics            | p = 3, full view: 'cut edges' reported without the eligibility rule (all false) |                        | 16,104                     | note
+obs:integer            | p = 3: the same escape level on the sheets -2 .. 4 of gamma (a quarter of the width) |                        | 157,500 of 157,500         | ok
+-- obs:integer: 18 ok, 0 ok~, 0 DIFF, 0 FAIL, 6 note  (1201.8 s)
+
+== obs:tetration  Tetration: Observations 9.2, 9.4, 9.6  [256 bits]
+obs:tetration          | size (1 = the paper's grids), threads                              |                        | 1, 12                      | note
+obs:tetration          | (i) scene D: pixels                                                | 360,000                | 360,000                    | ok
+obs:tetration          | (i) pixels whose escape level differs between (9.1) and the principal-branch iteration  {256 bits: the two are the same map} | 62 (double precision)  | 0                          | ok~
+obs:strips             | strip k = -2: pixels with an attracting fixed point                | 0                      | 0                          | ok
+obs:strips             | strip k = -1: pixels with an attracting fixed point                | 0                      | 0                          | ok
+obs:strips             | strip k = 0: pixels with an attracting fixed point  {edge count, 1 % allowed} | 16,496                 | 16402                      | ok~
+obs:strips             | strip k = 1: pixels with an attracting fixed point                 | 0                      | 0                          | ok
+obs:strips             | strip k = 2: pixels with an attracting fixed point                 | 0                      | 0                          | ok
+obs:strips             | the largest |Im gamma| of such a pixel                             | 1.902                  | 1.9021362                  | ok
+obs:tetration          | (iii) pixels captured before level 64 (Re w_n < -46)               | 139,916                | 139,916                    | ok
+obs:tetration          | (iii) every one of them has a cycle of period n + 1                |                        | 139,916 of 139,916         | ok
+obs:tetration          | (ii) the largest sheet index round(Im w / 2 pi) met on the five strips (paper, 41 strips: 1.6e21); it is never used | 1.6e21                 | 1.96e+20                   | note
+obs:tetration          | (iv) pixel pairs across the negative real axis                     | 210                    | 210                        | ok
+obs:tetration          | (iv) ... whose class differs on the branch k = 1                   | 186                    | 186                        | ok
+obs:tetration          | (iv) ... and on the principal branch k = 0                         | 0                      | 0                          | ok
+obs:strips             | vertical autocorrelation of the escaping set at a lag of one sheet | 0.75                   | 0.750519                   | ok
+obs:strips             | escape level differs between the strips 0 and 1 on this share of the pixels, in percent | 27                     | 26.5156                    | ok
+obs:strips             | ... and between the strips 39 and 40                               | 7.5                    | 7.52734                    | ok
+obs:kappa              | pixels of the kappa chart here (paper: 770,400)                    |                        | 48,150                     | note
+obs:kappa              | pixels whose escape level differs between e^v + kappa and (9.1)  {256 bits; a 16th of the pixels} | 113 of 770,400         | 0                          | ok~
+obs:kappa              | pixels with |Im e^kappa| < pi on which the principal branch at c = exp(exp kappa) differs  {the same} | 37 of 558,312          | 0 of 34,890                | ok~
+obs:kappa              | ... and the share of the other pixels on which it agrees, in percent (paper: 78.6)  {a 16th of the pixels} | 78.6                   | 78.6878                    | ok~
+-- obs:tetration: 14 ok, 5 ok~, 0 DIFF, 0 FAIL, 3 note  (1314.4 s)
+
+== obs:complex-lift  Complex exponents on the window of width 4: Observations 5.6, 9.8, 5.5 (v)  [256 bits]
+obs:complex-lift       | pixels across (paper: 600), threads                                |                        | 600, 12                    | note
+obs:complex-lift (iii) | p = 2 + 0.3 i: escaping share, principal rule, in percent          | 84.0                   | 83.98667                   | ok
+obs:complex-lift (iii) | p = 2 + 0.3 i: escaping share, lift, in percent                    | 51.9                   | 51.92028                   | ok
+obs:complex-lift (iii) | p = 2 + 0.3 i: escaping share, c-anchored rule, in percent         | 81.2                   | 81.20833                   | ok
+obs:complex-lift (i)   | p = 2 + 0.3 i: share of the window in the class of Proposition 9.7 (a), under the lift, in percent | 39.1                   | 39.06722                   | ok
+obs:complex-lift (i)   | p = 2 + 0.3 i: pixels that do not escape and whose angle has run away | 140,642                | 140,642                    | ok
+obs:complex-lift (i)   | p = 2 + 0.3 i: all of them have z_N = c to 1e-9                    |                        | 140,642 of 140,642         | ok
+obs:complex-lift (ii)  | p = 2 + 0.3 i: pixels with Re Lambda < -2 on the sheets -3 .. 3    | 242,465                | 242,465                    | ok
+obs:complex-lift (ii)  | p = 2 + 0.3 i: ... whose class is not the one read from Im Lambda  | 44                     | 44                         | ok
+obs:complex-principal  | p = 2 + 0.3 i: cut edges of the principal rule (paper's count used its own smooth count)  {edge count, 30 % allowed} | 4,992                  | 4991                       | ok~
+obs:mirror (v)         | p = 2 + 0.3 i, principal: exterior pixel pairs across the negative real axis | 145                    | 145                        | ok
+obs:mirror (v)         | ... of which cut edges (no mirror hides them)                      | 122                    | 122                        | ok
+obs:complex-lift (iii) | p = 2 + i: escaping share, principal rule, in percent              | 60.7                   | 60.715                     | ok
+obs:complex-lift (iii) | p = 2 + i: escaping share, lift, in percent                        | 27.3                   | 27.25472                   | ok
+obs:complex-lift (iii) | p = 2 + i: escaping share, c-anchored rule, in percent             | 60.4                   | 60.39528                   | ok
+obs:complex-lift (i)   | p = 2 + i: share of the window in the class of Proposition 9.7 (a), under the lift, in percent | 43.0                   | 43.04056                   | ok
+obs:complex-principal  | p = 2 + i: cut edges of the principal rule (paper's count used its own smooth count)  {edge count, 30 % allowed} | 6,678                  | 6656                       | ok~
+-- obs:complex-lift: 14 ok, 2 ok~, 0 DIFF, 0 FAIL, 1 note  (2392.6 s)
+
+== obs:pisot (ii)  Sheets on grids: Observations 8.7 (ii) and 8.9  [256 bits]
+obs:pisot (ii)         | size (1 = the paper's grids; default here 0.5), threads            |                        | 0.5, 12                    | note
+obs:pisot (ii)         | p = 5/2: share of winding pixels with periodic z_n, sheets 1, 2, 3, 7, 20: smallest and largest, in percent  {half the paper's grid} | zero                   | 0 and 0                    | ok~
+obs:pisot (ii)         | p = 3/2: share of winding pixels with periodic z_n, sheets 1, 2, 3, 7, 20: smallest and largest, in percent  {half the paper's grid} | zero                   | 0 and 0                    | ok~
+obs:pisot (ii)         | p = 7/3: share of winding pixels with periodic z_n, sheets 1, 2, 3, 7, 20: smallest and largest, in percent  {half the paper's grid} | zero                   | 0 and 0                    | ok~
+obs:pisot (ii)         | p = phi: share of winding pixels with periodic z_n, sheets 1, 2, 3, 7, 20: smallest and largest, in percent  {half the paper's grid} | 88 to 92               | 87.8 and 91.7              | ok~
+obs:pisot (ii)         | p = plastic: share of winding pixels with periodic z_n, sheets 1, 2, 3, 7, 20: smallest and largest, in percent  {half the paper's grid} | 79 to 90               | 78.7 and 90.2              | ok~
+obs:pisot (ii)         | p = sqrt3: share of winding pixels with periodic z_n, sheets 1, 2, 3, 7, 20: smallest and largest, in percent  {half the paper's grid} | zero                   | 0 and 0                    | ok~
+obs:returns            | p = phi: first level with more than a quarter changed, by sheet    |                        | 11, 15, 21, 28, 35, 0      | note
+obs:returns            | p = phi: slope of that depth against log_p k                       | 2.03                   | 2.032392                   | ok
+obs:returns            | p = sqrt3: first level with more than a quarter changed, by sheet  |                        | 13, 15, 18, 20, 22, 25     | note
+obs:returns            | p = sqrt3: slope of that depth against log_p k                     | 0.99                   | 0.989086                   | ok
+obs:returns            | p = plastic: first level with more than a quarter changed, by sheet |                        | 11, 16, 20, 22, 22, 24     | note
+obs:returns            | p = plastic: slope of that depth against log_p k                   | 0.49                   | 0.485764                   | ok
+obs:returns            | p = 5/2: first level with more than a quarter changed, by sheet    |                        | 10, 12, 14, 16, 18         | note
+obs:returns            | p = 5/2: slope of that depth against log_p k (one level per factor 2 is ln p / ln 2 = 1.32) | 1.32                   | 1.321928                   | ok
+-- obs:pisot (ii): 4 ok, 6 ok~, 0 DIFF, 0 FAIL, 5 note  (591.0 s)
+
+== obs:frontier (i)  Observation 10.9 (i): the frontier of the lifted set  [256 bits]
+obs:frontier (i)       | pixels across (paper: 600; default here 150), threads              |                        | 150, 12                    | note
+obs:frontier (i)       | lift: share of the pixels escaped at 200 levels, in percent  {a 16th of the paper's pixels} | 42.45                  | 42.48                      | ok~
+obs:frontier (i)       | hashed walk: the same  {my integer hash; a 16th of the paper's pixels} | 43.92                  | 44.0844                    | ok~
+obs:frontier (i)       | lift: share of the pixels escaped at 1000 levels, in percent  {a 16th of the paper's pixels} | 50.15                  | 50.2667                    | ok~
+obs:frontier (i)       | hashed walk: the same  {my integer hash; a 16th of the paper's pixels} | 50.41                  | 50.5111                    | ok~
+obs:frontier (i)       | lift: share of the pixels escaped at 2000 levels, in percent  {a 16th of the paper's pixels} | 52.04                  | 52.1778                    | ok~
+obs:frontier (i)       | hashed walk: the same  {my integer hash; a 16th of the paper's pixels} | 52.18                  | 52.1956                    | ok~
+obs:frontier (i)       | the escaped share of the lift keeps growing with the depth (the pictures are not converged there) |                        | yes                        | ok
+-- obs:frontier (i): 1 ok, 6 ok~, 0 DIFF, 0 FAIL, 1 note  (368.9 s)
+
+== obs:propagation  Observation 7.3: rays from infinity on scene W  [256 bits]
+obs:propagation        | pixels across (paper: 600; default here 200), threads              |                        | 200, 12                    | note
+obs:propagation        | rows that ran into a centre and were cut short                     |                        | 0                          | note
+obs:propagation        | (ii) pixels before their row's first seam of the lift: the ray carries the lift on all of them  [not the paper's size] | 241,134                | 26,807                     | note
+obs:propagation        | (ii) pixels behind it  [not the paper's size]                      | 229,866                | 25,393                     | note
+obs:propagation        | (ii) ... on all of which the ray carries another branch  {levels in use, compared to 1e-20} | all 229,866            | 0 are on the lift again    | ok~
+obs:propagation        | (ii) share of the pixels before the first seam, in percent (paper: 51.2) | 51.2                   | 51.35                      | note
+obs:propagation        | (iii) share of the window that escapes along rays from infinity, in percent  {a smaller picture than the paper's} | 99.8                   | 99.772                     | ok~
+obs:propagation        | accepted sub-steps per pixel (the paper counts 6.6 orbit evaluations per pixel) |                        | 7.12                       | note
+-- obs:propagation: 0 ok, 2 ok~, 0 DIFF, 0 FAIL, 6 note  (163.0 s)
+
+== obs:reference (i)  Observation 7.5 (i): reference forms against continuation along the segment  [256 bits]
+obs:reference (i)      | sampled pixels of scene W (paper: every third pixel, 51,783), levels, threads |                        | 180, 12, 12                | note
+obs:reference (i)      | z-form: it is the continued branch on every sampled pixel whose segment crosses none of its seams (Proposition 7.4 (b)) | 233 of 233             | 1 of 1                     | ok
+obs:reference (i)      | z-form: and on this many of the others (a segment can cross a seam twice) | 25 of 51,550           | 0 of 179                   | note
+obs:reference (i)      | z-form: share of the window whose segment crosses none of its seams, in percent (paper: 0.4)  {a sparse sample; seams detected exactly, levels up to 12} | 0.4                    | 0.555556                   | ok~
+obs:reference (i)      | log-form: it is the continued branch on every sampled pixel whose segment crosses none of its seams (Proposition 7.4 (b)) | 12,765 of 12,844       | 43 of 43                   | ok
+obs:reference (i)      | log-form: and on this many of the others (a segment can cross a seam twice) | 26 of 38,939           | 0 of 137                   | note
+obs:reference (i)      | log-form: the same (paper: 24)  {a sparse sample; seams detected exactly, levels up to 12} | 24                     | 23.8889                    | ok~
+obs:reference (i)      | orbit evaluations per pixel for the continuation along the segment (paper: 1,281, to 28 levels) | 1,281                  | 402.1                      | note
+obs:reference (i)      | share of the window around the reference on which |delta_n| < |z_n^ref| for all n, in percent (paper: 0.13)  {every level before the pixel escapes; the paper does not say which levels count} | 0.13                   | 0.183864                   | ok~
+obs:reference (i)      | ... pixels in that piece (paper: 619) / pixels of the whole window that meet the criterion | 619                    | 866 / 866                  | note
+-- obs:reference (i): 2 ok, 3 ok~, 0 DIFF, 0 FAIL, 5 note  (91.6 s)
+
+== obs:de  Observation 3.19: the distance estimate on scene W  [256 bits]
+obs:de                 | pixels across of the coarse picture (paper: 600; the Observation uses twice that), threads |                        | 600, 12                    | note
+app:metrics            | lift on scene W: seam edges in use, by side codes up to level 40 (by continuation the paper has 23,448) | 17,351                 | 17,351                     | ok
+obs:de                 | edges between a trapped and an escaping pixel                      | 415                    | 415                        | ok
+obs:de                 | ... of which seam edges (found by side codes)                      | 415                    | 415                        | ok
+obs:de                 | escaping pixels that take part (at least 3 px from the boundary, the disc of radius 2 DE inside the window) |                        | 610,124                    | note
+obs:de                 | ... with d > 2 DE when the seams are those found by side codes     |                        | 6                          | note
+obs:de                 | of those: a seam the side codes had missed is crossed within 2 DE / a parameter that does not escape / a centre (continuation along 90 rays, to the depth of the pixel) |                        | 6 / 0 / 0                  | note
+obs:de                 | d <= 2 DE at every pixel that takes part: none is left over, or only by less than one pixel of the distance | all                    | none left over             | ok
+obs:de                 | d >= DE / 2, d the distance to the set alone, fails for p = 5/2    | fails                  | 61,257 of 656,942 pixels have d < DE / 2 | ok
+obs:de                 | p = 2: share of the pixels with d >= DE / 2, in percent (paper: holds)  {half the paper's resolution and depth} | 100                    | 100                        | ok~
+obs:de                 | p = 2: pixels that take part / with d < DE / 2 / with d > 2 DE     |                        | 62,246 / 0 / 0             | note
+-- obs:de: 5 ok, 1 ok~, 0 DIFF, 0 FAIL, 5 note  (1477.0 s)
+
